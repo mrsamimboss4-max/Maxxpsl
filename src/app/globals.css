@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian: #09090b;
+  --color-surface: #111113;
+  --color-surface-elevated: #18181b;
+  --color-hairline: #27272a;
+  --color-hairline-strong: #3f3f46;
+  --color-gold: #f5c451;
+  --color-gold-dim: #c9a23f;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: #09090b;
+    color: #fafafa;
+    scroll-behavior: smooth;
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+
+  body {
+    background-color: #09090b;
+    color: #fafafa;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  select {
+    background-color: #111113;
+    color: #fafafa;
+  }
+}
+
+@utility mesh-hero-glow {
+  background-image:
+    radial-gradient(60% 50% at 50% 0%, rgba(245, 196, 81, 0.14) 0%, rgba(121, 40, 202, 0.08) 45%, rgba(9, 9, 11, 0) 100%),
+    radial-gradient(40% 35% at 85% 10%, rgba(0, 112, 243, 0.1) 0%, rgba(9, 9, 11, 0) 100%);
+}
+
+@utility tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

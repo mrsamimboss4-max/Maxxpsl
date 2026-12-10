@@ -1,0 +1,253 @@
+{
+  "meta": {
+    "homeTitle": "Free PSL Ratings — Análisis Facial IA y Looksmaxxing (Escala 1–8)",
+    "homeDescription": "Obtén tu puntuación facial PSL 1–8 calibrada en campana de Gauss con 478 puntos 3D en tu navegador y sin registro. Desbloquea coaching IA #2.",
+    "aboutTitle": "Sobre Nosotros — Free PSL Ratings",
+    "aboutDescription": "Descubre cómo Free PSL Ratings combina biometría local en navegador con coaching personalizado.",
+    "privacyTitle": "Política de Privacidad — Free PSL Ratings",
+    "privacyDescription": "Conoce cómo el escaneo gratuito local protege tus fotos y cómo se procesan los reportes pagos de IA #2.",
+    "termsTitle": "Términos y Condiciones — Free PSL Ratings",
+    "termsDescription": "Condiciones de uso, avisos informativos y políticas de pago de Free PSL Ratings.",
+    "contactTitle": "Contacto — Free PSL Ratings",
+    "contactDescription": "Comunícate con el equipo de Free PSL Ratings para soporte o consultas.",
+    "deletionTitle": "Solicitar Eliminación de Datos — Free PSL Ratings",
+    "deletionDescription": "Elimina permanentemente tu historial de escaneos PSL y reportes."
+  },
+  "nav": {
+    "brand": "Free PSL Ratings",
+    "scanner": "Escáner PSL",
+    "tierList": "Niveles",
+    "guide": "Escala PSL",
+    "faq": "FAQ",
+    "signIn": "Iniciar sesión",
+    "signOut": "Cerrar sesión",
+    "proBadge": "PRO ACTIVO",
+    "languageLabel": "Idioma"
+  },
+  "hero": {
+    "eyebrow": "478 Puntos 3D · IA #1 100% en tu Navegador",
+    "title": "Puntuación Facial PSL 1–8 Calibrada y Plan Looksmaxxing",
+    "subtitle": "Sin registro. Sin subir fotos al servidor en escaneos gratuitos. Evaluación realista en Armonía, Dimorfismo, Angularidad y Piel.",
+    "challengeBanner": "Modo reto: Supera {score} PSL — ¿Crees que puedes superarlo?",
+    "privacyBadge": "El escaneo gratuito corre 100% en tu navegador",
+    "dailyLimits": "{scansRemaining} / {scanLimit} escaneos hoy · {sharesRemaining} / {shareLimit} tarjetas hoy"
+  },
+  "scanner": {
+    "modeLabel": "Modo de Calibración",
+    "masculine": "Masculino (PSL)",
+    "feminine": "Femenino (PSL)",
+    "dropzoneTitle": "Sube una foto frontal",
+    "dropzoneHint": "Buena luz, expresión neutra y rostro centrado. Todo se procesa localmente en RAM.",
+    "choosePhoto": "Elegir Foto",
+    "useCamera": "Usar Cámara",
+    "capturePhoto": "Capturar",
+    "cancelCamera": "Cancelar",
+    "rescan": "Escanear Otra Foto",
+    "analyzing": "Mapeando 478 puntos 3D y contraste de píxeles…",
+    "modelLoading": "Cargando MediaPipe Face Landmarker…",
+    "limitReached": "Alcanzaste los 10 escaneos gratuitos diarios. Desbloquea Pro para uso ilimitado.",
+    "noFaceError": "No se detectó un rostro frontal claro. Usa mejor iluminación frontal.",
+    "poseWarning": "Inclinación detectada ({yaw}° yaw / {roll}° roll). Una foto recta mejora la precisión."
+  },
+  "results": {
+    "scoreLabel": "Puntuación PSL Calibrada",
+    "outOf": "/ 8.00",
+    "percentileTeaserTitle": "Mira dónde te ubicas",
+    "percentileLocked": "Superas al [🔒]% de los rostros analizados",
+    "percentileUnlocked": "Superas al {percentile}% de los rostros analizados",
+    "poseAdjustedBadge": "Ajuste por ángulo",
+    "categories": {
+      "harmony": "Armonía",
+      "dimorphism": "Dimorfismo",
+      "angularity": "Angularidad",
+      "miscellaneous": "Misceláneos"
+    },
+    "metricsTitle": "Telemetría Geométrica y de Píxeles (478 Puntos)",
+    "metricLabels": {
+      "fwhr": "Ratio fWHR",
+      "canthalTilt": "Inclinación Cantal",
+      "midface": "Ratio Mediofacial",
+      "jawCheek": "Mandíbula / Pómulos",
+      "gonial": "Ángulo Mandibular",
+      "chinPhiltrum": "Mentón / Filtrum",
+      "symmetry": "Índice de Simetría",
+      "thirds": "Tercios Faciales",
+      "skin": "Uniformidad de Piel",
+      "underEye": "Frescura Ojeras",
+      "jawShadow": "Definición Mandibular"
+    },
+    "saveResult": "Guardar Resultado",
+    "savedBadge": "Guardado en Cuenta",
+    "unlockGuided": "Desbloquear Guía Personal",
+    "proUnlockedAction": "Generar Plan IA #2"
+  },
+  "tierList": {
+    "title": "Tabla Visual de Niveles PSL (1–8)",
+    "subtitle": "Distribución objetiva sin notas infladas. La mayoría se ubica en MTN (3.50–4.74).",
+    "yourTier": "Tu Nivel",
+    "tiers": {
+      "true_adam_eve": { "name": "True Adam / Eve", "range": "7.25 – 8.00", "desc": "Armonía de nivel modelo, proyección ósea y dimorfismo excepcionales." },
+      "chad_stacy": { "name": "Chad / Stacy", "range": "6.50 – 7.24", "desc": "Angularidad élite, inclinación cantal positiva y mandíbula marcada." },
+      "chadlite_stacylite": { "name": "Chadlite / Stacylite", "range": "5.75 – 6.49", "desc": "Estructura ósea notablemente superior al promedio." },
+      "htn": { "name": "HTN", "range": "4.75 – 5.74", "desc": "Normie Nivel Alto: gran balance y alto potencial con softmaxxing." },
+      "mtn": { "name": "MTN", "range": "3.50 – 4.74", "desc": "Normie Nivel Medio: base promedio donde reducir retención y cuidar el grooming marcan diferencia." },
+      "ltn": { "name": "LTN", "range": "1.00 – 3.49", "desc": "Normie Nivel Bajo: a menudo afectado por hinchazón, luz o cuidado facial." }
+    }
+  },
+  "shareCard": {
+    "title": "Tarjeta Viral \"Mog Me\"",
+    "subtitle": "Descarga un PNG en modo oscuro para compartir o retar a tus amigos.",
+    "showPhoto": "Mostrar Foto",
+    "hidePhoto": "Ocultar Foto",
+    "downloadPng": "Descargar Tarjeta PNG",
+    "copyChallenge": "Copiar enlace \"Think you mog me?\"",
+    "copied": "¡Enlace de reto copiado!",
+    "shareLimitReached": "Límite gratuito alcanzado (2/día). Desbloquea Pro para descargas ilimitadas sin marca de agua.",
+    "watermarkText": "freepslrating.com",
+    "challengePrompt": "Think you mog me?",
+    "photoHiddenLabel": "Foto Oculta (Modo Privacidad)"
+  },
+  "auth": {
+    "modalTitle": "Guarda y Desbloquea tu Plan",
+    "modalSubtitle": "Inicia sesión solo cuando quieras guardar resultados o desbloquear IA #2. Tu escaneo actual se vincula automáticamente.",
+    "continueGoogle": "Continuar con Google",
+    "orEmail": "o entra con código OTP por correo",
+    "emailLabel": "Correo Electrónico",
+    "emailPlaceholder": "tu@correo.com…",
+    "sendOtp": "Enviar Código",
+    "otpLabel": "Código de Verificación",
+    "otpPlaceholder": "123456…",
+    "verifyOtp": "Verificar y Continuar",
+    "otpSent": "Revisa tu bandeja de entrada para ver el código.",
+    "notConfigured": "Faltan variables de entorno de Supabase en el servidor.",
+    "close": "Cerrar"
+  },
+  "coaching": {
+    "unlockTitle": "Desbloquea el Motor Personal IA #2",
+    "unlockDesc": "Pago único vía Razorpay: escaneos ilimitados, tarjetas sin marca de agua, percentil exacto y coaching con IA #2 basado en tus 478 puntos + Quiz de Dieta y Desinflamación.",
+    "payCta": "Desbloquear Coaching",
+    "processing": "Abriendo Razorpay…",
+    "quizTitle": "Quiz Rápido de Dieta y Desinflamación",
+    "quizSubtitle": "Combinado con tu foto y telemetría para Gemini IA #2.",
+    "sleepLabel": "Horas de sueño promedio",
+    "waterLabel": "Consumo diario de agua",
+    "sodiumLabel": "Consumo de sodio / ultraprocesados",
+    "bodyFatLabel": "Nivel estimado de retención / grasa facial",
+    "goalLabel": "Objetivo principal",
+    "skinLabel": "Tipo de piel",
+    "generatePlan": "Generar Mi Plan Personalizado",
+    "generating": "Analizando puntos 3D + foto con IA #2…",
+    "sections": {
+      "summary": "Evaluación General",
+      "harmony": "Estructura Facial y Armonía",
+      "haircut": "Corte de Cabello y Estilo",
+      "skincare": "Protocolo de Skincare",
+      "eat": "Qué Comer",
+      "avoid": "Qué Evitar",
+      "habits": "Hábitos Diarios Anti-Hinchazón",
+      "checklist": "Lista de Acción de 30 Días"
+    },
+    "historyTitle": "Escaneos Guardados en Tiempo Real",
+    "noHistory": "Aún no tienes escaneos guardados."
+  },
+  "seoGuide": {
+    "title": "Sobre la Herramienta Free PSL Rating y la Escala PSL",
+    "paragraphs": [
+      "Free PSL Ratings (freepslrating.com) nació para ofrecer una evaluación estética objetiva y reproducible, sin muros de registro ni puntuaciones infladas. Muchas apps regalan 7 u 8 puntos a cualquier rostro, impidiendo medir cambios reales tras mejorar el descanso, la hidratación o el cuidado de la piel. Nuestro motor calibra los resultados sobre la escala estricta PSL 1–8 en campana de Gauss, donde la mayoría se ubica entre 3.50 y 4.74 (MTN).",
+      "La arquitectura en dos etapas separa la medición de la asesoría. La Etapa 1 (IA #1) corre 100% en tu navegador usando MediaPipe Face Landmarker con 478 coordenadas 3D y análisis de píxeles en Canvas. Durante el escaneo gratuito tu foto nunca sale de tu dispositivo. Se evalúan cuatro pilares: Armonía (simetría y tercios faciales), Dimorfismo (fWHR, inclinación cantal y relación mentón-filtrum), Angularidad (proporción mandibular y definición de sombra) y Misceláneos (uniformidad cutánea y contraste bajo los ojos).",
+      "Comprender tu nivel en la tabla visual PSL —desde LTN y MTN hasta HTN, Chadlite/Stacylite, Chad/Stacy y True Adam/Eve— permite enfocarte en mejoras prácticas. Aunque la estructura ósea fija la base, factores modificables como la retención hídrica, ojeras, inflamación cutánea y proporción del cabello alteran notablemente la percepción facial. Los usuarios gratuitos disponen de 10 escaneos y 2 tarjetas descargables al día.",
+      "Al desbloquear la Etapa 2 (IA #2) mediante Razorpay, obtienes escaneos ilimitados, tarjetas sin marca de agua y un plan multimodal en tu idioma generado a partir de tu foto, tus métricas exactas de IA #1 y el Quiz de Dieta y Desinflamación, con historial sincronizado en tiempo real."
+    ]
+  },
+  "faq": {
+    "title": "Preguntas Frecuentes",
+    "items": [
+      {
+        "q": "¿El escaneo gratuito se procesa sin subir mi foto?",
+        "a": "Sí. IA #1 ejecuta MediaPipe Face Landmarker (478 puntos) y análisis de Canvas localmente en tu navegador sin enviar la imagen al servidor."
+      },
+      {
+        "q": "¿Por qué la escala PSL 1–8 es más exigente que 1–10?",
+        "a": "La escala 1–8 evita puntuaciones infladas y sigue una distribución estadística real centrada alrededor de 4.25 (MTN)."
+      },
+      {
+        "q": "¿Qué obtengo al desbloquear el coaching IA #2?",
+        "a": "Escaneos y descargas ilimitadas sin marca de agua, tu percentil exacto y un plan detallado de armonía, corte, skincare y dieta en tu idioma."
+      },
+      {
+        "q": "¿Puedo ocultar mi foto en la tarjeta Mog Me?",
+        "a": "Sí, puedes alternar Mostrar Foto / Ocultar Foto antes de descargar tu PNG."
+      },
+      {
+        "q": "¿Cómo afecta la luz y el ángulo al resultado?",
+        "a": "Las sombras laterales fuertes o la cabeza inclinada distorsionan los ratios. Usa luz frontal uniforme a la altura de los ojos."
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "Geometría facial PSL 1–8 calibrada y coaching looksmaxxing.",
+    "about": "Sobre Nosotros",
+    "privacy": "Privacidad",
+    "terms": "Términos",
+    "contact": "Contacto",
+    "deletion": "Eliminar Datos",
+    "copyright": "© {year} Free PSL Ratings (freepslrating.com). Solo para orientación estética e informativa."
+  },
+  "pages": {
+    "backHome": "Volver al Escáner PSL",
+    "about": {
+      "heading": "Sobre Free PSL Ratings",
+      "lead": "Telemetría facial objetiva basada en privacidad local.",
+      "body": [
+        "Free PSL Ratings combina visión computacional en el navegador con guías prácticas de mejora personal.",
+        "Tu foto gratuita nunca se sube a servidores; solo los usuarios que eligen IA #2 acceden a análisis multimodal en la nube."
+      ]
+    },
+    "privacy": {
+      "heading": "Política de Privacidad",
+      "lead": "Separación clara entre escaneos locales gratuitos y reportes pagos IA #2.",
+      "body": [
+        "1. Escaneo gratuito local: las 478 coordenadas y métricas de piel se calculan dentro de tu navegador sin subida de fotos.",
+        "2. Cuenta opcional: si guardas resultados, almacenamos únicamente puntuaciones y proporciones numéricas en Supabase Postgres.",
+        "3. Reportes IA #2: al generar un plan pago, la imagen se envía por HTTPS únicamente para producir el reporte y no se almacena permanentemente."
+      ]
+    },
+    "terms": {
+      "heading": "Términos y Condiciones",
+      "lead": "Condiciones generales de uso de freepslrating.com.",
+      "body": [
+        "1. Fines informativos: no constituye consejo médico ni dermatológico.",
+        "2. Uso autorizado: debes ser mayor de 18 años y analizar únicamente fotos propias o autorizadas.",
+        "3. Compras digitales: la actualización vía Razorpay se activa al instante tras confirmar el webhook."
+      ]
+    },
+    "contact": {
+      "heading": "Contacto",
+      "lead": "¿Dudas sobre tu compra o soporte técnico?",
+      "emailLabel": "Correo de soporte",
+      "emailValue": "support@freepslrating.com",
+      "responseTime": "Tiempo de respuesta habitual: 24–48 horas hábiles.",
+      "note": "Incluye tu correo de acceso y el ID de pago de Razorpay para agilizar la atención."
+    },
+    "deletion": {
+      "heading": "Solicitar Eliminación de Datos",
+      "lead": "Elimina tu historial de escaneos y reportes de coaching.",
+      "emailLabel": "Correo de tu cuenta",
+      "emailPlaceholder": "tu@correo.com…",
+      "reasonLabel": "Motivo opcional",
+      "reasonPlaceholder": "Detalles opcionales…",
+      "submit": "Enviar Solicitud",
+      "submitting": "Enviando solicitud…",
+      "success": "Tu solicitud fue registrada. Si iniciaste sesión, tus escaneos guardados se eliminarán de inmediato."
+    },
+    "errors": {
+      "notFoundCode": "404",
+      "notFoundTitle": "Página No Encontrada",
+      "notFoundDesc": "La ruta solicitada no existe en freepslrating.com.",
+      "serverCode": "500",
+      "serverTitle": "Error del Servidor",
+      "serverDesc": "Ocurrió un problema inesperado. Inténtalo de nuevo.",
+      "retry": "Reintentar"
+    }
+  }
+}

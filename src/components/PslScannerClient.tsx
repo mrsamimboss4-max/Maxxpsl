@@ -1,0 +1,1058 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from "react";
+import { useLocale, useTranslations } from "next-intl";
+import {
+  AlertTriangle,
+  Bookmark,
+  Camera,
+  Check,
+  Crown,
+  Loader2,
+  Lock,
+  RefreshCw,
+  Shield,
+  Sparkles,
+  Upload,
+} from "lucide-react";
+import { AuthModal } from "@/components/AuthModal";
+import { CoachingPanel } from "@/components/CoachingPanel";
+import { MogShareCard } from "@/components/MogShareCard";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
+import { TierListSection } from "@/components/TierListSection";
+import {
+  FREE_DAILY_SCAN_LIMIT,
+  FREE_DAILY_SHARE_LIMIT,
+  calibratePslScores,
+  computeFacialMetrics,
+  getTierLabel,
+  getTierMeta,
+  type Landmark3D,
+} from "@/lib/psl-engine";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import {
+  canPerformFreeScan,
+  readLocalDailyUsage,
+  saveLocalDailyUsage,
+} from "@/lib/usage-limits";
+import type {
+  CoachingReport,
+  DailyUsageState,
+  PslScanResult,
+  ScaleMode,
+} from "@/types/psl";
+
+interface PslScannerClientProps {
+  challengeScore?: string | null;
+  seoAndFaqSlot: React.ReactNode;
+}
+
+const MEDIAPIPE_WASM_URL =
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm";
+const FACE_LANDMARKER_MODEL_URL =
+  "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
+export function PslScannerClient({
+  challengeScore,
+  seoAndFaqSlot,
+}: PslScannerClientProps) {
+  const tHero = useTranslations("hero");
+  const tScan = useTranslations("scanner");
+  const tRes = useTranslations("results");
+  const locale = useLocale();
+
+  const [scaleMode, setScaleMode] = useState<ScaleMode>("masculine");
+  const [usage, setUsage] = useState<DailyUsageState>({
+    date: "",
+    scansUsed: 0,
+    sharesUsed: 0,
+  });
+  const [scanResult, setScanResult] = useState<PslScanResult | null>(null);
+  const [scanDbId, setScanDbId] = useState<string | null>(null);
+  const [savedFlag, setSavedFlag] = useState(false);
+
+  const [scanning, setScanning] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [scanError, setScanError] = useState<string | null>(null);
+
+  const [cameraActive, setCameraActive] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const landmarkerRef = useRef<unknown>(null);
+
+  const [authOpen, setAuthOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<"save" | "unlock" | null>(
+    null
+  );
+  const [userId, setUserId] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [isPro, setIsPro] = useState(false);
+  const [savedScans, setSavedScans] = useState<Array<Record<string, unknown>>>([]);
+  const [reports, setReports] = useState<Array<Record<string, unknown>>>([]);
+
+  const refreshAccountState = useCallback(async () => {
+    try {
+      const res = await fetch("/api/scans", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        user: { id: string; email: string } | null;
+        isPro: boolean;
+        scans: Array<Record<string, unknown>>;
+        reports: Array<Record<string, unknown>>;
+      };
+
+      setUserId(data.user?.id ?? null);
+      setUserEmail(data.user?.email ?? null);
+      setIsPro(Boolean(data.isPro));
+      setSavedScans(data.scans || []);
+      setReports(data.reports || []);
+    } catch {
+      // Ignore transient network errors
+    }
+  }, []);
+
+  // Sync quota from localStorage + server cookie/IP + account state on mount
+  useEffect(() => {
+    setUsage(readLocalDailyUsage());
+    refreshAccountState();
+    fetch("/api/limits")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          d: { date: string; scansUsed: number; sharesUsed: number } | null
+        ) => {
+          if (!d) return;
+          setUsage((prev) => {
+            const merged = {
+              date: d.date,
+              scansUsed: Math.max(prev.scansUsed, d.scansUsed),
+              sharesUsed: Math.max(prev.sharesUsed, d.sharesUsed),
+            };
+            saveLocalDailyUsage(merged);
+            return merged;
+          });
+        }
+      )
+      .catch(() => {});
+  }, [refreshAccountState]);
+
+  // Supabase Postgres Realtime subscription for live Pro unlock & scan history
+  useEffect(() => {
+    if (!userId) return;
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+
+    const channel = supabase
+      .channel(`psl-user-${userId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "profiles",
+          filter: `id=eq.${userId}`,
+        },
+        (payload) => {
+          const next = payload.new as { is_pro?: boolean } | undefined;
+          if (typeof next?.is_pro === "boolean") {
+            setIsPro(next.is_pro);
+          }
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "scans",
+          filter: `user_id=eq.${userId}`,
+        },
+        () => {
+          refreshAccountState();
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "coaching_reports",
+          filter: `user_id=eq.${userId}`,
+        },
+        () => {
+          refreshAccountState();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [userId, refreshAccountState]);
+
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    setCameraActive(false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopCamera();
+    };
+  }, [stopCamera]);
+
+  const persistScanToAccount = useCallback(
+    async (scan: PslScanResult) => {
+      const res = await fetch("/api/scans", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(scan),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          scan?: { id?: string };
+          isPro?: boolean;
+        };
+        if (data.scan?.id) setScanDbId(data.scan.id);
+        if (typeof data.isPro === "boolean") setIsPro(data.isPro);
+        setSavedFlag(true);
+        refreshAccountState();
+      }
+    },
+    [refreshAccountState]
+  );
+
+  const handleAuthComplete = useCallback(async () => {
+    await refreshAccountState();
+    if (scanResult && !savedFlag) {
+      await persistScanToAccount(scanResult);
+    }
+    if (pendingAction === "unlock") {
+      document.getElementById("coaching")?.scrollIntoView({ behavior: "smooth" });
+    }
+    setPendingAction(null);
+  }, [refreshAccountState, scanResult, savedFlag, persistScanToAccount, pendingAction]);
+
+  const handleSignOut = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    setUserId(null);
+    setUserEmail(null);
+    setIsPro(false);
+    setSavedScans([]);
+    setReports([]);
+    setSavedFlag(false);
+  };
+
+  const getFaceLandmarker = async () => {
+    if (landmarkerRef.current) {
+      return landmarkerRef.current as {
+        detect: (img: HTMLCanvasElement) => {
+          faceLandmarks?: Landmark3D[][];
+        };
+      };
+    }
+
+    setStatusMessage(tScan("modelLoading"));
+    const { FaceLandmarker, FilesetResolver } = await import(
+      "@mediapipe/tasks-vision"
+    );
+    const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL);
+
+    try {
+      const gpuLandmarker = await FaceLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: FACE_LANDMARKER_MODEL_URL,
+          delegate: "GPU",
+        },
+        outputFaceBlendshapes: false,
+        runningMode: "IMAGE",
+        numFaces: 1,
+      });
+      landmarkerRef.current = gpuLandmarker;
+      return gpuLandmarker;
+    } catch {
+      const cpuLandmarker = await FaceLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: FACE_LANDMARKER_MODEL_URL,
+          delegate: "CPU",
+        },
+        outputFaceBlendshapes: false,
+        runningMode: "IMAGE",
+        numFaces: 1,
+      });
+      landmarkerRef.current = cpuLandmarker;
+      return cpuLandmarker;
+    }
+  };
+
+  const drawLandmarksOverlay = (
+    ctx: CanvasRenderingContext2D,
+    landmarks: Landmark3D[],
+    w: number,
+    h: number
+  ) => {
+    // Draw subtle 478-point mesh dots + symmetry midline & jaw vector
+    ctx.save();
+    ctx.fillStyle = "rgba(245, 196, 81, 0.72)";
+    for (let i = 0; i < landmarks.length; i += 2) {
+      const p = landmarks[i];
+      ctx.beginPath();
+      ctx.arc(p.x * w, p.y * h, Math.max(1.2, w * 0.0022), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Jawline contour highlight
+    const jawIndices = [172, 136, 150, 149, 176, 152, 377, 400, 378, 365, 397];
+    ctx.strokeStyle = "rgba(245, 196, 81, 0.85)";
+    ctx.lineWidth = Math.max(1.5, w * 0.003);
+    ctx.beginPath();
+    jawIndices.forEach((idx, i) => {
+      const pt = landmarks[idx];
+      if (!pt) return;
+      if (i === 0) ctx.moveTo(pt.x * w, pt.y * h);
+      else ctx.lineTo(pt.x * w, pt.y * h);
+    });
+    ctx.stroke();
+
+    // Eye-level canthal vector
+    const lOuter = landmarks[33];
+    const lInner = landmarks[133];
+    const rInner = landmarks[362];
+    const rOuter = landmarks[263];
+    if (lOuter && lInner && rInner && rOuter) {
+      ctx.strokeStyle = "rgba(80, 227, 194, 0.85)";
+      ctx.beginPath();
+      ctx.moveTo(lOuter.x * w, lOuter.y * h);
+      ctx.lineTo(lInner.x * w, lInner.y * h);
+      ctx.moveTo(rInner.x * w, rInner.y * h);
+      ctx.lineTo(rOuter.x * w, rOuter.y * h);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  const analyzeImageSource = async (
+    imgSource: HTMLImageElement | HTMLVideoElement,
+    srcWidth: number,
+    srcHeight: number
+  ) => {
+    setScanError(null);
+    if (!canPerformFreeScan(usage, isPro)) {
+      setScanError(tScan("limitReached"));
+      return;
+    }
+
+    setScanning(true);
+    setSavedFlag(false);
+    setScanDbId(null);
+
+    try {
+      const maxDim = 960;
+      const scale = Math.min(1, maxDim / Math.max(srcWidth, srcHeight));
+      const w = Math.round(srcWidth * scale);
+      const h = Math.round(srcHeight * scale);
+
+      const workCanvas = document.createElement("canvas");
+      workCanvas.width = w;
+      workCanvas.height = h;
+      const workCtx = workCanvas.getContext("2d", { willReadFrequently: true });
+      if (!workCtx) throw new Error("Canvas unavailable");
+      workCtx.drawImage(imgSource, 0, 0, w, h);
+
+      const cleanDataUrl = workCanvas.toDataURL("image/jpeg", 0.88);
+      const landmarker = await getFaceLandmarker();
+
+      setStatusMessage(tScan("analyzing"));
+      const detection = landmarker.detect(workCanvas);
+      const landmarks = detection.faceLandmarks?.[0];
+
+      if (!landmarks || landmarks.length < 468) {
+        setScanError(tScan("noFaceError"));
+        return;
+      }
+
+      const metrics = computeFacialMetrics(landmarks, workCtx, w, h);
+      const result = calibratePslScores(
+        metrics,
+        scaleMode,
+        locale,
+        cleanDataUrl
+      );
+
+      // Draw overlay onto visible preview canvas
+      const overlay = overlayCanvasRef.current;
+      if (overlay) {
+        overlay.width = w;
+        overlay.height = h;
+        const oCtx = overlay.getContext("2d");
+        if (oCtx) {
+          oCtx.drawImage(workCanvas, 0, 0, w, h);
+          drawLandmarksOverlay(oCtx, landmarks, w, h);
+        }
+      }
+
+      if (!isPro) {
+        const nextUsage: DailyUsageState = {
+          date: usage.date,
+          scansUsed: usage.scansUsed + 1,
+          sharesUsed: usage.sharesUsed,
+        };
+        setUsage(nextUsage);
+        saveLocalDailyUsage(nextUsage);
+        fetch("/api/limits", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "scan" }),
+        }).catch(() => {});
+      }
+
+      setScanResult(result);
+    } catch (err) {
+      setScanError(
+        err instanceof Error ? err.message : tScan("noFaceError")
+      );
+    } finally {
+      setScanning(false);
+      setStatusMessage(null);
+    }
+  };
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    stopCamera();
+
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      analyzeImageSource(img, img.naturalWidth, img.naturalHeight).finally(
+        () => URL.revokeObjectURL(objectUrl)
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      setScanError(tScan("noFaceError"));
+    };
+    img.src = objectUrl;
+  };
+
+  const handleStartCamera = async () => {
+    setScanError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 960 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setCameraActive(true);
+      window.setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play().catch(() => {});
+        }
+      }, 50);
+    } catch {
+      setScanError("Camera permission denied or unavailable.");
+    }
+  };
+
+  const handleCaptureCamera = () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth) return;
+    const w = video.videoWidth;
+    const h = video.videoHeight;
+    analyzeImageSource(video, w, h).finally(() => stopCamera());
+  };
+
+  const handleShareRecorded = async (): Promise<boolean> => {
+    if (isPro) return true;
+    if (usage.sharesUsed >= FREE_DAILY_SHARE_LIMIT) return false;
+
+    const res = await fetch("/api/limits", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "share" }),
+    }).catch(() => null);
+
+    if (res && res.status === 429) return false;
+
+    const nextUsage: DailyUsageState = {
+      date: usage.date,
+      scansUsed: usage.scansUsed,
+      sharesUsed: usage.sharesUsed + 1,
+    };
+    setUsage(nextUsage);
+    saveLocalDailyUsage(nextUsage);
+    return true;
+  };
+
+  const handleClickSave = async () => {
+    if (!scanResult) return;
+    if (!userEmail) {
+      setPendingAction("save");
+      setAuthOpen(true);
+      return;
+    }
+    await persistScanToAccount(scanResult);
+  };
+
+  const handleClickUnlock = () => {
+    if (!userEmail) {
+      setPendingAction("unlock");
+      setAuthOpen(true);
+      return;
+    }
+    document.getElementById("coaching")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const activeTierMeta = useMemo(
+    () => (scanResult ? getTierMeta(scanResult.tierKey) : null),
+    [scanResult]
+  );
+
+  const scansRemaining = Math.max(0, FREE_DAILY_SCAN_LIMIT - usage.scansUsed);
+  const sharesRemaining = Math.max(0, FREE_DAILY_SHARE_LIMIT - usage.sharesUsed);
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#09090b] text-zinc-50">
+      <SiteHeader
+        userEmail={userEmail}
+        isPro={isPro}
+        onOpenAuth={() => {
+          setPendingAction(null);
+          setAuthOpen(true);
+        }}
+        onSignOut={handleSignOut}
+      />
+
+      <main id="main-content" className="flex-1">
+        {/* Hero + Scanner */}
+        <section
+          id="scanner"
+          className="mesh-hero-glow scroll-mt-20 pb-16 pt-10 sm:pt-14"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            {challengeScore ? (
+              <div className="mb-6 flex items-center justify-center">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#f5c451]/40 bg-[#f5c451]/10 px-4 py-1.5 text-xs font-medium text-[#f5c451]">
+                  <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>{tHero("challengeBanner", { score: challengeScore })}</span>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="font-mono text-xs tracking-wider text-[#f5c451] uppercase">
+                {tHero("eyebrow")}
+              </p>
+              <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-50 text-balance sm:text-5xl">
+                {tHero("title")}
+              </h1>
+              <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
+                {tHero("subtitle")}
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs text-zinc-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-[#111113] px-3 py-1">
+                  <Shield aria-hidden="true" className="h-3.5 w-3.5 text-emerald-400" />
+                  {tHero("privacyBadge")}
+                </span>
+                {!isPro ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-[#111113] px-3 py-1 font-mono tabular-nums">
+                    {tHero("dailyLimits", {
+                      scansRemaining,
+                      scanLimit: FREE_DAILY_SCAN_LIMIT,
+                      sharesRemaining,
+                      shareLimit: FREE_DAILY_SHARE_LIMIT,
+                    })}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+
+            {/* Scanner Console Card */}
+            <div className="mt-10 grid gap-6 lg:grid-cols-[1.05fr_1fr]">
+              {/* Left: Upload / Camera / Wireframe Canvas */}
+              <div className="rounded-2xl border border-zinc-800 bg-[#111113] p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-mono text-xs text-zinc-400 uppercase">
+                    {tScan("modeLabel")}
+                  </span>
+                  <div
+                    role="group"
+                    aria-label={tScan("modeLabel")}
+                    className="inline-flex rounded-lg border border-zinc-800 bg-[#09090b] p-1"
+                  >
+                    {(["masculine", "feminine"] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setScaleMode(mode)}
+                        className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none ${
+                          scaleMode === mode
+                            ? "bg-[#f5c451] text-[#09090b]"
+                            : "text-zinc-400 hover:text-zinc-100"
+                        }`}
+                      >
+                        {tScan(mode)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-5">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="sr-only"
+                    aria-label={tScan("choosePhoto")}
+                  />
+
+                  {cameraActive ? (
+                    <div className="space-y-4">
+                      <div className="overflow-hidden rounded-xl border border-zinc-800 bg-black">
+                        <video
+                          ref={videoRef}
+                          playsInline
+                          muted
+                          className="aspect-[4/3] w-full object-cover"
+                        />
+                      </div>
+                      <div className="flex flex-wrap gap-3">
+                        <button
+                          type="button"
+                          onClick={handleCaptureCamera}
+                          className="inline-flex h-10 items-center gap-2 rounded-full bg-[#f5c451] px-5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#e5b842] focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                        >
+                          <Camera aria-hidden="true" className="h-4 w-4" />
+                          <span>{tScan("capturePhoto")}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={stopCamera}
+                          className="inline-flex h-10 items-center rounded-full border border-zinc-700 px-4 text-sm text-zinc-300 transition-colors hover:border-zinc-500 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                        >
+                          {tScan("cancelCamera")}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div
+                        className={`relative flex min-h-[290px] flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-zinc-700 bg-[#09090b] p-4 text-center ${
+                          scanResult ? "p-2" : ""
+                        }`}
+                      >
+                        <canvas
+                          ref={overlayCanvasRef}
+                          className={
+                            scanResult
+                              ? "max-h-[360px] w-auto rounded-lg object-contain"
+                              : "hidden"
+                          }
+                        />
+
+                        {!scanResult && !scanning ? (
+                          <div className="max-w-xs space-y-3">
+                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-zinc-800 bg-[#111113]">
+                              <Upload
+                                aria-hidden="true"
+                                className="h-5 w-5 text-[#f5c451]"
+                              />
+                            </div>
+                            <p className="text-sm font-medium text-zinc-100">
+                              {tScan("dropzoneTitle")}
+                            </p>
+                            <p className="text-xs leading-relaxed text-zinc-400">
+                              {tScan("dropzoneHint")}
+                            </p>
+                          </div>
+                        ) : null}
+
+                        {scanning ? (
+                          <div
+                            aria-live="polite"
+                            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#09090b]/85 backdrop-blur-xs"
+                          >
+                            <Loader2
+                              aria-hidden="true"
+                              className="h-7 w-7 animate-spin text-[#f5c451]"
+                            />
+                            <p className="font-mono text-xs text-zinc-200">
+                              {statusMessage || tScan("analyzing")}
+                            </p>
+                          </div>
+                        ) : null}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          disabled={scanning}
+                          onClick={() => fileInputRef.current?.click()}
+                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#fafafa] px-5 text-sm font-medium text-[#09090b] transition-colors hover:bg-zinc-200 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                        >
+                          {scanResult ? (
+                            <RefreshCw aria-hidden="true" className="h-4 w-4" />
+                          ) : (
+                            <Upload aria-hidden="true" className="h-4 w-4" />
+                          )}
+                          <span>
+                            {scanResult ? tScan("rescan") : tScan("choosePhoto")}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={scanning}
+                          onClick={handleStartCamera}
+                          className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-700 bg-[#18181b] px-5 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-500 hover:bg-zinc-800 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                        >
+                          <Camera aria-hidden="true" className="h-4 w-4" />
+                          <span>{tScan("useCamera")}</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {scanError ? (
+                    <div
+                      role="alert"
+                      aria-live="polite"
+                      className="mt-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300"
+                    >
+                      <AlertTriangle
+                        aria-hidden="true"
+                        className="mt-0.5 h-4 w-4 shrink-0"
+                      />
+                      <span>{scanError}</span>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Right: Calibrated PSL Readout & Telemetry */}
+              <div className="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-[#111113] p-5 sm:p-6">
+                {!scanResult ? (
+                  <div className="flex h-full flex-col justify-between space-y-6">
+                    <div>
+                      <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
+                        AI #1 TELEMETRY OUTPUT
+                      </p>
+                      <div className="mt-4 flex items-baseline gap-2">
+                        <span className="font-mono text-5xl font-bold tracking-tight text-zinc-700 tabular-nums">
+                          —.—
+                        </span>
+                        <span className="font-mono text-lg text-zinc-600">
+                          {tRes("outOf")}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      {(
+                        [
+                          "harmony",
+                          "dimorphism",
+                          "angularity",
+                          "miscellaneous",
+                        ] as const
+                      ).map((key) => (
+                        <div
+                          key={key}
+                          className="rounded-xl border border-zinc-800/80 bg-[#09090b] p-3.5"
+                        >
+                          <p className="text-xs text-zinc-400">
+                            {tRes(`categories.${key}`)}
+                          </p>
+                          <p className="mt-1 font-mono text-lg font-semibold text-zinc-600 tabular-nums">
+                            —.—
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="rounded-xl border border-zinc-800/80 bg-[#09090b] p-4 text-xs text-zinc-400">
+                      <p className="font-mono text-[11px] text-[#f5c451] uppercase">
+                        {tRes("percentileTeaserTitle")}
+                      </p>
+                      <p className="mt-1">{tRes("percentileLocked")}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="font-mono text-xs tracking-wider text-zinc-400 uppercase">
+                          {tRes("scoreLabel")}
+                        </p>
+                        <div className="mt-1 flex items-baseline gap-2">
+                          <span className="font-mono text-5xl font-bold tracking-tight text-zinc-50 tabular-nums">
+                            {scanResult.pslScore.toFixed(2)}
+                          </span>
+                          <span className="font-mono text-lg text-zinc-500">
+                            {tRes("outOf")}
+                          </span>
+                        </div>
+                      </div>
+
+                      {activeTierMeta ? (
+                        <div className="flex flex-col items-end gap-1.5">
+                          <span
+                            className="rounded-full border px-3 py-1 font-mono text-xs font-semibold uppercase"
+                            style={{
+                              borderColor: activeTierMeta.accentHex,
+                              color: activeTierMeta.accentHex,
+                              backgroundColor: "rgba(245, 196, 81, 0.1)",
+                            }}
+                          >
+                            {getTierLabel(
+                              scanResult.tierKey,
+                              scanResult.scaleMode
+                            )}
+                          </span>
+                          {scanResult.metrics.poseWarning ? (
+                            <span className="font-mono text-[11px] text-amber-400">
+                              {tRes("poseAdjustedBadge")}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    {scanResult.metrics.poseWarning ? (
+                      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                        {tScan("poseWarning", {
+                          yaw: scanResult.metrics.yawDeg.toFixed(0),
+                          roll: scanResult.metrics.rollDeg.toFixed(0),
+                        })}
+                      </div>
+                    ) : null}
+
+                    {/* 4 Category Scores */}
+                    <div className="grid grid-cols-2 gap-3">
+                      {(
+                        [
+                          "harmony",
+                          "dimorphism",
+                          "angularity",
+                          "miscellaneous",
+                        ] as const
+                      ).map((catKey) => {
+                        const val = scanResult.categories[catKey];
+                        const pct = Math.min(100, Math.max(8, ((val - 1) / 7) * 100));
+                        return (
+                          <div
+                            key={catKey}
+                            className="rounded-xl border border-zinc-800 bg-[#09090b] p-3.5"
+                          >
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="text-zinc-400">
+                                {tRes(`categories.${catKey}`)}
+                              </span>
+                              <span className="font-mono font-semibold text-[#f5c451] tabular-nums">
+                                {val.toFixed(2)}
+                              </span>
+                            </div>
+                            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-[#c9a23f] to-[#f5c451]"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Percentile Teaser (Locked when Free, Unlocked when Pro) */}
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-[#09090b] p-3.5">
+                      <div>
+                        <p className="font-mono text-[11px] text-[#f5c451] uppercase">
+                          {tRes("percentileTeaserTitle")}
+                        </p>
+                        <p className="mt-0.5 text-sm font-medium text-zinc-100 tabular-nums">
+                          {isPro
+                            ? tRes("percentileUnlocked", {
+                                percentile: scanResult.percentile.toFixed(1),
+                              })
+                            : tRes("percentileLocked")}
+                        </p>
+                      </div>
+                      {isPro ? (
+                        <Crown
+                          aria-hidden="true"
+                          className="h-5 w-5 shrink-0 text-[#f5c451]"
+                        />
+                      ) : (
+                        <Lock
+                          aria-hidden="true"
+                          className="h-5 w-5 shrink-0 text-zinc-500"
+                        />
+                      )}
+                    </div>
+
+                    {/* 11 Landmark & Pixel Metrics */}
+                    <div>
+                      <p className="mb-2 font-mono text-[11px] text-zinc-400 uppercase">
+                        {tRes("metricsTitle")}
+                      </p>
+                      <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
+                        <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
+                          <span className="block text-zinc-500">
+                            {tRes("metricLabels.fwhr")}
+                          </span>
+                          <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                            {scanResult.metrics.facialWidthToHeightRatio.toFixed(2)}
+                          </span>
+                        </div>
+                        <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
+                          <span className="block text-zinc-500">
+                            {tRes("metricLabels.canthalTilt")}
+                          </span>
+                          <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                            {scanResult.metrics.canthalTiltDeg > 0 ? "+" : ""}
+                            {scanResult.metrics.canthalTiltDeg.toFixed(1)}°
+                          </span>
+                        </div>
+                        <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
+                          <span className="block text-zinc-500">
+                            {tRes("metricLabels.symmetry")}
+                          </span>
+                          <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                            {Math.round(scanResult.metrics.symmetryIndex)}%
+                          </span>
+                        </div>
+                        <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
+                          <span className="block text-zinc-500">
+                            {tRes("metricLabels.jawCheek")}
+                          </span>
+                          <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                            {scanResult.metrics.jawToCheekboneRatio.toFixed(2)}
+                          </span>
+                        </div>
+                        <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
+                          <span className="block text-zinc-500">
+                            {tRes("metricLabels.skin")}
+                          </span>
+                          <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                            {Math.round(scanResult.metrics.skinEvenness)}/100
+                          </span>
+                        </div>
+                        <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
+                          <span className="block text-zinc-500">
+                            {tRes("metricLabels.jawShadow")}
+                          </span>
+                          <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                            {Math.round(scanResult.metrics.jawlineShadowDef)}/100
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons: Save Result + Unlock to be Guided */}
+                    <div className="flex flex-wrap gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleClickSave}
+                        className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-700 bg-[#18181b] px-5 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-500 hover:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                      >
+                        {savedFlag ? (
+                          <>
+                            <Check
+                              aria-hidden="true"
+                              className="h-4 w-4 text-emerald-400"
+                            />
+                            <span>{tRes("savedBadge")}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Bookmark aria-hidden="true" className="h-4 w-4" />
+                            <span>{tRes("saveResult")}</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleClickUnlock}
+                        className="inline-flex h-11 items-center gap-2 rounded-full bg-[#f5c451] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#e5b842] focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                      >
+                        <Sparkles aria-hidden="true" className="h-4 w-4" />
+                        <span>
+                          {isPro
+                            ? tRes("proUnlockedAction")
+                            : tRes("unlockGuided")}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Viral Mog Me Share Card directly below result */}
+            {scanResult ? (
+              <MogShareCard
+                scan={scanResult}
+                isPro={isPro}
+                sharesUsed={usage.sharesUsed}
+                onShareRecorded={handleShareRecorded}
+                onNeedUpgrade={handleClickUnlock}
+              />
+            ) : null}
+          </div>
+        </section>
+
+        {/* Visual PSL Tier List */}
+        <TierListSection activeTierKey={scanResult?.tierKey} />
+
+        {/* Stage 2 Coaching & Saved History */}
+        <CoachingPanel
+          currentScan={scanResult}
+          currentScanDbId={scanDbId}
+          userEmail={userEmail}
+          isPro={isPro}
+          savedScans={savedScans}
+          reports={reports}
+          onRequireAuthForUnlock={() => {
+            setPendingAction("unlock");
+            setAuthOpen(true);
+          }}
+          onReportCreated={(_report: CoachingReport) => {
+            refreshAccountState();
+          }}
+        />
+
+        {/* On-Page SEO Guide & FAQ Accordion */}
+        {seoAndFaqSlot}
+      </main>
+
+      <SiteFooter />
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onAuthenticated={handleAuthComplete}
+      />
+    </div>
+  );
+}
