@@ -2,6 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import { pslToPercentIndex, pslToTenScale } from "@/lib/psl-engine";
 import type {
   CoachingReport,
   DietQuizAnswers,
@@ -111,8 +112,9 @@ Respond ONLY in valid JSON (no markdown fences) written entirely in ${targetLang
 
 AI #1 Telemetry:
 - Scale Mode: ${body.scan.scaleMode}
-- Calibrated PSL Score: ${body.scan.pslScore.toFixed(2)} / 8.00 (${body.scan.tierKey}, top ${(100 - body.scan.percentile).toFixed(1)}%)
-- Categories: Harmony ${body.scan.categories.harmony}, Dimorphism ${body.scan.categories.dimorphism}, Angularity ${body.scan.categories.angularity}, Misc ${body.scan.categories.miscellaneous}
+- Primary Display Rating: ${pslToTenScale(body.scan.pslScore).toFixed(1)} / 10 (${pslToPercentIndex(body.scan.pslScore)}% Index)
+- Internal PSL Equivalent: ${body.scan.pslScore.toFixed(2)} / 8.00 (${body.scan.tierKey}, top ${(100 - body.scan.percentile).toFixed(1)}%)
+- Categories (1–10 / %): Harmony ${pslToTenScale(body.scan.categories.harmony).toFixed(1)} (${pslToPercentIndex(body.scan.categories.harmony)}%), Dimorphism ${pslToTenScale(body.scan.categories.dimorphism).toFixed(1)} (${pslToPercentIndex(body.scan.categories.dimorphism)}%), Angularity ${pslToTenScale(body.scan.categories.angularity).toFixed(1)} (${pslToPercentIndex(body.scan.categories.angularity)}%), Misc ${pslToTenScale(body.scan.categories.miscellaneous).toFixed(1)} (${pslToPercentIndex(body.scan.categories.miscellaneous)}%)
 - Metrics: ${JSON.stringify(body.scan.metrics)}
 - Quiz Answers: ${JSON.stringify(body.quiz)}`;
 

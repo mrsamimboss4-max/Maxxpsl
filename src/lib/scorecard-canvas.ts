@@ -1,9 +1,16 @@
-import { getTierLabel, getTierMeta } from "@/lib/psl-engine";
+import {
+  getTierLabel,
+  getTierMeta,
+  pslToPercentIndex,
+  pslToTenScale,
+} from "@/lib/psl-engine";
 import type { PslScanResult } from "@/types/psl";
 
 interface ScorecardLabels {
   brandTitle: string;
   scoreSubtitle: string;
+  indexLabel: string;
+  pslEquivalentPrefix: string;
   harmony: string;
   dimorphism: string;
   angularity: string;
@@ -147,19 +154,43 @@ export async function renderScorecardPng({
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Right side: Big Calibrated PSL Score
+  // Right side: Big 1–10 Hero Score + 0–100% Index
+  const tenScore = pslToTenScale(scan.pslScore);
+  const pctIndex = pslToPercentIndex(scan.pslScore);
+
   const rightX = 524;
   ctx.fillStyle = "#a1a1aa";
   ctx.font = "500 22px ui-monospace, SFMono-Regular, monospace";
-  ctx.fillText(labels.scoreSubtitle.toUpperCase(), rightX, 236);
+  ctx.fillText(labels.scoreSubtitle.toUpperCase(), rightX, 224);
 
   ctx.fillStyle = "#fafafa";
-  ctx.font = "700 132px system-ui, -apple-system, sans-serif";
-  ctx.fillText(scan.pslScore.toFixed(2), rightX, 376);
+  ctx.font = "700 128px system-ui, -apple-system, sans-serif";
+  const heroScoreText = tenScore.toFixed(1);
+  ctx.fillText(heroScoreText, rightX, 356);
 
+  const heroScoreWidth = ctx.measureText(heroScoreText).width;
   ctx.fillStyle = "#71717a";
-  ctx.font = "500 36px system-ui, -apple-system, sans-serif";
-  ctx.fillText("/ 8.00 PSL", rightX + 275, 376);
+  ctx.font = "500 38px system-ui, -apple-system, sans-serif";
+  ctx.fillText("/ 10", rightX + heroScoreWidth + 14, 356);
+
+  // 0-100% Index pill + subtle PSL equivalent badge
+  drawRoundedRect(ctx, rightX, 382, 168, 44, 10);
+  ctx.fillStyle = "rgba(245, 196, 81, 0.14)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(245, 196, 81, 0.45)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = "#f5c451";
+  ctx.font = "700 22px ui-monospace, SFMono-Regular, monospace";
+  ctx.fillText(`${pctIndex}% ${labels.indexLabel}`, rightX + 16, 412);
+
+  ctx.fillStyle = "#a1a1aa";
+  ctx.font = "500 18px ui-monospace, SFMono-Regular, monospace";
+  ctx.fillText(
+    `${labels.pslEquivalentPrefix}: ${tierLabel} (${scan.pslScore.toFixed(2)}/8)`,
+    rightX + 184,
+    410
+  );
 
   // Key biometric quick pills
   const quickStats = [
@@ -167,7 +198,7 @@ export async function renderScorecardPng({
     `fWHR: ${scan.metrics.facialWidthToHeightRatio.toFixed(2)}`,
     `Symmetry: ${Math.round(scan.metrics.symmetryIndex)}%`,
   ];
-  let statY = 448;
+  let statY = 452;
   for (const stat of quickStats) {
     drawRoundedRect(ctx, rightX, statY, 460, 48, 12);
     ctx.fillStyle = "#18181b";
@@ -179,10 +210,10 @@ export async function renderScorecardPng({
     ctx.fillStyle = "#e4e4e7";
     ctx.font = "500 22px ui-monospace, SFMono-Regular, monospace";
     ctx.fillText(stat, rightX + 20, statY + 32);
-    statY += 62;
+    statY += 60;
   }
 
-  // 4 Category Breakdown Bars
+  // 4 Category Breakdown Bars (1–10 + % Index)
   const cats = [
     { label: labels.harmony, value: scan.categories.harmony },
     { label: labels.dimorphism, value: scan.categories.dimorphism },
@@ -192,13 +223,16 @@ export async function renderScorecardPng({
 
   let barY = 700;
   for (const cat of cats) {
+    const catTen = pslToTenScale(cat.value);
+    const catPct = pslToPercentIndex(cat.value);
+
     ctx.fillStyle = "#e4e4e7";
     ctx.font = "500 26px system-ui, -apple-system, sans-serif";
     ctx.fillText(cat.label, 96, barY);
 
     ctx.fillStyle = tierMeta.accentHex;
     ctx.font = "600 26px ui-monospace, SFMono-Regular, monospace";
-    const valStr = `${cat.value.toFixed(2)} / 8.0`;
+    const valStr = `${catTen.toFixed(1)} / 10 (${catPct}%)`;
     const valW = ctx.measureText(valStr).width;
     ctx.fillText(valStr, width - 96 - valW, barY);
 
@@ -207,8 +241,8 @@ export async function renderScorecardPng({
     ctx.fillStyle = "#27272a";
     ctx.fill();
 
-    // Fill
-    const fillW = Math.max(24, ((cat.value - 1) / 7) * (width - 192));
+    // Fill scaled to 10
+    const fillW = Math.max(24, (catTen / 10) * (width - 192));
     drawRoundedRect(ctx, 96, barY + 18, fillW, 18, 9);
     const barGrad = ctx.createLinearGradient(96, 0, width - 96, 0);
     barGrad.addColorStop(0, "#c9a23f");
@@ -233,7 +267,7 @@ export async function renderScorecardPng({
 
   ctx.fillStyle = "#a1a1aa";
   ctx.font = "500 22px ui-monospace, SFMono-Regular, monospace";
-  ctx.fillText(`https://freepslrating.com?mog=${scan.pslScore.toFixed(2)}`, 128, 1226);
+  ctx.fillText(`https://freepslrating.com?mog=${tenScore.toFixed(1)}`, 128, 1226);
 
   if (!isPro) {
     ctx.fillStyle = "#71717a";

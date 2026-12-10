@@ -77,8 +77,27 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
 function round2(value: number): number {
   return Math.round(value * 100) / 100;
+}
+
+/**
+ * Converts internal calibrated 1–8 PSL score to primary 1–10 display score
+ * rounded to 1 decimal place: (psl / 8) * 10.
+ */
+export function pslToTenScale(psl: number): number {
+  return round1(clamp((psl / 8) * 10, 1.0, 10.0));
+}
+
+/**
+ * Converts internal calibrated 1–8 PSL score to 0–100% index: (psl / 8) * 100.
+ */
+export function pslToPercentIndex(psl: number): number {
+  return Math.round(clamp((psl / 8) * 100, 0, 100));
 }
 
 function gaussianScore(value: number, ideal: number, tolerance: number): number {

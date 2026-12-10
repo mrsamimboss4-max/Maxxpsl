@@ -26,9 +26,9 @@
   },
   "hero": {
     "eyebrow": "478 3D Landmarks · 100% Client-Side AI #1",
-    "title": "Calibrated 1–8 PSL Face Rating & Looksmaxxing Blueprint",
-    "subtitle": "Zero login. Zero server photo upload for free scans. Real bell-curve scoring across Harmony, Dimorphism, Angularity, and Skin/Definition—built for objective self-improvement.",
-    "challengeBanner": "Challenge mode: Beat {score} PSL — Think you mog them?",
+    "title": "Calibrated 1–10 Face Rating & PSL Looksmaxxing Blueprint",
+    "subtitle": "Zero login. Zero server photo upload for free scans. Real bell-curve scoring on a 1–10 scale and 0–100% index across Harmony, Dimorphism, Angularity, and Skin/Definition—with PSL tier equivalents.",
+    "challengeBanner": "Challenge mode: Beat {score} / 10 — Think you mog them?",
     "privacyBadge": "Free scan runs 100% inside your browser",
     "dailyLimits": "{scansRemaining} / {scanLimit} free scans left today · {sharesRemaining} / {shareLimit} free shares left"
   },
@@ -50,8 +50,12 @@
     "poseWarning": "Head tilt or angle detected ({yaw}° yaw / {roll}° roll). A straight-on photo gives the highest precision."
   },
   "results": {
-    "scoreLabel": "Calibrated PSL Rating",
-    "outOf": "/ 8.00",
+    "scoreLabel": "Calibrated Facial Rating",
+    "outOf": "/ 10",
+    "indexLabel": "Index",
+    "pslEquivalentShort": "PSL Equivalent",
+    "showPslToggle": "Show 1–8 PSL",
+    "hidePslToggle": "Hide 1–8 PSL",
     "percentileTeaserTitle": "See where you stand",
     "percentileLocked": "You score higher than [🔒]% of analyzed faces",
     "percentileUnlocked": "You score higher than {percentile}% of analyzed faces",
@@ -82,8 +86,8 @@
     "proUnlockedAction": "Generate AI #2 Coaching Plan"
   },
   "tierList": {
-    "title": "Visual PSL Tier List (1–8 Bell Curve)",
-    "subtitle": "Objective distribution without inflated scores. Most people fall in MTN (3.50–4.74).",
+    "title": "Visual Tier List (1–10 Scale & PSL Equivalents)",
+    "subtitle": "Objective bell-curve distribution without inflated scores. Most people fall in MTN (4.4–5.9 / 10 · 44–59%).",
     "yourTier": "Your Position",
     "tiers": {
       "true_adam_eve": { "name": "True Adam / Eve", "range": "7.25 – 8.00", "desc": "Ultra-rare model-tier harmony, bone projection, and ideal dimorphism." },

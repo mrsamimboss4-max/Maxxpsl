@@ -26,9 +26,9 @@
   },
   "hero": {
     "eyebrow": "478 Pontos 3D · IA #1 100% no Navegador",
-    "title": "Nota Facial PSL 1–8 Calibrada e Plano Looksmaxxing",
-    "subtitle": "Sem login. Zero envio de foto para servidor no modo gratuito. Avaliação realista em Harmonia, Dimorfismo, Angularidade e Pele.",
-    "challengeBanner": "Modo desafio: Supere {score} PSL — Acha que supera?",
+    "title": "Nota Facial 1–10 Calibrada e Plano PSL Looksmaxxing",
+    "subtitle": "Sem login. Zero envio de foto para servidor no modo gratuito. Escala realista 1–10 e índice 0–100% em Harmonia, Dimorfismo, Angularidade e Pele—com equivalente PSL.",
+    "challengeBanner": "Modo desafio: Supere {score} / 10 — Acha que supera?",
     "privacyBadge": "O scan gratuito roda 100% no seu navegador",
     "dailyLimits": "{scansRemaining} / {scanLimit} scans hoje · {sharesRemaining} / {shareLimit} cards hoje"
   },
@@ -50,8 +50,12 @@
     "poseWarning": "Inclinação detectada ({yaw}° yaw / {roll}° roll). Foto reta oferece maior precisão."
   },
   "results": {
-    "scoreLabel": "Nota PSL Calibrada",
-    "outOf": "/ 8.00",
+    "scoreLabel": "Nota Facial Calibrada",
+    "outOf": "/ 10",
+    "indexLabel": "Índice",
+    "pslEquivalentShort": "Equivalente PSL",
+    "showPslToggle": "Ver PSL 1–8",
+    "hidePslToggle": "Ocultar PSL 1–8",
     "percentileTeaserTitle": "Veja onde você está",
     "percentileLocked": "Sua nota é maior que [🔒]% dos rostos analisados",
     "percentileUnlocked": "Sua nota é maior que {percentile}% dos rostos analisados",
@@ -82,8 +86,8 @@
     "proUnlockedAction": "Gerar Plano IA #2"
   },
   "tierList": {
-    "title": "Tabela Visual PSL (Curva 1–8)",
-    "subtitle": "Distribuição realista sem inflação de notas. A maioria fica em MTN (3.50–4.74).",
+    "title": "Tabela Visual (Escala 1–10 e Equivalentes PSL)",
+    "subtitle": "Distribuição realista sem inflação de notas. A maioria fica em MTN (4.4–5.9 / 10 · 44–59%).",
     "yourTier": "Sua Posição",
     "tiers": {
       "true_adam_eve": { "name": "True Adam / Eve", "range": "7.25 – 8.00", "desc": "Harmonia raríssima de nível modelo, projeção óssea e dimorfismo ideais." },

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Copy, Download, Eye, EyeOff, Sparkles } from "lucide-react";
 import { renderScorecardPng } from "@/lib/scorecard-canvas";
-import { FREE_DAILY_SHARE_LIMIT } from "@/lib/psl-engine";
+import { FREE_DAILY_SHARE_LIMIT, pslToTenScale } from "@/lib/psl-engine";
 import type { PslScanResult } from "@/types/psl";
 
 interface MogShareCardProps {
@@ -43,6 +43,8 @@ export function MogShareCard({
       labels: {
         brandTitle: "Free PSL Ratings",
         scoreSubtitle: tResults("scoreLabel"),
+        indexLabel: tResults("indexLabel"),
+        pslEquivalentPrefix: tResults("pslEquivalentShort"),
         harmony: tResults("categories.harmony"),
         dimorphism: tResults("categories.dimorphism"),
         angularity: tResults("categories.angularity"),
@@ -87,6 +89,8 @@ export function MogShareCard({
         labels: {
           brandTitle: "Free PSL Ratings",
           scoreSubtitle: tResults("scoreLabel"),
+          indexLabel: tResults("indexLabel"),
+          pslEquivalentPrefix: tResults("pslEquivalentShort"),
           harmony: tResults("categories.harmony"),
           dimorphism: tResults("categories.dimorphism"),
           angularity: tResults("categories.angularity"),
@@ -97,9 +101,10 @@ export function MogShareCard({
         },
       }));
 
+    const tenScore = pslToTenScale(scan.pslScore);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `psl-scorecard-${scan.pslScore.toFixed(2)}.png`;
+    a.download = `face-scorecard-${tenScore.toFixed(1)}-10.png`;
     a.click();
   };
 
@@ -119,7 +124,8 @@ export function MogShareCard({
       typeof window !== "undefined"
         ? window.location.origin
         : "https://freepslrating.com";
-    const challengeUrl = `${origin}/${locale}?mog=${scan.pslScore.toFixed(2)}`;
+    const tenScore = pslToTenScale(scan.pslScore);
+    const challengeUrl = `${origin}/${locale}?mog=${tenScore.toFixed(1)}`;
     await navigator.clipboard.writeText(challengeUrl);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2400);

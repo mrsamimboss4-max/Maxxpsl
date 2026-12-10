@@ -26,9 +26,9 @@
   },
   "hero": {
     "eyebrow": "478 Puntos 3D · IA #1 100% en tu Navegador",
-    "title": "Puntuación Facial PSL 1–8 Calibrada y Plan Looksmaxxing",
-    "subtitle": "Sin registro. Sin subir fotos al servidor en escaneos gratuitos. Evaluación realista en Armonía, Dimorfismo, Angularidad y Piel.",
-    "challengeBanner": "Modo reto: Supera {score} PSL — ¿Crees que puedes superarlo?",
+    "title": "Puntuación Facial 1–10 Calibrada y Plan PSL Looksmaxxing",
+    "subtitle": "Sin registro. Sin subir fotos al servidor en escaneos gratuitos. Escala realista 1–10 e índice 0–100% en Armonía, Dimorfismo, Angularidad y Piel—con equivalencia PSL.",
+    "challengeBanner": "Modo reto: Supera {score} / 10 — ¿Crees que puedes superarlo?",
     "privacyBadge": "El escaneo gratuito corre 100% en tu navegador",
     "dailyLimits": "{scansRemaining} / {scanLimit} escaneos hoy · {sharesRemaining} / {shareLimit} tarjetas hoy"
   },
@@ -50,8 +50,12 @@
     "poseWarning": "Inclinación detectada ({yaw}° yaw / {roll}° roll). Una foto recta mejora la precisión."
   },
   "results": {
-    "scoreLabel": "Puntuación PSL Calibrada",
-    "outOf": "/ 8.00",
+    "scoreLabel": "Puntuación Facial Calibrada",
+    "outOf": "/ 10",
+    "indexLabel": "Índice",
+    "pslEquivalentShort": "Equivalente PSL",
+    "showPslToggle": "Ver PSL 1–8",
+    "hidePslToggle": "Ocultar PSL 1–8",
     "percentileTeaserTitle": "Mira dónde te ubicas",
     "percentileLocked": "Superas al [🔒]% de los rostros analizados",
     "percentileUnlocked": "Superas al {percentile}% de los rostros analizados",
@@ -82,8 +86,8 @@
     "proUnlockedAction": "Generar Plan IA #2"
   },
   "tierList": {
-    "title": "Tabla Visual de Niveles PSL (1–8)",
-    "subtitle": "Distribución objetiva sin notas infladas. La mayoría se ubica en MTN (3.50–4.74).",
+    "title": "Tabla Visual de Niveles (Escala 1–10 y Equivalentes PSL)",
+    "subtitle": "Distribución objetiva sin notas infladas. La mayoría se ubica en MTN (4.4–5.9 / 10 · 44–59%).",
     "yourTier": "Tu Nivel",
     "tiers": {
       "true_adam_eve": { "name": "True Adam / Eve", "range": "7.25 – 8.00", "desc": "Armonía de nivel modelo, proyección ósea y dimorfismo excepcionales." },

@@ -10,6 +10,7 @@ import {
   Sparkles,
   Utensils,
 } from "lucide-react";
+import { pslToPercentIndex, pslToTenScale } from "@/lib/psl-engine";
 import type {
   CoachingReport,
   DietQuizAnswers,
@@ -541,26 +542,34 @@ export function CoachingPanel({
               <p className="mt-2 text-sm text-zinc-400">{t("noHistory")}</p>
             ) : (
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {savedScans.slice(0, 8).map((row) => (
-                  <div
-                    key={String(row.id)}
-                    className="rounded-xl border border-zinc-800 bg-[#09090b] p-3.5"
-                  >
-                    <div className="flex items-baseline justify-between">
-                      <span className="font-mono text-xl font-bold text-[#f5c451] tabular-nums">
-                        {Number(row.psl_score).toFixed(2)}
-                      </span>
-                      <span className="font-mono text-[11px] text-zinc-500 uppercase">
-                        {String(row.tier_key).replace(/_/g, " ")}
-                      </span>
+                {savedScans.slice(0, 8).map((row) => {
+                  const rawPsl = Number(row.psl_score);
+                  const tenVal = pslToTenScale(rawPsl).toFixed(1);
+                  const pctVal = pslToPercentIndex(rawPsl);
+                  return (
+                    <div
+                      key={String(row.id)}
+                      className="rounded-xl border border-zinc-800 bg-[#09090b] p-3.5"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-mono text-xl font-bold text-[#f5c451] tabular-nums">
+                          {tenVal} / 10 · {pctVal}%
+                        </span>
+                        <span className="font-mono text-[11px] text-zinc-500 uppercase">
+                          {String(row.tier_key).replace(/_/g, " ")}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 font-mono text-[10px] text-zinc-500 tabular-nums">
+                        PSL {rawPsl.toFixed(2)} / 8.00
+                      </p>
+                      <p className="mt-1 text-xs text-zinc-400">
+                        {new Intl.DateTimeFormat(locale, {
+                          dateStyle: "medium",
+                        }).format(new Date(String(row.created_at)))}
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs text-zinc-400">
-                      {new Intl.DateTimeFormat(locale, {
-                        dateStyle: "medium",
-                      }).format(new Date(String(row.created_at)))}
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

@@ -35,6 +35,8 @@ import {
   computeFacialMetrics,
   getTierLabel,
   getTierMeta,
+  pslToPercentIndex,
+  pslToTenScale,
   type Landmark3D,
 } from "@/lib/psl-engine";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -70,6 +72,7 @@ export function PslScannerClient({
   const locale = useLocale();
 
   const [scaleMode, setScaleMode] = useState<ScaleMode>("masculine");
+  const [showPslDetails, setShowPslDetails] = useState(false);
   const [usage, setUsage] = useState<DailyUsageState>({
     date: "",
     scansUsed: 0,
@@ -757,12 +760,17 @@ export function PslScannerClient({
                       <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
                         AI #1 TELEMETRY OUTPUT
                       </p>
-                      <div className="mt-4 flex items-baseline gap-2">
-                        <span className="font-mono text-5xl font-bold tracking-tight text-zinc-700 tabular-nums">
-                          —.—
-                        </span>
-                        <span className="font-mono text-lg text-zinc-600">
-                          {tRes("outOf")}
+                      <div className="mt-4 flex flex-wrap items-baseline gap-3">
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-mono text-5xl font-bold tracking-tight text-zinc-700 tabular-nums">
+                            —.—
+                          </span>
+                          <span className="font-mono text-lg text-zinc-600">
+                            {tRes("outOf")}
+                          </span>
+                        </div>
+                        <span className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-1 font-mono text-sm font-semibold text-zinc-600 tabular-nums">
+                          —%
                         </span>
                       </div>
                     </div>
@@ -784,7 +792,7 @@ export function PslScannerClient({
                             {tRes(`categories.${key}`)}
                           </p>
                           <p className="mt-1 font-mono text-lg font-semibold text-zinc-600 tabular-nums">
-                            —.—
+                            —.— / 10 · —%
                           </p>
                         </div>
                       ))}
@@ -804,13 +812,41 @@ export function PslScannerClient({
                         <p className="font-mono text-xs tracking-wider text-zinc-400 uppercase">
                           {tRes("scoreLabel")}
                         </p>
-                        <div className="mt-1 flex items-baseline gap-2">
-                          <span className="font-mono text-5xl font-bold tracking-tight text-zinc-50 tabular-nums">
-                            {scanResult.pslScore.toFixed(2)}
+                        <div className="mt-1 flex flex-wrap items-baseline gap-3">
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="font-mono text-5xl font-bold tracking-tight text-zinc-50 tabular-nums">
+                              {pslToTenScale(scanResult.pslScore).toFixed(1)}
+                            </span>
+                            <span className="font-mono text-lg text-zinc-500">
+                              {tRes("outOf")}
+                            </span>
+                          </div>
+                          <span className="rounded-lg border border-[#f5c451]/40 bg-[#f5c451]/10 px-2.5 py-1 font-mono text-base font-bold text-[#f5c451] tabular-nums">
+                            {pslToPercentIndex(scanResult.pslScore)}%
                           </span>
-                          <span className="font-mono text-lg text-zinc-500">
-                            {tRes("outOf")}
+                        </div>
+
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                          <span className="rounded-md border border-zinc-800 bg-[#09090b] px-2.5 py-1 font-mono text-[11px] text-zinc-400 tabular-nums">
+                            {tRes("pslEquivalentShort")}:{" "}
+                            <strong className="text-zinc-200">
+                              {getTierLabel(
+                                scanResult.tierKey,
+                                scanResult.scaleMode
+                              )}
+                            </strong>{" "}
+                            ({scanResult.pslScore.toFixed(2)} / 8)
                           </span>
+                          <button
+                            type="button"
+                            aria-pressed={showPslDetails}
+                            onClick={() => setShowPslDetails((prev) => !prev)}
+                            className="rounded-md border border-zinc-800 bg-[#09090b] px-2 py-1 font-mono text-[11px] text-zinc-400 transition-colors hover:border-zinc-600 hover:text-zinc-200 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                          >
+                            {showPslDetails
+                              ? tRes("hidePslToggle")
+                              : tRes("showPslToggle")}
+                          </button>
                         </div>
                       </div>
 
@@ -847,7 +883,7 @@ export function PslScannerClient({
                       </div>
                     ) : null}
 
-                    {/* 4 Category Scores */}
+                    {/* 4 Category Scores (1–10 + 0–100% Index) */}
                     <div className="grid grid-cols-2 gap-3">
                       {(
                         [
@@ -858,24 +894,31 @@ export function PslScannerClient({
                         ] as const
                       ).map((catKey) => {
                         const val = scanResult.categories[catKey];
-                        const pct = Math.min(100, Math.max(8, ((val - 1) / 7) * 100));
+                        const tenVal = pslToTenScale(val);
+                        const pctVal = pslToPercentIndex(val);
+                        const barWidth = Math.min(100, Math.max(8, (tenVal / 10) * 100));
                         return (
                           <div
                             key={catKey}
                             className="rounded-xl border border-zinc-800 bg-[#09090b] p-3.5"
                           >
-                            <div className="flex items-center justify-between text-xs">
+                            <div className="flex items-center justify-between gap-2 text-xs">
                               <span className="text-zinc-400">
                                 {tRes(`categories.${catKey}`)}
                               </span>
                               <span className="font-mono font-semibold text-[#f5c451] tabular-nums">
-                                {val.toFixed(2)}
+                                {tenVal.toFixed(1)} · {pctVal}%
                               </span>
                             </div>
+                            {showPslDetails ? (
+                              <p className="mt-1 font-mono text-[10px] text-zinc-500 tabular-nums">
+                                {val.toFixed(2)} / 8.00 PSL
+                              </p>
+                            ) : null}
                             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
                               <div
                                 className="h-full rounded-full bg-gradient-to-r from-[#c9a23f] to-[#f5c451]"
-                                style={{ width: `${pct}%` }}
+                                style={{ width: `${barWidth}%` }}
                               />
                             </div>
                           </div>

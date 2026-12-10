@@ -42,7 +42,7 @@ export default async function HomePage({
   setRequestLocale(locale);
 
   const challengeScore =
-    sp?.mog && /^\d(\.\d{1,2})?$/.test(sp.mog) ? sp.mog : null;
+    sp?.mog && /^(10(\.0+)?|[0-9](\.\d{1,2})?)$/.test(sp.mog) ? sp.mog : null;
 
   return (
     <PslScannerClient
