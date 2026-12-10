@@ -1,7 +1,7 @@
 {
   "meta": {
-    "homeTitle": "Free PSL Ratings — AI Face Rating & Looksmaxxing Analysis (1–8 Scale)",
-    "homeDescription": "Get an instant, zero-login 1–8 PSL face rating calibrated on a realistic bell curve using 478 3D facial landmarks in your browser. Unlock AI #2 coaching & de-bloating guides.",
+    "homeTitle": "Free PSL Ratings — AI Face Rating (1–10 Scale & PSL Index)",
+    "homeDescription": "Get an instant, zero-login 1–10 face rating and 0–100% index with PSL tier equivalents using 478 3D facial landmarks in your browser. Unlock AI #2 coaching & de-bloating guides.",
     "aboutTitle": "About Us — Free PSL Ratings",
     "aboutDescription": "Learn how Free PSL Ratings combines zero-upload browser landmark geometry with personalized looksmaxxing coaching.",
     "privacyTitle": "Privacy Policy — Free PSL Ratings",
@@ -189,7 +189,7 @@
     ]
   },
   "footer": {
-    "tagline": "Calibrated 1–8 PSL facial geometry & looksmaxxing coaching.",
+    "tagline": "Calibrated 1–10 facial geometry, PSL tier equivalents & looksmaxxing coaching.",
     "about": "About Us",
     "privacy": "Privacy Policy",
     "terms": "Terms & Conditions",

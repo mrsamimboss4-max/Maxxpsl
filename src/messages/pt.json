@@ -1,7 +1,7 @@
 {
   "meta": {
-    "homeTitle": "Free PSL Ratings — Avaliação Facial IA e Looksmaxxing (Escala 1–8)",
-    "homeDescription": "Receba uma nota facial PSL 1–8 calibrada com 478 pontos 3D direto no navegador e sem login. Desbloqueie coaching IA #2 e guia anti-inchaço.",
+    "homeTitle": "Free PSL Ratings — Avaliação Facial IA (Escala 1–10 e Índice PSL)",
+    "homeDescription": "Receba uma nota facial 1–10 e índice 0–100% com equivalentes PSL usando 478 pontos 3D direto no navegador e sem login.",
     "aboutTitle": "Sobre Nós — Free PSL Ratings",
     "aboutDescription": "Saiba como o Free PSL Ratings une geometria facial local e coaching personalizado.",
     "privacyTitle": "Política de Privacidade — Free PSL Ratings",
@@ -189,7 +189,7 @@
     ]
   },
   "footer": {
-    "tagline": "Geometria facial PSL 1–8 calibrada e coaching looksmaxxing.",
+    "tagline": "Geometria facial 1–10 calibrada, equivalentes PSL e coaching looksmaxxing.",
     "about": "Sobre Nós",
     "privacy": "Privacidade",
     "terms": "Termos",
