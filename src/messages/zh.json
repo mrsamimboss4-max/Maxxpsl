@@ -1,0 +1,261 @@
+{
+  "meta": {
+    "homeTitle": "Free PSL Ratings — AI 面部评分与颜值提升分析（1–10 评分与 PSL 指数）",
+    "homeDescription": "无需登录，浏览器本地运行 478 个 3D 面部关键点，获取基于真实正态分布的 1–10 面部评分、0–100% 指数及 PSL 等级参考，还可解锁 AI #2 个性化指导。",
+    "aboutTitle": "关于我们 — Free PSL Ratings",
+    "aboutDescription": "了解 Free PSL Ratings 如何将零上传的浏览器端几何测算与个性化颜值提升指导相结合。",
+    "privacyTitle": "隐私政策 — Free PSL Ratings",
+    "privacyDescription": "了解免费客户端扫描如何将照片保留在您的浏览器本地，以及付费 AI #2 报告的数据处理方式。",
+    "termsTitle": "条款与条件 — Free PSL Ratings",
+    "termsDescription": "Free PSL Ratings 的服务条款、数字指导声明及付款政策。",
+    "contactTitle": "联系我们 — Free PSL Ratings",
+    "contactDescription": "如需账单支持、反馈或隐私咨询，请联系 Free PSL Ratings 团队。",
+    "deletionTitle": "请求删除数据 — Free PSL Ratings",
+    "deletionDescription": "永久删除您保存的 PSL 扫描记录、指导报告及账号数据。"
+  },
+  "nav": {
+    "brand": "Free PSL Ratings",
+    "scanner": "PSL 扫描仪",
+    "tierList": "等级分布",
+    "guide": "PSL 标尺",
+    "faq": "常见问题",
+    "signIn": "登录",
+    "signOut": "退出登录",
+    "proBadge": "PRO 已解锁",
+    "languageLabel": "语言"
+  },
+  "hero": {
+    "eyebrow": "478 个 3D 关键点 · 100% 浏览器本地 AI #1",
+    "title": "校准 1–10 面部评分与 PSL 颜值提升蓝图",
+    "subtitle": "无需登录，免费扫描绝不上传照片至服务器。基于真实正态分布提供 1–10 分数、0–100% 指数及 PSL 等级对照，涵盖和谐度、性二态、骨骼立体度与肤质定义。",
+    "challengeBanner": "挑战模式：超越 {score} / 10 — 觉得你能赢过对方吗？",
+    "privacyBadge": "免费扫描 100% 在您的浏览器本地运行",
+    "dailyLimits": "今日剩余免费扫描：{scansRemaining} / {scanLimit} · 剩余分享次数：{sharesRemaining} / {shareLimit}"
+  },
+  "scanner": {
+    "modeLabel": "校准模式",
+    "masculine": "男性标准 (PSL)",
+    "feminine": "女性标准 (PSL)",
+    "dropzoneTitle": "上传正面清晰照片",
+    "dropzoneHint": "光线均匀、表情自然、避免广角畸变。全程仅在本地内存中处理。",
+    "choosePhoto": "选择照片",
+    "useCamera": "使用摄像头",
+    "capturePhoto": "拍摄画面",
+    "cancelCamera": "取消",
+    "rescan": "重新扫描照片",
+    "analyzing": "正在测绘 478 个 3D 关键点与像素对比度…",
+    "modelLoading": "正在加载 MediaPipe 面部识别模型…",
+    "limitReached": "今日 10 次免费浏览器扫描已用完。登录并解锁 Pro 即可无限次扫描。",
+    "noFaceError": "未检测到清晰的正面人脸，请使用更明亮的正面光线并确保整张脸可见。",
+    "poseWarning": "检测到头部偏转（偏航 {yaw}° / 倾斜 {roll}°），正对镜头可获得最高精度。"
+  },
+  "results": {
+    "scoreLabel": "校准面部评分",
+    "outOf": "/ 10",
+    "indexLabel": "综合指数",
+    "pslEquivalentShort": "PSL 等级对照",
+    "showPslToggle": "显示 1–8 PSL",
+    "hidePslToggle": "隐藏 1–8 PSL",
+    "percentileTeaserTitle": "查看你的所处位置",
+    "percentileLocked": "你的分数高于 [🔒]% 的已分析面孔",
+    "percentileUnlocked": "你的分数高于 {percentile}% 的已分析面孔",
+    "poseAdjustedBadge": "已应用角度修正",
+    "categories": {
+      "harmony": "面部和谐度",
+      "dimorphism": "性二态特征",
+      "angularity": "骨骼立体度",
+      "miscellaneous": "肤质与综合项"
+    },
+    "metricsTitle": "478 点几何比例与像素遥测",
+    "metricLabels": {
+      "fwhr": "fWHR 宽高比",
+      "canthalTilt": "眼角倾斜角",
+      "midface": "中庭比例",
+      "jawCheek": "下颌 / 颧骨比",
+      "gonial": "下颌收敛角",
+      "chinPhiltrum": "下巴 / 人中比",
+      "symmetry": "对称指数",
+      "thirds": "三庭比例",
+      "skin": "肤色均匀度",
+      "underEye": "眼下饱满度",
+      "jawShadow": "下颌线清晰度"
+    },
+    "saveResult": "保存结果",
+    "savedBadge": "已保存至账号",
+    "unlockGuided": "解锁专属提升指导",
+    "proUnlockedAction": "生成 AI #2 指导方案"
+  },
+  "tierList": {
+    "title": "可视化等级表（1–10 标尺与 PSL 对照）",
+    "subtitle": "拒绝虚高打分的客观正态分布，大多数人处于 MTN（4.4–5.9 / 10 · 44–59%）。",
+    "yourTier": "你的区间",
+    "tiers": {
+      "true_adam_eve": { "name": "True Adam / Eve", "range": "7.25 – 8.00", "desc": "极罕见的超模级面部和谐度、骨相立体度与理想性二态比例。" },
+      "chad_stacy": { "name": "Chad / Stacy", "range": "6.50 – 7.24", "desc": "顶级骨骼立体感、积极眼角倾斜、清晰下颌线与出众气场。" },
+      "chadlite_stacylite": { "name": "Chadlite / Stacylite", "range": "5.75 – 6.49", "desc": "显著高于平均水平的骨相结构与利落比例。" },
+      "htn": { "name": "HTN", "range": "4.75 – 5.74", "desc": "高阶普通人：整体协调耐看，通过形象管理还有明显提升空间。" },
+      "mtn": { "name": "MTN", "range": "3.50 – 4.74", "desc": "中阶普通人：大众基准区间，去水肿、护肤与发型优化见效显著。" },
+      "ltn": { "name": "LTN", "range": "1.00 – 3.49", "desc": "低阶普通人：常受面部浮肿、光线、体态或护肤/打理不足影响。" }
+    }
+  },
+  "shareCard": {
+    "title": "病毒式 \"Mog Me\" 评分卡",
+    "subtitle": "生成深色模式 PNG 评分卡，随时分享或向好友发起挑战。",
+    "showPhoto": "显示照片",
+    "hidePhoto": "隐藏照片",
+    "downloadPng": "下载 PNG 评分卡",
+    "copyChallenge": "复制 \"Think you mog me?\" 挑战链接",
+    "copied": "挑战链接已复制！",
+    "shareLimitReached": "免费次数已达上限（每日 2 次）。解锁 Pro 可享无限次无水印卡片。",
+    "watermarkText": "freepslrating.com",
+    "challengePrompt": "Think you mog me?",
+    "photoHiddenLabel": "照片已隐藏（隐私模式）"
+  },
+  "auth": {
+    "modalTitle": "保存结果并解锁你的提升计划",
+    "modalSubtitle": "仅在需要保存记录或解锁 AI #2 指导时登录，当前扫描结果将自动绑定。",
+    "continueGoogle": "使用 Google 继续",
+    "orEmail": "或通过邮箱验证码登录",
+    "emailLabel": "电子邮箱",
+    "emailPlaceholder": "you@example.com…",
+    "sendOtp": "发送 6 位验证码",
+    "otpLabel": "验证码",
+    "otpPlaceholder": "123456…",
+    "verifyOtp": "验证并继续",
+    "otpSent": "请查收邮箱中的验证码。",
+    "notConfigured": "服务器尚未配置 Supabase 环境变量。",
+    "close": "关闭"
+  },
+  "coaching": {
+    "unlockTitle": "解锁 AI #2 个性化颜值提升引擎",
+    "unlockDesc": "通过 Razorpay 一次性解锁：无限次扫描与分享、无水印卡片、真实百分位排名，以及结合 478 点数据与消肿饮食问卷的 AI #2 定制方案。",
+    "payCta": "解锁专属指导",
+    "processing": "正在打开 Razorpay 结账…",
+    "quizTitle": "饮食与去水肿快速问卷",
+    "quizSubtitle": "将与您的照片及 478 点数据一同提交给 Gemini AI #2 分析。",
+    "sleepLabel": "日均睡眠时长",
+    "waterLabel": "每日饮水量",
+    "sodiumLabel": "加工食品 / 高钠饮食频率",
+    "bodyFatLabel": "面部浮肿与体脂状态估算",
+    "goalLabel": "核心目标",
+    "skinLabel": "肤质类型",
+    "generatePlan": "生成我的个性化方案",
+    "generating": "正在结合关键点与照片生成 AI #2 方案…",
+    "sections": {
+      "summary": "综合评估",
+      "harmony": "面部结构与和谐度",
+      "haircut": "发型与眉须打理",
+      "skincare": "护肤流程",
+      "eat": "推荐摄入食物",
+      "avoid": "建议避免食物",
+      "habits": "日常去水肿习惯",
+      "checklist": "30 天执行清单"
+    },
+    "historyTitle": "实时保存的扫描历史",
+    "noHistory": "暂无已保存的扫描记录。在上方完成扫描后点击保存结果。"
+  },
+  "seoGuide": {
+    "title": "关于 Free PSL Rating 工具与 PSL 评分标准",
+    "paragraphs": [
+      "Free PSL Ratings（freepslrating.com）致力于提供客观、可复现的面部美学评估，没有强制登录门槛，不虚高打分，也不会在免费扫描时上传您的照片。传统打分网站或娱乐软件常常对普通面孔给出 7 或 8 分，让人难以跟踪去水肿、护肤、体态或发型调整带来的真实进步。我们的系统将每次分析严格校准至真实正态分布：1–10 主分与 0–100% 指数对应严格的 1–8 PSL 标尺，大多数人脸处于中阶普通人（MTN，PSL 3.50–4.74 / 10 分制 4.4–5.9）区间。",
+      "我们的两阶段 AI 架构将客观测量与个性化指导清晰分离。第一阶段（AI #1）100% 在您的浏览器本地运行，利用 MediaPipe Face Landmarker 提取 478 个 3D 面部坐标并结合 HTML Canvas 像素检测。由于免费扫描从不将自拍上传到远程服务器，您可以在零隐私泄露风险下即时获得四大维度分析：和谐度（对称性、三庭比例与中庭紧凑度）、性二态（fWHR 宽高比、眼角倾斜度与下巴人中比）、骨骼立体度（下颌颧骨比与下颌线阴影清晰度）以及综合项（皮肤均匀度与眼下对比度）。",
+      "了解自己在可视化等级表（LTN、MTN、HTN、Chadlite/Stacylite、Chad/Stacy 到 True Adam/Eve）中的位置，核心价值在于找到高回报的改善方向。骨骼基础决定了先天上限，但水钠潴留造成的面部浮肿、眼周暗沉、皮肤炎症以及发型比例等软组织与造型因素，往往能在镜头前带来整整一个档位以上的观感变化。免费用户每日无需注册即可享受 10 次本地扫描与 2 次卡片下载。",
+      "当您准备好从单纯看分数转向具体行动路线时，通过 Razorpay 验证即可解锁第二阶段（AI #2）。AI #2 会同时读取 AI #1 的 478 点精确几何数据、您的照片以及涵盖睡眠、饮水、钠摄入和肤质的饮食消肿问卷，结合多模态视觉分析为您生成中文定制方案，包含面部和谐优化、适配脸型的发型建议、早晚护肤流程以及详细的抗浮肿饮食清单，并实时同步历史记录。"
+    ]
+  },
+  "faq": {
+    "title": "常见问题解答",
+    "items": [
+      {
+        "q": "免费面部扫描真的只在浏览器本地运行、不上传照片吗？",
+        "a": "是的。AI #1 仅在您的浏览器本地内存中运行 MediaPipe 478 点识别和 Canvas 像素检测，免费扫描照片绝不会上传至我们的服务器。"
+      },
+      {
+        "q": "为什么这里的分数比普通打分软件更严格？",
+        "a": "我们的 1–10 评分和 0–100% 指数严格映射真实正态分布的 1–8 PSL 标尺，不迎合虚高打分。约一半人群落在 4.4–5.9 / 10（MTN）区间。"
+      },
+      {
+        "q": "点击解锁专属指导后会发生什么？",
+        "a": "您可以先通过 Google 或邮箱验证码登录以绑定当前扫描记录，随后通过 Razorpay 完成一次性升级。Webhook 确认付款后，将实时解锁无限次扫描、无水印评分卡、真实百分位与 AI #2 指导。"
+      },
+      {
+        "q": "我可以在 Mog Me 分享卡片上隐藏自己的照片吗？",
+        "a": "可以。每张可下载的 PNG 评分卡都提供“显示照片 / 隐藏照片”切换按钮，方便匿名或公开分享。"
+      },
+      {
+        "q": "光线和拍摄角度会如何影响评分？",
+        "a": "严重广角畸变、强烈侧影或转头歪头（偏航 >12° 或倾斜 >9°）会影响比例测算。建议使用柔和正面光，并在平视距离保持正对镜头。"
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "校准 1–10 面部几何分析、PSL 等级对照与颜值提升指导。",
+    "about": "关于我们",
+    "privacy": "隐私政策",
+    "terms": "条款与条件",
+    "contact": "联系我们",
+    "deletion": "请求删除数据",
+    "copyright": "© {year} Free PSL Ratings (freepslrating.com)。仅供参考与个人形象提升指导。"
+  },
+  "pages": {
+    "backHome": "返回扫描仪",
+    "about": {
+      "heading": "关于 Free PSL Ratings",
+      "lead": "以隐私优先的浏览器端 AI 提供客观正态分布面部美学测算。",
+      "body": [
+        "Free PSL Ratings (freepslrating.com) 旨在用透明的几何比例测算取代主观论坛猜测和虚高评分应用。",
+        "第一阶段（478 点 MediaPipe 3D 关键点 + Canvas 皮肤阴影检测）完全在您的设备上运行，无需账号即可在数秒内完成基准评估。",
+        "对于需要系统化改善建议的用户，可选的第二阶段 AI 指导会将精确比例数据与个性化发型、护肤和抗浮肿营养方案相结合。"
+      ]
+    },
+    "privacy": {
+      "heading": "隐私政策",
+      "lead": "最后更新：2026 年 12 月 — 严格区分零上传免费扫描与可选付费指导数据。",
+      "body": [
+        "1. 客户端免费扫描（零上传）：运行免费扫描（AI #1）时，图像解码、478 点推断和像素检查 100% 在您的浏览器本地完成，我们不会上传、存储或查看免费扫描照片。",
+        "2. 可选账号与遥测保存：若您选择通过 Google 或邮箱验证码登录保存结果，我们仅在受行级安全策略（RLS）保护的 Supabase Postgres 中存储数值评分、比例与语言偏好。",
+        "3. 付费 AI #2 指导照片处理：解锁 AI #2 并提交照片和问卷后，照片仅通过 HTTPS 传输用于生成多模态报告，报告生成后不会永久保留原始照片。",
+        "4. 支付与统计：支付由 Razorpay 安全处理，我们不接触或保存您的银行卡/UPI 凭据；我们使用注重隐私的 Google Analytics 4 监测站点性能。",
+        "5. 您的权利：您随时可通过“请求删除数据”页面申请彻底删除账号、扫描记录与指导报告。"
+      ]
+    },
+    "terms": {
+      "heading": "条款与条件",
+      "lead": "使用 Free PSL Ratings (freepslrating.com) 前请仔细阅读以下条款。",
+      "body": [
+        "1. 仅供参考：面部评分、几何遥测及 AI #2 建议仅用于美学、造型与生活方式自我提升参考，不构成医疗、皮肤科或营养学诊断。",
+        "2. 使用资格：创建账号或购买 AI #2 指导须年满 18 周岁（或达到所在司法管辖区法定成年年龄），且仅可扫描本人或已获明确授权的照片。",
+        "3. 合理使用限制：免费浏览器扫描每日限 10 次，评分卡下载每日限 2 次。",
+        "4. 数字商品与退款：Razorpay 确认付款后立即解锁无限权益与 AI 算力；若因技术故障未能交付，请在 7 天内联系支持团队处理。"
+      ]
+    },
+    "contact": {
+      "heading": "联系我们",
+      "lead": "需要 Razorpay 解锁支持、问题反馈或合作咨询？",
+      "emailLabel": "支持邮箱",
+      "emailValue": "support@freepslrating.com",
+      "responseTime": "常规回复时间：24–48 个工作小时内。",
+      "note": "如需更快处理账单问题，请在邮件中附上您的登录邮箱及 Razorpay 付款 ID。"
+    },
+    "deletion": {
+      "heading": "请求删除数据",
+      "lead": "永久删除您保存的扫描记录、AI #2 指导报告及账号信息。",
+      "emailLabel": "账号邮箱",
+      "emailPlaceholder": "you@example.com…",
+      "reasonLabel": "原因（可选）",
+      "reasonPlaceholder": "可选说明…",
+      "submit": "提交删除请求",
+      "submitting": "正在提交请求…",
+      "success": "您的删除请求已记录。若当前已登录，保存的扫描历史已排队立即清除。"
+    },
+    "errors": {
+      "notFoundCode": "404",
+      "notFoundTitle": "页面未找到",
+      "notFoundDesc": "请求的页面或语言路径在 freepslrating.com 上不存在。",
+      "serverCode": "500",
+      "serverTitle": "服务器意外错误",
+      "serverDesc": "渲染页面时发生错误，请重试或返回扫描仪首页。",
+      "retry": "重试"
+    }
+  }
+}

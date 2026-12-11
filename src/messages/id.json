@@ -1,0 +1,258 @@
+{
+  "meta": {
+    "homeTitle": "Free PSL Ratings — Tes Wajah AI & Panduan Looksmaxxing (Skala 1–10 & Indeks PSL)",
+    "homeDescription": "Dapatkan skor wajah 1–10 dan indeks 0–100% yang terkalibrasi dengan 478 titik 3D langsung di browser tanpa login, lengkap dengan ekuivalen tingkat PSL.",
+    "aboutTitle": "Tentang Kami — Free PSL Ratings",
+    "aboutDescription": "Pelajari cara Free PSL Ratings menggabungkan geometri wajah lokal di browser dengan coaching looksmaxxing personal.",
+    "privacyTitle": "Kebijakan Privasi — Free PSL Ratings",
+    "privacyDescription": "Cara pemindaian gratis menjaga foto tetap di browser Anda dan bagaimana data laporan AI #2 berbayar diproses.",
+    "termsTitle": "Syarat & Ketentuan — Free PSL Ratings",
+    "termsDescription": "Ketentuan layanan, informasi penggunaan, dan kebijakan pembayaran Free PSL Ratings.",
+    "contactTitle": "Hubungi Kami — Free PSL Ratings",
+    "contactDescription": "Hubungi tim Free PSL Ratings untuk bantuan pembayaran, masukan, atau privasi.",
+    "deletionTitle": "Permintaan Hapus Data — Free PSL Ratings",
+    "deletionDescription": "Hapus riwayat scan PSL, laporan coaching, dan data akun Anda secara permanen."
+  },
+  "nav": {
+    "brand": "Free PSL Ratings",
+    "scanner": "Pemindai PSL",
+    "tierList": "Daftar Tier",
+    "guide": "Skala PSL",
+    "faq": "FAQ",
+    "signIn": "Masuk",
+    "signOut": "Keluar",
+    "proBadge": "PRO AKTIF",
+    "languageLabel": "Bahasa"
+  },
+  "hero": {
+    "eyebrow": "478 Titik 3D · 100% AI #1 di Browser",
+    "title": "Rating Wajah 1–10 Terkalibrasi & Rencana Looksmaxxing PSL",
+    "subtitle": "Tanpa login. Tanpa unggah foto ke server untuk scan gratis. Skor kurva normal realistis skala 1–10 dan indeks 0–100% pada Harmoni, Dimorfisme, Angularitas, dan Kulit.",
+    "challengeBanner": "Mode tantangan: Kalahkan {score} / 10 — Merasa bisa unggul?",
+    "privacyBadge": "Scan gratis berjalan 100% di dalam browser Anda",
+    "dailyLimits": "Sisa hari ini: {scansRemaining} / {scanLimit} scan gratis · {sharesRemaining} / {shareLimit} kartu bagikan"
+  },
+  "scanner": {
+    "modeLabel": "Mode Kalibrasi",
+    "masculine": "Maskulin (PSL)",
+    "feminine": "Feminin (PSL)",
+    "dropzoneTitle": "Unggah foto menghadap depan",
+    "dropzoneHint": "Pencahayaan merata, ekspresi netral, tanpa distorsi lensa lebar. Diproses lokal di RAM.",
+    "choosePhoto": "Pilih Foto",
+    "useCamera": "Gunakan Kamera",
+    "capturePhoto": "Ambil Foto",
+    "cancelCamera": "Batal",
+    "rescan": "Pindai Foto Lain",
+    "analyzing": "Memetakan 478 titik 3D & kontras piksel…",
+    "modelLoading": "Memuat MediaPipe Face Landmarker…",
+    "limitReached": "Batas harian 10 scan gratis tercapai. Masuk & buka Pro untuk scan tanpa batas.",
+    "noFaceError": "Wajah depan yang jelas tidak terdeteksi. Gunakan cahaya depan yang lebih terang.",
+    "poseWarning": "Kemiringan kepala terdeteksi ({yaw}° yaw / {roll}° roll). Foto tegak lurus memberi akurasi tertinggi."
+  },
+  "results": {
+    "scoreLabel": "Skor Wajah Terkalibrasi",
+    "outOf": "/ 10",
+    "indexLabel": "Indeks",
+    "pslEquivalentShort": "Ekuivalen PSL",
+    "showPslToggle": "Lihat PSL 1–8",
+    "hidePslToggle": "Sembunyikan PSL 1–8",
+    "percentileTeaserTitle": "Lihat posisi Anda",
+    "percentileLocked": "Skor Anda lebih tinggi dari [🔒]% wajah yang dianalisis",
+    "percentileUnlocked": "Skor Anda lebih tinggi dari {percentile}% wajah yang dianalisis",
+    "poseAdjustedBadge": "Penalti sudut diterapkan",
+    "categories": {
+      "harmony": "Harmoni",
+      "dimorphism": "Dimorfisme",
+      "angularity": "Angularitas",
+      "miscellaneous": "Kulit & Lainnya"
+    },
+    "metricsTitle": "Telemetri Geometri & Piksel 478 Titik",
+    "metricLabels": {
+      "fwhr": "Rasio fWHR",
+      "canthalTilt": "Kemiringan Kanthal",
+      "midface": "Rasio Wajah Tengah",
+      "jawCheek": "Rahang / Tulang Pipi",
+      "gonial": "Sudut Rahang",
+      "chinPhiltrum": "Dagu / Filtrum",
+      "symmetry": "Indeks Simetri",
+      "thirds": "Proporsi Tiga Bagian",
+      "skin": "Kerataan Kulit",
+      "underEye": "Kesegaran Bawah Mata",
+      "jawShadow": "Definisi Garis Rahang"
+    },
+    "saveResult": "Simpan Hasil",
+    "savedBadge": "Tersimpan di Akun",
+    "unlockGuided": "Buka Panduan Personal",
+    "proUnlockedAction": "Buat Rencana AI #2"
+  },
+  "tierList": {
+    "title": "Daftar Tier Visual (Skala 1–10 & Ekuivalen PSL)",
+    "subtitle": "Distribusi kurva normal objektif tanpa skor dilebih-lebihkan. Sebagian besar orang berada di MTN (4.4–5.9 / 10 · 44–59%).",
+    "yourTier": "Posisi Anda",
+    "tiers": {
+      "true_adam_eve": { "name": "True Adam / Eve", "range": "7.25 – 8.00", "desc": "Harmoni tingkat model super langka, proyeksi tulang, dan dimorfisme ideal." },
+      "chad_stacy": { "name": "Chad / Stacy", "range": "6.50 – 7.24", "desc": "Angularitas elit, kemiringan kanthal positif, dan rahang tegas." },
+      "chadlite_stacylite": { "name": "Chadlite / Stacylite", "range": "5.75 – 6.49", "desc": "Struktur tulang jelas di atas rata-rata dengan proporsi rapi." },
+      "htn": { "name": "HTN", "range": "4.75 – 5.74", "desc": "High-Tier Normie: keseimbangan menarik dengan potensi besar dari softmaxxing." },
+      "mtn": { "name": "MTN", "range": "3.50 – 4.74", "desc": "Mid-Tier Normie: rata-rata populasi di mana de-bloating dan grooming sangat berdampak." },
+      "ltn": { "name": "LTN", "range": "1.00 – 3.49", "desc": "Low-Tier Normie: sering dipengaruhi retensi air, pencahayaan, atau perawatan." }
+    }
+  },
+  "shareCard": {
+    "title": "Kartu Skor Viral \"Mog Me\"",
+    "subtitle": "Unduh kartu PNG mode gelap untuk dibagikan atau menantang teman.",
+    "showPhoto": "Tampilkan Foto",
+    "hidePhoto": "Sembunyikan Foto",
+    "downloadPng": "Unduh Kartu PNG",
+    "copyChallenge": "Salin tautan \"Think you mog me?\"",
+    "copied": "Tautan tantangan disalin!",
+    "shareLimitReached": "Batas gratis tercapai (2/hari). Buka Pro untuk kartu tanpa batas dan bebas watermark.",
+    "watermarkText": "freepslrating.com",
+    "challengePrompt": "Think you mog me?",
+    "photoHiddenLabel": "Foto Disembunyikan (Mode Privasi)"
+  },
+  "auth": {
+    "modalTitle": "Simpan & Buka Rencana Looksmaxxing Anda",
+    "modalSubtitle": "Masuk hanya saat Anda siap menyimpan hasil atau membuka AI #2. Scan saat ini otomatis terhubung ke akun Anda.",
+    "continueGoogle": "Lanjutkan dengan Google",
+    "orEmail": "atau masuk dengan kode OTP Email",
+    "emailLabel": "Alamat Email",
+    "emailPlaceholder": "anda@contoh.com…",
+    "sendOtp": "Kirim Kode 6 Digit",
+    "otpLabel": "Kode Verifikasi",
+    "otpPlaceholder": "123456…",
+    "verifyOtp": "Verifikasi & Lanjutkan",
+    "otpSent": "Periksa kotak masuk email Anda untuk melihat kode.",
+    "notConfigured": "Kunci lingkungan Supabase belum dikonfigurasi di server.",
+    "close": "Tutup"
+  },
+  "coaching": {
+    "unlockTitle": "Buka Mesin Coaching Personal AI #2",
+    "unlockDesc": "Upgrade satu kali via Razorpay: scan tanpa batas, kartu bebas watermark, persentil akurat, dan coaching AI #2 dari 478 titik Anda + Kuis Diet & De-Bloating.",
+    "payCta": "Buka Panduan Coaching",
+    "processing": "Membuka Razorpay Checkout…",
+    "quizTitle": "Kuis Cepat Diet & De-Bloating",
+    "quizSubtitle": "Dipadukan dengan foto dan telemetri Anda untuk analisis Gemini AI #2.",
+    "sleepLabel": "Rata-rata tidur malam",
+    "waterLabel": "Asupan air harian",
+    "sodiumLabel": "Konsumsi natrium / makanan olahan",
+    "bodyFatLabel": "Perkiraan bengkak wajah / lemak tubuh",
+    "goalLabel": "Tujuan utama",
+    "skinLabel": "Profil kulit",
+    "generatePlan": "Buat Rencana Personal Saya",
+    "generating": "Menganalisis titik wajah + foto dengan AI #2…",
+    "sections": {
+      "summary": "Evaluasi Utama",
+      "harmony": "Struktur Wajah & Harmoni",
+      "haircut": "Gaya Rambut & Grooming",
+      "skincare": "Protokol Skincare",
+      "eat": "Makanan yang Dianjurkan",
+      "avoid": "Makanan yang Dihindari",
+      "habits": "Kebiasaan Harian Anti-Bengkak",
+      "checklist": "Daftar Aksi 30 Hari"
+    },
+    "historyTitle": "Riwayat Scan Tersimpan Real-Time",
+    "noHistory": "Belum ada scan yang disimpan."
+  },
+  "seoGuide": {
+    "title": "Tentang Alat Free PSL Rating & Skala PSL",
+    "paragraphs": [
+      "Free PSL Ratings (freepslrating.com) dirancang untuk memberikan penilaian estetika wajah yang objektif tanpa login wajib, tanpa skor berlebihan, dan tanpa unggah foto ke server saat pemindaian gratis. Banyak aplikasi memberi nilai tinggi tidak realistis sehingga kemajuan nyata sulit diukur. Sistem kami menampilkan skor 1–10 dan indeks 0–100% berdasarkan kurva normal ketat 1–8 PSL, dengan mayoritas di tingkat MTN (4.4–5.9 / 10).",
+      "Arsitektur AI Dua Tahap memisahkan pengukuran dari coaching. Tahap 1 (AI #1) berjalan 100% di browser menggunakan MediaPipe Face Landmarker (478 titik 3D) dan analisis piksel Canvas pada Harmoni, Dimorfisme, Angularitas, dan kualitas kulit.",
+      "Mengetahui tier Anda pada Daftar Tier Visual (LTN, MTN, HTN, Chadlite/Stacylite, Chad/Stacy hingga True Adam/Eve) membantu menentukan langkah perbaikan berdampak tinggi seperti mengurangi retensi cairan, merawat kulit, dan memilih potongan rambut yang proporsional. Pengguna gratis mendapat 10 scan dan 2 kartu PNG per hari.",
+      "Tahap 2 (AI #2) terbuka setelah pembayaran Razorpay, menggabungkan data 478 titik, foto, dan kuis de-bloating menjadi panduan terstruktur dalam bahasa Indonesia yang tersinkronisasi secara real-time."
+    ]
+  },
+  "faq": {
+    "title": "Pertanyaan yang Sering Diajukan",
+    "items": [
+      {
+        "q": "Apakah scan wajah gratis benar-benar berjalan di browser tanpa mengunggah foto?",
+        "a": "Ya. AI #1 menjalankan MediaPipe (478 titik 3D) dan pengecekan Canvas sepenuhnya di memori lokal browser Anda. Foto scan gratis tidak pernah dikirim ke server kami."
+      },
+      {
+        "q": "Mengapa skor 1–10 di sini lebih ketat dibanding aplikasi lain?",
+        "a": "Skor ini dikalibrasi mengikuti kurva normal PSL tanpa inflasi nilai, di mana sekitar separuh populasi berada di kisaran 4.4–5.9 / 10 (MTN)."
+      },
+      {
+        "q": "Apa yang terbuka saat saya membeli panduan AI #2?",
+        "a": "Scan dan kartu tanpa batas bebas watermark, persentil akurat Anda, serta rencana personal untuk harmoni, gaya rambut, skincare, dan diet."
+      },
+      {
+        "q": "Bisakah saya menyembunyikan foto di kartu Mog Me?",
+        "a": "Bisa. Gunakan tombol Tampilkan Foto / Sembunyikan Foto sebelum mengunduh kartu PNG."
+      },
+      {
+        "q": "Bagaimana pencahayaan dan sudut kamera memengaruhi hasil?",
+        "a": "Gunakan cahaya depan yang lembut sejajar mata dan posisi kepala lurus untuk akurasi pengukuran terbaik."
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "Geometri wajah 1–10 terkalibrasi, ekuivalen PSL & coaching looksmaxxing.",
+    "about": "Tentang Kami",
+    "privacy": "Kebijakan Privasi",
+    "terms": "Syarat & Ketentuan",
+    "contact": "Hubungi Kami",
+    "deletion": "Hapus Data",
+    "copyright": "© {year} Free PSL Ratings (freepslrating.com). Hanya untuk panduan estetika dan informasi."
+  },
+  "pages": {
+    "backHome": "Kembali ke Pemindai PSL",
+    "about": {
+      "heading": "Tentang Free PSL Ratings",
+      "lead": "Telemetri estetika wajah objektif dengan privasi lokal di browser.",
+      "body": [
+        "Free PSL Ratings menggantikan penilaian subjektif dengan pengukuran geometris yang transparan.",
+        "Tahap 1 berjalan sepenuhnya di perangkat Anda, sedangkan Tahap 2 (opsional) menghadirkan rencana perawatan dan nutrisi dari AI #2."
+      ]
+    },
+    "privacy": {
+      "heading": "Kebijakan Privasi",
+      "lead": "Pembaruan: Desember 2026 — Pemisahan jelas antara scan lokal gratis dan laporan AI #2 berbayar.",
+      "body": [
+        "1. Scan Gratis Lokal: foto tidak pernah diunggah atau disimpan di server.",
+        "2. Akun Opsional: hanya skor numerik dan rasio yang disimpan di Supabase jika Anda masuk.",
+        "3. AI #2 Berbayar: gambar dikirim lewat HTTPS hanya untuk menghasilkan laporan dan tidak disimpan permanen.",
+        "4. Pembayaran & Analitik: pembayaran aman via Razorpay dan metrik situs via Google Analytics 4."
+      ]
+    },
+    "terms": {
+      "heading": "Syarat & Ketentuan",
+      "lead": "Harap baca ketentuan penggunaan freepslrating.com.",
+      "body": [
+        "1. Tujuan Informasi: bukan merupakan nasihat medis atau dermatologis.",
+        "2. Kelayakan: pengguna harus berusia minimal 18 tahun dan hanya memindai foto pribadi atau yang berizin.",
+        "3. Pembelian Digital: fitur Pro aktif segera setelah konfirmasi webhook Razorpay."
+      ]
+    },
+    "contact": {
+      "heading": "Hubungi Kami",
+      "lead": "Butuh bantuan terkait Razorpay atau pertanyaan lainnya?",
+      "emailLabel": "Email Dukungan",
+      "emailValue": "support@freepslrating.com",
+      "responseTime": "Waktu respons standar: 24–48 jam kerja.",
+      "note": "Sertakan email akun dan ID pembayaran Razorpay untuk penanganan lebih cepat."
+    },
+    "deletion": {
+      "heading": "Permintaan Hapus Data",
+      "lead": "Hapus riwayat scan dan laporan coaching Anda secara permanen.",
+      "emailLabel": "Email Akun",
+      "emailPlaceholder": "anda@contoh.com…",
+      "reasonLabel": "Alasan (opsional)",
+      "reasonPlaceholder": "Detail opsional…",
+      "submit": "Kirim Permintaan",
+      "submitting": "Mengirim permintaan…",
+      "success": "Permintaan penghapusan data Anda telah dicatat."
+    },
+    "errors": {
+      "notFoundCode": "404",
+      "notFoundTitle": "Halaman Tidak Ditemukan",
+      "notFoundDesc": "Halaman yang diminta tidak tersedia di freepslrating.com.",
+      "serverCode": "500",
+      "serverTitle": "Kesalahan Server",
+      "serverDesc": "Terjadi kesalahan tak terduga. Silakan coba lagi.",
+      "retry": "Coba Lagi"
+    }
+  }
+}
