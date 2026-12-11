@@ -41,6 +41,7 @@ export interface FacialMetrics {
   pitchDeg: number;
   rollDeg: number;
   poseWarning: boolean;
+  isAngledPose: boolean;
 }
 
 export interface PslScanResult {

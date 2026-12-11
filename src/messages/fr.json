@@ -50,6 +50,7 @@
     "modelLoading": "Chargement de MediaPipe Face Landmarker…",
     "limitReached": "Limite quotidienne de 10 scans gratuits atteinte. Passez à Pro pour un accès illimité.",
     "noFaceError": "Aucun visage net détecté — importez une photo de face.",
+    "angledPoseTip": "Pose inclinée détectée — votre score n'est pas pénalisé, même si une photo bien de face offre l'analyse géométrique la plus précise.",
     "poseWarning": "Inclinaison détectée ({yaw}° lacet / {roll}° roulis). Un visage bien droit garantit la meilleure précision."
   },
   "results": {
@@ -62,7 +63,7 @@
     "percentileTeaserTitle": "Découvrez votre classement",
     "percentileLocked": "Vous dépassez [🔒]% des visages analysés",
     "percentileUnlocked": "Vous dépassez {percentile}% des visages analysés",
-    "poseAdjustedBadge": "Pénalité d'angle appliquée",
+    "poseAdjustedBadge": "Pose inclinée · sans pénalité",
     "categories": {
       "harmony": "Harmonie",
       "dimorphism": "Dimorphisme",

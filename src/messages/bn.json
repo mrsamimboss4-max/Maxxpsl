@@ -50,6 +50,7 @@
     "modelLoading": "MediaPipe Face Landmarker লোড হচ্ছে…",
     "limitReached": "আজকের ১০টি ফ্রি ব্রাউজার স্ক্যান শেষ হয়েছে। আনলিমিটেড স্ক্যানের জন্য Pro আনলক করুন।",
     "noFaceError": "স্পষ্ট মুখ শনাক্ত হয়নি — একটি সামনের ছবি আপলোড করুন।",
+    "angledPoseTip": "কাত বা বাঁকা ভঙ্গি শনাক্ত হয়েছে — আপনার স্কোর কাটা হয়নি, তবে সোজা সামনের ছবিতে জ্যামিতিক বিশ্লেষণ সবচেয়ে স্পষ্ট হয়।",
     "poseWarning": "মাথা সামান্য বাঁকা ({yaw}° yaw / {roll}° roll)। সোজা ছবিতে সবচেয়ে সঠিক স্কোর পাওয়া যায়।"
   },
   "results": {
@@ -62,7 +63,7 @@
     "percentileTeaserTitle": "আপনার অবস্থান দেখুন",
     "percentileLocked": "আপনার স্কোর বিশ্লেষিত মুখের [🔒]% থেকে এগিয়ে",
     "percentileUnlocked": "আপনার স্কোর বিশ্লেষিত মুখের {percentile}% থেকে এগিয়ে",
-    "poseAdjustedBadge": "অ্যাঙ্গেল সমন্বয় প্রয়োগ",
+    "poseAdjustedBadge": "কাত ভঙ্গি · পেনাল্টি নেই",
     "categories": {
       "harmony": "হারমনি (Harmony)",
       "dimorphism": "ডাইমরফিজম (Dimorphism)",

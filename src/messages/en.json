@@ -50,6 +50,7 @@
     "modelLoading": "Loading MediaPipe Face Landmarker…",
     "limitReached": "You reached today's 10 free browser scans. Sign in & unlock Pro for unlimited scans.",
     "noFaceError": "No clear face detected — upload a front-facing photo.",
+    "angledPoseTip": "Angled pose detected — your score isn't penalized, though a straight front-facing photo gives the clearest geometric breakdown.",
     "poseWarning": "Head tilt or angle detected ({yaw}° yaw / {roll}° roll). A straight-on photo gives the highest precision."
   },
   "results": {
@@ -62,7 +63,7 @@
     "percentileTeaserTitle": "See where you stand",
     "percentileLocked": "You score higher than [🔒]% of analyzed faces",
     "percentileUnlocked": "You score higher than {percentile}% of analyzed faces",
-    "poseAdjustedBadge": "Angle penalty applied",
+    "poseAdjustedBadge": "Angled pose · no penalty",
     "categories": {
       "harmony": "Harmony",
       "dimorphism": "Dimorphism",

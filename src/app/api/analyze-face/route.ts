@@ -46,15 +46,15 @@ const CACHE_MAX_ENTRIES = 500;
 const analysisCache = new Map<string, CacheEntry>();
 
 const PSL_RUBRIC_CRITERIA: string[] = [
-  "0.0–0.9 PSL: Extreme deformity, heavy occlusion, or unrateable image.",
-  "1.0–1.9 PSL: Severe structural disharmony (<0.5th percentile).",
+  "0.0–0.9 PSL: Severe occlusion or unrateable image.",
+  "1.0–1.9 PSL: Extreme craniofacial disharmony (<0.5th percentile).",
   "2.0–2.9 PSL: Very low facial harmony with strongly recessed bone structure (~bottom 2%).",
-  "3.0–3.5 PSL (LTN): Below-average normie; noticeable asymmetry, soft buccal/jawline tissue, or weak bone definition.",
-  "3.6–4.4 PSL (MTN / True Average): True everyday average normie (4.5–5.5 / 10). Most normal faces belong here; NEVER inflate ordinary faces to 5.0+ PSL.",
-  "4.5–5.4 PSL (HTN): Above-average harmony; reserve 5.0+ PSL (6.25+ / 10) strictly for genuinely above-average bone structure.",
-  "5.5–6.2 PSL (Chadlite / Stacylite): Rare top ~5%; reserve 6.0+ PSL (7.5+ / 10) for rare model-tier bone projection, hollow cheeks, and crisp eye/jaw framing.",
-  "6.3–7.0 PSL (Chad / Stacy): Top ~1%; elite craniofacial projection, sharp gonial angle, high ramus, and striking eye area.",
-  "7.1–8.0 PSL (True Adam / Eve): Ultra-rare (<0.1%) top-model facial harmony and skeletal perfection.",
+  "3.0–3.9 PSL (LTN): Below average; noticeable asymmetry, weak bone projection, or excess facial softness.",
+  "4.0–4.9 PSL (MTN): Average / Mid-Tier everyday face. Balanced normal features with neither standout bone structure nor severe flaws.",
+  "5.0–5.9 PSL (HTN): Noticeably above average / High-Tier; clean facial harmony, good orbital/jaw support, and attractive proportions.",
+  "6.0–6.9 PSL (Chadlite / Stacylite): Standout top ~2–5%; crisp bone structure, hollow cheeks or defined mandible, strong eye area & dimorphism.",
+  "7.0–7.5 PSL (Chad / Stacy): Rare elite (<1%); exceptional craniofacial projection, sharp gonial angle & high ramus, striking harmony.",
+  "7.6–8.0 PSL (True Adam / Eve): Ultra-rare (<0.1%) peak top-model bone structure and facial aesthetics.",
 ];
 
 function clampPsl(val: number): number {
@@ -73,7 +73,7 @@ function normalCdf(z: number): number {
 }
 
 function computePercentile(psl: number): number {
-  return Math.round(Math.min(99.9, Math.max(1.0, normalCdf((psl - 4.05) / 0.85) * 100)) * 100) / 100;
+  return Math.round(Math.min(99.9, Math.max(1.0, normalCdf((psl - 4.45) / 0.85) * 100)) * 100) / 100;
 }
 
 function parseDataUrl(dataUrl?: string): {
@@ -98,20 +98,24 @@ function parseDataUrl(dataUrl?: string): {
 }
 
 function formatMetricsSummary(metrics: FacialMetrics, mode: ScaleMode): string {
+  const angled = metrics.isAngledPose || metrics.poseWarning;
   return [
     `Calibration mode: ${mode}`,
-    `fWHR: ${metrics.facialWidthToHeightRatio}`,
+    `fWHR (2D projection): ${metrics.facialWidthToHeightRatio}`,
     `Canthal tilt: ${metrics.canthalTiltDeg}°`,
     `Midface ratio: ${metrics.midfaceRatio}`,
     `Jaw-to-cheekbone ratio: ${metrics.jawToCheekboneRatio}`,
     `Jaw taper/gonial proxy angle: ${metrics.gonialAngleDeg}°`,
     `Chin-to-philtrum ratio: ${metrics.chinToPhiltrumRatio}`,
-    `Bilateral symmetry index: ${metrics.symmetryIndex}/100`,
+    `Bilateral symmetry index (2D): ${metrics.symmetryIndex}/100`,
     `Facial thirds balance: ${metrics.thirdsBalance}/100`,
     `Skin texture evenness: ${metrics.skinEvenness}/100`,
     `Under-eye freshness contrast: ${metrics.underEyeContrast}/100`,
     `Jawline shadow definition: ${metrics.jawlineShadowDef}/100`,
     `Pose estimate: yaw ${metrics.yawDeg}°, pitch ${metrics.pitchDeg}°, roll ${metrics.rollDeg}°`,
+    angled
+      ? "POSE NOTE: Head is tilted or 3/4 angled. Disregard 2D projection drops in symmetry/fWHR—judge true 3D bone structure visually like a sharp human rater without penalizing the pose."
+      : "Pose note: Frontal alignment.",
   ].join("\n");
 }
 
@@ -203,43 +207,49 @@ async function scoreWithDecisionApi(
       },
       {
         type: "text",
-        text: `Evaluate this subject using strict looksmaxxing/PSL calibration with zero inflation:
-- True average / normie faces MUST land around 3.6–4.4 PSL (4.5–5.5 / 10), NOT 5.8–6.5 / 10.
-- Reserve 5.0+ PSL (6.25+ / 10) for genuinely above-average bone structure.
-- Reserve 6.0+ PSL (7.5+ / 10) for rare model-tier features.
-- Ignore squinting, downward head tilt, or harsh directional shadows when judging angularity.
+        text: `Act as a sharp, unbiased human facial aesthetics rater ("Smart Human Eye")—NOT a naive 2D pixel sensor. Judge every person by the exact same honest PSL bell-curve standard (no bias, no artificial inflation, no artificial deflation):
+- ~3.0–3.9 PSL: Below average (LTN)
+- ~4.0–4.9 PSL: Average / Mid-Tier (MTN)
+- ~5.0–5.9 PSL: Noticeably above average / High-Tier (HTN)
+- ~6.0–6.9 PSL: Standout / Chadlite
+- ~7.0+ PSL: Rare elite (Chad+)
 
-Client-side 478-point MediaPipe & Canvas telemetry:
+Visual judgment rules:
+- Evaluate true 3D bone structure, eye area, facial harmony, and sexual dimorphism.
+- Do NOT penalize cool poses, 3/4 angles, head tilts, slight haze, or artistic filters.
+- Do NOT mistake harsh lighting shadows on soft cheeks for genuine hollow cheeks or sharp mandibular angularity.
+
+Client-side 478-point MediaPipe & Canvas telemetry (use as reference, overriding 2D projection artifacts on angled poses):
 ${metricsText}`,
       },
     ],
     questions: {
       overall_psl: {
         type: "score",
-        instructions: `Score overall holistic facial aesthetics for ${mode} calibration on the strict 0–8 PSL bell curve. True average normies score 3.6–4.4 PSL; reserve 5.0+ for genuinely above-average bone structure and 6.0+ for rare model-tier features.`,
+        instructions: `Score overall holistic facial aesthetics for ${mode} calibration on the honest 0–8 PSL bell curve (~3.0–3.9 LTN, ~4.0–4.9 MTN, ~5.0–5.9 HTN, ~6.0–6.9 Chadlite, ~7.0+ Chad+). Judge true 3D beauty fairly without penalizing pose or filters.`,
         criteria: PSL_RUBRIC_CRITERIA,
       },
       harmony: {
         type: "score",
         instructions:
-          "Strictly calibrate Harmony: penalize bilateral asymmetry, narrow/wide midface deviations, vertical facial thirds imbalance, and eye-area flaws (upper eyelid exposure, scleral show, negative tilt, asymmetry).",
+          "Score true 3D facial harmony: eye-area quality, midface/thirds balance, and structural symmetry. Do NOT penalize 2D symmetry distortion caused by head tilt or 3/4 angles.",
         criteria: PSL_RUBRIC_CRITERIA,
       },
       dimorphism: {
         type: "score",
-        instructions: `Strictly calibrate ${mode} Dimorphism: evaluate orbital/brow support, canthal tilt, fWHR, and chin-to-philtrum ratio. Ordinary faces belong around 3.6–4.4 PSL.`,
+        instructions: `Score ${mode} sexual dimorphism: brow/orbital support, canthal tilt, craniofacial width, and chin-to-philtrum balance honestly on the PSL bell curve.`,
         criteria: PSL_RUBRIC_CRITERIA,
       },
       angularity: {
         type: "score",
         instructions:
-          "Strictly calibrate Angularity: do NOT confuse harsh shadows, downward head tilt, or squinting with true hollow cheeks, sharp gonial angle, or high ramus/jawline definition. Penalize soft buccal/jawline tissue or unclear lighting.",
+          "Score true skeletal angularity: genuine cheekbone projection, gonial angle, ramus height, and lean mandibular border. Do NOT confuse harsh shadows on soft buccal tissue for real angularity, and do NOT penalize 3/4 head turns.",
         criteria: PSL_RUBRIC_CRITERIA,
       },
       miscellaneous: {
         type: "score",
         instructions:
-          "Strictly calibrate Miscellaneous: account for skin texture/clarity, blemishes, under-eye hollows/dark circles, facial bloating, and hair framing.",
+          "Score soft-tissue presentation & grooming: skin clarity, under-eye freshness, de-bloated face, and hair framing. Do NOT penalize slight photo haze or artistic filters.",
         criteria: PSL_RUBRIC_CRITERIA,
       },
     },
@@ -280,13 +290,17 @@ async function scoreWithFlashLiteFallback(
   const client = new GoogleGenAI({ apiKey });
   const metricsText = formatMetricsSummary(metrics, mode);
 
-  const prompt = `You are a strict looksmaxxing/PSL facial aesthetics evaluator. Avoid score inflation completely:
-- True average / normie faces MUST land around 3.6–4.4 PSL (4.5–5.5 / 10), NOT 5.8–6.5 / 10.
-- Reserve 5.0+ PSL (6.25+ / 10) for genuinely above-average bone structure.
-- Reserve 6.0+ PSL (7.5+ / 10) for rare model-tier features.
-- Angularity: do NOT confuse harsh shadows, downward head tilt, or squinting with true hollow cheeks, sharp gonial angle, or high ramus/jawline definition. Penalize soft buccal/jawline tissue or unclear lighting.
-- Harmony: penalize asymmetry, narrow/wide midface deviations, vertical thirds imbalance, and eye-area flaws.
-- Miscellaneous: account for skin texture/clarity, under-eye hollows, facial bloating, and hair framing.
+  const prompt = `Act as a sharp, unbiased human facial aesthetics rater ("Smart Human Eye")—NOT a naive 2D pixel sensor. Judge every person by the exact same honest PSL bell-curve standard (no bias, no artificial inflation, no artificial deflation):
+- ~3.0–3.9 PSL: Below average (LTN)
+- ~4.0–4.9 PSL: Average / Mid-Tier (MTN)
+- ~5.0–5.9 PSL: Noticeably above average / High-Tier (HTN)
+- ~6.0–6.9 PSL: Standout / Chadlite
+- ~7.0+ PSL: Rare elite (Chad+)
+
+Rules:
+- Evaluate true 3D bone structure, eye area, facial harmony, and sexual dimorphism.
+- Do NOT penalize cool poses, 3/4 angles, head tilts, slight haze, or artistic filters.
+- Do NOT mistake harsh shadows on soft cheeks for real jawline angularity.
 
 Evaluate BOTH the attached photo and the 478-point MediaPipe telemetry below for ${mode} calibration:
 ${metricsText}
@@ -368,7 +382,7 @@ export async function POST(request: Request) {
   }
 
   const cacheKey = createHash("sha256")
-    .update("v2:")
+    .update("v3:")
     .update(parsedImage.bytes)
     .update(`:${mode}`)
     .digest("hex");

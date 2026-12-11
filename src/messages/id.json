@@ -50,6 +50,7 @@
     "modelLoading": "Memuat MediaPipe Face Landmarker…",
     "limitReached": "Batas harian 10 scan gratis tercapai. Masuk & buka Pro untuk scan tanpa batas.",
     "noFaceError": "Wajah tidak terdeteksi jelas — unggah foto menghadap depan.",
+    "angledPoseTip": "Pose miring terdeteksi — skor Anda tidak dikurangi, meskipun foto lurus menghadap depan memberikan rincian geometris yang paling jelas.",
     "poseWarning": "Kemiringan kepala terdeteksi ({yaw}° yaw / {roll}° roll). Foto tegak lurus memberi akurasi tertinggi."
   },
   "results": {
@@ -62,7 +63,7 @@
     "percentileTeaserTitle": "Lihat posisi Anda",
     "percentileLocked": "Skor Anda lebih tinggi dari [🔒]% wajah yang dianalisis",
     "percentileUnlocked": "Skor Anda lebih tinggi dari {percentile}% wajah yang dianalisis",
-    "poseAdjustedBadge": "Penalti sudut diterapkan",
+    "poseAdjustedBadge": "Pose miring · tanpa penalti",
     "categories": {
       "harmony": "Harmoni",
       "dimorphism": "Dimorfisme",

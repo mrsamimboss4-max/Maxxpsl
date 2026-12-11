@@ -50,6 +50,7 @@
     "modelLoading": "جارٍ تحميل MediaPipe Face Landmarker…",
     "limitReached": "وصلت إلى الحد اليومي (10 فحوصات مجانية). قم بالترقية إلى Pro لفحوصات غير محدودة.",
     "noFaceError": "لم يتم اكتشاف وجه واضح — يرجى رفع صورة أمامية.",
+    "angledPoseTip": "تم اكتشاف وضعية مائلة — لا يتم خصم أي نقاط من تقييمك، لكن الصورة الأمامية المستقيمة تمنح أوضح تفصيل للقياسات الهندسية.",
     "poseWarning": "تم اكتشاف ميلان في الرأس ({yaw}° / {roll}°). الصورة المستقيمة تعطي أدق نتيجة."
   },
   "results": {
@@ -62,7 +63,7 @@
     "percentileTeaserTitle": "اعرف ترتيبك",
     "percentileLocked": "تتفوق على [🔒]% من الوجوه المحللة",
     "percentileUnlocked": "تتفوق على {percentile}% من الوجوه المحللة",
-    "poseAdjustedBadge": "تم تطبيق تعديل الزاوية",
+    "poseAdjustedBadge": "وضعية مائلة · بدون خصم",
     "categories": {
       "harmony": "التناسق",
       "dimorphism": "التمايز الشكلي",

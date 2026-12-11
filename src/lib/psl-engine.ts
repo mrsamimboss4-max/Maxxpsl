@@ -247,8 +247,9 @@ export function computeFacialMetrics(
   const pitchDeg =
     ((noseY - expectedNoseY) / Math.max(1, mouthMidY - eyeMidY)) * 35;
 
-  const poseWarning =
+  const isAngledPose =
     Math.abs(yawDeg) > 12 || Math.abs(pitchDeg) > 12 || Math.abs(rollDeg) > 9;
+  const poseWarning = isAngledPose;
 
   // Canthal tilt (corrected for camera roll)
   const leftTiltDeg =
@@ -434,6 +435,7 @@ export function computeFacialMetrics(
     pitchDeg: round2(pitchDeg),
     rollDeg: round2(rollDeg),
     poseWarning,
+    isAngledPose,
   };
 }
 
@@ -443,26 +445,38 @@ export function calibratePslScores(
   locale: string,
   photoDataUrl?: string
 ): PslScanResult {
-  // Calibrated targets per scale mode (1-8 bell-curve centered around ~4.25 MTN)
+  // Calibrated targets per scale mode (honest bell-curve centered around ~4.45 MTN)
   const idealFwhr = scaleMode === "masculine" ? 1.92 : 1.78;
   const idealJawCheek = scaleMode === "masculine" ? 0.84 : 0.75;
   const idealCanthal = scaleMode === "masculine" ? 4.5 : 6.0;
   const idealChinPhiltrum = scaleMode === "masculine" ? 2.15 : 1.9;
   const idealGonial = scaleMode === "masculine" ? 124 : 128;
 
-  // Normalized [0..1] component scores with strict PSL tolerances
-  const symNorm = clamp((metrics.symmetryIndex - 56) / 42, 0, 1);
+  // Pose-aware gating: when head is tilted or 3/4 angled, do not let 2D perspective
+  // symmetry or foreshortened fWHR/jaw drops artificially penalize the fallback score.
+  const angled = metrics.isAngledPose || metrics.poseWarning;
+
+  const rawSymNorm = clamp((metrics.symmetryIndex - 56) / 42, 0, 1);
+  const symNorm = angled ? Math.max(rawSymNorm, 0.58) : rawSymNorm;
   const thirdsNorm = clamp((metrics.thirdsBalance - 54) / 43, 0, 1);
-  const midfaceNorm = gaussianScore(metrics.midfaceRatio, 1.0, 0.11);
+  const midfaceNorm = gaussianScore(metrics.midfaceRatio, 1.0, angled ? 0.16 : 0.11);
   const harmonyRaw = 0.42 * symNorm + 0.30 * thirdsNorm + 0.28 * midfaceNorm;
 
-  const fwhrNorm = gaussianScore(metrics.facialWidthToHeightRatio, idealFwhr, 0.18);
+  const fwhrNorm = gaussianScore(
+    metrics.facialWidthToHeightRatio,
+    idealFwhr,
+    angled ? 0.34 : 0.18
+  );
   const canthalNorm = gaussianScore(metrics.canthalTiltDeg, idealCanthal, 3.6);
   const chinPhiltrumNorm = gaussianScore(metrics.chinToPhiltrumRatio, idealChinPhiltrum, 0.38);
   const dimorphismRaw = 0.36 * fwhrNorm + 0.38 * canthalNorm + 0.26 * chinPhiltrumNorm;
 
-  const jawCheekNorm = gaussianScore(metrics.jawToCheekboneRatio, idealJawCheek, 0.09);
-  const gonialNorm = gaussianScore(metrics.gonialAngleDeg, idealGonial, 9);
+  const jawCheekNorm = gaussianScore(
+    metrics.jawToCheekboneRatio,
+    idealJawCheek,
+    angled ? 0.18 : 0.09
+  );
+  const gonialNorm = gaussianScore(metrics.gonialAngleDeg, idealGonial, angled ? 14 : 9);
   const jawDefNorm = clamp((metrics.jawlineShadowDef - 42) / 54, 0, 1);
   const angularityRaw = 0.36 * jawCheekNorm + 0.28 * gonialNorm + 0.36 * jawDefNorm;
 
@@ -470,12 +484,10 @@ export function calibratePslScores(
   const underEyeNorm = clamp((metrics.underEyeContrast - 42) / 54, 0, 1);
   const miscRaw = 0.56 * skinNorm + 0.44 * underEyeNorm;
 
-  // Map [0..1] to strict non-inflated 1.00 - 8.00 PSL curve (~0.9 PSL tighter):
-  // Typical average normie (~0.62 raw) maps to ~4.05 PSL (5.1 / 10)
-  // Genuinely strong bone structure (~0.80 raw) maps to ~5.10 PSL (6.4 / 10)
+  // Map [0..1] to honest bell-curve 1.00 - 8.00 PSL (no pose penalty)
   const toPsl = (norm: number): number => {
-    const curved = Math.pow(clamp(norm, 0, 1), 1.38);
-    return round2(clamp(1.25 + curved * 5.75, 1.0, 8.0));
+    const curved = Math.pow(clamp(norm, 0, 1), 1.32);
+    return round2(clamp(1.3 + curved * 5.95, 1.0, 8.0));
   };
 
   const categories: PslCategoryScores = {
@@ -485,22 +497,20 @@ export function calibratePslScores(
     miscellaneous: toPsl(miscRaw),
   };
 
-  // Weighted composite favoring facial harmony & dimorphism, compressed against inflation
   const weightedNorm =
     0.34 * harmonyRaw +
     0.26 * dimorphismRaw +
     0.24 * angularityRaw +
     0.16 * miscRaw;
 
-  const posePenalty = metrics.poseWarning ? 0.28 : 0;
   const pslScore = round2(
-    clamp(1.15 + Math.pow(weightedNorm, 1.42) * 5.85 - posePenalty, 1.0, 8.0)
+    clamp(1.2 + Math.pow(weightedNorm, 1.35) * 6.05, 1.0, 8.0)
   );
 
   const tierKey = classifyTier(pslScore);
-  // Bell-curve percentile around true average 4.05 PSL, SD 0.85
+  // Bell-curve percentile around MTN midpoint 4.45 PSL, SD 0.85
   const percentile = round2(
-    clamp(normalCdf((pslScore - 4.05) / 0.85) * 100, 1.0, 99.9)
+    clamp(normalCdf((pslScore - 4.45) / 0.85) * 100, 1.0, 99.9)
   );
 
   return {

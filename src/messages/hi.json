@@ -50,6 +50,7 @@
     "modelLoading": "MediaPipe Face Landmarker लोड हो रहा है…",
     "limitReached": "आज की 10 फ्री स्कैन सीमा पूरी हो गई है। अनलिमिटेड स्कैन के लिए Pro अनलॉक करें।",
     "noFaceError": "स्पष्ट चेहरा नहीं मिला — कृपया सीधी सामने की फोटो अपलोड करें।",
+    "angledPoseTip": "तिरछा पोज़ मिला — आपके स्कोर पर कोई पेनल्टी नहीं लगाई गई है, हालांकि सीधी सामने की फोटो सबसे स्पष्ट ज्योमेट्रिक विवरण देती है।",
     "poseWarning": "चेहरा थोड़ा झुका हुआ है ({yaw}° yaw / {roll}° roll)। सीधी फोटो से सबसे सटीक परिणाम मिलता है।"
   },
   "results": {
@@ -62,7 +63,7 @@
     "percentileTeaserTitle": "जानें आप कहां खड़े हैं",
     "percentileLocked": "आपका स्कोर [🔒]% लोगों से बेहतर है",
     "percentileUnlocked": "आपका स्कोर {percentile}% लोगों से बेहतर है",
-    "poseAdjustedBadge": "एंगल एडजस्टमेंट लागू",
+    "poseAdjustedBadge": "एंगल पोज़ · बिना पेनल्टी",
     "categories": {
       "harmony": "हार्मनी (Harmony)",
       "dimorphism": "डायमॉर्फिज़्म (Dimorphism)",

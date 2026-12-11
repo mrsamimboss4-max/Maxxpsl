@@ -50,6 +50,7 @@
     "modelLoading": "Carregando MediaPipe Face Landmarker…",
     "limitReached": "Você atingiu o limite diário de 10 scans gratuitos. Desbloqueie o Pro para scans ilimitados.",
     "noFaceError": "Nenhum rosto nítido detectado — envie uma foto frontal.",
+    "angledPoseTip": "Pose inclinada detectada — sua nota não é penalizada, embora uma foto reta de frente ofereça a análise geométrica mais clara.",
     "poseWarning": "Inclinação detectada ({yaw}° yaw / {roll}° roll). Foto reta oferece maior precisão."
   },
   "results": {
@@ -62,7 +63,7 @@
     "percentileTeaserTitle": "Veja onde você está",
     "percentileLocked": "Sua nota é maior que [🔒]% dos rostos analisados",
     "percentileUnlocked": "Sua nota é maior que {percentile}% dos rostos analisados",
-    "poseAdjustedBadge": "Ajuste de ângulo aplicado",
+    "poseAdjustedBadge": "Pose inclinada · sem penalidade",
     "categories": {
       "harmony": "Harmonia",
       "dimorphism": "Dimorfismo",

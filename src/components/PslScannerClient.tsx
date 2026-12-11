@@ -16,6 +16,7 @@ import {
   Camera,
   Check,
   Crown,
+  Info,
   Loader2,
   Lock,
   RefreshCw,
@@ -1072,6 +1073,15 @@ export function PslScannerClient({
                               </span>
                             </div>
                           </div>
+                          {verifiedFace.metrics.isAngledPose ? (
+                            <div className="mt-3 flex items-start gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 p-3 text-xs text-sky-200">
+                              <Info
+                                aria-hidden="true"
+                                className="mt-0.5 h-4 w-4 shrink-0 text-sky-300"
+                              />
+                              <span>{tScan("angledPoseTip")}</span>
+                            </div>
+                          ) : null}
                         </div>
                       ) : (
                         <div className="rounded-xl border border-zinc-800/80 bg-[#09090b] p-4 text-xs text-zinc-400">
@@ -1142,8 +1152,8 @@ export function PslScannerClient({
                                 scanResult.scaleMode
                               )}
                             </span>
-                            {scanResult.metrics.poseWarning ? (
-                              <span className="font-mono text-[11px] text-amber-400">
+                            {scanResult.metrics.isAngledPose ? (
+                              <span className="font-mono text-[11px] text-sky-300">
                                 {tRes("poseAdjustedBadge")}
                               </span>
                             ) : null}
@@ -1151,12 +1161,13 @@ export function PslScannerClient({
                         ) : null}
                       </div>
 
-                      {scanResult.metrics.poseWarning ? (
-                        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-                          {tScan("poseWarning", {
-                            yaw: scanResult.metrics.yawDeg.toFixed(0),
-                            roll: scanResult.metrics.rollDeg.toFixed(0),
-                          })}
+                      {scanResult.metrics.isAngledPose ? (
+                        <div className="flex items-start gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 p-3 text-xs text-sky-200">
+                          <Info
+                            aria-hidden="true"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-sky-300"
+                          />
+                          <span>{tScan("angledPoseTip")}</span>
                         </div>
                       ) : null}
 
