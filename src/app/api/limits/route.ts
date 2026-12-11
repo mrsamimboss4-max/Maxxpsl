@@ -5,6 +5,7 @@ import {
   FREE_DAILY_SCAN_LIMIT,
   FREE_DAILY_SHARE_LIMIT,
 } from "@/lib/psl-engine";
+import { TEMP_BYPASS_FREE_SCAN_LIMIT } from "@/lib/usage-limits";
 
 const COOKIE_NAME = "freepsl_quota";
 const SECRET =
@@ -102,51 +103,58 @@ export async function POST(request: Request) {
   const currentScans = Math.max(cookieState.scans, ipState.scans);
   const currentShares = Math.max(cookieState.shares, ipState.shares);
 
-  if (action === "scan" && currentScans >= FREE_DAILY_SCAN_LIMIT) {
-    return NextResponse.json(
-      {
-        allowed: false,
-        scansUsed: currentScans,
-        sharesUsed: currentShares,
-      },
-      { status: 429 }
-    );
+    if (
+      !TEMP_BYPASS_FREE_SCAN_LIMIT &&
+      action === "scan" &&
+      currentScans >= FREE_DAILY_SCAN_LIMIT
+    ) {
+      return NextResponse.json(
+        {
+          allowed: false,
+          scansUsed: currentScans,
+          sharesUsed: currentShares,
+        },
+        { status: 429 }
+      );
+    }
+
+    if (action === "share" && currentShares >= FREE_DAILY_SHARE_LIMIT) {
+      return NextResponse.json(
+        {
+          allowed: false,
+          scansUsed: currentScans,
+          sharesUsed: currentShares,
+        },
+        { status: 429 }
+      );
+    }
+
+    const nextState: QuotaPayload = {
+      date: today,
+      scans:
+        action === "scan" && !TEMP_BYPASS_FREE_SCAN_LIMIT
+          ? currentScans + 1
+          : currentScans,
+      shares: action === "share" ? currentShares + 1 : currentShares,
+    };
+
+    if (ip !== "unknown") {
+      ipDailyCounters.set(ip, nextState);
+    }
+
+    const response = NextResponse.json({
+      allowed: true,
+      scansUsed: nextState.scans,
+      sharesUsed: nextState.shares,
+    });
+
+    response.cookies.set(COOKIE_NAME, encodeQuota(nextState), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24,
+    });
+
+    return response;
   }
-
-  if (action === "share" && currentShares >= FREE_DAILY_SHARE_LIMIT) {
-    return NextResponse.json(
-      {
-        allowed: false,
-        scansUsed: currentScans,
-        sharesUsed: currentShares,
-      },
-      { status: 429 }
-    );
-  }
-
-  const nextState: QuotaPayload = {
-    date: today,
-    scans: action === "scan" ? currentScans + 1 : currentScans,
-    shares: action === "share" ? currentShares + 1 : currentShares,
-  };
-
-  if (ip !== "unknown") {
-    ipDailyCounters.set(ip, nextState);
-  }
-
-  const response = NextResponse.json({
-    allowed: true,
-    scansUsed: nextState.scans,
-    sharesUsed: nextState.shares,
-  });
-
-  response.cookies.set(COOKIE_NAME, encodeQuota(nextState), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24,
-  });
-
-  return response;
-}

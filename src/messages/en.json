@@ -5,7 +5,7 @@
     "aboutTitle": "About Us — Free PSL Ratings",
     "aboutDescription": "Learn how Free PSL Ratings combines zero-upload browser landmark geometry with personalized looksmaxxing coaching.",
     "privacyTitle": "Privacy Policy — Free PSL Ratings",
-    "privacyDescription": "Read how client-side free scanning keeps your photo in your browser and how paid AI #2 coaching data is handled.",
+    "privacyDescription": "Read how Hybrid Vision AI #1 performs ephemeral facial analysis without storing photos and how paid AI #2 coaching data is handled.",
     "termsTitle": "Terms & Conditions — Free PSL Ratings",
     "termsDescription": "Terms of service, digital coaching disclosures, and payment policies for Free PSL Ratings.",
     "contactTitle": "Contact Us — Free PSL Ratings",
@@ -25,11 +25,11 @@
     "languageLabel": "Language"
   },
   "hero": {
-    "eyebrow": "478 3D Landmarks · 100% Client-Side AI #1",
+    "eyebrow": "478 3D Landmarks · Hybrid Vision AI #1",
     "title": "Calibrated 1–10 Face Rating & PSL Looksmaxxing Blueprint",
-    "subtitle": "Zero login. Zero server photo upload for free scans. Real bell-curve scoring on a 1–10 scale and 0–100% index across Harmony, Dimorphism, Angularity, and Skin/Definition—with PSL tier equivalents.",
+    "subtitle": "Zero login. Ephemeral AI analysis—your photos are never stored. Real bell-curve scoring on a 1–10 scale and 0–100% index across Harmony, Dimorphism, Angularity, and Skin/Definition—with PSL tier equivalents.",
     "challengeBanner": "Challenge mode: Beat {score} / 10 — Think you mog them?",
-    "privacyBadge": "Free scan runs 100% inside your browser",
+    "privacyBadge": "Ephemeral AI analysis — photos are never stored",
     "dailyLimits": "{scansRemaining} / {scanLimit} free scans left today · {sharesRemaining} / {shareLimit} free shares left"
   },
   "scanner": {
@@ -37,7 +37,7 @@
     "masculine": "Masculine (PSL)",
     "feminine": "Feminine (PSL)",
     "dropzoneTitle": "Upload a front-facing photo",
-    "dropzoneHint": "Good lighting, neutral expression, no heavy lens distortion. Processed locally in RAM.",
+    "dropzoneHint": "Good lighting, neutral expression, no heavy lens distortion. Ephemeral AI analysis — photos are never stored.",
     "choosePhoto": "Choose Photo",
     "useCamera": "Use Camera",
     "capturePhoto": "Capture Frame",
@@ -158,7 +158,7 @@
     "title": "About the Free PSL Rating Tool & PSL Scale",
     "paragraphs": [
       "Free PSL Ratings (freepslrating.com) is built to give you an honest, reproducible facial aesthetics assessment without login walls, inflated vanity scores, or server-side photo harvesting during your free scan. Traditional rating forums and gimmicky mobile apps routinely hand out 7/10 or 8/10 scores to average faces, making it impossible to track real progress from de-bloating, skincare, posture, or grooming changes. Our engine calibrates every result onto the strict 1–8 PSL scale, modeled on a realistic bell curve where most faces land in the Mid-Tier Normie (MTN, 3.50–4.74) range and scores above 6.50 represent genuine statistical outliers.",
-      "Our Two-Stage AI architecture separates objective measurement from personalized coaching. Stage 1 (AI #1) executes 100% locally inside your web browser using MediaPipe Face Landmarker's 478 3D facial coordinates combined with HTML Canvas pixel telemetry. Because free scans never upload your selfie to a remote server, you get instant analysis at zero privacy cost. Each scan measures four foundational pillars: Harmony (bilateral symmetry, facial thirds proportionality, and midface compactness), Dimorphism (facial width-to-height ratio, eye canthal tilt, and chin-to-philtrum balance), Angularity (bigonial-to-bizygomatic taper, frontal jaw angle, and mandibular shadow contrast), and Miscellaneous (cheek/forehead skin texture evenness and under-eye luminance contrast).",
+      "Our Two-Stage AI architecture separates objective measurement from personalized coaching. Stage 1 (AI #1) combines local browser MediaPipe Face Landmarker 478-point 3D geometry and HTML Canvas pixel telemetry with ephemeral Vision AI rubric evaluation (photos are never stored). Each scan measures four foundational pillars: Harmony (bilateral symmetry, facial thirds proportionality, and midface compactness), Dimorphism (facial width-to-height ratio, eye canthal tilt, and chin-to-philtrum balance), Angularity (bigonial-to-bizygomatic taper, frontal jaw angle, and mandibular shadow contrast), and Miscellaneous (cheek/forehead skin texture evenness and under-eye luminance contrast).",
       "Understanding where you stand on the Visual PSL Tier List—from LTN and MTN up through HTN, Chadlite/Stacylite, Chad/Stacy, and True Adam/Eve—matters only insofar as it points to actionable leverage. Structural bone ratios set your baseline ceiling, yet soft-tissue factors like water retention, under-eye vascular darkness, acne inflammation, eyebrow framing, and hairstyle proportion routinely swing perceived aesthetics by a full point or more on camera. Free users receive 10 browser scans and 2 viral Mog Me scorecard downloads per day with zero sign-up required.",
       "When you are ready to move from a raw number to a concrete improvement roadmap, Stage 2 (AI #2) unlocks after a single Razorpay verification. Unlike generic checklists, AI #2 receives both your exact 478-point geometric ratios from AI #1 and your photo alongside a quick Diet & De-Bloating Quiz covering sleep, hydration, sodium exposure, and skin type. Using multimodal vision reasoning, it builds a structured plan in your chosen language covering facial harmony leverage, tailored haircut and facial hair geometry, an AM/PM skincare routine, and a specific What-to-Eat versus What-to-Avoid de-bloating protocol—while syncing your saved scan history in real time."
     ]
@@ -167,8 +167,8 @@
     "title": "Frequently Asked Questions",
     "items": [
       {
-        "q": "Is the free PSL face scan really processed in my browser without uploading my photo?",
-        "a": "Yes. AI #1 runs MediaPipe Face Landmarker (478 3D points) and HTML Canvas pixel checks strictly inside your browser's local memory. Your free scan photo is never uploaded to our servers."
+        "q": "Are my photos stored during the free PSL face scan?",
+        "a": "No. AI #1 runs 478-point MediaPipe geometry locally in your browser and performs ephemeral Vision AI evaluation over a downscaled frame. Your photos are never stored on our servers."
       },
       {
         "q": "Why is the 1–8 PSL scale lower than standard 1–10 ratings?",
@@ -210,9 +210,9 @@
     },
     "privacy": {
       "heading": "Privacy Policy",
-      "lead": "Last updated: December 2026 — Clear separation between zero-upload free scans and optional paid coaching.",
+      "lead": "Last updated: December 2026 — Clear separation between ephemeral AI scanning (no photo storage) and optional account telemetry.",
       "body": [
-        "1. Client-Side Free Scanning (Zero Upload): When you run a free PSL scan (AI #1), image decoding, 478-point landmark inference, and pixel contrast checks happen 100% locally inside your browser. We do not upload, store, or view your free scan photos.",
+        "1. Ephemeral Hybrid AI Scanning (Never Stored): When you run a scan (AI #1), 478-point MediaPipe landmarking and pixel checks run locally in your browser, and a downscaled 512px frame is evaluated ephemerally via HTTPS solely to compute your rubric scores. Photos are never stored, logged, or retained on disk or in object storage.",
         "2. Optional Account & Saved Telemetry: If you choose to sign in via Google or Email OTP to save results, we store your numeric scores, geometric ratios, and locale preferences in Supabase Postgres protected by Row-Level Security (RLS).",
         "3. Paid AI #2 Coaching Photo Handling: When you unlock AI #2 and submit a photo with your Diet & De-Bloating Quiz for personalized analysis, the image is transmitted over HTTPS solely to generate your multimodal coaching report and is not retained in permanent photo storage after report generation.",
         "4. Payments & Analytics: Payments are processed securely via Razorpay; we never receive or store your full card or UPI credentials. We use privacy-conscious Google Analytics 4 metrics to monitor site performance.",

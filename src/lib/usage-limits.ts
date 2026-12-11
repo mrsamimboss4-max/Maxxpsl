@@ -6,6 +6,11 @@ import type { DailyUsageState } from "@/types/psl";
 
 const STORAGE_KEY = "freepsl_daily_usage_v1";
 
+/**
+ * Temporary testing toggle: set to `false` to restore the exact 10/day free scan limit.
+ */
+export const TEMP_BYPASS_FREE_SCAN_LIMIT = true;
+
 function getTodayKey(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -45,7 +50,7 @@ export function saveLocalDailyUsage(state: DailyUsageState): void {
 }
 
 export function canPerformFreeScan(usage: DailyUsageState, isPro: boolean): boolean {
-  if (isPro) return true;
+  if (TEMP_BYPASS_FREE_SCAN_LIMIT || isPro) return true;
   return usage.scansUsed < FREE_DAILY_SCAN_LIMIT;
 }
 

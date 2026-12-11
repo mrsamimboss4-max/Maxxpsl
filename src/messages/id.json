@@ -5,7 +5,7 @@
     "aboutTitle": "Tentang Kami — Free PSL Ratings",
     "aboutDescription": "Pelajari cara Free PSL Ratings menggabungkan geometri wajah lokal di browser dengan coaching looksmaxxing personal.",
     "privacyTitle": "Kebijakan Privasi — Free PSL Ratings",
-    "privacyDescription": "Cara pemindaian gratis menjaga foto tetap di browser Anda dan bagaimana data laporan AI #2 berbayar diproses.",
+    "privacyDescription": "Cara Hybrid Vision AI #1 menjalankan analisis sementara tanpa menyimpan foto Anda.",
     "termsTitle": "Syarat & Ketentuan — Free PSL Ratings",
     "termsDescription": "Ketentuan layanan, informasi penggunaan, dan kebijakan pembayaran Free PSL Ratings.",
     "contactTitle": "Hubungi Kami — Free PSL Ratings",
@@ -25,11 +25,11 @@
     "languageLabel": "Bahasa"
   },
   "hero": {
-    "eyebrow": "478 Titik 3D · 100% AI #1 di Browser",
+    "eyebrow": "478 Titik 3D · Hybrid Vision AI #1",
     "title": "Rating Wajah 1–10 Terkalibrasi & Rencana Looksmaxxing PSL",
-    "subtitle": "Tanpa login. Tanpa unggah foto ke server untuk scan gratis. Skor kurva normal realistis skala 1–10 dan indeks 0–100% pada Harmoni, Dimorfisme, Angularitas, dan Kulit.",
+    "subtitle": "Tanpa login. Analisis AI sementara — foto Anda tidak pernah disimpan. Skor kurva normal realistis skala 1–10 dan indeks 0–100% pada Harmoni, Dimorfisme, Angularitas, dan Kulit.",
     "challengeBanner": "Mode tantangan: Kalahkan {score} / 10 — Merasa bisa unggul?",
-    "privacyBadge": "Scan gratis berjalan 100% di dalam browser Anda",
+    "privacyBadge": "Analisis AI sementara — foto tidak pernah disimpan",
     "dailyLimits": "Sisa hari ini: {scansRemaining} / {scanLimit} scan gratis · {sharesRemaining} / {shareLimit} kartu bagikan"
   },
   "scanner": {
@@ -37,7 +37,7 @@
     "masculine": "Maskulin (PSL)",
     "feminine": "Feminin (PSL)",
     "dropzoneTitle": "Unggah foto menghadap depan",
-    "dropzoneHint": "Pencahayaan merata, ekspresi netral, tanpa distorsi lensa lebar. Diproses lokal di RAM.",
+    "dropzoneHint": "Pencahayaan merata, ekspresi netral, tanpa distorsi lensa lebar. Analisis AI sementara — foto tidak pernah disimpan.",
     "choosePhoto": "Pilih Foto",
     "useCamera": "Gunakan Kamera",
     "capturePhoto": "Ambil Foto",
@@ -167,8 +167,8 @@
     "title": "Pertanyaan yang Sering Diajukan",
     "items": [
       {
-        "q": "Apakah scan wajah gratis benar-benar berjalan di browser tanpa mengunggah foto?",
-        "a": "Ya. AI #1 menjalankan MediaPipe (478 titik 3D) dan pengecekan Canvas sepenuhnya di memori lokal browser Anda. Foto scan gratis tidak pernah dikirim ke server kami."
+        "q": "Apakah foto saya disimpan saat melakukan scan wajah gratis?",
+        "a": "Tidak. AI #1 menghitung 478 titik secara lokal di browser dan melakukan evaluasi Vision AI sementara tanpa pernah menyimpan foto Anda."
       },
       {
         "q": "Mengapa skor 1–10 di sini lebih ketat dibanding aplikasi lain?",
@@ -209,9 +209,9 @@
     },
     "privacy": {
       "heading": "Kebijakan Privasi",
-      "lead": "Pembaruan: Desember 2026 — Pemisahan jelas antara scan lokal gratis dan laporan AI #2 berbayar.",
+      "lead": "Pembaruan: Desember 2026 — Analisis AI sementara tanpa penyimpanan foto.",
       "body": [
-        "1. Scan Gratis Lokal: foto tidak pernah diunggah atau disimpan di server.",
+        "1. Scan Sementara (Tanpa Penyimpanan): 478 titik dihitung di browser dan frame terkompresi dievaluasi secara sementara tanpa pernah disimpan.",
         "2. Akun Opsional: hanya skor numerik dan rasio yang disimpan di Supabase jika Anda masuk.",
         "3. AI #2 Berbayar: gambar dikirim lewat HTTPS hanya untuk menghasilkan laporan dan tidak disimpan permanen.",
         "4. Pembayaran & Analitik: pembayaran aman via Razorpay dan metrik situs via Google Analytics 4."

@@ -5,7 +5,7 @@
     "aboutTitle": "关于我们 — Free PSL Ratings",
     "aboutDescription": "了解 Free PSL Ratings 如何将零上传的浏览器端几何测算与个性化颜值提升指导相结合。",
     "privacyTitle": "隐私政策 — Free PSL Ratings",
-    "privacyDescription": "了解免费客户端扫描如何将照片保留在您的浏览器本地，以及付费 AI #2 报告的数据处理方式。",
+    "privacyDescription": "了解混合视觉 AI #1 如何进行临时分析且绝不存储照片，以及付费 AI #2 报告的数据处理方式。",
     "termsTitle": "条款与条件 — Free PSL Ratings",
     "termsDescription": "Free PSL Ratings 的服务条款、数字指导声明及付款政策。",
     "contactTitle": "联系我们 — Free PSL Ratings",
@@ -25,11 +25,11 @@
     "languageLabel": "语言"
   },
   "hero": {
-    "eyebrow": "478 个 3D 关键点 · 100% 浏览器本地 AI #1",
+    "eyebrow": "478 个 3D 关键点 · 混合视觉 AI #1",
     "title": "校准 1–10 面部评分与 PSL 颜值提升蓝图",
-    "subtitle": "无需登录，免费扫描绝不上传照片至服务器。基于真实正态分布提供 1–10 分数、0–100% 指数及 PSL 等级对照，涵盖和谐度、性二态、骨骼立体度与肤质定义。",
+    "subtitle": "无需登录，临时 AI 分析绝不存储照片。基于真实正态分布提供 1–10 分数、0–100% 指数及 PSL 等级对照，涵盖和谐度、性二态、骨骼立体度与肤质定义。",
     "challengeBanner": "挑战模式：超越 {score} / 10 — 觉得你能赢过对方吗？",
-    "privacyBadge": "免费扫描 100% 在您的浏览器本地运行",
+    "privacyBadge": "临时 AI 分析 — 照片绝不存储",
     "dailyLimits": "今日剩余免费扫描：{scansRemaining} / {scanLimit} · 剩余分享次数：{sharesRemaining} / {shareLimit}"
   },
   "scanner": {
@@ -37,7 +37,7 @@
     "masculine": "男性标准 (PSL)",
     "feminine": "女性标准 (PSL)",
     "dropzoneTitle": "上传正面清晰照片",
-    "dropzoneHint": "光线均匀、表情自然、避免广角畸变。全程仅在本地内存中处理。",
+    "dropzoneHint": "光线均匀、表情自然、避免广角畸变。采用临时 AI 分析 — 照片绝不存储。",
     "choosePhoto": "选择照片",
     "useCamera": "使用摄像头",
     "capturePhoto": "拍摄画面",
@@ -167,8 +167,8 @@
     "title": "常见问题解答",
     "items": [
       {
-        "q": "免费面部扫描真的只在浏览器本地运行、不上传照片吗？",
-        "a": "是的。AI #1 仅在您的浏览器本地内存中运行 MediaPipe 478 点识别和 Canvas 像素检测，免费扫描照片绝不会上传至我们的服务器。"
+        "q": "免费面部扫描会保存我的照片吗？",
+        "a": "不会。AI #1 在浏览器本地计算 478 个 3D 关键点，并仅对压缩后的图像进行临时视觉 AI 评估，您的照片绝不会被存储。"
       },
       {
         "q": "为什么这里的分数比普通打分软件更严格？",
@@ -210,9 +210,9 @@
     },
     "privacy": {
       "heading": "隐私政策",
-      "lead": "最后更新：2026 年 12 月 — 严格区分零上传免费扫描与可选付费指导数据。",
+      "lead": "最后更新：2026 年 12 月 — 严格区分临时 AI 扫描（不存储照片）与可选账号数据。",
       "body": [
-        "1. 客户端免费扫描（零上传）：运行免费扫描（AI #1）时，图像解码、478 点推断和像素检查 100% 在您的浏览器本地完成，我们不会上传、存储或查看免费扫描照片。",
+        "1. 临时混合 AI 扫描（绝不存储）：运行 AI #1 扫描时，478 点关键点测算在浏览器本地完成，压缩后的 512px 图像仅通过 HTTPS 临时用于评估分数，绝不会被保存或留存。",
         "2. 可选账号与遥测保存：若您选择通过 Google 或邮箱验证码登录保存结果，我们仅在受行级安全策略（RLS）保护的 Supabase Postgres 中存储数值评分、比例与语言偏好。",
         "3. 付费 AI #2 指导照片处理：解锁 AI #2 并提交照片和问卷后，照片仅通过 HTTPS 传输用于生成多模态报告，报告生成后不会永久保留原始照片。",
         "4. 支付与统计：支付由 Razorpay 安全处理，我们不接触或保存您的银行卡/UPI 凭据；我们使用注重隐私的 Google Analytics 4 监测站点性能。",

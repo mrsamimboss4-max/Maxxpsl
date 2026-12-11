@@ -5,7 +5,7 @@
     "aboutTitle": "À propos — Free PSL Ratings",
     "aboutDescription": "Découvrez comment Free PSL Ratings associe géométrie faciale locale sans envoi et coaching looksmaxxing personnalisé.",
     "privacyTitle": "Politique de confidentialité — Free PSL Ratings",
-    "privacyDescription": "Comment l'analyse gratuite côté client garde vos photos dans votre navigateur et comment les rapports payants IA #2 sont traités.",
+    "privacyDescription": "Comment l'analyse IA éphémère protège vos photos sans jamais les stocker.",
     "termsTitle": "Conditions d'utilisation — Free PSL Ratings",
     "termsDescription": "Conditions d'utilisation, mentions informatives et politique de paiement pour Free PSL Ratings.",
     "contactTitle": "Contact — Free PSL Ratings",
@@ -25,11 +25,11 @@
     "languageLabel": "Langue"
   },
   "hero": {
-    "eyebrow": "478 Repères 3D · IA #1 100 % Côté Client",
+    "eyebrow": "478 Repères 3D · IA Vision Hybride #1",
     "title": "Note Faciale Calibrée 1–10 & Plan Looksmaxxing PSL",
-    "subtitle": "Sans inscription. Aucun envoi de photo au serveur pour les scans gratuits. Notation réaliste en courbe de Gauss sur 1–10 et indice 0–100 % en Harmonie, Dimorphisme, Angularité et Peau.",
+    "subtitle": "Sans inscription. Analyse IA éphémère — vos photos ne sont jamais stockées. Notation réaliste en courbe de Gauss sur 1–10 et indice 0–100 % en Harmonie, Dimorphisme, Angularité et Peau.",
     "challengeBanner": "Mode défi : Battez {score} / 10 — Pensez-vous faire mieux ?",
-    "privacyBadge": "L'analyse gratuite s'exécute 100 % dans votre navigateur",
+    "privacyBadge": "Analyse IA éphémère — vos photos ne sont jamais stockées",
     "dailyLimits": "{scansRemaining} / {scanLimit} scans gratuits restants · {sharesRemaining} / {shareLimit} partages restants"
   },
   "scanner": {
@@ -37,7 +37,7 @@
     "masculine": "Masculin (PSL)",
     "feminine": "Féminin (PSL)",
     "dropzoneTitle": "Importez une photo de face",
-    "dropzoneHint": "Éclairage uniforme, expression neutre, sans distorsion grand-angle. Traitement local en RAM.",
+    "dropzoneHint": "Éclairage uniforme, expression neutre, sans distorsion grand-angle. Analyse IA éphémère — photos jamais stockées.",
     "choosePhoto": "Choisir une photo",
     "useCamera": "Utiliser la caméra",
     "capturePhoto": "Capturer",
@@ -167,8 +167,8 @@
     "title": "Questions Fréquentes",
     "items": [
       {
-        "q": "Le scan gratuit fonctionne-t-il vraiment sans envoyer ma photo ?",
-        "a": "Oui. L'IA #1 exécute MediaPipe (478 points 3D) et les vérifications Canvas directement dans la mémoire de votre navigateur. Votre photo gratuite n'est jamais envoyée sur nos serveurs."
+        "q": "Mes photos sont-elles enregistrées pendant le scan gratuit ?",
+        "a": "Non. L'IA #1 extrait 478 repères localement dans votre navigateur et effectue une évaluation Vision IA éphémère sans jamais stocker vos photos."
       },
       {
         "q": "Pourquoi les scores sont-ils plus stricts que sur d'autres applications ?",
@@ -210,9 +210,9 @@
     },
     "privacy": {
       "heading": "Politique de Confidentialité",
-      "lead": "Dernière mise à jour : décembre 2026 — Séparation stricte entre scans gratuits locaux et coaching IA #2.",
+      "lead": "Dernière mise à jour : décembre 2026 — Analyse IA éphémère sans aucun stockage de photos.",
       "body": [
-        "1. Scans gratuits locaux : aucune photo n'est envoyée ni stockée sur nos serveurs.",
+        "1. Analyse IA éphémère : les repères 3D sont calculés dans votre navigateur et l'image réduite est évaluée de façon éphémère sans jamais être stockée.",
         "2. Compte optionnel : si vous enregistrez vos résultats, seuls les scores chiffrés et préférences sont conservés dans Supabase (RLS).",
         "3. Rapports payants IA #2 : la photo transmise via HTTPS sert uniquement à générer votre rapport et n'est pas conservée durablement.",
         "4. Paiements & analytique : paiements sécurisés via Razorpay et mesure d'audience via Google Analytics 4.",

@@ -5,7 +5,7 @@
     "aboutTitle": "Sobre Nós — Free PSL Ratings",
     "aboutDescription": "Saiba como o Free PSL Ratings une geometria facial local e coaching personalizado.",
     "privacyTitle": "Política de Privacidade — Free PSL Ratings",
-    "privacyDescription": "Entenda como a análise gratuita no navegador protege suas fotos e como os dados do plano IA #2 são tratados.",
+    "privacyDescription": "Entenda como a análise efêmera de IA avalia seu rosto sem nunca armazenar suas fotos.",
     "termsTitle": "Termos e Condições — Free PSL Ratings",
     "termsDescription": "Termos de uso e política de pagamentos do Free PSL Ratings.",
     "contactTitle": "Contato — Free PSL Ratings",
@@ -25,11 +25,11 @@
     "languageLabel": "Idioma"
   },
   "hero": {
-    "eyebrow": "478 Pontos 3D · IA #1 100% no Navegador",
+    "eyebrow": "478 Pontos 3D · IA de Visão Híbrida #1",
     "title": "Nota Facial 1–10 Calibrada e Plano PSL Looksmaxxing",
-    "subtitle": "Sem login. Zero envio de foto para servidor no modo gratuito. Escala realista 1–10 e índice 0–100% em Harmonia, Dimorfismo, Angularidade e Pele—com equivalente PSL.",
+    "subtitle": "Sem login. Análise efêmera por IA — suas fotos nunca são armazenadas. Escala realista 1–10 e índice 0–100% em Harmonia, Dimorfismo, Angularidade e Pele—com equivalente PSL.",
     "challengeBanner": "Modo desafio: Supere {score} / 10 — Acha que supera?",
-    "privacyBadge": "O scan gratuito roda 100% no seu navegador",
+    "privacyBadge": "Análise efêmera por IA — fotos nunca são armazenadas",
     "dailyLimits": "{scansRemaining} / {scanLimit} scans hoje · {sharesRemaining} / {shareLimit} cards hoje"
   },
   "scanner": {
@@ -37,7 +37,7 @@
     "masculine": "Masculino (PSL)",
     "feminine": "Feminino (PSL)",
     "dropzoneTitle": "Envie uma foto frontal",
-    "dropzoneHint": "Boa iluminação, expressão neutra e rosto reto. Processado localmente na RAM.",
+    "dropzoneHint": "Boa iluminação, expressão neutra e rosto reto. Análise efêmera por IA — fotos nunca são salvas.",
     "choosePhoto": "Escolher Foto",
     "useCamera": "Usar Câmera",
     "capturePhoto": "Capturar",
@@ -167,8 +167,8 @@
     "title": "Perguntas Frequentes",
     "items": [
       {
-        "q": "O scan gratuito realmente não envia minha foto?",
-        "a": "Sim. A IA #1 roda integralmente na memória do navegador via MediaPipe e Canvas."
+        "q": "Minhas fotos ficam armazenadas durante o scan gratuito?",
+        "a": "Não. A IA #1 calcula 478 pontos no navegador e realiza uma avaliação efêmera de visão computacional sem nunca armazenar sua foto."
       },
       {
         "q": "Por que a escala 1–8 parece mais rígida que 1–10?",
@@ -209,9 +209,9 @@
     },
     "privacy": {
       "heading": "Política de Privacidade",
-      "lead": "Separação clara entre scans locais gratuitos e relatórios pagos IA #2.",
+      "lead": "Análise efêmera por IA — nunca armazenamos suas fotografias.",
       "body": [
-        "1. Scan gratuito local: 478 pontos e métricas de pele são calculados no navegador sem upload de foto.",
+        "1. Scan efêmero (sem armazenamento): os 478 pontos são calculados no navegador e a imagem reduzida é avaliada de forma efêmera sem nunca ser salva.",
         "2. Conta opcional: ao salvar resultados, armazenamos apenas métricas numéricas no Supabase.",
         "3. IA #2 paga: a imagem enviada para gerar seu guia personalizado não é mantida após a geração do relatório."
       ]

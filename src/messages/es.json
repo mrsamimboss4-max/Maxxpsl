@@ -5,7 +5,7 @@
     "aboutTitle": "Sobre Nosotros — Free PSL Ratings",
     "aboutDescription": "Descubre cómo Free PSL Ratings combina biometría local en navegador con coaching personalizado.",
     "privacyTitle": "Política de Privacidad — Free PSL Ratings",
-    "privacyDescription": "Conoce cómo el escaneo gratuito local protege tus fotos y cómo se procesan los reportes pagos de IA #2.",
+    "privacyDescription": "Conoce cómo el análisis efímero de IA nunca almacena tus fotos y cómo se procesan los reportes IA #2.",
     "termsTitle": "Términos y Condiciones — Free PSL Ratings",
     "termsDescription": "Condiciones de uso, avisos informativos y políticas de pago de Free PSL Ratings.",
     "contactTitle": "Contacto — Free PSL Ratings",
@@ -25,11 +25,11 @@
     "languageLabel": "Idioma"
   },
   "hero": {
-    "eyebrow": "478 Puntos 3D · IA #1 100% en tu Navegador",
+    "eyebrow": "478 Puntos 3D · IA de Visión Híbrida #1",
     "title": "Puntuación Facial 1–10 Calibrada y Plan PSL Looksmaxxing",
-    "subtitle": "Sin registro. Sin subir fotos al servidor en escaneos gratuitos. Escala realista 1–10 e índice 0–100% en Armonía, Dimorfismo, Angularidad y Piel—con equivalencia PSL.",
+    "subtitle": "Sin registro. Análisis efímero con IA — tus fotos nunca se almacenan. Escala realista 1–10 e índice 0–100% en Armonía, Dimorfismo, Angularidad y Piel—con equivalencia PSL.",
     "challengeBanner": "Modo reto: Supera {score} / 10 — ¿Crees que puedes superarlo?",
-    "privacyBadge": "El escaneo gratuito corre 100% en tu navegador",
+    "privacyBadge": "Análisis efímero con IA — tus fotos nunca se guardan",
     "dailyLimits": "{scansRemaining} / {scanLimit} escaneos hoy · {sharesRemaining} / {shareLimit} tarjetas hoy"
   },
   "scanner": {
@@ -37,7 +37,7 @@
     "masculine": "Masculino (PSL)",
     "feminine": "Femenino (PSL)",
     "dropzoneTitle": "Sube una foto frontal",
-    "dropzoneHint": "Buena luz, expresión neutra y rostro centrado. Todo se procesa localmente en RAM.",
+    "dropzoneHint": "Buena luz, expresión neutra y rostro centrado. Análisis efímero con IA — las fotos nunca se almacenan.",
     "choosePhoto": "Elegir Foto",
     "useCamera": "Usar Cámara",
     "capturePhoto": "Capturar",
@@ -167,8 +167,8 @@
     "title": "Preguntas Frecuentes",
     "items": [
       {
-        "q": "¿El escaneo gratuito se procesa sin subir mi foto?",
-        "a": "Sí. IA #1 ejecuta MediaPipe Face Landmarker (478 puntos) y análisis de Canvas localmente en tu navegador sin enviar la imagen al servidor."
+        "q": "¿Se almacenan mis fotos durante el escaneo gratuito?",
+        "a": "No. IA #1 calcula 478 puntos localmente en tu navegador y realiza una evaluación efímera de visión IA sin guardar jamás tu fotografía."
       },
       {
         "q": "¿Por qué la escala PSL 1–8 es más exigente que 1–10?",
@@ -209,9 +209,9 @@
     },
     "privacy": {
       "heading": "Política de Privacidad",
-      "lead": "Separación clara entre escaneos locales gratuitos y reportes pagos IA #2.",
+      "lead": "Análisis efímero con IA — nunca almacenamos tus fotografías.",
       "body": [
-        "1. Escaneo gratuito local: las 478 coordenadas y métricas de piel se calculan dentro de tu navegador sin subida de fotos.",
+        "1. Escaneo efímero (sin almacenamiento): las 478 coordenadas se calculan en tu navegador y la evaluación visual se realiza de forma efímera sin guardar la foto.",
         "2. Cuenta opcional: si guardas resultados, almacenamos únicamente puntuaciones y proporciones numéricas en Supabase Postgres.",
         "3. Reportes IA #2: al generar un plan pago, la imagen se envía por HTTPS únicamente para producir el reporte y no se almacena permanentemente."
       ]
