@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type DragEvent,
 } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -84,6 +85,7 @@ export function PslScannerClient({
   const [savedFlag, setSavedFlag] = useState(false);
 
   const [scanning, setScanning] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
 
@@ -489,9 +491,11 @@ export function PslScannerClient({
       }
     };
 
-    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+    const processSelectedFile = (file: File) => {
+      if (!file.type.startsWith("image/")) {
+        setScanError(tScan("noFaceError"));
+        return;
+      }
       stopCamera();
 
       const objectUrl = URL.createObjectURL(file);
@@ -506,6 +510,85 @@ export function PslScannerClient({
         setScanError(tScan("noFaceError"));
       };
       img.src = objectUrl;
+    };
+
+    const processFileRef = useRef(processSelectedFile);
+    processFileRef.current = processSelectedFile;
+
+    useEffect(() => {
+      const handleWindowPaste = (event: ClipboardEvent) => {
+        if (scanning || cameraActive || authOpen) return;
+
+        const target = event.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.tagName === "SELECT" ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
+
+        const items = event.clipboardData?.items;
+        let imageFile: File | null = null;
+        if (items) {
+          for (const item of Array.from(items)) {
+            if (item.type.startsWith("image/")) {
+              imageFile = item.getAsFile();
+              if (imageFile) break;
+            }
+          }
+        }
+        if (!imageFile && event.clipboardData?.files?.length) {
+          const candidate = event.clipboardData.files[0];
+          if (candidate.type.startsWith("image/")) {
+            imageFile = candidate;
+          }
+        }
+
+        if (imageFile) {
+          event.preventDefault();
+          processFileRef.current(imageFile);
+        }
+      };
+
+      window.addEventListener("paste", handleWindowPaste);
+      return () => {
+        window.removeEventListener("paste", handleWindowPaste);
+      };
+    }, [scanning, cameraActive, authOpen]);
+
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      processSelectedFile(file);
+    };
+
+    const handleDragOver = (e: DragEvent<HTMLElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!scanning && !isDragging) {
+        setIsDragging(true);
+      }
+    };
+
+    const handleDragLeave = (e: DragEvent<HTMLElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(false);
+    };
+
+    const handleDrop = (e: DragEvent<HTMLElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(false);
+      if (scanning) return;
+
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      processSelectedFile(file);
     };
 
     const handleStartCamera = async () => {
@@ -711,21 +794,32 @@ export function PslScannerClient({
                       </div>
                     ) : (
                       <div className="space-y-4">
-                        <div
-                          className={`relative flex min-h-[290px] flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-zinc-700 bg-[#09090b] p-4 text-center ${scanResult ? "p-2" : ""
-                            }`}
+                        <button
+                          type="button"
+                          disabled={scanning}
+                          onClick={() => fileInputRef.current?.click()}
+                          onDragEnter={handleDragOver}
+                          onDragOver={handleDragOver}
+                          onDragLeave={handleDragLeave}
+                          onDrop={handleDrop}
+                          aria-label={tScan("dropzoneTitle")}
+                          className={`relative flex min-h-[290px] w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed text-center transition-colors disabled:cursor-wait focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none ${
+                            isDragging
+                              ? "border-[#f5c451] bg-[#f5c451]/10 ring-2 ring-[#f5c451]/40"
+                              : "border-zinc-700 bg-[#09090b] hover:border-zinc-500 hover:bg-zinc-900/60"
+                          } ${scanResult ? "p-2" : "p-4"}`}
                         >
                           <canvas
                             ref={overlayCanvasRef}
                             className={
                               scanResult
-                                ? "max-h-[360px] w-auto rounded-lg object-contain"
+                                ? "pointer-events-none max-h-[360px] w-auto rounded-lg object-contain"
                                 : "hidden"
                             }
                           />
 
                           {!scanResult && !scanning ? (
-                            <div className="max-w-xs space-y-3">
+                            <div className="pointer-events-none max-w-xs space-y-3">
                               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-zinc-800 bg-[#111113]">
                                 <Upload
                                   aria-hidden="true"
@@ -744,7 +838,7 @@ export function PslScannerClient({
                           {scanning ? (
                             <div
                               aria-live="polite"
-                              className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#09090b]/85 backdrop-blur-xs"
+                              className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#09090b]/85 backdrop-blur-xs"
                             >
                               <Loader2
                                 aria-hidden="true"
@@ -755,7 +849,7 @@ export function PslScannerClient({
                               </p>
                             </div>
                           ) : null}
-                        </div>
+                        </button>
 
                         <div className="flex flex-wrap items-center gap-3">
                           <button
