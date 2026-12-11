@@ -43,10 +43,13 @@
     "capturePhoto": "拍摄画面",
     "cancelCamera": "取消",
     "rescan": "重新扫描照片",
-    "analyzing": "正在测绘 478 个 3D 关键点与像素对比度…",
+    "getMyScore": "获取我的评分",
+    "faceVerified": "已验证 478 个关键点 — 可以开始评分",
+    "scoringAi": "正在使用混合视觉 AI 评分…",
+    "analyzing": "正在测绘 478 个 3D 关键点…",
     "modelLoading": "正在加载 MediaPipe 面部识别模型…",
     "limitReached": "今日 10 次免费浏览器扫描已用完。登录并解锁 Pro 即可无限次扫描。",
-    "noFaceError": "未检测到清晰的正面人脸，请使用更明亮的正面光线并确保整张脸可见。",
+    "noFaceError": "未检测到清晰人脸 — 请上传正面清晰照片。",
     "poseWarning": "检测到头部偏转（偏航 {yaw}° / 倾斜 {roll}°），正对镜头可获得最高精度。"
   },
   "results": {

@@ -50,9 +50,16 @@ import {
 import type {
   CoachingReport,
   DailyUsageState,
+  FacialMetrics,
   PslScanResult,
   ScaleMode,
 } from "@/types/psl";
+
+interface VerifiedFacePayload {
+  metrics: FacialMetrics;
+  cleanDataUrl: string;
+  apiDataUrl: string;
+}
 
 interface PslScannerClientProps {
   challengeScore?: string | null;
@@ -81,10 +88,12 @@ export function PslScannerClient({
     sharesUsed: 0,
   });
   const [scanResult, setScanResult] = useState<PslScanResult | null>(null);
+  const [verifiedFace, setVerifiedFace] = useState<VerifiedFacePayload | null>(null);
   const [scanDbId, setScanDbId] = useState<string | null>(null);
   const [savedFlag, setSavedFlag] = useState(false);
 
   const [scanning, setScanning] = useState(false);
+  const [scoring, setScoring] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -353,20 +362,17 @@ export function PslScannerClient({
     ctx.restore();
   };
 
-  const analyzeImageSource = async (
+  const verifyFaceSource = async (
     imgSource: HTMLImageElement | HTMLVideoElement,
     srcWidth: number,
     srcHeight: number
   ) => {
     setScanError(null);
-    if (!canPerformFreeScan(usage, isPro)) {
-      setScanError(tScan("limitReached"));
-      return;
-    }
-
-    setScanning(true);
+    setScanResult(null);
+    setVerifiedFace(null);
     setSavedFlag(false);
     setScanDbId(null);
+    setScanning(true);
 
     try {
       const maxDim = 960;
@@ -389,13 +395,18 @@ export function PslScannerClient({
       const landmarks = detection.faceLandmarks?.[0];
 
       if (!landmarks || landmarks.length < 468) {
+        const overlay = overlayCanvasRef.current;
+        if (overlay) {
+          const oCtx = overlay.getContext("2d");
+          oCtx?.clearRect(0, 0, overlay.width, overlay.height);
+        }
         setScanError(tScan("noFaceError"));
         return;
       }
 
       const metrics = computeFacialMetrics(landmarks, workCtx, w, h);
 
-      // Draw overlay onto visible preview canvas immediately
+      // Draw 478-point landmark mesh preview onto visible canvas immediately
       const overlay = overlayCanvasRef.current;
       if (overlay) {
         overlay.width = w;
@@ -407,7 +418,7 @@ export function PslScannerClient({
         }
       }
 
-      // Downscale to max 512x512 for Hybrid Vision AI #1 (/api/analyze-face)
+      // Downscale a copy to max 512x512 JPEG for Step 2 (/api/analyze-face)
       const apiScale = Math.min(1, 512 / Math.max(w, h));
       const aw = Math.max(1, Math.round(w * apiScale));
       const ah = Math.max(1, Math.round(h * apiScale));
@@ -421,11 +432,41 @@ export function PslScannerClient({
         apiDataUrl = apiCanvas.toDataURL("image/jpeg", 0.85);
       }
 
-      let result = calibratePslScores(
+      setVerifiedFace({
         metrics,
+        cleanDataUrl,
+        apiDataUrl,
+      });
+    } catch (err) {
+      setScanError(
+        err instanceof Error ? err.message : tScan("noFaceError")
+      );
+    } finally {
+      setScanning(false);
+      setStatusMessage(null);
+    }
+  };
+
+  const handleGetMyScore = async () => {
+    if (!verifiedFace || scoring || scanning) return;
+    setScanError(null);
+
+    if (!canPerformFreeScan(usage, isPro)) {
+      setScanError(tScan("limitReached"));
+      return;
+    }
+
+    setScoring(true);
+    setStatusMessage(tScan("scoringAi"));
+    setSavedFlag(false);
+    setScanDbId(null);
+
+    try {
+      let result = calibratePslScores(
+        verifiedFace.metrics,
         scaleMode,
         locale,
-        cleanDataUrl
+        verifiedFace.cleanDataUrl
       );
 
       try {
@@ -433,8 +474,8 @@ export function PslScannerClient({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            imageDataUrl: apiDataUrl,
-            metrics,
+            imageDataUrl: verifiedFace.apiDataUrl,
+            metrics: verifiedFace.metrics,
             mode: scaleMode,
             locale,
           }),
@@ -462,34 +503,34 @@ export function PslScannerClient({
           }
         }
       } catch {
-        // Keep client-side MediaPipe fallback result if offline
+        // Keep recalibrated MediaPipe fallback result if offline
       }
 
-        if (!isPro && !TEMP_BYPASS_FREE_SCAN_LIMIT) {
-          const nextUsage: DailyUsageState = {
-            date: usage.date,
-            scansUsed: usage.scansUsed + 1,
-            sharesUsed: usage.sharesUsed,
-          };
-          setUsage(nextUsage);
-          saveLocalDailyUsage(nextUsage);
-          fetch("/api/limits", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "scan" }),
-          }).catch(() => { });
-        }
-
-        setScanResult(result);
-      } catch (err) {
-        setScanError(
-          err instanceof Error ? err.message : tScan("noFaceError")
-        );
-      } finally {
-        setScanning(false);
-        setStatusMessage(null);
+      if (!isPro && !TEMP_BYPASS_FREE_SCAN_LIMIT) {
+        const nextUsage: DailyUsageState = {
+          date: usage.date,
+          scansUsed: usage.scansUsed + 1,
+          sharesUsed: usage.sharesUsed,
+        };
+        setUsage(nextUsage);
+        saveLocalDailyUsage(nextUsage);
+        fetch("/api/limits", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "scan" }),
+        }).catch(() => {});
       }
-    };
+
+      setScanResult(result);
+    } catch (err) {
+      setScanError(
+        err instanceof Error ? err.message : tScan("noFaceError")
+      );
+    } finally {
+      setScoring(false);
+      setStatusMessage(null);
+    }
+  };
 
     const processSelectedFile = (file: File) => {
       if (!file.type.startsWith("image/")) {
@@ -501,7 +542,7 @@ export function PslScannerClient({
       const objectUrl = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
-        analyzeImageSource(img, img.naturalWidth, img.naturalHeight).finally(
+        verifyFaceSource(img, img.naturalWidth, img.naturalHeight).finally(
           () => URL.revokeObjectURL(objectUrl)
         );
       };
@@ -517,7 +558,7 @@ export function PslScannerClient({
 
     useEffect(() => {
       const handleWindowPaste = (event: ClipboardEvent) => {
-        if (scanning || cameraActive || authOpen) return;
+        if (scanning || scoring || cameraActive || authOpen) return;
 
         const target = event.target as HTMLElement | null;
         if (
@@ -557,7 +598,7 @@ export function PslScannerClient({
       return () => {
         window.removeEventListener("paste", handleWindowPaste);
       };
-    }, [scanning, cameraActive, authOpen]);
+    }, [scanning, scoring, cameraActive, authOpen]);
 
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
@@ -616,7 +657,7 @@ export function PslScannerClient({
       if (!video || !video.videoWidth) return;
       const w = video.videoWidth;
       const h = video.videoHeight;
-      analyzeImageSource(video, w, h).finally(() => stopCamera());
+      verifyFaceSource(video, w, h).finally(() => stopCamera());
     };
 
     const handleShareRecorded = async (): Promise<boolean> => {
@@ -796,7 +837,7 @@ export function PslScannerClient({
                       <div className="space-y-4">
                         <button
                           type="button"
-                          disabled={scanning}
+                          disabled={scanning || scoring}
                           onClick={() => fileInputRef.current?.click()}
                           onDragEnter={handleDragOver}
                           onDragOver={handleDragOver}
@@ -807,18 +848,18 @@ export function PslScannerClient({
                             isDragging
                               ? "border-[#f5c451] bg-[#f5c451]/10 ring-2 ring-[#f5c451]/40"
                               : "border-zinc-700 bg-[#09090b] hover:border-zinc-500 hover:bg-zinc-900/60"
-                          } ${scanResult ? "p-2" : "p-4"}`}
+                          } ${verifiedFace || scanResult ? "p-2" : "p-4"}`}
                         >
                           <canvas
                             ref={overlayCanvasRef}
                             className={
-                              scanResult
+                              verifiedFace || scanResult
                                 ? "pointer-events-none max-h-[360px] w-auto rounded-lg object-contain"
                                 : "hidden"
                             }
                           />
 
-                          {!scanResult && !scanning ? (
+                          {!verifiedFace && !scanResult && !scanning && !scoring ? (
                             <div className="pointer-events-none max-w-xs space-y-3">
                               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-zinc-800 bg-[#111113]">
                                 <Upload
@@ -835,7 +876,7 @@ export function PslScannerClient({
                             </div>
                           ) : null}
 
-                          {scanning ? (
+                          {scanning || scoring ? (
                             <div
                               aria-live="polite"
                               className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#09090b]/85 backdrop-blur-xs"
@@ -851,26 +892,58 @@ export function PslScannerClient({
                           ) : null}
                         </button>
 
+                        {verifiedFace && !scanResult ? (
+                          <div
+                            aria-live="polite"
+                            className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300"
+                          >
+                            <Check
+                              aria-hidden="true"
+                              className="h-4 w-4 shrink-0"
+                            />
+                            <span>{tScan("faceVerified")}</span>
+                          </div>
+                        ) : null}
+
                         <div className="flex flex-wrap items-center gap-3">
                           <button
                             type="button"
-                            disabled={scanning}
+                            disabled={!verifiedFace || scanning || scoring}
+                            onClick={handleGetMyScore}
+                            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#f5c451] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#e5b842] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                          >
+                            {scoring ? (
+                              <Loader2
+                                aria-hidden="true"
+                                className="h-4 w-4 animate-spin"
+                              />
+                            ) : (
+                              <Sparkles aria-hidden="true" className="h-4 w-4" />
+                            )}
+                            <span>{tScan("getMyScore")}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={scanning || scoring}
                             onClick={() => fileInputRef.current?.click()}
                             className="inline-flex h-11 items-center gap-2 rounded-full bg-[#fafafa] px-5 text-sm font-medium text-[#09090b] transition-colors hover:bg-zinc-200 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
                           >
-                            {scanResult ? (
+                            {verifiedFace || scanResult ? (
                               <RefreshCw aria-hidden="true" className="h-4 w-4" />
                             ) : (
                               <Upload aria-hidden="true" className="h-4 w-4" />
                             )}
                             <span>
-                              {scanResult ? tScan("rescan") : tScan("choosePhoto")}
+                              {verifiedFace || scanResult
+                                ? tScan("rescan")
+                                : tScan("choosePhoto")}
                             </span>
                           </button>
 
                           <button
                             type="button"
-                            disabled={scanning}
+                            disabled={scanning || scoring}
                             onClick={handleStartCamera}
                             className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-700 bg-[#18181b] px-5 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-500 hover:bg-zinc-800 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
                           >
@@ -943,12 +1016,71 @@ export function PslScannerClient({
                         ))}
                       </div>
 
-                      <div className="rounded-xl border border-zinc-800/80 bg-[#09090b] p-4 text-xs text-zinc-400">
-                        <p className="font-mono text-[11px] text-[#f5c451] uppercase">
-                          {tRes("percentileTeaserTitle")}
-                        </p>
-                        <p className="mt-1">{tRes("percentileLocked")}</p>
-                      </div>
+                      {verifiedFace ? (
+                        <div>
+                          <p className="mb-2 font-mono text-[11px] text-[#f5c451] uppercase">
+                            {tRes("metricsTitle")}
+                          </p>
+                          <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
+                            <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
+                              <span className="block text-zinc-500">
+                                {tRes("metricLabels.fwhr")}
+                              </span>
+                              <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                                {verifiedFace.metrics.facialWidthToHeightRatio.toFixed(2)}
+                              </span>
+                            </div>
+                            <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
+                              <span className="block text-zinc-500">
+                                {tRes("metricLabels.canthalTilt")}
+                              </span>
+                              <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                                {verifiedFace.metrics.canthalTiltDeg > 0 ? "+" : ""}
+                                {verifiedFace.metrics.canthalTiltDeg.toFixed(1)}°
+                              </span>
+                            </div>
+                            <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
+                              <span className="block text-zinc-500">
+                                {tRes("metricLabels.symmetry")}
+                              </span>
+                              <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                                {Math.round(verifiedFace.metrics.symmetryIndex)}%
+                              </span>
+                            </div>
+                            <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
+                              <span className="block text-zinc-500">
+                                {tRes("metricLabels.thirds")}
+                              </span>
+                              <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                                {Math.round(verifiedFace.metrics.thirdsBalance)}%
+                              </span>
+                            </div>
+                            <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
+                              <span className="block text-zinc-500">
+                                {tRes("metricLabels.midface")}
+                              </span>
+                              <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                                {verifiedFace.metrics.midfaceRatio.toFixed(2)}
+                              </span>
+                            </div>
+                            <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
+                              <span className="block text-zinc-500">
+                                {tRes("metricLabels.jawCheek")}
+                              </span>
+                              <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                                {verifiedFace.metrics.jawToCheekboneRatio.toFixed(2)}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="rounded-xl border border-zinc-800/80 bg-[#09090b] p-4 text-xs text-zinc-400">
+                          <p className="font-mono text-[11px] text-[#f5c451] uppercase">
+                            {tRes("percentileTeaserTitle")}
+                          </p>
+                          <p className="mt-1">{tRes("percentileLocked")}</p>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="space-y-5">

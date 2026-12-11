@@ -43,10 +43,13 @@
     "capturePhoto": "Capturer",
     "cancelCamera": "Annuler",
     "rescan": "Scanner une autre photo",
-    "analyzing": "Cartographie des 478 points 3D et du contraste…",
+    "getMyScore": "Obtenir Mon Score",
+    "faceVerified": "478 repères vérifiés — prêt pour l'évaluation",
+    "scoringAi": "Évaluation par IA Vision Hybride…",
+    "analyzing": "Cartographie des 478 repères 3D…",
     "modelLoading": "Chargement de MediaPipe Face Landmarker…",
     "limitReached": "Limite quotidienne de 10 scans gratuits atteinte. Passez à Pro pour un accès illimité.",
-    "noFaceError": "Aucun visage frontal net détecté. Essayez un éclairage frontal plus clair.",
+    "noFaceError": "Aucun visage net détecté — importez une photo de face.",
     "poseWarning": "Inclinaison détectée ({yaw}° lacet / {roll}° roulis). Un visage bien droit garantit la meilleure précision."
   },
   "results": {

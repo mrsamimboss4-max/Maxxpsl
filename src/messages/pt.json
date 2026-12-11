@@ -43,10 +43,13 @@
     "capturePhoto": "Capturar",
     "cancelCamera": "Cancelar",
     "rescan": "Escanear Outra Foto",
-    "analyzing": "Mapeando 478 pontos 3D e contraste de pele…",
+    "getMyScore": "Ver Minha Nota",
+    "faceVerified": "478 pontos verificados — pronto para avaliar",
+    "scoringAi": "Avaliando com IA de Visão Híbrida…",
+    "analyzing": "Mapeando 478 pontos 3D…",
     "modelLoading": "Carregando MediaPipe Face Landmarker…",
     "limitReached": "Você atingiu o limite diário de 10 scans gratuitos. Desbloqueie o Pro para scans ilimitados.",
-    "noFaceError": "Nenhum rosto frontal nítido detectado. Tente iluminação frontal mais clara.",
+    "noFaceError": "Nenhum rosto nítido detectado — envie uma foto frontal.",
     "poseWarning": "Inclinação detectada ({yaw}° yaw / {roll}° roll). Foto reta oferece maior precisão."
   },
   "results": {

@@ -43,10 +43,13 @@
     "capturePhoto": "Capturar",
     "cancelCamera": "Cancelar",
     "rescan": "Escanear Otra Foto",
-    "analyzing": "Mapeando 478 puntos 3D y contraste de píxeles…",
+    "getMyScore": "Obtener Mi Puntuación",
+    "faceVerified": "478 puntos verificados — listo para evaluar",
+    "scoringAi": "Evaluando con IA de Visión Híbrida…",
+    "analyzing": "Mapeando 478 puntos 3D…",
     "modelLoading": "Cargando MediaPipe Face Landmarker…",
     "limitReached": "Alcanzaste los 10 escaneos gratuitos diarios. Desbloquea Pro para uso ilimitado.",
-    "noFaceError": "No se detectó un rostro frontal claro. Usa mejor iluminación frontal.",
+    "noFaceError": "No se detectó un rostro claro — sube una foto frontal.",
     "poseWarning": "Inclinación detectada ({yaw}° yaw / {roll}° roll). Una foto recta mejora la precisión."
   },
   "results": {

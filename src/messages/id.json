@@ -43,10 +43,13 @@
     "capturePhoto": "Ambil Foto",
     "cancelCamera": "Batal",
     "rescan": "Pindai Foto Lain",
-    "analyzing": "Memetakan 478 titik 3D & kontras piksel…",
+    "getMyScore": "Dapatkan Skor Saya",
+    "faceVerified": "478 titik wajah terverifikasi — siap dinilai",
+    "scoringAi": "Menilai dengan Hybrid Vision AI…",
+    "analyzing": "Memetakan 478 titik 3D…",
     "modelLoading": "Memuat MediaPipe Face Landmarker…",
     "limitReached": "Batas harian 10 scan gratis tercapai. Masuk & buka Pro untuk scan tanpa batas.",
-    "noFaceError": "Wajah depan yang jelas tidak terdeteksi. Gunakan cahaya depan yang lebih terang.",
+    "noFaceError": "Wajah tidak terdeteksi jelas — unggah foto menghadap depan.",
     "poseWarning": "Kemiringan kepala terdeteksi ({yaw}° yaw / {roll}° roll). Foto tegak lurus memberi akurasi tertinggi."
   },
   "results": {

@@ -43,10 +43,13 @@
     "capturePhoto": "Capture Frame",
     "cancelCamera": "Cancel",
     "rescan": "Scan Another Photo",
-    "analyzing": "Mapping 478 3D landmarks & pixel contrast…",
+    "getMyScore": "Get My Score",
+    "faceVerified": "478 landmarks verified — ready to score",
+    "scoringAi": "Evaluating with Hybrid Vision AI…",
+    "analyzing": "Mapping 478 3D landmarks…",
     "modelLoading": "Loading MediaPipe Face Landmarker…",
     "limitReached": "You reached today's 10 free browser scans. Sign in & unlock Pro for unlimited scans.",
-    "noFaceError": "No clear front-facing face detected. Try brighter frontal lighting and keep your full face visible.",
+    "noFaceError": "No clear face detected — upload a front-facing photo.",
     "poseWarning": "Head tilt or angle detected ({yaw}° yaw / {roll}° roll). A straight-on photo gives the highest precision."
   },
   "results": {
