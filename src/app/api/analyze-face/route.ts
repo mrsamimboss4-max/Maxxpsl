@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { GoogleGenAI, type Decisions } from "@google/genai";
+import { GoogleGenAI, Type, type Decisions } from "@google/genai";
 import { NextResponse } from "next/server";
 import {
   calibratePslScores,
@@ -99,23 +99,25 @@ function parseDataUrl(dataUrl?: string): {
 
 function formatMetricsSummary(metrics: FacialMetrics, mode: ScaleMode): string {
   const angled = metrics.isAngledPose || metrics.poseWarning;
+  if (angled) {
+    return [
+      `Calibration mode: ${mode}`,
+      `Pose estimate: yaw ${metrics.yawDeg}°, pitch ${metrics.pitchDeg}°, roll ${metrics.rollDeg}°`,
+      "POSE NOTE: Head is tilted or 3/4 angled. Judge purely from visual 3D human aesthetics—do NOT use 2D ratios and do NOT penalize cool poses, tilts, slight haze, or artistic filters.",
+    ].join("\n");
+  }
+
   return [
     `Calibration mode: ${mode}`,
-    `fWHR (2D projection): ${metrics.facialWidthToHeightRatio}`,
+    "Optional geometric context (straight-on pose; use only as light reference, let your visual human judgment decide):",
+    `fWHR: ${metrics.facialWidthToHeightRatio}`,
     `Canthal tilt: ${metrics.canthalTiltDeg}°`,
     `Midface ratio: ${metrics.midfaceRatio}`,
     `Jaw-to-cheekbone ratio: ${metrics.jawToCheekboneRatio}`,
     `Jaw taper/gonial proxy angle: ${metrics.gonialAngleDeg}°`,
     `Chin-to-philtrum ratio: ${metrics.chinToPhiltrumRatio}`,
-    `Bilateral symmetry index (2D): ${metrics.symmetryIndex}/100`,
+    `Bilateral symmetry index: ${metrics.symmetryIndex}/100`,
     `Facial thirds balance: ${metrics.thirdsBalance}/100`,
-    `Skin texture evenness: ${metrics.skinEvenness}/100`,
-    `Under-eye freshness contrast: ${metrics.underEyeContrast}/100`,
-    `Jawline shadow definition: ${metrics.jawlineShadowDef}/100`,
-    `Pose estimate: yaw ${metrics.yawDeg}°, pitch ${metrics.pitchDeg}°, roll ${metrics.rollDeg}°`,
-    angled
-      ? "POSE NOTE: Head is tilted or 3/4 angled. Disregard 2D projection drops in symmetry/fWHR—judge true 3D bone structure visually like a sharp human rater without penalizing the pose."
-      : "Pose note: Frontal alignment.",
   ].join("\n");
 }
 
@@ -183,7 +185,90 @@ function setCached(
   });
 }
 
-async function scoreWithDecisionApi(
+async function scoreWithFlashLitePrimary(
+  apiKey: string,
+  image: { mimeType: "image/jpeg" | "image/webp" | "image/png"; base64: string },
+  metrics: FacialMetrics,
+  mode: ScaleMode
+): Promise<Omit<AnalyzeFaceResponseBody, "cached">> {
+  const client = new GoogleGenAI({ apiKey });
+  const metricsText = formatMetricsSummary(metrics, mode);
+
+  const prompt = `Act as an experienced human PSL facial aesthetics rater. Judge purely from visual human aesthetics using the FULL 1.00–8.00 PSL bell curve—do NOT cluster everyone near 5.0 and do NOT blend any automated sensor score:
+- 3.0–3.9 PSL: Noticeable flaws in harmony, jawline/cheek definition, or eye area (LTN)
+- 4.0–4.8 PSL: Everyday average / mid-tier features (MTN)
+- 5.0–5.9 PSL: Clearly above average bone structure, eye area, and harmony (HTN)
+- 6.0–6.9 PSL: Striking / model-adjacent craniofacial aesthetics (Chadlite / Stacylite)
+- 7.0+ PSL: Rare elite (Chad+ / Stacy+)
+
+Judgment guidelines:
+- Separate tiers cleanly using full decimal precision (e.g., 3.45, 4.35, 5.55, 6.45, 7.20) so standout faces truly score 6.0+ and below-average faces score 3.0–3.9 without middle-clustering.
+- Do NOT penalize cool poses, 3/4 angles, head tilts, slight haze, or artistic filters.
+- Do NOT mistake harsh lighting shadows on soft cheeks for genuine hollow cheeks or sharp mandibular angularity.
+- Evaluate for ${mode} aesthetics across overall_psl, harmony, dimorphism, angularity, and miscellaneous (skin clarity, under-eye freshness, de-bloated look, hair framing).
+
+${metricsText}`;
+
+  const result = await client.models.generateContent({
+    model: "gemini-3.1-flash-lite",
+    contents: [
+      {
+        role: "user",
+        parts: [
+          { text: prompt },
+          {
+            inlineData: {
+              mimeType: image.mimeType,
+              data: image.base64,
+            },
+          },
+        ],
+      },
+    ],
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          overall_psl: { type: Type.NUMBER },
+          harmony: { type: Type.NUMBER },
+          dimorphism: { type: Type.NUMBER },
+          angularity: { type: Type.NUMBER },
+          miscellaneous: { type: Type.NUMBER },
+        },
+        required: [
+          "overall_psl",
+          "harmony",
+          "dimorphism",
+          "angularity",
+          "miscellaneous",
+        ],
+      },
+      temperature: 0.25,
+    },
+  });
+
+  const parsed = JSON.parse(result.text || "{}") as Record<string, unknown>;
+  const num = (key: string): number => {
+    const v = Number(parsed[key]);
+    if (!Number.isFinite(v)) throw new Error(`Invalid Flash Lite field: ${key}`);
+    return v;
+  };
+
+  return buildFinalPayload(
+    num("overall_psl"),
+    {
+      harmony: num("harmony"),
+      dimorphism: num("dimorphism"),
+      angularity: num("angularity"),
+      miscellaneous: num("miscellaneous"),
+    },
+    mode,
+    "gemini-3.1-flash-lite"
+  );
+}
+
+async function scoreWithDecisionApiFallback(
   apiKey: string,
   image: { mimeType: "image/jpeg" | "image/webp" | "image/png"; base64: string },
   metrics: FacialMetrics,
@@ -207,49 +292,45 @@ async function scoreWithDecisionApi(
       },
       {
         type: "text",
-        text: `Act as a sharp, unbiased human facial aesthetics rater ("Smart Human Eye")—NOT a naive 2D pixel sensor. Judge every person by the exact same honest PSL bell-curve standard (no bias, no artificial inflation, no artificial deflation):
-- ~3.0–3.9 PSL: Below average (LTN)
-- ~4.0–4.9 PSL: Average / Mid-Tier (MTN)
-- ~5.0–5.9 PSL: Noticeably above average / High-Tier (HTN)
-- ~6.0–6.9 PSL: Standout / Chadlite
-- ~7.0+ PSL: Rare elite (Chad+)
+        text: `Act as an experienced human PSL rater using the FULL 1–8 bell curve without middle-clustering:
+- 3.0–3.9 PSL: Noticeable flaws in harmony, jawline/cheek definition, or eye area (LTN)
+- 4.0–4.8 PSL: Everyday average / mid-tier features (MTN)
+- 5.0–5.9 PSL: Clearly above average bone structure, eye area, and harmony (HTN)
+- 6.0–6.9 PSL: Striking / model-adjacent (Chadlite)
+- 7.0+ PSL: Rare elite (Chad+)
 
-Visual judgment rules:
-- Evaluate true 3D bone structure, eye area, facial harmony, and sexual dimorphism.
-- Do NOT penalize cool poses, 3/4 angles, head tilts, slight haze, or artistic filters.
-- Do NOT mistake harsh lighting shadows on soft cheeks for genuine hollow cheeks or sharp mandibular angularity.
+Do NOT penalize cool poses, 3/4 angles, slight haze, or artistic filters, and do NOT mistake harsh shadows on soft cheeks for real jawline angularity.
 
-Client-side 478-point MediaPipe & Canvas telemetry (use as reference, overriding 2D projection artifacts on angled poses):
 ${metricsText}`,
       },
     ],
     questions: {
       overall_psl: {
         type: "score",
-        instructions: `Score overall holistic facial aesthetics for ${mode} calibration on the honest 0–8 PSL bell curve (~3.0–3.9 LTN, ~4.0–4.9 MTN, ~5.0–5.9 HTN, ~6.0–6.9 Chadlite, ~7.0+ Chad+). Judge true 3D beauty fairly without penalizing pose or filters.`,
+        instructions: `Score overall holistic facial aesthetics for ${mode} calibration on the full 1–8 PSL bell curve without clustering near 5.0.`,
         criteria: PSL_RUBRIC_CRITERIA,
       },
       harmony: {
         type: "score",
         instructions:
-          "Score true 3D facial harmony: eye-area quality, midface/thirds balance, and structural symmetry. Do NOT penalize 2D symmetry distortion caused by head tilt or 3/4 angles.",
+          "Score true 3D facial harmony: eye-area quality, midface/thirds balance, and structural symmetry without penalizing angled poses.",
         criteria: PSL_RUBRIC_CRITERIA,
       },
       dimorphism: {
         type: "score",
-        instructions: `Score ${mode} sexual dimorphism: brow/orbital support, canthal tilt, craniofacial width, and chin-to-philtrum balance honestly on the PSL bell curve.`,
+        instructions: `Score ${mode} sexual dimorphism: brow/orbital support, canthal tilt, craniofacial width, and chin-to-philtrum balance.`,
         criteria: PSL_RUBRIC_CRITERIA,
       },
       angularity: {
         type: "score",
         instructions:
-          "Score true skeletal angularity: genuine cheekbone projection, gonial angle, ramus height, and lean mandibular border. Do NOT confuse harsh shadows on soft buccal tissue for real angularity, and do NOT penalize 3/4 head turns.",
+          "Score true skeletal angularity: genuine cheekbone projection, gonial angle, ramus height, and lean mandibular border without mistaking shadows on soft tissue for bone.",
         criteria: PSL_RUBRIC_CRITERIA,
       },
       miscellaneous: {
         type: "score",
         instructions:
-          "Score soft-tissue presentation & grooming: skin clarity, under-eye freshness, de-bloated face, and hair framing. Do NOT penalize slight photo haze or artistic filters.",
+          "Score soft-tissue presentation & grooming: skin clarity, under-eye freshness, de-bloated face, and hair framing without penalizing slight haze or filters.",
         criteria: PSL_RUBRIC_CRITERIA,
       },
     },
@@ -281,81 +362,6 @@ ${metricsText}`,
   );
 }
 
-async function scoreWithFlashLiteFallback(
-  apiKey: string,
-  image: { mimeType: "image/jpeg" | "image/webp" | "image/png"; base64: string },
-  metrics: FacialMetrics,
-  mode: ScaleMode
-): Promise<Omit<AnalyzeFaceResponseBody, "cached">> {
-  const client = new GoogleGenAI({ apiKey });
-  const metricsText = formatMetricsSummary(metrics, mode);
-
-  const prompt = `Act as a sharp, unbiased human facial aesthetics rater ("Smart Human Eye")—NOT a naive 2D pixel sensor. Judge every person by the exact same honest PSL bell-curve standard (no bias, no artificial inflation, no artificial deflation):
-- ~3.0–3.9 PSL: Below average (LTN)
-- ~4.0–4.9 PSL: Average / Mid-Tier (MTN)
-- ~5.0–5.9 PSL: Noticeably above average / High-Tier (HTN)
-- ~6.0–6.9 PSL: Standout / Chadlite
-- ~7.0+ PSL: Rare elite (Chad+)
-
-Rules:
-- Evaluate true 3D bone structure, eye area, facial harmony, and sexual dimorphism.
-- Do NOT penalize cool poses, 3/4 angles, head tilts, slight haze, or artistic filters.
-- Do NOT mistake harsh shadows on soft cheeks for real jawline angularity.
-
-Evaluate BOTH the attached photo and the 478-point MediaPipe telemetry below for ${mode} calibration:
-${metricsText}
-
-Return ONLY valid JSON with numeric values between 1.00 and 8.00:
-{
-  "overall_psl": number,
-  "harmony": number,
-  "dimorphism": number,
-  "angularity": number,
-  "miscellaneous": number
-}`;
-
-  const result = await client.models.generateContent({
-    model: "gemini-3.1-flash-lite",
-    contents: [
-      {
-        role: "user",
-        parts: [
-          { text: prompt },
-          {
-            inlineData: {
-              mimeType: image.mimeType,
-              data: image.base64,
-            },
-          },
-        ],
-      },
-    ],
-    config: {
-      responseMimeType: "application/json",
-      temperature: 0.2,
-    },
-  });
-
-  const parsed = JSON.parse(result.text || "{}") as Record<string, unknown>;
-  const num = (key: string): number => {
-    const v = Number(parsed[key]);
-    if (!Number.isFinite(v)) throw new Error(`Invalid fallback field: ${key}`);
-    return v;
-  };
-
-  return buildFinalPayload(
-    num("overall_psl"),
-    {
-      harmony: num("harmony"),
-      dimorphism: num("dimorphism"),
-      angularity: num("angularity"),
-      miscellaneous: num("miscellaneous"),
-    },
-    mode,
-    "gemini-3.1-flash-lite"
-  );
-}
-
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as AnalyzeFaceRequestBody | null;
   if (!body?.metrics) {
@@ -382,7 +388,7 @@ export async function POST(request: Request) {
   }
 
   const cacheKey = createHash("sha256")
-    .update("v3:")
+    .update("v4:")
     .update(parsedImage.bytes)
     .update(`:${mode}`)
     .digest("hex");
@@ -395,24 +401,24 @@ export async function POST(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (apiKey) {
     try {
-      const decisionResult = await scoreWithDecisionApi(
+      const flashResult = await scoreWithFlashLitePrimary(
         apiKey,
         parsedImage,
         body.metrics,
         mode
       );
-      setCached(cacheKey, decisionResult);
-      return NextResponse.json({ ...decisionResult, cached: false });
+      setCached(cacheKey, flashResult);
+      return NextResponse.json({ ...flashResult, cached: false });
     } catch {
       try {
-        const flashResult = await scoreWithFlashLiteFallback(
+        const decisionResult = await scoreWithDecisionApiFallback(
           apiKey,
           parsedImage,
           body.metrics,
           mode
         );
-        setCached(cacheKey, flashResult);
-        return NextResponse.json({ ...flashResult, cached: false });
+        setCached(cacheKey, decisionResult);
+        return NextResponse.json({ ...decisionResult, cached: false });
       } catch {
         // Proceed to MediaPipe fallback below
       }
