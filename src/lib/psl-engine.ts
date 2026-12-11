@@ -450,31 +450,32 @@ export function calibratePslScores(
   const idealChinPhiltrum = scaleMode === "masculine" ? 2.15 : 1.9;
   const idealGonial = scaleMode === "masculine" ? 124 : 128;
 
-  // Normalized [0..1] component scores
-  const symNorm = clamp((metrics.symmetryIndex - 52) / 45, 0, 1);
-  const thirdsNorm = clamp((metrics.thirdsBalance - 50) / 46, 0, 1);
-  const midfaceNorm = gaussianScore(metrics.midfaceRatio, 1.0, 0.14);
+  // Normalized [0..1] component scores with strict PSL tolerances
+  const symNorm = clamp((metrics.symmetryIndex - 56) / 42, 0, 1);
+  const thirdsNorm = clamp((metrics.thirdsBalance - 54) / 43, 0, 1);
+  const midfaceNorm = gaussianScore(metrics.midfaceRatio, 1.0, 0.11);
   const harmonyRaw = 0.42 * symNorm + 0.30 * thirdsNorm + 0.28 * midfaceNorm;
 
-  const fwhrNorm = gaussianScore(metrics.facialWidthToHeightRatio, idealFwhr, 0.22);
-  const canthalNorm = gaussianScore(metrics.canthalTiltDeg, idealCanthal, 4.5);
-  const chinPhiltrumNorm = gaussianScore(metrics.chinToPhiltrumRatio, idealChinPhiltrum, 0.45);
+  const fwhrNorm = gaussianScore(metrics.facialWidthToHeightRatio, idealFwhr, 0.18);
+  const canthalNorm = gaussianScore(metrics.canthalTiltDeg, idealCanthal, 3.6);
+  const chinPhiltrumNorm = gaussianScore(metrics.chinToPhiltrumRatio, idealChinPhiltrum, 0.38);
   const dimorphismRaw = 0.36 * fwhrNorm + 0.38 * canthalNorm + 0.26 * chinPhiltrumNorm;
 
-  const jawCheekNorm = gaussianScore(metrics.jawToCheekboneRatio, idealJawCheek, 0.11);
-  const gonialNorm = gaussianScore(metrics.gonialAngleDeg, idealGonial, 11);
-  const jawDefNorm = clamp((metrics.jawlineShadowDef - 35) / 60, 0, 1);
-  const angularityRaw = 0.34 * jawCheekNorm + 0.26 * gonialNorm + 0.40 * jawDefNorm;
+  const jawCheekNorm = gaussianScore(metrics.jawToCheekboneRatio, idealJawCheek, 0.09);
+  const gonialNorm = gaussianScore(metrics.gonialAngleDeg, idealGonial, 9);
+  const jawDefNorm = clamp((metrics.jawlineShadowDef - 42) / 54, 0, 1);
+  const angularityRaw = 0.36 * jawCheekNorm + 0.28 * gonialNorm + 0.36 * jawDefNorm;
 
-  const skinNorm = clamp((metrics.skinEvenness - 38) / 57, 0, 1);
-  const underEyeNorm = clamp((metrics.underEyeContrast - 38) / 57, 0, 1);
+  const skinNorm = clamp((metrics.skinEvenness - 42) / 54, 0, 1);
+  const underEyeNorm = clamp((metrics.underEyeContrast - 42) / 54, 0, 1);
   const miscRaw = 0.56 * skinNorm + 0.44 * underEyeNorm;
 
-  // Map [0..1] to realistic non-inflated 1.00 - 8.00 PSL curve
-  // Average input (~0.52) maps to ~4.25 MTN; 0.90+ maps to 6.50-7.50
+  // Map [0..1] to strict non-inflated 1.00 - 8.00 PSL curve (~0.9 PSL tighter):
+  // Typical average normie (~0.62 raw) maps to ~4.05 PSL (5.1 / 10)
+  // Genuinely strong bone structure (~0.80 raw) maps to ~5.10 PSL (6.4 / 10)
   const toPsl = (norm: number): number => {
-    const curved = Math.pow(clamp(norm, 0, 1), 1.08);
-    return round2(clamp(1.6 + curved * 6.15, 1.0, 8.0));
+    const curved = Math.pow(clamp(norm, 0, 1), 1.38);
+    return round2(clamp(1.25 + curved * 5.75, 1.0, 8.0));
   };
 
   const categories: PslCategoryScores = {
@@ -484,22 +485,22 @@ export function calibratePslScores(
     miscellaneous: toPsl(miscRaw),
   };
 
-  // Weighted composite favoring facial harmony & dimorphism, compressed at extremes
+  // Weighted composite favoring facial harmony & dimorphism, compressed against inflation
   const weightedNorm =
     0.34 * harmonyRaw +
     0.26 * dimorphismRaw +
     0.24 * angularityRaw +
     0.16 * miscRaw;
 
-  const posePenalty = metrics.poseWarning ? 0.18 : 0;
+  const posePenalty = metrics.poseWarning ? 0.28 : 0;
   const pslScore = round2(
-    clamp(1.45 + Math.pow(weightedNorm, 1.12) * 6.35 - posePenalty, 1.0, 8.0)
+    clamp(1.15 + Math.pow(weightedNorm, 1.42) * 5.85 - posePenalty, 1.0, 8.0)
   );
 
   const tierKey = classifyTier(pslScore);
-  // Bell-curve percentile around mean 4.25, SD 0.85
+  // Bell-curve percentile around true average 4.05 PSL, SD 0.85
   const percentile = round2(
-    clamp(normalCdf((pslScore - 4.25) / 0.85) * 100, 1.0, 99.9)
+    clamp(normalCdf((pslScore - 4.05) / 0.85) * 100, 1.0, 99.9)
   );
 
   return {
