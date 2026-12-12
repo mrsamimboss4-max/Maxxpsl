@@ -1,9 +1,9 @@
 export type ScaleMode = "masculine" | "feminine";
 
 export type PslTierKey =
-  | "true_adam_eve"
-  | "chad_stacy"
-  | "chadlite_stacylite"
+  | "true_adam"
+  | "chad"
+  | "chadlite"
   | "htn"
   | "mtn"
   | "ltn"
@@ -16,8 +16,7 @@ export interface PslTierMeta {
   tenRangeLabel: string;
   percentRangeLabel: string;
   pslRangeLabel: string;
-  masculineLabel: string;
-  feminineLabel: string;
+  label: string;
   accentHex: string;
   rarityLabel: string;
 }

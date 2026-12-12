@@ -12,38 +12,35 @@ export const FREE_DAILY_SHARE_LIMIT = 2;
 
 export const PSL_TIERS: PslTierMeta[] = [
   {
-    key: "true_adam_eve",
+    key: "true_adam",
     minScore: 7.61,
     maxScore: 8.0,
     tenRangeLabel: "9.6–10.0",
     percentRangeLabel: "96%–100%",
     pslRangeLabel: "7.61–8.00",
-    masculineLabel: "True Adam",
-    feminineLabel: "True Eve",
+    label: "True Adam",
     accentHex: "#f5c451",
     rarityLabel: "Theoretical Ceiling",
   },
   {
-    key: "chad_stacy",
+    key: "chad",
     minScore: 6.8,
     maxScore: 7.6,
     tenRangeLabel: "8.5–9.5",
     percentRangeLabel: "85%–95%",
     pslRangeLabel: "6.80–7.60",
-    masculineLabel: "Chad",
-    feminineLabel: "Stacy",
+    label: "Chad",
     accentHex: "#e5b842",
     rarityLabel: "Top 0.5%",
   },
   {
-    key: "chadlite_stacylite",
+    key: "chadlite",
     minScore: 5.5,
     maxScore: 6.79,
     tenRangeLabel: "6.9–8.4",
     percentRangeLabel: "69%–84%",
     pslRangeLabel: "5.50–6.79",
-    masculineLabel: "Chadlite",
-    feminineLabel: "Stacylite",
+    label: "Chadlite",
     accentHex: "#c9a23f",
     rarityLabel: "Top 6–7%",
   },
@@ -54,8 +51,7 @@ export const PSL_TIERS: PslTierMeta[] = [
     tenRangeLabel: "5.6–6.8",
     percentRangeLabel: "56%–68%",
     pslRangeLabel: "4.50–5.49",
-    masculineLabel: "HTN",
-    feminineLabel: "HTN (High Tier)",
+    label: "HTN",
     accentHex: "#a1a1aa",
     rarityLabel: "Top 30%",
   },
@@ -66,8 +62,7 @@ export const PSL_TIERS: PslTierMeta[] = [
     tenRangeLabel: "4.4–5.5",
     percentRangeLabel: "44%–55%",
     pslRangeLabel: "3.50–4.49",
-    masculineLabel: "MTN",
-    feminineLabel: "MTN (Mid Tier)",
+    label: "MTN",
     accentHex: "#71717a",
     rarityLabel: "Middle Avg",
   },
@@ -78,8 +73,7 @@ export const PSL_TIERS: PslTierMeta[] = [
     tenRangeLabel: "3.1–4.3",
     percentRangeLabel: "31%–43%",
     pslRangeLabel: "2.50–3.49",
-    masculineLabel: "LTN",
-    feminineLabel: "LTN (Low Tier)",
+    label: "LTN",
     accentHex: "#52525b",
     rarityLabel: "Below Avg",
   },
@@ -90,8 +84,7 @@ export const PSL_TIERS: PslTierMeta[] = [
     tenRangeLabel: "< 3.1",
     percentRangeLabel: "< 31%",
     pslRangeLabel: "< 2.50",
-    masculineLabel: "Very Low Range",
-    feminineLabel: "Very Low Range",
+    label: "Very Low Range",
     accentHex: "#52525b",
     rarityLabel: "Bottom ~7%",
   },
@@ -166,9 +159,9 @@ function normalCdf(z: number): number {
 }
 
 export function classifyTier(score: number): PslTierKey {
-  if (score >= 7.61) return "true_adam_eve";
-  if (score >= 6.8) return "chad_stacy";
-  if (score >= 5.5) return "chadlite_stacylite";
+  if (score >= 7.61) return "true_adam";
+  if (score >= 6.8) return "chad";
+  if (score >= 5.5) return "chadlite";
   if (score >= 4.5) return "htn";
   if (score >= 3.5) return "mtn";
   if (score >= 2.5) return "ltn";
@@ -179,9 +172,8 @@ export function getTierMeta(tierKey: PslTierKey): PslTierMeta {
   return PSL_TIERS.find((t) => t.key === tierKey) ?? PSL_TIERS[PSL_TIERS.length - 1];
 }
 
-export function getTierLabel(tierKey: PslTierKey, mode: ScaleMode): string {
-  const meta = getTierMeta(tierKey);
-  return mode === "feminine" ? meta.feminineLabel : meta.masculineLabel;
+export function getTierLabel(tierKey: PslTierKey, _mode?: ScaleMode): string {
+  return getTierMeta(tierKey).label;
 }
 
 function samplePatchStats(

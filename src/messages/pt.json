@@ -101,18 +101,18 @@
     "subtitle": "Distribuição realista sem inflação de notas. A maioria fica em MTN (4.4–5.5 / 10 · 44%–55%).",
     "yourTier": "Sua Posição",
     "tiers": {
-      "true_adam_eve": {
-        "name": "True Adam / Eve",
+      "true_adam": {
+        "name": "True Adam",
         "range": "9.6 – 10.0 / 10",
         "desc": "Teto teórico ultra denso (9.6–10.0 / 10 · 96%–100%), praticamente inexistente no dia a dia e reservado estritamente à perfeição arquetípica de supermodelo (zero Failos)."
       },
-      "chad_stacy": {
-        "name": "Chad / Stacy",
+      "chad": {
+        "name": "Chad",
         "range": "8.5 – 9.5 / 10",
         "desc": "Elite rara (8.5–9.5 / 10 · 85%–95%): projeção craniofacial excepcional, bochechas definidas e mandíbula marcante."
       },
-      "chadlite_stacylite": {
-        "name": "Chadlite / Stacylite",
+      "chadlite": {
+        "name": "Chadlite",
         "range": "6.9 – 8.4 / 10",
         "desc": "Estrutura óssea destacada (6.9–8.4 / 10 · 69%–84%): angularidade nítida e área dos olhos muito forte."
       },
@@ -197,9 +197,9 @@
   "seoGuide": {
     "title": "Sobre a Ferramenta Free PSL Rating e a Escala PSL",
     "paragraphs": [
-      "O Free PSL Ratings (freepslrating.com) foi criado para oferecer avaliação estética objetiva sem barreiras de login e sem notas inflacionadas. Nosso algoritmo calibra cada análise em curva normal na escala 0–10 e índice 0–100%, na qual a média populacional fica em MTN (4.4–5.5 / 10), acima de 8.5 / 10 representa elite rara Chad/Stacy e 9.6–10.0 / 10 marca o teto teórico praticamente inexistente no cotidiano.",
+      "O Free PSL Ratings (freepslrating.com) foi criado para oferecer avaliação estética objetiva sem barreiras de login e sem notas inflacionadas. Nosso algoritmo calibra cada análise em curva normal na escala 0–10 e índice 0–100%, na qual a média populacional fica em MTN (4.4–5.5 / 10), acima de 8.5 / 10 representa elite rara Chad e 9.6–10.0 / 10 marca o teto teórico praticamente inexistente no cotidiano.",
       "A arquitetura em duas etapas separa medição e coaching. A Etapa 1 (IA #1) roda 100% no navegador com MediaPipe Face Landmarker (478 pontos 3D) e verificação de pixels via Canvas. Nenhuma foto do scan gratuito é enviada ao servidor. Avaliamos Harmonia, Dimorfismo, Angularidade e Pele/Definição.",
-      "Saber sua posição na Tabela Visual — de Faixa Muito Baixa (< 3.1 / 10) e LTN (3.1–4.3 / 10) até MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite/Stacylite (6.9–8.4 / 10), Chad/Stacy (8.5–9.5 / 10) e o teto teórico True Adam/Eve (9.6–10.0 / 10) — ajuda a identificar ganhos reais. Usuários gratuitos têm 10 scans e 2 cards por dia.",
+      "Saber sua posição na Tabela Visual — de Faixa Muito Baixa (< 3.1 / 10) e LTN (3.1–4.3 / 10) até MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite (6.9–8.4 / 10), Chad (8.5–9.5 / 10) e o teto teórico True Adam (9.6–10.0 / 10) — ajuda a identificar ganhos reais. Usuários gratuitos têm 10 scans e 2 cards por dia.",
       "Ao desbloquear a Etapa 2 (IA #2) via Razorpay, você recebe scans ilimitados, cards sem marca d'água e um plano completo no seu idioma combinando suas métricas 3D, sua foto e o Quiz de Dieta e Desinchaço."
     ]
   },

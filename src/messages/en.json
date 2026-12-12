@@ -101,18 +101,18 @@
     "subtitle": "Objective bell-curve distribution without inflated scores. Most people fall in MTN (4.4–5.5 / 10 · 44%–55%).",
     "yourTier": "Your Position",
     "tiers": {
-      "true_adam_eve": {
-        "name": "True Adam / Eve",
+      "true_adam": {
+        "name": "True Adam",
         "range": "9.6 – 10.0 / 10",
         "desc": "Ultra-dense theoretical ceiling (9.6–10.0 / 10 · 96%–100%), essentially non-existent in everyday life and reserved strictly for prime-era supermodel/archetype perfection with zero Failos and stacked Halos."
       },
-      "chad_stacy": {
-        "name": "Chad / Stacy",
+      "chad": {
+        "name": "Chad",
         "range": "8.5 – 9.5 / 10",
         "desc": "Rare elite (8.5–9.5 / 10 · 85%–95%): exceptional craniofacial projection, hollow cheeks, strong canthal tilt, and sharp ramus/mandible."
       },
-      "chadlite_stacylite": {
-        "name": "Chadlite / Stacylite",
+      "chadlite": {
+        "name": "Chadlite",
         "range": "6.9 – 8.4 / 10",
         "desc": "Noticeably standout structure (6.9–8.4 / 10 · 69%–84%): crisp bone projection, sharp angularity, and elite eye-area cohesion."
       },
@@ -197,9 +197,9 @@
   "seoGuide": {
     "title": "About the Free PSL Rating Tool & PSL Scale",
     "paragraphs": [
-      "Free PSL Ratings (freepslrating.com) is built to give you an honest, reproducible facial aesthetics assessment without login walls, inflated vanity scores, or photo storage during your free scan. Traditional rating forums and gimmicky mobile apps routinely hand out 7/10 or 8/10 scores to average faces, making it impossible to track real progress from de-bloating, skincare, posture, or grooming changes. Our engine calibrates every result onto a strict 0–10 rating and 0–100% index modeled on a realistic bell curve, where everyday average faces land in the Mid-Tier Normie (MTN, 4.4–5.5 / 10 · 44%–55%) range, 8.5+ / 10 represents rare Chad/Stacy outliers, and 9.6–10.0 / 10 marks the ultra-dense theoretical supermodel ceiling.",
+      "Free PSL Ratings (freepslrating.com) is built to give you an honest, reproducible facial aesthetics assessment without login walls, inflated vanity scores, or photo storage during your free scan. Traditional rating forums and gimmicky mobile apps routinely hand out 7/10 or 8/10 scores to average faces, making it impossible to track real progress from de-bloating, skincare, posture, or grooming changes. Our engine calibrates every result onto a strict 0–10 rating and 0–100% index modeled on a realistic bell curve, where everyday average faces land in the Mid-Tier Normie (MTN, 4.4–5.5 / 10 · 44%–55%) range, 8.5+ / 10 represents rare Chad outliers, and 9.6–10.0 / 10 marks the ultra-dense theoretical supermodel ceiling.",
       "Our Two-Stage AI architecture separates objective measurement from personalized coaching. Stage 1 (AI #1) combines local browser MediaPipe Face Landmarker 478-point 3D geometry and HTML Canvas pixel telemetry with ephemeral Vision AI rubric evaluation (photos are never stored). Each scan measures four foundational pillars: Harmony (bilateral symmetry, facial thirds proportionality, and midface compactness), Dimorphism (facial width-to-height ratio, eye canthal tilt, and chin-to-philtrum balance), Angularity (bigonial-to-bizygomatic taper, frontal jaw angle, and mandibular shadow contrast), and Miscellaneous (cheek/forehead skin texture evenness and under-eye luminance contrast).",
-      "Understanding where you stand on the Visual Tier List—from Very Low Range (< 3.1 / 10) and LTN (3.1–4.3 / 10) through MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite/Stacylite (6.9–8.4 / 10), Chad/Stacy (8.5–9.5 / 10), and the theoretical True Adam/Eve ceiling (9.6–10.0 / 10)—matters only insofar as it points to actionable leverage. Structural bone ratios set your baseline ceiling, yet soft-tissue factors like water retention, under-eye vascular darkness, acne inflammation, eyebrow framing, and hairstyle proportion routinely swing perceived aesthetics significantly on camera. Free users receive 10 browser scans and 2 viral Mog Me scorecard downloads per day with zero sign-up required.",
+      "Understanding where you stand on the Visual Tier List—from Very Low Range (< 3.1 / 10) and LTN (3.1–4.3 / 10) through MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite (6.9–8.4 / 10), Chad (8.5–9.5 / 10), and the theoretical True Adam ceiling (9.6–10.0 / 10)—matters only insofar as it points to actionable leverage. Structural bone ratios set your baseline ceiling, yet soft-tissue factors like water retention, under-eye vascular darkness, acne inflammation, eyebrow framing, and hairstyle proportion routinely swing perceived aesthetics significantly on camera. Free users receive 10 browser scans and 2 viral Mog Me scorecard downloads per day with zero sign-up required.",
       "When you are ready to move from a raw number to a concrete improvement roadmap, Stage 2 (AI #2) unlocks after a single Razorpay verification. Unlike generic checklists, AI #2 receives both your exact 478-point geometric ratios from AI #1 and your photo alongside a quick Diet & De-Bloating Quiz covering sleep, hydration, sodium exposure, and skin type. Using multimodal vision reasoning, it builds a structured plan in your chosen language covering facial harmony leverage, tailored haircut and facial hair geometry, an AM/PM skincare routine, and a specific What-to-Eat versus What-to-Avoid de-bloating protocol—while syncing your saved scan history in real time."
     ]
   },

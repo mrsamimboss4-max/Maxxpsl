@@ -64,9 +64,9 @@ const PSL_RUBRIC_CRITERIA: string[] = [
   "2.50–3.49 PSL (LTN — Low Tier Normie | 3.1–4.3 / 10 | 31–43%): Below-average bone structure, soft/recessed jaw, round cheeks, or weak eye area.",
   "3.50–4.49 PSL (MTN — Mid Tier Normie | 4.4–5.5 / 10 | 44–55%): Average everyday baseline (4.0 PSL = 5.0 / 10 = 50th percentile).",
   "4.50–5.49 PSL (HTN — High Tier Normie | 5.6–6.8 / 10 | 56–68%): Noticeably above average handsomeness, clean facial harmony, good orbital/jaw support.",
-  "5.50–6.79 PSL (Chadlite / Stacylite | 6.9–8.4 / 10 | 69–84%): Standout top ~6–7%; strong Halos, crisp bone structure, hollow cheeks or defined mandible, even if minor lower-third/harmony imperfection exists.",
-  "6.80–7.60 PSL (Chad / Stacy | 8.5–9.5 / 10 | 85–95%): Rare elite (~Top 0.5%); near-flawless skeletal projection across every pillar, sharp gonial angle & high ramus, striking harmony.",
-  "7.61–8.00 PSL (True Adam / Eve — Theoretical Ceiling | 9.6–10.0 / 10 | 96–100%): Ultra-dense theoretical ceiling, essentially non-existent in everyday uploads, reserved strictly for prime-era supermodel/archetype perfection (zero Failos, stacked Halos).",
+  "5.50–6.79 PSL (Chadlite | 6.9–8.4 / 10 | 69–84%): Standout top ~6–7%; strong Halos, crisp bone structure, hollow cheeks or defined mandible, even if minor lower-third/harmony imperfection exists.",
+  "6.80–7.60 PSL (Chad | 8.5–9.5 / 10 | 85–95%): Rare elite (~Top 0.5%); near-flawless skeletal projection across every pillar, sharp gonial angle & high ramus, striking harmony.",
+  "7.61–8.00 PSL (True Adam — Theoretical Ceiling | 9.6–10.0 / 10 | 96–100%): Ultra-dense theoretical ceiling, essentially non-existent in everyday uploads, reserved strictly for prime-era supermodel/archetype perfection (zero Failos, stacked Halos).",
 ];
 
 function clampPsl(val: number): number {
@@ -240,9 +240,9 @@ STEP 4 — STRICT UNIFIED BELL-CURVE SCALE & FAILO CEILING CAP (0–8 internal s
 - 2.50–3.49 PSL (3.1–4.3 / 10 | 31–43%) — LTN (Low Tier Normie): Below-average bone structure, soft jaw, or 2+ clear flaws (a true 3.3 face lands strictly ~3.1–3.4 PSL LTN, NEVER rounded up to MTN).
 - 3.50–4.49 PSL (4.4–5.5 / 10 | 44–55%) — MTN (Mid Tier Normie): Everyday average baseline (4.0 PSL = 5.0 / 10 = 50th percentile).
 - 4.50–5.49 PSL (5.6–6.8 / 10 | 56–68%) — HTN (High Tier Normie): Clearly above average handsomeness, bone structure, and eye area.
-- 5.50–6.79 PSL (6.9–8.4 / 10 | 69–84%) — Chadlite / Stacylite: Standout top ~6–7%; strong Halos and crisp skeletal projection, but faces with ANY minor lower-third or harmony imperfection MUST stay strictly in Chadlite (6.9–8.4 / 10).
-- 6.80–7.60 PSL (8.5–9.5 / 10 | 85–95%) — Chad / Stacy: Rare elite (~Top 0.5%); reserved strictly for near-flawless skeletal projection across every pillar, razor-sharp ramus/jawline, elite eye area, and zero significant Failos.
-- 7.61–8.00 PSL (9.6–10.0 / 10 | 96–100%) — True Adam / Eve (Theoretical Ceiling): Ultra-dense theoretical ceiling, essentially non-existent in everyday uploads and reserved strictly for prime-era supermodel/archetype perfection (zero Failos, stacked Halos).
+- 5.50–6.79 PSL (6.9–8.4 / 10 | 69–84%) — Chadlite: Standout top ~6–7%; strong Halos and crisp skeletal projection, but faces with ANY minor lower-third or harmony imperfection MUST stay strictly in Chadlite (6.9–8.4 / 10).
+- 6.80–7.60 PSL (8.5–9.5 / 10 | 85–95%) — Chad: Rare elite (~Top 0.5%); reserved strictly for near-flawless skeletal projection across every pillar, razor-sharp ramus/jawline, elite eye area, and zero significant Failos.
+- 7.61–8.00 PSL (9.6–10.0 / 10 | 96–100%) — True Adam (Theoretical Ceiling): Ultra-dense theoretical ceiling, essentially non-existent in everyday uploads and reserved strictly for prime-era supermodel/archetype perfection (zero Failos, stacked Halos).
 
 ${metricsText}`;
 
@@ -438,9 +438,9 @@ async function scoreWithDecisionApiFallback(
 - 2.50–3.49 PSL (3.1–4.3 / 10): LTN (below-average bone structure, soft jaw, or multiple flaws; if 2+ clear Failos exist—weak chin/jaw, facial bloat, heavy scleral show, negative canthal tilt, thirds imbalance—cap at 2.50–3.45 PSL)
 - 3.50–4.49 PSL (4.4–5.5 / 10): MTN (everyday average baseline)
 - 4.50–5.49 PSL (5.6–6.8 / 10): HTN (clearly above average handsomeness & bone structure)
-- 5.50–6.79 PSL (6.9–8.4 / 10): Chadlite / Stacylite (strong Halos; faces with any minor lower-third/harmony imperfection stay in Chadlite)
-- 6.80–7.60 PSL (8.5–9.5 / 10): Chad / Stacy (reserved strictly for near-flawless skeletal projection across every pillar)
-- 7.61–8.00 PSL (9.6–10.0 / 10): True Adam / Eve (ultra-dense theoretical ceiling, essentially non-existent in everyday uploads, reserved strictly for prime-era supermodel perfection with zero Failos and stacked Halos)
+- 5.50–6.79 PSL (6.9–8.4 / 10): Chadlite (strong Halos; faces with any minor lower-third/harmony imperfection stay in Chadlite)
+- 6.80–7.60 PSL (8.5–9.5 / 10): Chad (reserved strictly for near-flawless skeletal projection across every pillar)
+- 7.61–8.00 PSL (9.6–10.0 / 10): True Adam (ultra-dense theoretical ceiling, essentially non-existent in everyday uploads, reserved strictly for prime-era supermodel perfection with zero Failos and stacked Halos)
 
 Do NOT penalize cool poses, 3/4 angles, slight haze, film grain, or artistic filters, and do NOT mistake harsh shadows on soft/bloated cheeks for real jawline angularity.
 
@@ -531,7 +531,7 @@ export async function POST(request: Request) {
   }
 
   const cacheKey = createHash("sha256")
-    .update("v11:")
+    .update("v12:")
     .update(parsedImage.bytes)
     .update(`:${mode}`)
     .digest("hex");

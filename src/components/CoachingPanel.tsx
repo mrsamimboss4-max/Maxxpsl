@@ -10,7 +10,12 @@ import {
   Sparkles,
   Utensils,
 } from "lucide-react";
-import { pslToPercentIndex, pslToTenScale } from "@/lib/psl-engine";
+import {
+  classifyTier,
+  getTierLabel,
+  pslToPercentIndex,
+  pslToTenScale,
+} from "@/lib/psl-engine";
 import type {
   CoachingReport,
   DietQuizAnswers,
@@ -556,7 +561,7 @@ export function CoachingPanel({
                           {tenVal} / 10 · {pctVal}%
                         </span>
                         <span className="font-mono text-[11px] text-zinc-500 uppercase">
-                          {String(row.tier_key).replace(/_/g, " ")}
+                          {getTierLabel(classifyTier(rawPsl))}
                         </span>
                       </div>
                       <p className="mt-1 text-xs text-zinc-400">

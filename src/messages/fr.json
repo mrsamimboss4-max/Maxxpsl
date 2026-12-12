@@ -101,18 +101,18 @@
     "subtitle": "Distribution réaliste sans notes gonflées. La majorité se situe en MTN (4.4–5.5 / 10 · 44%–55%).",
     "yourTier": "Votre Niveau",
     "tiers": {
-      "true_adam_eve": {
-        "name": "True Adam / Eve",
+      "true_adam": {
+        "name": "True Adam",
         "range": "9.6 – 10.0 / 10",
         "desc": "Plafond théorique ultra-dense (9.6–10.0 / 10 · 96%–100%), quasi inexistant au quotidien et réservé exclusivement à la perfection archétypale des plus grands mannequins (zéro Failo)."
       },
-      "chad_stacy": {
-        "name": "Chad / Stacy",
+      "chad": {
+        "name": "Chad",
         "range": "8.5 – 9.5 / 10",
         "desc": "Élite rare (8.5–9.5 / 10 · 85%–95%) : projection craniofaciale d'exception, joues creusées et mâchoire très nette."
       },
-      "chadlite_stacylite": {
-        "name": "Chadlite / Stacylite",
+      "chadlite": {
+        "name": "Chadlite",
         "range": "6.9 – 8.4 / 10",
         "desc": "Structure osseuse remarquable (6.9–8.4 / 10 · 69%–84%) : angularité prononcée et regard incisif."
       },
@@ -197,9 +197,9 @@
   "seoGuide": {
     "title": "À propos de l'outil Free PSL Rating et de l'échelle PSL",
     "paragraphs": [
-      "Free PSL Ratings (freepslrating.com) propose une évaluation esthétique objective et reproductible, sans mur de connexion ni notes flatteuses artificielles. Notre moteur calibre chaque résultat sur une vraie courbe en cloche 0–10 (indice 0–100 %), où la moyenne réelle se situe en MTN (4.4–5.5 / 10), le rang 8.5+ / 10 désigne l'élite rare Chad/Stacy, et 9.6–10.0 / 10 constitue le plafond théorique quasi inaccessible.",
+      "Free PSL Ratings (freepslrating.com) propose une évaluation esthétique objective et reproductible, sans mur de connexion ni notes flatteuses artificielles. Notre moteur calibre chaque résultat sur une vraie courbe en cloche 0–10 (indice 0–100 %), où la moyenne réelle se situe en MTN (4.4–5.5 / 10), le rang 8.5+ / 10 désigne l'élite rare Chad, et 9.6–10.0 / 10 constitue le plafond théorique quasi inaccessible.",
       "Notre architecture IA en deux étapes sépare la mesure du coaching. L'étape 1 (IA #1) s'exécute à 100 % dans votre navigateur via MediaPipe Face Landmarker (478 points 3D) et l'analyse de pixels Canvas. Aucune photo gratuite n'est envoyée sur un serveur. Quatre axes sont mesurés : Harmonie (symétrie et tiers faciaux), Dimorphisme (fWHR, inclinaison canthale, ratio menton/philtrum), Angularité (définition mandibulaire) et Peau/Cernes.",
-      "Connaître votre niveau — de Très Bas (< 3.1 / 10) et LTN (3.1–4.3 / 10) à MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite/Stacylite (6.9–8.4 / 10), Chad/Stacy (8.5–9.5 / 10) jusqu'au plafond théorique True Adam/Eve (9.6–10.0 / 10) — permet de cibler les améliorations à fort impact. Les utilisateurs gratuits bénéficient de 10 scans et 2 cartes téléchargeables par jour.",
+      "Connaître votre niveau — de Très Bas (< 3.1 / 10) et LTN (3.1–4.3 / 10) à MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite (6.9–8.4 / 10), Chad (8.5–9.5 / 10) jusqu'au plafond théorique True Adam (9.6–10.0 / 10) — permet de cibler les améliorations à fort impact. Les utilisateurs gratuits bénéficient de 10 scans et 2 cartes téléchargeables par jour.",
       "L'étape 2 (IA #2), débloquée via Razorpay, combine vos mesures précises d'IA #1, votre photo et le quiz Alimentation & Dégonflement pour générer un plan structuré en français (harmonie, coiffure, skincare et nutrition) tout en synchronisant votre historique en temps réel."
     ]
   },
