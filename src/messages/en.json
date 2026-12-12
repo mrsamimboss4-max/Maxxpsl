@@ -66,7 +66,9 @@
       "harmony": "Harmony",
       "dimorphism": "Dimorphism",
       "angularity": "Angularity",
-      "miscellaneous": "Miscellaneous"
+      "miscellaneous": "Miscellaneous",
+      "masculinity": "Masculinity",
+      "femininity": "Femininity"
     },
     "metricsTitle": "478-Point Geometric & Pixel Telemetry",
     "metricLabels": {
@@ -85,7 +87,14 @@
     "saveResult": "Save Result",
     "savedBadge": "Saved to Account",
     "unlockGuided": "Unlock to be Guided",
-    "proUnlockedAction": "Generate AI #2 Coaching Plan"
+    "proUnlockedAction": "Generate AI #2 Coaching Plan",
+    "categoryDescriptions": {
+      "harmony": "Balance across your facial thirds, midface proportions, and left-to-right symmetry.",
+      "masculinity": "Strength of masculine bone traits like brow ridge, jaw breadth, and chin projection.",
+      "femininity": "Graceful feminine structure, soft contours, cheekbone balance, and facial delicacy.",
+      "angularity": "Crispness of your bone structure, hollow-cheek contour, and jawline definition.",
+      "miscellaneous": "Finishing aesthetics covering eye area, skin clarity, facial contrast, and hair framing."
+    }
   },
   "tierList": {
     "title": "Visual Tier List (0–10 Scale & 0–100% Index)",

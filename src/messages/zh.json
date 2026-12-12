@@ -66,7 +66,9 @@
       "harmony": "面部和谐度",
       "dimorphism": "性二态特征",
       "angularity": "骨骼立体度",
-      "miscellaneous": "肤质与综合项"
+      "miscellaneous": "肤质与综合项",
+      "masculinity": "男性特征",
+      "femininity": "女性特征"
     },
     "metricsTitle": "478 点几何比例与像素遥测",
     "metricLabels": {
@@ -85,7 +87,14 @@
     "saveResult": "保存结果",
     "savedBadge": "已保存至账号",
     "unlockGuided": "解锁专属提升指导",
-    "proUnlockedAction": "生成 AI #2 指导方案"
+    "proUnlockedAction": "生成 AI #2 指导方案",
+    "categoryDescriptions": {
+      "harmony": "三庭比例、中庭紧凑度与左右对称性的整体协调平衡。",
+      "masculinity": "眉弓立体度、下颌宽度与下巴前伸度等男性骨相特征强度。",
+      "femininity": "柔美优雅的面部结构、柔和轮廓、颧骨平衡感与五官精致度。",
+      "angularity": "骨相棱角的清晰度、微凹颊部轮廓以及下颌线紧致定义度。",
+      "miscellaneous": "涵盖眼部形态、肤质透亮度、面部对比度与发型修饰的细节加分。"
+    }
   },
   "tierList": {
     "title": "可视化等级表（0–10 标尺与 0–100% 指数）",

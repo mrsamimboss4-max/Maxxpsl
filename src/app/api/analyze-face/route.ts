@@ -12,10 +12,6 @@ import {
 } from "@google/genai";
 import { NextResponse } from "next/server";
 import {
-  buildLocalizedCategoryDescriptions,
-  LOCALE_LANGUAGE_NAMES,
-} from "@/lib/category-descriptions";
-import {
   calibratePslScores,
   classifyTier,
   getTierLabel,
@@ -24,7 +20,6 @@ import {
 } from "@/lib/psl-engine";
 import type {
   FacialMetrics,
-  PslCategoryDescriptions,
   PslCategoryScores,
   PslTierKey,
   ScaleMode,
@@ -50,7 +45,6 @@ interface AnalyzeFaceResponseBody {
   halos: string[];
   failos: string[];
   anatomicalSummary: string;
-  categoryDescriptions: PslCategoryDescriptions;
   engine: "gemini-decision-1" | "gemini-3.1-flash-lite" | "mediapipe-fallback";
   cached: boolean;
 }
@@ -144,13 +138,10 @@ function buildFinalPayload(
   categoriesRaw: PslCategoryScores,
   mode: ScaleMode,
   engine: AnalyzeFaceResponseBody["engine"],
-  locale: string,
-  metrics?: FacialMetrics,
   observations?: {
     halos: string[];
     failos: string[];
     anatomicalSummary: string;
-    categoryDescriptions?: Partial<PslCategoryDescriptions>;
   }
 ): Omit<AnalyzeFaceResponseBody, "cached"> {
   const pslScore = clampPsl(pslRaw);
@@ -159,19 +150,6 @@ function buildFinalPayload(
     dimorphism: clampPsl(categoriesRaw.dimorphism),
     angularity: clampPsl(categoriesRaw.angularity),
     miscellaneous: clampPsl(categoriesRaw.miscellaneous),
-  };
-
-  const fallbackDescs = buildLocalizedCategoryDescriptions(
-    locale,
-    categories,
-    metrics,
-    mode
-  );
-  const descOrFallback = (key: keyof PslCategoryDescriptions): string => {
-    const val = observations?.categoryDescriptions?.[key];
-    return typeof val === "string" && val.trim().length > 0
-      ? val.trim()
-      : fallbackDescs[key];
   };
 
   const tierKey = classifyTier(pslScore);
@@ -199,12 +177,6 @@ function buildFinalPayload(
     halos: observations?.halos ?? [],
     failos: observations?.failos ?? [],
     anatomicalSummary: observations?.anatomicalSummary ?? "",
-    categoryDescriptions: {
-      harmony: descOrFallback("harmony"),
-      dimorphism: descOrFallback("dimorphism"),
-      angularity: descOrFallback("angularity"),
-      miscellaneous: descOrFallback("miscellaneous"),
-    },
     engine,
   };
 }
@@ -237,12 +209,10 @@ async function scoreWithFlashLitePrimary(
   apiKey: string,
   image: { mimeType: "image/jpeg" | "image/webp" | "image/png"; base64: string },
   metrics: FacialMetrics,
-  mode: ScaleMode,
-  locale: string
+  mode: ScaleMode
 ): Promise<Omit<AnalyzeFaceResponseBody, "cached">> {
   const client = new GoogleGenAI({ apiKey });
   const metricsText = formatMetricsSummary(metrics, mode);
-  const languageName = LOCALE_LANGUAGE_NAMES[locale] ?? "English";
 
   const prompt = `Act as an elite, completely objective human PSL facial aesthetics rater ("Smart Human Eye") performing a Deep Anatomical Inspection—never like a 2D pixel sensor. Never blend raw MediaPipe scores into your rating.
 
@@ -274,10 +244,6 @@ STEP 4 — STRICT UNIFIED BELL-CURVE SCALE & FAILO CEILING CAP (0–8 internal s
 - 6.50–7.43 PSL (8.1–9.29 / 10 | 81–93%) — Chad / Stacy: Rare elite (~Top 0.7%); stunning model-tier harmony, sharp ramus/jawline, zero significant Failos.
 - 7.44–8.00 PSL (9.3–10.0 / 10 | 93–100%) — True Adam / Eve (Theoretical Ceiling): Ultra-dense theoretical ceiling, essentially non-existent in everyday life and reserved strictly for prime-era supermodel/archetype perfection (zero Failos, stacked Halos).
 
-STEP 5 — LOCALIZED ATTRIBUTE BREAKDOWNS ("categoryDescriptions" in ${languageName}):
-- For each key ("harmony", "dimorphism", "angularity", "miscellaneous"), write a short 1–2 sentence visual explanation in ${languageName} explaining WHY that specific attribute received its score based purely on the portrait's observed anatomy.
-- Strictly observational ONLY: do NOT include coaching, diet advice, skincare routines, haircuts, or improvement action steps, and do NOT cite 0–8 or /8 numbers inside descriptions.
-
 ${metricsText}`;
 
   const schema: GenerateContentConfig["responseSchema"] = {
@@ -297,16 +263,6 @@ ${metricsText}`;
       dimorphism: { type: Type.NUMBER },
       angularity: { type: Type.NUMBER },
       miscellaneous: { type: Type.NUMBER },
-      categoryDescriptions: {
-        type: Type.OBJECT,
-        properties: {
-          harmony: { type: Type.STRING },
-          dimorphism: { type: Type.STRING },
-          angularity: { type: Type.STRING },
-          miscellaneous: { type: Type.STRING },
-        },
-        required: ["harmony", "dimorphism", "angularity", "miscellaneous"],
-      },
     },
     propertyOrdering: [
       "halos",
@@ -317,7 +273,6 @@ ${metricsText}`;
       "dimorphism",
       "angularity",
       "miscellaneous",
-      "categoryDescriptions",
     ],
     required: [
       "halos",
@@ -328,7 +283,6 @@ ${metricsText}`;
       "dimorphism",
       "angularity",
       "miscellaneous",
-      "categoryDescriptions",
     ],
   };
 
@@ -435,15 +389,6 @@ ${metricsText}`;
   const anatomicalSummary =
     typeof parsed.anatomicalSummary === "string" ? parsed.anatomicalSummary.trim() : "";
 
-  const rawDescs =
-    parsed.categoryDescriptions && typeof parsed.categoryDescriptions === "object"
-      ? (parsed.categoryDescriptions as Record<string, unknown>)
-      : {};
-  const strDesc = (key: keyof PslCategoryDescriptions): string | undefined =>
-    typeof rawDescs[key] === "string" && rawDescs[key].trim().length > 0
-      ? rawDescs[key].trim()
-      : undefined;
-
   const overallPsl = num("overallPsl");
 
   return buildFinalPayload(
@@ -456,18 +401,10 @@ ${metricsText}`;
     },
     mode,
     "gemini-3.1-flash-lite",
-    locale,
-    metrics,
     {
       halos,
       failos,
       anatomicalSummary,
-      categoryDescriptions: {
-        harmony: strDesc("harmony"),
-        dimorphism: strDesc("dimorphism"),
-        angularity: strDesc("angularity"),
-        miscellaneous: strDesc("miscellaneous"),
-      },
     }
   );
 }
@@ -476,8 +413,7 @@ async function scoreWithDecisionApiFallback(
   apiKey: string,
   image: { mimeType: "image/jpeg" | "image/webp" | "image/png"; base64: string },
   metrics: FacialMetrics,
-  mode: ScaleMode,
-  locale: string
+  mode: ScaleMode
 ): Promise<Omit<AnalyzeFaceResponseBody, "cached">> {
   const client = new GoogleGenAI({
     apiKey,
@@ -565,9 +501,7 @@ ${metricsText}`,
       miscellaneous: readScore("miscellaneous"),
     },
     mode,
-    "gemini-decision-1",
-    locale,
-    metrics
+    "gemini-decision-1"
   );
 }
 
@@ -591,17 +525,15 @@ export async function POST(request: Request) {
       local.pslScore,
       local.categories,
       mode,
-      "mediapipe-fallback",
-      locale,
-      body.metrics
+      "mediapipe-fallback"
     );
     return NextResponse.json({ ...payload, cached: false });
   }
 
   const cacheKey = createHash("sha256")
-    .update("v10:")
+    .update("v11:")
     .update(parsedImage.bytes)
-    .update(`:${mode}:${locale}`)
+    .update(`:${mode}`)
     .digest("hex");
 
   const cached = getCached(cacheKey);
@@ -616,8 +548,7 @@ export async function POST(request: Request) {
         apiKey,
         parsedImage,
         body.metrics,
-        mode,
-        locale
+        mode
       );
       setCached(cacheKey, flashResult);
       return NextResponse.json({ ...flashResult, cached: false });
@@ -627,8 +558,7 @@ export async function POST(request: Request) {
           apiKey,
           parsedImage,
           body.metrics,
-          mode,
-          locale
+          mode
         );
         setCached(cacheKey, decisionResult);
         return NextResponse.json({ ...decisionResult, cached: false });
@@ -643,9 +573,7 @@ export async function POST(request: Request) {
     local.pslScore,
     local.categories,
     mode,
-    "mediapipe-fallback",
-    locale,
-    body.metrics
+    "mediapipe-fallback"
   );
   setCached(cacheKey, fallbackResult);
   return NextResponse.json({ ...fallbackResult, cached: false });

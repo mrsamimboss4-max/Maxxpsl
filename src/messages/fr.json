@@ -66,7 +66,9 @@
       "harmony": "Harmonie",
       "dimorphism": "Dimorphisme",
       "angularity": "Angularité",
-      "miscellaneous": "Peau & Divers"
+      "miscellaneous": "Peau & Divers",
+      "masculinity": "Masculinité",
+      "femininity": "Féminité"
     },
     "metricsTitle": "Télémétrie Géométrique & Pixels (478 Points)",
     "metricLabels": {
@@ -85,7 +87,14 @@
     "saveResult": "Enregistrer",
     "savedBadge": "Enregistré",
     "unlockGuided": "Débloquer le Coaching",
-    "proUnlockedAction": "Générer mon Plan IA #2"
+    "proUnlockedAction": "Générer mon Plan IA #2",
+    "categoryDescriptions": {
+      "harmony": "Équilibre des tiers du visage, proportions du tiers médian et symétrie gauche-droite.",
+      "masculinity": "Force des traits osseux masculins comme l'arcade sourcilière, la largeur mandibulaire et la projection du menton.",
+      "femininity": "Structure féminine gracieuse, contours doux, équilibre des pommettes et finesse des traits.",
+      "angularity": "Netteté de la structure osseuse, creux des joues et définition de la ligne mandibulaire.",
+      "miscellaneous": "Finitions esthétiques incluant le regard, la netteté de peau, le contraste facial et l'encadrement capillaire."
+    }
   },
   "tierList": {
     "title": "Tableau Visuel des Niveaux (Échelle 0–10 & Indice 0–100 %)",

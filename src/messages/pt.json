@@ -66,7 +66,9 @@
       "harmony": "Harmonia",
       "dimorphism": "Dimorfismo",
       "angularity": "Angularidade",
-      "miscellaneous": "Diversos"
+      "miscellaneous": "Diversos",
+      "masculinity": "Masculinidade",
+      "femininity": "Feminilidade"
     },
     "metricsTitle": "Telemetria Geométrica e de Pixels (478 Pontos)",
     "metricLabels": {
@@ -85,7 +87,14 @@
     "saveResult": "Salvar Resultado",
     "savedBadge": "Salvo na Conta",
     "unlockGuided": "Desbloquear Guia Pessoal",
-    "proUnlockedAction": "Gerar Plano IA #2"
+    "proUnlockedAction": "Gerar Plano IA #2",
+    "categoryDescriptions": {
+      "harmony": "Equilíbrio entre os terços faciais, proporções do terço médio e simetria bilateral.",
+      "masculinity": "Força de traços ósseos masculinos como arco superciliar, largura da mandíbula e projeção do queixo.",
+      "femininity": "Estrutura feminina graciosa, contornos suaves, equilíbrio das maçãs do rosto e delicadeza facial.",
+      "angularity": "Nitidez da estrutura óssea, contorno das bochechas e definição da linha da mandíbula.",
+      "miscellaneous": "Acabamento estético que abrange área dos olhos, clareza da pele, contraste facial e moldura do cabelo."
+    }
   },
   "tierList": {
     "title": "Tabela Visual (Escala 0–10 e Índice 0–100%)",

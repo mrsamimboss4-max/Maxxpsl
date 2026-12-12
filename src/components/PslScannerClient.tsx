@@ -31,7 +31,6 @@ import { MogShareCard } from "@/components/MogShareCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TierListSection } from "@/components/TierListSection";
-import { buildLocalizedCategoryDescriptions } from "@/lib/category-descriptions";
 import {
   FREE_DAILY_SCAN_LIMIT,
   FREE_DAILY_SHARE_LIMIT,
@@ -54,7 +53,6 @@ import type {
   CoachingReport,
   DailyUsageState,
   FacialMetrics,
-  PslCategoryDescriptions,
   PslScanResult,
   ScaleMode,
 } from "@/types/psl";
@@ -475,12 +473,6 @@ export function PslScannerClient({
         locale,
         verifiedFace.cleanDataUrl
       );
-      result.categoryDescriptions = buildLocalizedCategoryDescriptions(
-        locale,
-        result.categories,
-        verifiedFace.metrics,
-        scaleMode
-      );
 
       try {
         const apiRes = await fetch("/api/analyze-face", {
@@ -502,7 +494,6 @@ export function PslScannerClient({
             halos?: string[];
             failos?: string[];
             anatomicalSummary?: string;
-            categoryDescriptions?: Partial<PslCategoryDescriptions>;
           };
           if (
             typeof vision.pslScore === "number" &&
@@ -510,12 +501,6 @@ export function PslScannerClient({
             typeof vision.percentile === "number" &&
             vision.categories
           ) {
-            const fallbackDescs = buildLocalizedCategoryDescriptions(
-              locale,
-              vision.categories,
-              verifiedFace.metrics,
-              scaleMode
-            );
             result = {
               ...result,
               pslScore: vision.pslScore,
@@ -528,20 +513,6 @@ export function PslScannerClient({
                 typeof vision.anatomicalSummary === "string"
                   ? vision.anatomicalSummary
                   : undefined,
-              categoryDescriptions: {
-                harmony:
-                  vision.categoryDescriptions?.harmony?.trim() ||
-                  fallbackDescs.harmony,
-                dimorphism:
-                  vision.categoryDescriptions?.dimorphism?.trim() ||
-                  fallbackDescs.dimorphism,
-                angularity:
-                  vision.categoryDescriptions?.angularity?.trim() ||
-                  fallbackDescs.angularity,
-                miscellaneous:
-                  vision.categoryDescriptions?.miscellaneous?.trim() ||
-                  fallbackDescs.miscellaneous,
-              },
             };
           }
         }
@@ -1218,15 +1189,12 @@ export function PslScannerClient({
                           const pctVal = pslToPercentIndex(val);
                           const barWidth = Math.min(100, Math.max(8, (tenVal / 10) * 100));
                           const isExpanded = expandedCategory === catKey;
-                          const fallbackDescs = buildLocalizedCategoryDescriptions(
-                            locale,
-                            scanResult.categories,
-                            scanResult.metrics,
-                            scanResult.scaleMode
-                          );
-                          const description =
-                            scanResult.categoryDescriptions?.[catKey] ||
-                            fallbackDescs[catKey];
+                          const displayKey =
+                            catKey === "dimorphism"
+                              ? scanResult.scaleMode === "feminine"
+                                ? "femininity"
+                                : "masculinity"
+                              : catKey;
 
                           return (
                             <div
@@ -1243,7 +1211,7 @@ export function PslScannerClient({
                               >
                                 <div className="flex items-center justify-between gap-3">
                                   <span className="text-sm font-medium text-zinc-200">
-                                    {tRes(`categories.${catKey}`)}
+                                    {tRes(`categories.${displayKey}`)}
                                   </span>
                                   <div className="flex items-center gap-2.5">
                                     <span className="font-mono text-xs font-semibold text-[#f5c451] tabular-nums">
@@ -1267,7 +1235,7 @@ export function PslScannerClient({
 
                               {isExpanded ? (
                                 <div className="border-t border-zinc-800/80 bg-[#111113]/60 px-3.5 py-3 text-xs leading-relaxed text-zinc-300">
-                                  {description}
+                                  {tRes(`categoryDescriptions.${displayKey}`)}
                                 </div>
                               ) : null}
                             </div>

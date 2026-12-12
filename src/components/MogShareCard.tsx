@@ -32,6 +32,24 @@ export function MogShareCard({
   const [limitError, setLimitError] = useState(false);
   const [rendering, setRendering] = useState(false);
 
+  const scorecardLabels = {
+    brandTitle: "Free PSL Ratings",
+    scoreSubtitle: tResults("scoreLabel"),
+    indexLabel: tResults("indexLabel"),
+    pslEquivalentPrefix: tResults("pslEquivalentShort"),
+    harmony: tResults("categories.harmony"),
+    dimorphism: tResults(
+      scan.scaleMode === "feminine"
+        ? "categories.femininity"
+        : "categories.masculinity"
+    ),
+    angularity: tResults("categories.angularity"),
+    miscellaneous: tResults("categories.miscellaneous"),
+    challengePrompt: t("challengePrompt"),
+    photoHidden: t("photoHiddenLabel"),
+    watermark: t("watermarkText"),
+  };
+
   useEffect(() => {
     let active = true;
     setRendering(true);
@@ -40,19 +58,7 @@ export function MogShareCard({
       scan,
       showPhoto,
       isPro,
-      labels: {
-        brandTitle: "Free PSL Ratings",
-        scoreSubtitle: tResults("scoreLabel"),
-        indexLabel: tResults("indexLabel"),
-        pslEquivalentPrefix: tResults("pslEquivalentShort"),
-        harmony: tResults("categories.harmony"),
-        dimorphism: tResults("categories.dimorphism"),
-        angularity: tResults("categories.angularity"),
-        miscellaneous: tResults("categories.miscellaneous"),
-        challengePrompt: t("challengePrompt"),
-        photoHidden: t("photoHiddenLabel"),
-        watermark: t("watermarkText"),
-      },
+      labels: scorecardLabels,
     })
       .then((url) => {
         if (active) setPreviewUrl(url);
@@ -86,19 +92,7 @@ export function MogShareCard({
         scan,
         showPhoto,
         isPro,
-        labels: {
-          brandTitle: "Free PSL Ratings",
-          scoreSubtitle: tResults("scoreLabel"),
-          indexLabel: tResults("indexLabel"),
-          pslEquivalentPrefix: tResults("pslEquivalentShort"),
-          harmony: tResults("categories.harmony"),
-          dimorphism: tResults("categories.dimorphism"),
-          angularity: tResults("categories.angularity"),
-          miscellaneous: tResults("categories.miscellaneous"),
-          challengePrompt: t("challengePrompt"),
-          photoHidden: t("photoHiddenLabel"),
-          watermark: t("watermarkText"),
-        },
+        labels: scorecardLabels,
       }));
 
     const tenScore = pslToTenScale(scan.pslScore);

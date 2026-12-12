@@ -66,7 +66,9 @@
       "harmony": "Harmoni",
       "dimorphism": "Dimorfisme",
       "angularity": "Angularitas",
-      "miscellaneous": "Kulit & Lainnya"
+      "miscellaneous": "Kulit & Lainnya",
+      "masculinity": "Maskulinitas",
+      "femininity": "Feminitas"
     },
     "metricsTitle": "Telemetri Geometri & Piksel 478 Titik",
     "metricLabels": {
@@ -85,7 +87,14 @@
     "saveResult": "Simpan Hasil",
     "savedBadge": "Tersimpan di Akun",
     "unlockGuided": "Buka Panduan Personal",
-    "proUnlockedAction": "Buat Rencana AI #2"
+    "proUnlockedAction": "Buat Rencana AI #2",
+    "categoryDescriptions": {
+      "harmony": "Keseimbangan sepertiga wajah, proporsi midface, serta simetri kiri dan kanan.",
+      "masculinity": "Kekuatan ciri tulang maskulin seperti tonjolan tulang alis, lebar rahang, dan proyeksi dagu.",
+      "femininity": "Struktur feminin yang anggun, kontur lembut, keseimbangan tulang pipi, dan kehalusan wajah.",
+      "angularity": "Ketegasan struktur tulang, kontur pipi tirus, dan definisi garis rahang Anda.",
+      "miscellaneous": "Sentuhan akhir estetika meliputi area mata, kejernihan kulit, kontras wajah, dan bingkai rambut."
+    }
   },
   "tierList": {
     "title": "Daftar Tier Visual (Skala 0–10 & Indeks 0–100%)",
