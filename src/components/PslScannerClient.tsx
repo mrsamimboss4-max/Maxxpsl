@@ -61,6 +61,73 @@ interface VerifiedFacePayload {
   metrics: FacialMetrics;
   cleanDataUrl: string;
   apiDataUrl: string;
+  previewUrl: string;
+}
+
+function selectPrimaryFace(faces: Landmark3D[][]): Landmark3D[] | null {
+  let bestFace: Landmark3D[] | null = null;
+  let bestScore = -1;
+
+  for (const landmarks of faces) {
+    if (!landmarks || landmarks.length < 468) continue;
+    let minX = 1;
+    let maxX = 0;
+    let minY = 1;
+    let maxY = 0;
+    for (const pt of landmarks) {
+      if (pt.x < minX) minX = pt.x;
+      if (pt.x > maxX) maxX = pt.x;
+      if (pt.y < minY) minY = pt.y;
+      if (pt.y > maxY) maxY = pt.y;
+    }
+    const area = Math.max(0.0001, (maxX - minX) * (maxY - minY));
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const centerDist = Math.hypot(cx - 0.5, cy - 0.5);
+    const score = area * (1 - 0.45 * centerDist);
+    if (score > bestScore) {
+      bestScore = score;
+      bestFace = landmarks;
+    }
+  }
+
+  return bestFace;
+}
+
+function computePrimaryFaceCrop(
+  landmarks: Landmark3D[],
+  w: number,
+  h: number
+): { cropX: number; cropY: number; cropW: number; cropH: number } {
+  let minX = 1;
+  let maxX = 0;
+  let minY = 1;
+  let maxY = 0;
+  for (const pt of landmarks) {
+    if (pt.x < minX) minX = pt.x;
+    if (pt.x > maxX) maxX = pt.x;
+    if (pt.y < minY) minY = pt.y;
+    if (pt.y > maxY) maxY = pt.y;
+  }
+
+  const faceW = Math.max(1, (maxX - minX) * w);
+  const faceH = Math.max(1, (maxY - minY) * h);
+  const faceCx = ((minX + maxX) / 2) * w;
+  const faceCy = ((minY + maxY) / 2) * h;
+
+  // Include full hair, forehead, ears, and chin/neck (~2.05x face bounding box)
+  const cropSide = Math.max(faceW, faceH) * 2.05;
+  const targetCy = faceCy - faceH * 0.08;
+
+  const cropW = Math.min(w, Math.max(Math.round(faceW * 1.35), Math.round(cropSide)));
+  const cropH = Math.min(
+    h,
+    Math.max(Math.round(faceH * 1.35), Math.round(cropSide * 1.08))
+  );
+  const cropX = Math.max(0, Math.min(w - cropW, Math.round(faceCx - cropW / 2)));
+  const cropY = Math.max(0, Math.min(h - cropH, Math.round(targetCy - cropH / 2)));
+
+  return { cropX, cropY, cropW, cropH };
 }
 
 interface PslScannerClientProps {
@@ -105,7 +172,6 @@ export function PslScannerClient({
   const [cameraActive, setCameraActive] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const landmarkerRef = useRef<unknown>(null);
 
@@ -220,12 +286,24 @@ export function PslScannerClient({
   }, [userId, refreshAccountState]);
 
   const stopCamera = useCallback(() => {
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
     setCameraActive(false);
   }, []);
+
+  useEffect(() => {
+    if (!cameraActive || !streamRef.current || !videoRef.current) return;
+    const video = videoRef.current;
+    if (video.srcObject !== streamRef.current) {
+      video.srcObject = streamRef.current;
+    }
+    video.play().catch(() => {});
+  }, [cameraActive]);
 
   useEffect(() => {
     return () => {
@@ -301,7 +379,7 @@ export function PslScannerClient({
         },
         outputFaceBlendshapes: false,
         runningMode: "IMAGE",
-        numFaces: 1,
+        numFaces: 5,
       });
       landmarkerRef.current = gpuLandmarker;
       return gpuLandmarker;
@@ -313,7 +391,7 @@ export function PslScannerClient({
         },
         outputFaceBlendshapes: false,
         runningMode: "IMAGE",
-        numFaces: 1,
+        numFaces: 5,
       });
       landmarkerRef.current = cpuLandmarker;
       return cpuLandmarker;
@@ -367,7 +445,7 @@ export function PslScannerClient({
   };
 
   const verifyFaceSource = async (
-    imgSource: HTMLImageElement | HTMLVideoElement,
+    imgSource: HTMLImageElement,
     srcWidth: number,
     srcHeight: number
   ) => {
@@ -376,13 +454,14 @@ export function PslScannerClient({
     setVerifiedFace(null);
     setSavedFlag(false);
     setScanDbId(null);
+    setExpandedCategory(null);
     setScanning(true);
 
     try {
-      const maxDim = 960;
-      const scale = Math.min(1, maxDim / Math.max(srcWidth, srcHeight));
-      const w = Math.round(srcWidth * scale);
-      const h = Math.round(srcHeight * scale);
+      const maxDetectDim = 1280;
+      const scale = Math.min(1, maxDetectDim / Math.max(srcWidth, srcHeight));
+      const w = Math.max(1, Math.round(srcWidth * scale));
+      const h = Math.max(1, Math.round(srcHeight * scale));
 
       const workCanvas = document.createElement("canvas");
       workCanvas.width = w;
@@ -391,48 +470,77 @@ export function PslScannerClient({
       if (!workCtx) throw new Error("Canvas unavailable");
       workCtx.drawImage(imgSource, 0, 0, w, h);
 
-      const cleanDataUrl = workCanvas.toDataURL("image/jpeg", 0.88);
       const landmarker = await getFaceLandmarker();
 
       setStatusMessage(tScan("analyzing"));
       const detection = landmarker.detect(workCanvas);
-      const landmarks = detection.faceLandmarks?.[0];
+      const primaryLandmarks = selectPrimaryFace(detection.faceLandmarks ?? []);
 
-      if (!landmarks || landmarks.length < 468) {
-        const overlay = overlayCanvasRef.current;
-        if (overlay) {
-          const oCtx = overlay.getContext("2d");
-          oCtx?.clearRect(0, 0, overlay.width, overlay.height);
-        }
+      if (!primaryLandmarks) {
         setScanError(tScan("noFaceError"));
         return;
       }
 
-      const metrics = computeFacialMetrics(landmarks, workCtx, w, h);
+      // Auto-focus & crop primary face with hair/forehead/chin padding
+      const { cropX, cropY, cropW, cropH } = computePrimaryFaceCrop(
+        primaryLandmarks,
+        w,
+        h
+      );
+      const cropScale = Math.min(1, 960 / Math.max(cropW, cropH));
+      const outW = Math.max(1, Math.round(cropW * cropScale));
+      const outH = Math.max(1, Math.round(cropH * cropScale));
 
-      // Draw 478-point landmark mesh preview onto visible canvas immediately
-      const overlay = overlayCanvasRef.current;
-      if (overlay) {
-        overlay.width = w;
-        overlay.height = h;
-        const oCtx = overlay.getContext("2d");
-        if (oCtx) {
-          oCtx.drawImage(workCanvas, 0, 0, w, h);
-          drawLandmarksOverlay(oCtx, landmarks, w, h);
-        }
+      const cropCanvas = document.createElement("canvas");
+      cropCanvas.width = outW;
+      cropCanvas.height = outH;
+      const cropCtx = cropCanvas.getContext("2d", { willReadFrequently: true });
+      if (!cropCtx) throw new Error("Canvas unavailable");
+      cropCtx.drawImage(
+        workCanvas,
+        cropX,
+        cropY,
+        cropW,
+        cropH,
+        0,
+        0,
+        outW,
+        outH
+      );
+
+      // Re-map 478 landmarks into the cropped face frame
+      const croppedLandmarks: Landmark3D[] = primaryLandmarks.map((pt) => ({
+        x: (pt.x * w - cropX) / cropW,
+        y: (pt.y * h - cropY) / cropH,
+        z: (pt.z * w) / cropW,
+      }));
+
+      const metrics = computeFacialMetrics(croppedLandmarks, cropCtx, outW, outH);
+      const cleanDataUrl = cropCanvas.toDataURL("image/jpeg", 0.9);
+
+      // Persistent offscreen preview image with 478-landmark mesh (never clears on re-render)
+      const previewCanvas = document.createElement("canvas");
+      previewCanvas.width = outW;
+      previewCanvas.height = outH;
+      const previewCtx = previewCanvas.getContext("2d");
+      let previewUrl = cleanDataUrl;
+      if (previewCtx) {
+        previewCtx.drawImage(cropCanvas, 0, 0, outW, outH);
+        drawLandmarksOverlay(previewCtx, croppedLandmarks, outW, outH);
+        previewUrl = previewCanvas.toDataURL("image/jpeg", 0.9);
       }
 
-      // Downscale a copy to max 768x768 high-quality JPEG for Deep Anatomical Inspection (/api/analyze-face)
-      const apiScale = Math.min(1, 768 / Math.max(w, h));
-      const aw = Math.max(1, Math.round(w * apiScale));
-      const ah = Math.max(1, Math.round(h * apiScale));
+      // Downscale cropped primary face to max 768x768 JPEG for Deep Anatomical Inspection (/api/analyze-face)
+      const apiScale = Math.min(1, 768 / Math.max(outW, outH));
+      const aw = Math.max(1, Math.round(outW * apiScale));
+      const ah = Math.max(1, Math.round(outH * apiScale));
       const apiCanvas = document.createElement("canvas");
       apiCanvas.width = aw;
       apiCanvas.height = ah;
       const apiCtx = apiCanvas.getContext("2d");
       let apiDataUrl = cleanDataUrl;
       if (apiCtx) {
-        apiCtx.drawImage(workCanvas, 0, 0, aw, ah);
+        apiCtx.drawImage(cropCanvas, 0, 0, aw, ah);
         apiDataUrl = apiCanvas.toDataURL("image/jpeg", 0.9);
       }
 
@@ -440,6 +548,7 @@ export function PslScannerClient({
         metrics,
         cleanDataUrl,
         apiDataUrl,
+        previewUrl,
       });
     } catch (err) {
       setScanError(
@@ -655,28 +764,86 @@ export function PslScannerClient({
       setScanError(null);
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 960 } },
+          video: {
+            facingMode: "user",
+            width: { ideal: 1280 },
+            height: { ideal: 960 },
+          },
           audio: false,
         });
         streamRef.current = stream;
         setCameraActive(true);
-        window.setTimeout(() => {
-          if (videoRef.current) {
-            videoRef.current.srcObject = stream;
-            videoRef.current.play().catch(() => { });
-          }
-        }, 50);
       } catch {
         setScanError("Camera permission denied or unavailable.");
       }
     };
 
-    const handleCaptureCamera = () => {
+    const handleCaptureCamera = async () => {
       const video = videoRef.current;
-      if (!video || !video.videoWidth) return;
-      const w = video.videoWidth;
-      const h = video.videoHeight;
-      verifyFaceSource(video, w, h).finally(() => stopCamera());
+      if (!video || scanning) return;
+
+      const waitForFrame = () =>
+        new Promise<boolean>((resolve) => {
+          if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+            resolve(true);
+            return;
+          }
+          const startedAt = performance.now();
+          const check = () => {
+            if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+              resolve(true);
+              return;
+            }
+            if (performance.now() - startedAt > 1500) {
+              resolve(false);
+              return;
+            }
+            requestAnimationFrame(check);
+          };
+          requestAnimationFrame(check);
+        });
+
+      const ready = await waitForFrame();
+      if (!ready) {
+        setScanError("Camera frame not ready yet. Please try capturing again.");
+        return;
+      }
+
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      const captureCanvas = document.createElement("canvas");
+      captureCanvas.width = vw;
+      captureCanvas.height = vh;
+      const ctx = captureCanvas.getContext("2d");
+      if (!ctx) return;
+
+      // Match the live mirrored front-camera view cleanly
+      ctx.save();
+      ctx.translate(vw, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, vw, vh);
+      ctx.restore();
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        captureCanvas.toBlob(resolve, "image/jpeg", 0.92)
+      );
+
+      let captureFile: File | null = null;
+      if (blob) {
+        captureFile = new File([blob], "camera-capture.jpg", {
+          type: "image/jpeg",
+        });
+      } else {
+        const fallbackDataUrl = captureCanvas.toDataURL("image/jpeg", 0.92);
+        const res = await fetch(fallbackDataUrl);
+        const fallbackBlob = await res.blob();
+        captureFile = new File([fallbackBlob], "camera-capture.jpg", {
+          type: "image/jpeg",
+        });
+      }
+
+      stopCamera();
+      processSelectedFile(captureFile);
     };
 
     const handleShareRecorded = async (): Promise<boolean> => {
@@ -826,12 +993,13 @@ export function PslScannerClient({
 
                     {cameraActive ? (
                       <div className="space-y-4">
-                        <div className="overflow-hidden rounded-xl border border-zinc-800 bg-black">
+                        <div className="relative flex h-[340px] w-full items-center justify-center overflow-hidden rounded-xl border border-zinc-800 bg-black sm:h-[380px]">
                           <video
                             ref={videoRef}
                             playsInline
+                            autoPlay
                             muted
-                            className="aspect-[4/3] w-full object-cover"
+                            className="h-full w-full -scale-x-100 object-contain"
                           />
                         </div>
                         <div className="flex flex-wrap gap-3">
@@ -863,22 +1031,21 @@ export function PslScannerClient({
                           onDragLeave={handleDragLeave}
                           onDrop={handleDrop}
                           aria-label={tScan("dropzoneTitle")}
-                          className={`relative flex min-h-[290px] w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed text-center transition-colors disabled:cursor-wait focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none ${
+                          className={`relative flex h-[340px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed text-center transition-colors disabled:cursor-wait focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none sm:h-[380px] ${
                             isDragging
                               ? "border-[#f5c451] bg-[#f5c451]/10 ring-2 ring-[#f5c451]/40"
                               : "border-zinc-700 bg-[#09090b] hover:border-zinc-500 hover:bg-zinc-900/60"
-                          } ${verifiedFace || scanResult ? "p-2" : "p-4"}`}
+                          } ${verifiedFace?.previewUrl ? "p-2" : "p-4"}`}
                         >
-                          <canvas
-                            ref={overlayCanvasRef}
-                            className={
-                              verifiedFace || scanResult
-                                ? "pointer-events-none max-h-[360px] w-auto rounded-lg object-contain"
-                                : "hidden"
-                            }
-                          />
+                          {verifiedFace?.previewUrl ? (
+                            <img
+                              src={verifiedFace.previewUrl}
+                              alt="Focused face scan preview with 478 landmarks"
+                              className="pointer-events-none h-full w-full rounded-lg object-contain"
+                            />
+                          ) : null}
 
-                          {!verifiedFace && !scanResult && !scanning && !scoring ? (
+                          {!verifiedFace?.previewUrl && !scanning && !scoring ? (
                             <div className="pointer-events-none max-w-xs space-y-3">
                               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-zinc-800 bg-[#111113]">
                                 <Upload
