@@ -61,6 +61,9 @@ export interface PslScanResult {
   createdAt: string;
   locale: string;
   photoDataUrl?: string; // Client-only in-memory preview for scorecard & optional AI #2 submission
+  halos?: string[];
+  failos?: string[];
+  anatomicalSummary?: string;
 }
 
 export interface DietQuizAnswers {

@@ -1,5 +1,15 @@
 import { createHash } from "node:crypto";
-import { GoogleGenAI, Type, type Decisions } from "@google/genai";
+import {
+  createPartFromBase64,
+  GoogleGenAI,
+  MediaResolution,
+  PartMediaResolutionLevel,
+  ThinkingLevel,
+  Type,
+  type Decisions,
+  type GenerateContentConfig,
+  type Part,
+} from "@google/genai";
 import { NextResponse } from "next/server";
 import {
   calibratePslScores,
@@ -32,6 +42,9 @@ interface AnalyzeFaceResponseBody {
   categories: PslCategoryScores;
   categoriesTen: PslCategoryScores;
   categoriesPercent: PslCategoryScores;
+  halos: string[];
+  failos: string[];
+  anatomicalSummary: string;
   engine: "gemini-decision-1" | "gemini-3.1-flash-lite" | "mediapipe-fallback";
   cached: boolean;
 }
@@ -124,7 +137,12 @@ function buildFinalPayload(
   pslRaw: number,
   categoriesRaw: PslCategoryScores,
   mode: ScaleMode,
-  engine: AnalyzeFaceResponseBody["engine"]
+  engine: AnalyzeFaceResponseBody["engine"],
+  observations?: {
+    halos: string[];
+    failos: string[];
+    anatomicalSummary: string;
+  }
 ): Omit<AnalyzeFaceResponseBody, "cached"> {
   const pslScore = clampPsl(pslRaw);
   const categories: PslCategoryScores = {
@@ -156,6 +174,9 @@ function buildFinalPayload(
       angularity: pslToPercentIndex(categories.angularity),
       miscellaneous: pslToPercentIndex(categories.miscellaneous),
     },
+    halos: observations?.halos ?? [],
+    failos: observations?.failos ?? [],
+    anatomicalSummary: observations?.anatomicalSummary ?? "",
     engine,
   };
 }
@@ -193,27 +214,29 @@ async function scoreWithFlashLitePrimary(
   const client = new GoogleGenAI({ apiKey });
   const metricsText = formatMetricsSummary(metrics, mode);
 
-  const prompt = `Act as an elite, completely objective human PSL facial aesthetics rater ("Smart Human Eye")—never like a 2D pixel sensor. Never blend raw MediaPipe scores into your rating.
+  const prompt = `Act as an elite, completely objective human PSL facial aesthetics rater ("Smart Human Eye") performing a Deep Anatomical Inspection—never like a 2D pixel sensor. Never blend raw MediaPipe scores into your rating.
 
-1. Smart Human Eye & Core Attractiveness vs. Side Factors:
+STEP 1 — OBSERVATIONS FIRST (before assigning ANY numeric scores):
+Carefully inspect the high-resolution portrait across the 4 PSL pillars, then populate the schema fields in exact order:
+- "halos": List concrete standout elite traits visibly present (e.g., "deep-set hooded eye area with positive canthal tilt", "sharp gonial angle and clean ramus", "pronounced zygomatic cheekbone width & hollow cheeks", "high eyebrow-to-eye contrast and straight nose bridge"). Use [] if none stand out.
+- "failos": List ONLY clear, significant structural or aesthetic flaws visibly present (e.g., "weak/recessed chin or mandible", "facial bloat / soft buccal cheek fullness", "noticeable scleral show or upper eyelid exposure", "negative canthal tilt", "marked facial thirds imbalance", "pronounced skin texture blemishes or deep under-eye hollowness"). Do NOT pad with trivial nitpicks. Use [] if none.
+- "anatomicalSummary": Write a concise, objective 2–3 sentence anatomical synthesis covering orbital eye area, midface/thirds harmony, jawline/cheekbone angularity, skin/hair framing, and exact PSL tier reasoning before outputting numeric scores.
+
+STEP 2 — SCORING RULES (Smart Human Eye & Core Attractiveness):
 - Do NOT penalize cool poses, 3/4 angles, head tilts, slight haze, film grain, or artistic filters.
 - 90–95% of the score MUST reflect pure facial beauty, handsomeness, natural appeal/neoteny where genuinely attractive, and skeletal/feature aesthetics—never drag down a genuinely handsome/majestic face for a plain background or casual lighting.
 - Side factors (lighting, camera sharpness, grooming/hair styling) may adjust only ±0.1–0.3 PSL.
 
-2. Complete 4-Pillar PSL Anatomical Guidelines (for ${mode} calibration):
+STEP 3 — 4-PILLAR ANATOMICAL CHECKLIST (for ${mode} calibration):
 - Harmony (35% — "harmony"): Equal facial thirds, compact-to-balanced midface ratio, ES ratio, horizontal fifths, left/right cohesion.
 - Dimorphism (25% — "dimorphism"): Brow ridge projection, zygomatic/cheekbone width, chin/jaw breadth and projection (or feminine neoteny/soft-bone balance in feminine mode).
 - Angularity (25% — "angularity"): True skeletal sharpness—hollow cheeks, defined gonial angle, strong ramus, clean mandibular border (NEVER fooled by harsh shadows on soft/bloated cheeks).
 - Miscellaneous / Individual Features (15% — "miscellaneous"): Eye area (canthal tilt, hooding/upper eyelid support, zero scleral show), eyebrow thickness & low-set position, nasolabial folds, coloring & facial contrast, nose bridge/tip shape, philtrum-to-lip ratio, skin clarity, and hair framing.
 
-3. PSL Halos, Failos & Failo Ceiling Caps:
-- Failos to count ("failo_count"): (1) weak/recessed chin or jaw, (2) facial bloat/soft buccal cheeks, (3) heavy scleral show, (4) negative canthal tilt, (5) noticeable facial thirds imbalance.
-- CRITICAL RULE: If 2+ clear Failos exist (failo_count >= 2), cap overall_psl in the 2.50–3.45 PSL (3.1–4.3 / 10) LTN/Very Low range—do NOT round up to 3.50+ PSL (MTN).
-- Halos: Identify standout elite traits (piercing hooded eye area, hollow cheeks + sharp ramus, elite facial contrast, standout harmony) without generosity inflation.
-
-4. Exact Unified Bell-Curve Scale (0–8 PSL -> 0–10 / 0–100% Hero Scale):
+STEP 4 — STRICT UNIFIED BELL-CURVE SCALE & FAILO CEILING CAP (0–8 PSL -> 0–10 / 0–100% Hero Scale):
+- CRITICAL RULE: If 2+ clear significant Failos exist in "failos", keep "overallPsl" strictly in the 2.50–3.45 PSL (3.1–4.3 / 10) LTN / Very Low range—do NOT round up to 3.50+ PSL (MTN).
 - < 2.50 PSL (< 3.1 / 10 | < 31%) — Very Low Range: Major structural recession, severe asymmetry, or extreme facial bloat.
-- 2.50–3.49 PSL (3.1–4.3 / 10 | 31–43%) — LTN (Low Tier Normie): Below-average bone structure, soft jaw, or multiple clear flaws (a true 3.3 face lands strictly ~3.1–3.4 PSL LTN, NEVER rounded up to MTN).
+- 2.50–3.49 PSL (3.1–4.3 / 10 | 31–43%) — LTN (Low Tier Normie): Below-average bone structure, soft jaw, or 2+ clear flaws (a true 3.3 face lands strictly ~3.1–3.4 PSL LTN, NEVER rounded up to MTN).
 - 3.50–4.49 PSL (4.4–5.5 / 10 | 44–55%) — MTN (Mid Tier Normie): Everyday average baseline (4.0 PSL = 5.0 / 10 = 50th percentile).
 - 4.50–5.49 PSL (5.6–6.8 / 10 | 56–68%) — HTN (High Tier Normie): Clearly above average handsomeness, bone structure, and eye area.
 - 5.50–6.49 PSL (6.9–8.0 / 10 | 69–80%) — Chadlite / Stacylite: Standout top ~6–7%; crisp skeletal projection, elite eye area, and sharp angularity.
@@ -222,57 +245,151 @@ async function scoreWithFlashLitePrimary(
 
 ${metricsText}`;
 
-  const result = await client.models.generateContent({
-    model: "gemini-3.1-flash-lite",
-    contents: [
-      {
-        role: "user",
-        parts: [
-          { text: prompt },
+  const schema: GenerateContentConfig["responseSchema"] = {
+    type: Type.OBJECT,
+    properties: {
+      halos: {
+        type: Type.ARRAY,
+        items: { type: Type.STRING },
+      },
+      failos: {
+        type: Type.ARRAY,
+        items: { type: Type.STRING },
+      },
+      anatomicalSummary: { type: Type.STRING },
+      overallPsl: { type: Type.NUMBER },
+      harmony: { type: Type.NUMBER },
+      dimorphism: { type: Type.NUMBER },
+      angularity: { type: Type.NUMBER },
+      miscellaneous: { type: Type.NUMBER },
+    },
+    propertyOrdering: [
+      "halos",
+      "failos",
+      "anatomicalSummary",
+      "overallPsl",
+      "harmony",
+      "dimorphism",
+      "angularity",
+      "miscellaneous",
+    ],
+    required: [
+      "halos",
+      "failos",
+      "anatomicalSummary",
+      "overallPsl",
+      "harmony",
+      "dimorphism",
+      "angularity",
+      "miscellaneous",
+    ],
+  };
+
+  const baseConfig: GenerateContentConfig = {
+    responseMimeType: "application/json",
+    responseSchema: schema,
+    temperature: 0.25,
+  };
+
+  const highResPart = createPartFromBase64(
+    image.base64,
+    image.mimeType,
+    PartMediaResolutionLevel.MEDIA_RESOLUTION_HIGH
+  );
+  const plainImagePart: Part = {
+    inlineData: {
+      mimeType: image.mimeType,
+      data: image.base64,
+    },
+  };
+
+  // Ordered attempts so part-level mediaResolution & thinkingLevel never 400
+  const attempts: Array<{ imagePart: Part; config: GenerateContentConfig }> = [
+    {
+      imagePart: highResPart,
+      config: {
+        ...baseConfig,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
+      },
+    },
+    {
+      imagePart: plainImagePart,
+      config: {
+        ...baseConfig,
+        mediaResolution: MediaResolution.MEDIA_RESOLUTION_HIGH,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
+      },
+    },
+    {
+      imagePart: plainImagePart,
+      config: {
+        ...baseConfig,
+        mediaResolution: MediaResolution.MEDIA_RESOLUTION_HIGH,
+        thinkingConfig: { thinkingBudget: 1024 },
+      },
+    },
+    {
+      imagePart: plainImagePart,
+      config: baseConfig,
+    },
+  ];
+
+  let resultText = "";
+  let lastError: unknown;
+  for (let i = 0; i < attempts.length; i++) {
+    const attempt = attempts[i];
+    try {
+      const result = await client.models.generateContent({
+        model: "gemini-3.1-flash-lite",
+        contents: [
           {
-            inlineData: {
-              mimeType: image.mimeType,
-              data: image.base64,
-            },
+            role: "user",
+            parts: [{ text: prompt }, attempt.imagePart],
           },
         ],
-      },
-    ],
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          overall_psl: { type: Type.NUMBER },
-          harmony: { type: Type.NUMBER },
-          dimorphism: { type: Type.NUMBER },
-          angularity: { type: Type.NUMBER },
-          miscellaneous: { type: Type.NUMBER },
-          failo_count: { type: Type.INTEGER },
-        },
-        required: [
-          "overall_psl",
-          "harmony",
-          "dimorphism",
-          "angularity",
-          "miscellaneous",
-          "failo_count",
-        ],
-      },
-      temperature: 0.25,
-    },
-  });
+        config: attempt.config,
+      });
+      resultText = result.text || "";
+      lastError = undefined;
+      break;
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isConfigUnsupported =
+        /400|INVALID_ARGUMENT|unknown name|not supported|thinking|mediaResolution|media_resolution/i.test(
+          msg
+        );
+      if (!isConfigUnsupported || i === attempts.length - 1) {
+        throw err;
+      }
+    }
+  }
 
-  const parsed = JSON.parse(result.text || "{}") as Record<string, unknown>;
+  if (lastError) {
+    throw lastError;
+  }
+
+  const parsed = JSON.parse(resultText || "{}") as Record<string, unknown>;
   const num = (key: string): number => {
     const v = Number(parsed[key]);
     if (!Number.isFinite(v)) throw new Error(`Invalid Flash Lite field: ${key}`);
     return v;
   };
+  const strList = (key: string): string[] => {
+    const raw = parsed[key];
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+      .map((item) => item.trim());
+  };
 
-  const failoCount = Number(parsed.failo_count) || 0;
-  let overallPsl = num("overall_psl");
-  if (failoCount >= 2 && overallPsl > 3.45) {
+  const halos = strList("halos");
+  const failos = strList("failos");
+  const anatomicalSummary =
+    typeof parsed.anatomicalSummary === "string" ? parsed.anatomicalSummary.trim() : "";
+
+  let overallPsl = num("overallPsl");
+  if (failos.length >= 2 && overallPsl > 3.45) {
     overallPsl = 3.45;
   }
 
@@ -285,7 +402,12 @@ ${metricsText}`;
       miscellaneous: num("miscellaneous"),
     },
     mode,
-    "gemini-3.1-flash-lite"
+    "gemini-3.1-flash-lite",
+    {
+      halos,
+      failos,
+      anatomicalSummary,
+    }
   );
 }
 
@@ -411,7 +533,7 @@ export async function POST(request: Request) {
   }
 
   const cacheKey = createHash("sha256")
-    .update("v8:")
+    .update("v9:")
     .update(parsedImage.bytes)
     .update(`:${mode}`)
     .digest("hex");

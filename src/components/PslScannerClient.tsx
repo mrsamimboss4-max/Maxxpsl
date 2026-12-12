@@ -419,8 +419,8 @@ export function PslScannerClient({
         }
       }
 
-      // Downscale a copy to max 512x512 JPEG for Step 2 (/api/analyze-face)
-      const apiScale = Math.min(1, 512 / Math.max(w, h));
+      // Downscale a copy to max 768x768 high-quality JPEG for Deep Anatomical Inspection (/api/analyze-face)
+      const apiScale = Math.min(1, 768 / Math.max(w, h));
       const aw = Math.max(1, Math.round(w * apiScale));
       const ah = Math.max(1, Math.round(h * apiScale));
       const apiCanvas = document.createElement("canvas");
@@ -430,7 +430,7 @@ export function PslScannerClient({
       let apiDataUrl = cleanDataUrl;
       if (apiCtx) {
         apiCtx.drawImage(workCanvas, 0, 0, aw, ah);
-        apiDataUrl = apiCanvas.toDataURL("image/jpeg", 0.85);
+        apiDataUrl = apiCanvas.toDataURL("image/jpeg", 0.9);
       }
 
       setVerifiedFace({
@@ -487,6 +487,9 @@ export function PslScannerClient({
             tierKey?: PslScanResult["tierKey"];
             percentile?: number;
             categories?: PslScanResult["categories"];
+            halos?: string[];
+            failos?: string[];
+            anatomicalSummary?: string;
           };
           if (
             typeof vision.pslScore === "number" &&
@@ -500,6 +503,12 @@ export function PslScannerClient({
               tierKey: vision.tierKey,
               percentile: vision.percentile,
               categories: vision.categories,
+              halos: Array.isArray(vision.halos) ? vision.halos : undefined,
+              failos: Array.isArray(vision.failos) ? vision.failos : undefined,
+              anatomicalSummary:
+                typeof vision.anatomicalSummary === "string"
+                  ? vision.anatomicalSummary
+                  : undefined,
             };
           }
         }
