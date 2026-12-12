@@ -185,35 +185,22 @@ export async function renderScorecardPng({
   ctx.fillText(`${pctIndex}% ${labels.indexLabel}`, rightX + 16, 405);
 
   ctx.fillStyle = "#a1a1aa";
-  ctx.font = "500 18px ui-monospace, SFMono-Regular, monospace";
+  ctx.font = "500 20px ui-monospace, SFMono-Regular, monospace";
   ctx.fillText(
     `${labels.pslEquivalentPrefix}: ${tierLabel}`,
     rightX,
-    448
+    458
   );
 
-  // Key biometric quick pills
-  const quickStats = [
-    `Canthal Tilt: ${scan.metrics.canthalTiltDeg > 0 ? "+" : ""}${scan.metrics.canthalTiltDeg.toFixed(1)}°`,
-    `fWHR: ${scan.metrics.facialWidthToHeightRatio.toFixed(2)}`,
-    `Symmetry: ${Math.round(scan.metrics.symmetryIndex)}%`,
-  ];
-  let statY = 472;
-  for (const stat of quickStats) {
-    drawRoundedRect(ctx, rightX, statY, 460, 46, 12);
-    ctx.fillStyle = "#18181b";
-    ctx.fill();
-    ctx.strokeStyle = "#27272a";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+  // Subtle divider separating hero rating from 4 attribute spectrum bars
+  ctx.strokeStyle = "#27272a";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(96, 650);
+  ctx.lineTo(width - 96, 650);
+  ctx.stroke();
 
-    ctx.fillStyle = "#e4e4e7";
-    ctx.font = "500 22px ui-monospace, SFMono-Regular, monospace";
-    ctx.fillText(stat, rightX + 20, statY + 31);
-    statY += 54;
-  }
-
-  // 4 Category Breakdown Bars (1–10 + % Index)
+  // 4 Category Breakdown Bars (0–10 + % Index)
   const cats = [
     { label: labels.harmony, value: scan.categories.harmony },
     { label: labels.dimorphism, value: scan.categories.dimorphism },
@@ -221,7 +208,7 @@ export async function renderScorecardPng({
     { label: labels.miscellaneous, value: scan.categories.miscellaneous },
   ];
 
-  let barY = 700;
+  let barY = 702;
   for (const cat of cats) {
     const catTen = cat.value;
     const catPct = tenScaleToPercentIndex(catTen);

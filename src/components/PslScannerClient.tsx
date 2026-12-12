@@ -1202,80 +1202,22 @@ export function PslScannerClient({
                         ))}
                       </div>
 
-                      {verifiedFace ? (
-                        <div>
-                          <p className="mb-2 font-mono text-[11px] text-[#f5c451] uppercase">
-                            {tRes("metricsTitle")}
-                          </p>
-                          <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-                            <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
-                              <span className="block text-zinc-500">
-                                {tRes("metricLabels.fwhr")}
-                              </span>
-                              <span className="font-mono font-semibold text-zinc-100 tabular-nums">
-                                {verifiedFace.metrics.facialWidthToHeightRatio.toFixed(2)}
-                              </span>
-                            </div>
-                            <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
-                              <span className="block text-zinc-500">
-                                {tRes("metricLabels.canthalTilt")}
-                              </span>
-                              <span className="font-mono font-semibold text-zinc-100 tabular-nums">
-                                {verifiedFace.metrics.canthalTiltDeg > 0 ? "+" : ""}
-                                {verifiedFace.metrics.canthalTiltDeg.toFixed(1)}°
-                              </span>
-                            </div>
-                            <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
-                              <span className="block text-zinc-500">
-                                {tRes("metricLabels.symmetry")}
-                              </span>
-                              <span className="font-mono font-semibold text-zinc-100 tabular-nums">
-                                {Math.round(verifiedFace.metrics.symmetryIndex)}%
-                              </span>
-                            </div>
-                            <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
-                              <span className="block text-zinc-500">
-                                {tRes("metricLabels.thirds")}
-                              </span>
-                              <span className="font-mono font-semibold text-zinc-100 tabular-nums">
-                                {Math.round(verifiedFace.metrics.thirdsBalance)}%
-                              </span>
-                            </div>
-                            <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
-                              <span className="block text-zinc-500">
-                                {tRes("metricLabels.midface")}
-                              </span>
-                              <span className="font-mono font-semibold text-zinc-100 tabular-nums">
-                                {verifiedFace.metrics.midfaceRatio.toFixed(2)}
-                              </span>
-                            </div>
-                            <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
-                              <span className="block text-zinc-500">
-                                {tRes("metricLabels.jawCheek")}
-                              </span>
-                              <span className="font-mono font-semibold text-zinc-100 tabular-nums">
-                                {verifiedFace.metrics.jawToCheekboneRatio.toFixed(2)}
-                              </span>
-                            </div>
-                          </div>
-                          {verifiedFace.metrics.isAngledPose ? (
-                            <div className="mt-3 flex items-start gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 p-3 text-xs text-sky-200">
-                              <Info
-                                aria-hidden="true"
-                                className="mt-0.5 h-4 w-4 shrink-0 text-sky-300"
-                              />
-                              <span>{tScan("angledPoseTip")}</span>
-                            </div>
-                          ) : null}
+                      {verifiedFace?.metrics.isAngledPose ? (
+                        <div className="flex items-start gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 p-3 text-xs text-sky-200">
+                          <Info
+                            aria-hidden="true"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-sky-300"
+                          />
+                          <span>{tScan("angledPoseTip")}</span>
                         </div>
-                      ) : (
-                        <div className="rounded-xl border border-zinc-800/80 bg-[#09090b] p-4 text-xs text-zinc-400">
-                          <p className="font-mono text-[11px] text-[#f5c451] uppercase">
-                            {tRes("percentileTeaserTitle")}
-                          </p>
-                          <p className="mt-1">{tRes("percentileLocked")}</p>
-                        </div>
-                      )}
+                      ) : null}
+
+                      <div className="rounded-xl border border-zinc-800/80 bg-[#09090b] p-4 text-xs text-zinc-400">
+                        <p className="font-mono text-[11px] text-[#f5c451] uppercase">
+                          {tRes("percentileTeaserTitle")}
+                        </p>
+                        <p className="mt-1">{tRes("percentileLocked")}</p>
+                      </div>
                     </div>
                   ) : (
                     <div className="space-y-5">
@@ -1455,64 +1397,6 @@ export function PslScannerClient({
                             className="h-5 w-5 shrink-0 text-zinc-500"
                           />
                         )}
-                      </div>
-
-                      {/* 11 Landmark & Pixel Metrics */}
-                      <div>
-                        <p className="mb-2 font-mono text-[11px] text-zinc-400 uppercase">
-                          {tRes("metricsTitle")}
-                        </p>
-                        <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-                          <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
-                            <span className="block text-zinc-500">
-                              {tRes("metricLabels.fwhr")}
-                            </span>
-                            <span className="font-mono font-semibold text-zinc-100 tabular-nums">
-                              {scanResult.metrics.facialWidthToHeightRatio.toFixed(2)}
-                            </span>
-                          </div>
-                          <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
-                            <span className="block text-zinc-500">
-                              {tRes("metricLabels.canthalTilt")}
-                            </span>
-                            <span className="font-mono font-semibold text-zinc-100 tabular-nums">
-                              {scanResult.metrics.canthalTiltDeg > 0 ? "+" : ""}
-                              {scanResult.metrics.canthalTiltDeg.toFixed(1)}°
-                            </span>
-                          </div>
-                          <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
-                            <span className="block text-zinc-500">
-                              {tRes("metricLabels.symmetry")}
-                            </span>
-                            <span className="font-mono font-semibold text-zinc-100 tabular-nums">
-                              {Math.round(scanResult.metrics.symmetryIndex)}%
-                            </span>
-                          </div>
-                          <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
-                            <span className="block text-zinc-500">
-                              {tRes("metricLabels.jawCheek")}
-                            </span>
-                            <span className="font-mono font-semibold text-zinc-100 tabular-nums">
-                              {scanResult.metrics.jawToCheekboneRatio.toFixed(2)}
-                            </span>
-                          </div>
-                          <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
-                            <span className="block text-zinc-500">
-                              {tRes("metricLabels.skin")}
-                            </span>
-                            <span className="font-mono font-semibold text-zinc-100 tabular-nums">
-                              {Math.round(scanResult.metrics.skinEvenness)}/100
-                            </span>
-                          </div>
-                          <div className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-2">
-                            <span className="block text-zinc-500">
-                              {tRes("metricLabels.jawShadow")}
-                            </span>
-                            <span className="font-mono font-semibold text-zinc-100 tabular-nums">
-                              {Math.round(scanResult.metrics.jawlineShadowDef)}/100
-                            </span>
-                          </div>
-                        </div>
                       </div>
 
                       {/* Action Buttons: Save Result + Unlock to be Guided */}
