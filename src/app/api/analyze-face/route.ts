@@ -528,7 +528,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as AnalyzeFaceRequestBody | null;
   if (!body?.metrics) {
     return NextResponse.json(
-      { error: "Missing MediaPipe facial metrics." },
+      { error: "Missing facial metrics." },
       { status: 400 }
     );
   }

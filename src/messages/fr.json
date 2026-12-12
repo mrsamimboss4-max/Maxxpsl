@@ -47,7 +47,7 @@
     "faceVerified": "478 repères vérifiés — prêt pour l'évaluation",
     "scoringAi": "Évaluation par IA Vision Hybride…",
     "analyzing": "Cartographie des 478 repères 3D…",
-    "modelLoading": "Chargement de MediaPipe Face Landmarker…",
+    "modelLoading": "Détection du visage...",
     "limitReached": "Limite quotidienne de 10 scans gratuits atteinte. Passez à Pro pour un accès illimité.",
     "noFaceError": "Aucun visage net détecté — importez une photo de face.",
     "angledPoseTip": "Pose inclinée détectée — votre score n'est pas pénalisé, même si une photo bien de face offre l'analyse géométrique la plus précise.",

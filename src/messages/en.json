@@ -47,7 +47,7 @@
     "faceVerified": "478 landmarks verified — ready to score",
     "scoringAi": "Evaluating with Hybrid Vision AI…",
     "analyzing": "Mapping 478 3D landmarks…",
-    "modelLoading": "Loading MediaPipe Face Landmarker…",
+    "modelLoading": "Detecting the face...",
     "limitReached": "You reached today's 10 free browser scans. Sign in & unlock Pro for unlimited scans.",
     "noFaceError": "No clear face detected — upload a front-facing photo.",
     "angledPoseTip": "Angled pose detected — your score isn't penalized, though a straight front-facing photo gives the clearest geometric breakdown.",

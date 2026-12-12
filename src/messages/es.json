@@ -47,7 +47,7 @@
     "faceVerified": "478 puntos verificados — listo para evaluar",
     "scoringAi": "Evaluando con IA de Visión Híbrida…",
     "analyzing": "Mapeando 478 puntos 3D…",
-    "modelLoading": "Cargando MediaPipe Face Landmarker…",
+    "modelLoading": "Detectando el rostro...",
     "limitReached": "Alcanzaste los 10 escaneos gratuitos diarios. Desbloquea Pro para uso ilimitado.",
     "noFaceError": "No se detectó un rostro claro — sube una foto frontal.",
     "angledPoseTip": "Se detectó una pose inclinada — tu puntuación no se penaliza, aunque una foto frontal recta ofrece el desglose geométrico más claro.",

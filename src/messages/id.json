@@ -47,7 +47,7 @@
     "faceVerified": "478 titik wajah terverifikasi — siap dinilai",
     "scoringAi": "Menilai dengan Hybrid Vision AI…",
     "analyzing": "Memetakan 478 titik 3D…",
-    "modelLoading": "Memuat MediaPipe Face Landmarker…",
+    "modelLoading": "Mendeteksi wajah...",
     "limitReached": "Batas harian 10 scan gratis tercapai. Masuk & buka Pro untuk scan tanpa batas.",
     "noFaceError": "Wajah tidak terdeteksi jelas — unggah foto menghadap depan.",
     "angledPoseTip": "Pose miring terdeteksi — skor Anda tidak dikurangi, meskipun foto lurus menghadap depan memberikan rincian geometris yang paling jelas.",

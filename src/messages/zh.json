@@ -47,7 +47,7 @@
     "faceVerified": "已验证 478 个关键点 — 可以开始评分",
     "scoringAi": "正在使用混合视觉 AI 评分…",
     "analyzing": "正在测绘 478 个 3D 关键点…",
-    "modelLoading": "正在加载 MediaPipe 面部识别模型…",
+    "modelLoading": "正在检测人脸...",
     "limitReached": "今日 10 次免费浏览器扫描已用完。登录并解锁 Pro 即可无限次扫描。",
     "noFaceError": "未检测到清晰人脸 — 请上传正面清晰照片。",
     "angledPoseTip": "检测到侧脸或倾斜角度 — 您的评分不会因此扣分，但正面直视照片能提供最清晰的几何比例分析。",

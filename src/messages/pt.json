@@ -47,7 +47,7 @@
     "faceVerified": "478 pontos verificados — pronto para avaliar",
     "scoringAi": "Avaliando com IA de Visão Híbrida…",
     "analyzing": "Mapeando 478 pontos 3D…",
-    "modelLoading": "Carregando MediaPipe Face Landmarker…",
+    "modelLoading": "Detectando o rosto...",
     "limitReached": "Você atingiu o limite diário de 10 scans gratuitos. Desbloqueie o Pro para scans ilimitados.",
     "noFaceError": "Nenhum rosto nítido detectado — envie uma foto frontal.",
     "angledPoseTip": "Pose inclinada detectada — sua nota não é penalizada, embora uma foto reta de frente ofereça a análise geométrica mais clara.",
