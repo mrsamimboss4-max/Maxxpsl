@@ -13,11 +13,11 @@ export const FREE_DAILY_SHARE_LIMIT = 2;
 export const PSL_TIERS: PslTierMeta[] = [
   {
     key: "true_adam_eve",
-    minScore: 7.44,
+    minScore: 7.61,
     maxScore: 8.0,
-    tenRangeLabel: "9.3–10.0",
-    percentRangeLabel: "93%–100%",
-    pslRangeLabel: "7.44–8.00",
+    tenRangeLabel: "9.6–10.0",
+    percentRangeLabel: "96%–100%",
+    pslRangeLabel: "7.61–8.00",
     masculineLabel: "True Adam",
     feminineLabel: "True Eve",
     accentHex: "#f5c451",
@@ -25,23 +25,23 @@ export const PSL_TIERS: PslTierMeta[] = [
   },
   {
     key: "chad_stacy",
-    minScore: 6.5,
-    maxScore: 7.43,
-    tenRangeLabel: "8.1–9.29",
-    percentRangeLabel: "81%–93%",
-    pslRangeLabel: "6.50–7.43",
+    minScore: 6.8,
+    maxScore: 7.6,
+    tenRangeLabel: "8.5–9.5",
+    percentRangeLabel: "85%–95%",
+    pslRangeLabel: "6.80–7.60",
     masculineLabel: "Chad",
     feminineLabel: "Stacy",
     accentHex: "#e5b842",
-    rarityLabel: "Top 0.7%",
+    rarityLabel: "Top 0.5%",
   },
   {
     key: "chadlite_stacylite",
     minScore: 5.5,
-    maxScore: 6.49,
-    tenRangeLabel: "6.9–8.0",
-    percentRangeLabel: "69%–80%",
-    pslRangeLabel: "5.50–6.49",
+    maxScore: 6.79,
+    tenRangeLabel: "6.9–8.4",
+    percentRangeLabel: "69%–84%",
+    pslRangeLabel: "5.50–6.79",
     masculineLabel: "Chadlite",
     feminineLabel: "Stacylite",
     accentHex: "#c9a23f",
@@ -166,8 +166,8 @@ function normalCdf(z: number): number {
 }
 
 export function classifyTier(score: number): PslTierKey {
-  if (score >= 7.44) return "true_adam_eve";
-  if (score >= 6.5) return "chad_stacy";
+  if (score >= 7.61) return "true_adam_eve";
+  if (score >= 6.8) return "chad_stacy";
   if (score >= 5.5) return "chadlite_stacylite";
   if (score >= 4.5) return "htn";
   if (score >= 3.5) return "mtn";
