@@ -234,7 +234,8 @@ STEP 3 — 4-PILLAR ANATOMICAL CHECKLIST (for ${mode} calibration):
 - Miscellaneous / Individual Features (15% — "miscellaneous"): Eye area (canthal tilt, hooding/upper eyelid support, zero scleral show), eyebrow thickness & low-set position, nasolabial folds, coloring & facial contrast, nose bridge/tip shape, philtrum-to-lip ratio, skin clarity, and hair framing.
 
 STEP 4 — STRICT UNIFIED BELL-CURVE SCALE & FAILO CEILING CAP (0–8 PSL -> 0–10 / 0–100% Hero Scale):
-- CRITICAL RULE: If 2+ clear significant Failos exist in "failos", keep "overallPsl" strictly in the 2.50–3.45 PSL (3.1–4.3 / 10) LTN / Very Low range—do NOT round up to 3.50+ PSL (MTN).
+- Ensure "overallPsl" strictly matches your "anatomicalSummary" and weighted 4-pillar scores.
+- CRITICAL RULE: When 2+ clear MAJOR Failos exist (such as marked chin/jaw recession, pronounced facial bloat, obvious scleral show, negative canthal tilt, or severe facial thirds imbalance), place "overallPsl" strictly in the 2.50–3.45 PSL (3.1–4.3 / 10) LTN / Very Low range—do NOT round up to 3.50+ PSL (MTN). Minor imperfections on an otherwise balanced face do NOT force an LTN cap.
 - < 2.50 PSL (< 3.1 / 10 | < 31%) — Very Low Range: Major structural recession, severe asymmetry, or extreme facial bloat.
 - 2.50–3.49 PSL (3.1–4.3 / 10 | 31–43%) — LTN (Low Tier Normie): Below-average bone structure, soft jaw, or 2+ clear flaws (a true 3.3 face lands strictly ~3.1–3.4 PSL LTN, NEVER rounded up to MTN).
 - 3.50–4.49 PSL (4.4–5.5 / 10 | 44–55%) — MTN (Mid Tier Normie): Everyday average baseline (4.0 PSL = 5.0 / 10 = 50th percentile).
@@ -388,10 +389,7 @@ ${metricsText}`;
   const anatomicalSummary =
     typeof parsed.anatomicalSummary === "string" ? parsed.anatomicalSummary.trim() : "";
 
-  let overallPsl = num("overallPsl");
-  if (failos.length >= 2 && overallPsl > 3.45) {
-    overallPsl = 3.45;
-  }
+  const overallPsl = num("overallPsl");
 
   return buildFinalPayload(
     overallPsl,
