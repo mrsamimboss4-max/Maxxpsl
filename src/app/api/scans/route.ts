@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { tenScaleToPsl } from "@/lib/psl-engine";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { PslScanResult } from "@/types/psl";
 
@@ -92,6 +93,9 @@ export async function POST(request: Request) {
 
   const isPro = Boolean(profile?.is_pro);
 
+  const toDbPsl = (score10: number) =>
+    Math.min(8, Math.max(1, tenScaleToPsl(score10)));
+
   const { data, error } = await supabase
     .from("scans")
     .insert({
@@ -99,13 +103,13 @@ export async function POST(request: Request) {
       guest_token: scan.localId ?? null,
       locale: scan.locale || "en",
       scale_mode: scan.scaleMode || "masculine",
-      psl_score: scan.pslScore,
+      psl_score: Math.min(8, Math.max(1, scan.pslScore)),
       tier_key: scan.tierKey,
       percentile: scan.percentile,
-      harmony_score: scan.categories.harmony,
-      dimorphism_score: scan.categories.dimorphism,
-      angularity_score: scan.categories.angularity,
-      misc_score: scan.categories.miscellaneous,
+      harmony_score: toDbPsl(scan.categories.harmony),
+      dimorphism_score: toDbPsl(scan.categories.dimorphism),
+      angularity_score: toDbPsl(scan.categories.angularity),
+      misc_score: toDbPsl(scan.categories.miscellaneous),
       metrics_json: scan.metrics,
       is_unlocked: isPro,
     })

@@ -22,10 +22,10 @@ export interface PslTierMeta {
 }
 
 export interface PslCategoryScores {
-  harmony: number; // 1.0 - 8.0
-  dimorphism: number; // 1.0 - 8.0
-  angularity: number; // 1.0 - 8.0
-  miscellaneous: number; // 1.0 - 8.0
+  harmony: number; // 0.0 - 10.0
+  dimorphism: number; // 0.0 - 10.0
+  angularity: number; // 0.0 - 10.0
+  miscellaneous: number; // 0.0 - 10.0
 }
 
 export interface FacialMetrics {
@@ -51,7 +51,8 @@ export interface PslScanResult {
   id: string;
   localId?: string;
   scaleMode: ScaleMode;
-  pslScore: number; // 1.00 - 8.00
+  pslScore: number; // 0.00 - 8.00 internal PSL equivalent: (tenScore / 10) * 8
+  tenScore?: number; // 0.0 - 10.0 weighted hero score
   tierKey: PslTierKey;
   percentile: number; // e.g., 78.4
   categories: PslCategoryScores;

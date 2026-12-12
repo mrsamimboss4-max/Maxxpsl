@@ -95,7 +95,7 @@ export function MogShareCard({
         labels: scorecardLabels,
       }));
 
-    const tenScore = pslToTenScale(scan.pslScore);
+    const tenScore = scan.tenScore ?? pslToTenScale(scan.pslScore);
     const a = document.createElement("a");
     a.href = url;
     a.download = `face-scorecard-${tenScore.toFixed(1)}-10.png`;
@@ -118,7 +118,7 @@ export function MogShareCard({
       typeof window !== "undefined"
         ? window.location.origin
         : "https://freepslrating.com";
-    const tenScore = pslToTenScale(scan.pslScore);
+    const tenScore = scan.tenScore ?? pslToTenScale(scan.pslScore);
     const challengeUrl = `${origin}/${locale}?mog=${tenScore.toFixed(1)}`;
     await navigator.clipboard.writeText(challengeUrl);
     setCopied(true);

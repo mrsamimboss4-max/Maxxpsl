@@ -13,10 +13,11 @@ import {
 import { NextResponse } from "next/server";
 import {
   calibratePslScores,
-  classifyTier,
+  classifyTierFromTen,
+  computeWeightedTenScore,
   getTierLabel,
-  pslToPercentIndex,
-  pslToTenScale,
+  tenScaleToPercentIndex,
+  tenScaleToPsl,
 } from "@/lib/psl-engine";
 import type {
   FacialMetrics,
@@ -58,19 +59,22 @@ const CACHE_TTL_MS = 1000 * 60 * 60 * 24;
 const CACHE_MAX_ENTRIES = 500;
 const analysisCache = new Map<string, CacheEntry>();
 
-const PSL_RUBRIC_CRITERIA: string[] = [
-  "0.0–0.9 PSL: Unrateable or heavily occluded image.",
-  "1.0–2.49 PSL (Very Low Range | < 3.1 / 10 | < 31%): Major structural recession, severe asymmetry, or extreme facial disharmony.",
-  "2.50–3.49 PSL (LTN — Low Tier Normie | 3.1–4.3 / 10 | 31–43%): Below-average bone structure, soft/recessed jaw, round cheeks, or weak eye area.",
-  "3.50–4.49 PSL (MTN — Mid Tier Normie | 4.4–5.5 / 10 | 44–55%): Average everyday baseline (4.0 PSL = 5.0 / 10 = 50th percentile).",
-  "4.50–5.49 PSL (HTN — High Tier Normie | 5.6–6.8 / 10 | 56–68%): Noticeably above average handsomeness, clean facial harmony, good orbital/jaw support.",
-  "5.50–6.79 PSL (Chadlite | 6.9–8.4 / 10 | 69–84%): Standout top ~6–7%; strong Halos, crisp bone structure, hollow cheeks or defined mandible, even if minor lower-third/harmony imperfection exists.",
-  "6.80–7.60 PSL (Chad | 8.5–9.5 / 10 | 85–95%): Rare elite (~Top 0.5%); near-flawless skeletal projection across every pillar, sharp gonial angle & high ramus, striking harmony.",
-  "7.61–8.00 PSL (True Adam — Theoretical Ceiling | 9.6–10.0 / 10 | 96–100%): Ultra-dense theoretical ceiling, essentially non-existent in everyday uploads, reserved strictly for prime-era supermodel/archetype perfection (zero Failos, stacked Halos).",
+const TEN_RUBRIC_CRITERIA: string[] = [
+  "0.0 / 10: Unrateable or heavily occluded image.",
+  "1.0 / 10 (Very Low Range): Extreme craniofacial disharmony or severe facial distortion.",
+  "2.0 / 10 (Very Low Range): Very low facial harmony with strongly recessed bone structure or extreme bloat.",
+  "3.0 / 10 (LTN — 3.1–4.3 / 10): Borderline Very Low / Low Tier Normie; weak jaw, soft cheeks, or weak eye area.",
+  "4.0 / 10 (LTN — 3.1–4.3 / 10): Below-average skeletal definition, recessed chin/jaw, or multiple clear Failos.",
+  "5.0 / 10 (MTN — 4.4–5.5 / 10): Everyday population average baseline (50th percentile); normal proportions without standout bone structure.",
+  "6.0 / 10 (HTN — 5.6–6.8 / 10): Noticeably above average handsomeness, clean facial harmony, and good orbital/jaw support.",
+  "7.0 / 10 (Chadlite — 6.9–8.4 / 10): Clear standout structure, strong Halos, crisp angularity or prettyboy appeal with minor lower-third/brow limits.",
+  "8.0 / 10 (High Chadlite — 6.9–8.4 / 10): High-level model-adjacent aesthetics; elite eye area and crisp bone definition with one minor limitation keeping it under Chad.",
+  "9.0 / 10 (Chad — 8.5–9.5 / 10): Rare elite (~Top 0.5%); near-flawless skeletal projection across EVERY pillar—wide square jaw, strong vertical ramus, prominent low-set brow ridge, elite eye area.",
+  "10.0 / 10 (True Adam — 9.6–10.0 / 10): Ultra-dense theoretical ceiling, essentially non-existent in everyday uploads, reserved strictly for prime-era supermodel/archetype perfection (zero Failos, stacked Halos).",
 ];
 
-function clampPsl(val: number): number {
-  return Math.round(Math.min(8, Math.max(1, val)) * 100) / 100;
+function clampTen(val: number): number {
+  return Math.round(Math.min(10, Math.max(0, val)) * 10) / 10;
 }
 
 function normalCdf(z: number): number {
@@ -84,8 +88,13 @@ function normalCdf(z: number): number {
   return z > 0 ? 1 - prob : prob;
 }
 
-function computePercentile(psl: number): number {
-  return Math.round(Math.min(99.9, Math.max(1.0, normalCdf((psl - 4.0) / 1.0) * 100)) * 100) / 100;
+function computePercentileFromTen(tenScore: number): number {
+  return (
+    Math.round(
+      Math.min(99.9, Math.max(1.0, normalCdf((tenScore - 5.0) / 1.25) * 100)) *
+        100
+    ) / 100
+  );
 }
 
 function parseDataUrl(dataUrl?: string): {
@@ -134,7 +143,6 @@ function formatMetricsSummary(metrics: FacialMetrics, mode: ScaleMode): string {
 }
 
 function buildFinalPayload(
-  pslRaw: number,
   categoriesRaw: PslCategoryScores,
   mode: ScaleMode,
   engine: AnalyzeFaceResponseBody["engine"],
@@ -144,35 +152,40 @@ function buildFinalPayload(
     anatomicalSummary: string;
   }
 ): Omit<AnalyzeFaceResponseBody, "cached"> {
-  const pslScore = clampPsl(pslRaw);
+  // Categories are natively on 0.0–10.0 (1 decimal place, never multiplied by 10/8)
   const categories: PslCategoryScores = {
-    harmony: clampPsl(categoriesRaw.harmony),
-    dimorphism: clampPsl(categoriesRaw.dimorphism),
-    angularity: clampPsl(categoriesRaw.angularity),
-    miscellaneous: clampPsl(categoriesRaw.miscellaneous),
+    harmony: clampTen(categoriesRaw.harmony),
+    dimorphism: clampTen(categoriesRaw.dimorphism),
+    angularity: clampTen(categoriesRaw.angularity),
+    miscellaneous: clampTen(categoriesRaw.miscellaneous),
   };
 
-  const tierKey = classifyTier(pslScore);
+  // Weighted hero 0–10 score directly from the 4 pillars (0.35 / 0.25 / 0.25 / 0.15)
+  const tenScore = computeWeightedTenScore(categories);
+  const percentIndex = tenScaleToPercentIndex(tenScore);
+  // Single PSL Equivalent badge derived from tenScore: (score10 / 10) * 8
+  const pslScore = tenScaleToPsl(tenScore);
+  const tierKey = classifyTierFromTen(tenScore);
 
   return {
     pslScore,
-    tenScore: pslToTenScale(pslScore),
-    percentIndex: pslToPercentIndex(pslScore),
+    tenScore,
+    percentIndex,
     tierKey,
     tierLabel: getTierLabel(tierKey, mode),
-    percentile: computePercentile(pslScore),
+    percentile: computePercentileFromTen(tenScore),
     categories,
     categoriesTen: {
-      harmony: pslToTenScale(categories.harmony),
-      dimorphism: pslToTenScale(categories.dimorphism),
-      angularity: pslToTenScale(categories.angularity),
-      miscellaneous: pslToTenScale(categories.miscellaneous),
+      harmony: categories.harmony,
+      dimorphism: categories.dimorphism,
+      angularity: categories.angularity,
+      miscellaneous: categories.miscellaneous,
     },
     categoriesPercent: {
-      harmony: pslToPercentIndex(categories.harmony),
-      dimorphism: pslToPercentIndex(categories.dimorphism),
-      angularity: pslToPercentIndex(categories.angularity),
-      miscellaneous: pslToPercentIndex(categories.miscellaneous),
+      harmony: tenScaleToPercentIndex(categories.harmony),
+      dimorphism: tenScaleToPercentIndex(categories.dimorphism),
+      angularity: tenScaleToPercentIndex(categories.angularity),
+      miscellaneous: tenScaleToPercentIndex(categories.miscellaneous),
     },
     halos: observations?.halos ?? [],
     failos: observations?.failos ?? [],
@@ -223,34 +236,36 @@ Carefully inspect the high-resolution portrait across the 4 PSL pillars, then po
 - "anatomicalSummary": Write a concise, objective 2–3 sentence anatomical synthesis covering orbital eye area, midface/thirds harmony, jawline/cheekbone angularity, skin/hair framing, and exact tier reasoning before outputting numeric scores.
 
 STEP 2 — SCORING RULES (Smart Human Eye & Core Attractiveness):
+- Output each of the 4 category scores ("harmony", "dimorphism", "angularity", "miscellaneous") DIRECTLY on the 0.0–10.0 scale (1 decimal place, e.g., 5.2, 6.4, 7.8). Do NOT score out of 8.
+- The server computes the overall hero 0–10 score directly via: 0.35*harmony + 0.25*dimorphism + 0.25*angularity + 0.15*miscellaneous. Calibrate each pillar so that weighted average reflects your exact intended tier placement!
 - Do NOT penalize cool poses, 3/4 angles, head tilts, slight haze, film grain, or artistic filters.
 - 90–95% of the score MUST reflect pure facial beauty, handsomeness, natural appeal/neoteny where genuinely attractive, and skeletal/feature aesthetics—never drag down a genuinely handsome/majestic face for a plain background or casual lighting.
-- Side factors (lighting, camera sharpness, grooming/hair styling) may adjust only ±0.1–0.3 PSL.
+- Side factors (lighting, camera sharpness, grooming/hair styling) may adjust only ±0.1–0.3 points.
 
-STEP 3 — 4-PILLAR ANATOMICAL CHECKLIST (for ${mode} calibration):
-- Harmony (35% — "harmony"): Equal facial thirds, compact-to-balanced midface ratio, ES ratio, horizontal fifths, left/right cohesion.
-- Dimorphism / ${mode === "masculine" ? "Masculinity" : "Femininity"} (25% — "dimorphism"): ${
+STEP 3 — 4-PILLAR ANATOMICAL CHECKLIST (0.0–10.0 native scale for ${mode} calibration):
+- Harmony (35% weight — "harmony"): Equal facial thirds, compact-to-balanced midface ratio, ES ratio, horizontal fifths, left/right cohesion.
+- ${mode === "masculine" ? "Masculinity / Dimorphism" : "Femininity / Dimorphism"} (25% weight — "dimorphism"): ${
     mode === "masculine"
-      ? "Evaluate TRUE masculine craniofacial dimorphism rigorously: bigonial jaw width relative to cheekbones, vertical ramus length, square/broad chin projection (NOT narrow, tapered, or V-shaped), heavy/low-set supraorbital brow ridge, and deep-set orbital support. Distinguish Prettyboy / Youthful Appeal from true masculine bone mass: elite eyes, coloring, or symmetry with a narrow/tapered jaw, softer chin width, or light brow ridge MUST score lower in Dimorphism and remain capped in Chadlite (6.9–8.4 / 10)."
+      ? "Evaluate TRUE masculine craniofacial dimorphism rigorously: bigonial jaw width relative to cheekbones, vertical ramus length, square/broad chin projection (NOT narrow, tapered, or V-shaped), heavy/low-set supraorbital brow ridge, and deep-set orbital support. Distinguish Prettyboy / Youthful Appeal from true masculine bone mass: elite eyes, coloring, or symmetry with a narrow/tapered jaw, softer chin width, or light brow ridge MUST score below 8.0 in Dimorphism (typically 6.2–7.6 / 10) so the weighted total remains in Chadlite (6.9–8.4 / 10)—NEVER Chad."
       : "Feminine neoteny, soft-bone harmony, graceful orbital framing, zygomatic balance, and refined lower-third proportions."
   }
-- Angularity (25% — "angularity"): True skeletal sharpness—hollow cheeks, defined gonial angle, strong ramus, clean mandibular border (NEVER fooled by harsh shadows on soft/bloated cheeks).
-- Miscellaneous / Individual Features (15% — "miscellaneous"): Eye area (canthal tilt, hooding/upper eyelid support, zero scleral show), eyebrow thickness & low-set position, nasolabial folds, coloring & facial contrast, nose bridge/tip shape, philtrum-to-lip ratio, skin clarity, and hair framing.
+- Angularity (25% weight — "angularity"): True skeletal sharpness—hollow cheeks, defined gonial angle, strong ramus, clean mandibular border (NEVER fooled by harsh shadows on soft/bloated cheeks).
+- Miscellaneous / Individual Features (15% weight — "miscellaneous"): Eye area (canthal tilt, hooding/upper eyelid support, zero scleral show), eyebrow thickness & low-set position, nasolabial folds, coloring & facial contrast, nose bridge/tip shape, philtrum-to-lip ratio, skin clarity, and hair framing.
 
-STEP 4 — STRICT UNIFIED BELL-CURVE SCALE & GATING CAPS (0–8 internal scale -> 0–10 / 0–100% Hero Scale):
-- Ensure "overallPsl" strictly matches your "anatomicalSummary" and weighted 4-pillar scores.
-- CRITICAL FAILO RULE: When 2+ clear MAJOR Failos exist (such as marked chin/jaw recession, pronounced facial bloat, obvious scleral show, negative canthal tilt, or severe facial thirds imbalance), place "overallPsl" strictly in the 2.50–3.45 PSL (3.1–4.3 / 10) LTN / Very Low range—do NOT round up to 3.50+ PSL (MTN). Minor imperfections on an otherwise balanced face do NOT force an LTN cap.${
+STEP 4 — STRICT UNIFIED 0.0–10.0 BELL-CURVE BOUNDARIES & GATING:
+- Ensure the weighted average (0.35*harmony + 0.25*dimorphism + 0.25*angularity + 0.15*miscellaneous) aligns cleanly with your "anatomicalSummary" tier placement:
+- CRITICAL FAILO RULE: When 2+ clear MAJOR Failos exist (such as marked chin/jaw recession, pronounced facial bloat, obvious scleral show, negative canthal tilt, or severe facial thirds imbalance), score the pillars so the weighted 0–10 total stays in LTN / Very Low (<= 4.3 / 10)—do NOT round up into 4.4+ (MTN). Minor imperfections on an otherwise balanced face do NOT force an LTN cap.${
     mode === "masculine"
-      ? "\n- CRITICAL PRETTYBOY VS. CHAD GATE: High-appeal prettyboy faces (elite eyes, coloring, and harmony, but narrow/tapered/V-shaped jaw, softer chin width, short ramus, or light brow ridge) MUST remain capped in Chadlite (5.50–6.79 PSL | 6.9–8.4 / 10)—NEVER Chad. Chad (8.5–9.5 / 10) is reserved strictly for men combining elite harmony/eye area WITH unmistakable high-masculinity bone mass (wide square jaw, strong ramus, prominent brow ridge, high dimorphism)."
+      ? "\n- CRITICAL PRETTYBOY VS. CHAD GATE: High-appeal prettyboy faces (elite eyes, coloring, and harmony, but narrow/tapered/V-shaped jaw, softer chin width, short ramus, or light brow ridge) MUST score so their weighted total lands in Chadlite (6.9–8.4 / 10)—NEVER 8.5+ (Chad). Chad (8.5–9.5 / 10) is reserved strictly for men combining elite harmony/eye area WITH unmistakable high-masculinity bone mass (wide square jaw, strong ramus, prominent brow ridge, dimorphism >= 8.2)."
       : ""
   }
-- < 2.50 PSL (< 3.1 / 10 | < 31%) — Very Low Range: Major structural recession, severe asymmetry, or extreme facial bloat.
-- 2.50–3.49 PSL (3.1–4.3 / 10 | 31–43%) — LTN (Low Tier Normie): Below-average bone structure, soft jaw, or 2+ clear flaws (a true 3.3 face lands strictly ~3.1–3.4 PSL LTN, NEVER rounded up to MTN).
-- 3.50–4.49 PSL (4.4–5.5 / 10 | 44–55%) — MTN (Mid Tier Normie): Everyday average baseline (4.0 PSL = 5.0 / 10 = 50th percentile).
-- 4.50–5.49 PSL (5.6–6.8 / 10 | 56–68%) — HTN (High Tier Normie): Clearly above average handsomeness, bone structure, and eye area.
-- 5.50–6.79 PSL (6.9–8.4 / 10 | 69–84%) — Chadlite: Standout top ~6–7%; strong Halos and crisp skeletal projection, including high-appeal prettyboy faces and any standout face with a minor lower-third, brow-ridge, or harmony limitation.
-- 6.80–7.60 PSL (8.5–9.5 / 10 | 85–95%) — Chad: Rare elite (~Top 0.5%); reserved strictly for near-flawless skeletal projection across EVERY pillar—unmistakable wide square jaw, strong vertical ramus, prominent low-set brow ridge, elite eye area, and zero significant Failos.
-- 7.61–8.00 PSL (9.6–10.0 / 10 | 96–100%) — True Adam (Theoretical Ceiling): Ultra-dense theoretical ceiling, essentially non-existent in everyday uploads and reserved strictly for prime-era supermodel/archetype perfection (zero Failos, stacked Halos).
+- < 3.1 / 10 (< 31%) — Very Low Range: Major structural recession, severe asymmetry, or extreme facial bloat.
+- 3.1 – 4.3 / 10 (31%–43%) — LTN (Low Tier Normie): Below-average bone structure, soft jaw, or 2+ major flaws (a true ~4.0–4.3 normie lands strictly ~3.9–4.3 / 10 LTN, NEVER rounded up to 4.4+ MTN).
+- 4.4 – 5.5 / 10 (44%–55%) — MTN (Mid Tier Normie): Everyday average baseline (5.0 / 10 = 50th percentile).
+- 5.6 – 6.8 / 10 (56%–68%) — HTN (High Tier Normie): Clearly above average handsomeness, bone structure, and eye area.
+- 6.9 – 8.4 / 10 (69%–84%) — Chadlite: Standout top ~6–7%; strong Halos and crisp skeletal projection, including high-appeal prettyboy faces and any standout face with a minor lower-third, brow-ridge, or harmony limitation.
+- 8.5 – 9.5 / 10 (85%–95%) — Chad: Rare elite (~Top 0.5%); reserved strictly for near-flawless skeletal projection across EVERY pillar—unmistakable wide square jaw, strong vertical ramus, prominent low-set brow ridge, elite eye area, and zero significant Failos.
+- 9.6 – 10.0 / 10 (96%–100%) — True Adam (Theoretical Ceiling): Ultra-dense theoretical ceiling, essentially non-existent in everyday uploads and reserved strictly for prime-era supermodel/archetype perfection (zero Failos, stacked Halos).
 
 ${metricsText}`;
 
@@ -266,7 +281,6 @@ ${metricsText}`;
         items: { type: Type.STRING },
       },
       anatomicalSummary: { type: Type.STRING },
-      overallPsl: { type: Type.NUMBER },
       harmony: { type: Type.NUMBER },
       dimorphism: { type: Type.NUMBER },
       angularity: { type: Type.NUMBER },
@@ -276,7 +290,6 @@ ${metricsText}`;
       "halos",
       "failos",
       "anatomicalSummary",
-      "overallPsl",
       "harmony",
       "dimorphism",
       "angularity",
@@ -286,7 +299,6 @@ ${metricsText}`;
       "halos",
       "failos",
       "anatomicalSummary",
-      "overallPsl",
       "harmony",
       "dimorphism",
       "angularity",
@@ -397,20 +409,17 @@ ${metricsText}`;
   const anatomicalSummary =
     typeof parsed.anatomicalSummary === "string" ? parsed.anatomicalSummary.trim() : "";
 
+  const harmony = num("harmony");
   const dimorphism = num("dimorphism");
-  let overallPsl = num("overallPsl");
-  // In masculine mode, prettyboy appeal without strong masculine bone mass stays in Chadlite (<= 6.75 PSL)
-  if (mode === "masculine" && overallPsl >= 6.8 && dimorphism < 6.4) {
-    overallPsl = 6.75;
-  }
+  const angularity = num("angularity");
+  const miscellaneous = num("miscellaneous");
 
   return buildFinalPayload(
-    overallPsl,
     {
-      harmony: num("harmony"),
+      harmony,
       dimorphism,
-      angularity: num("angularity"),
-      miscellaneous: num("miscellaneous"),
+      angularity,
+      miscellaneous,
     },
     mode,
     "gemini-3.1-flash-lite",
@@ -446,14 +455,14 @@ async function scoreWithDecisionApiFallback(
       },
       {
         type: "text",
-        text: `Act as an elite, unbiased human PSL rater ("Smart Human Eye") using the EXACT unified 0–8 PSL bell curve (4.0 PSL = 5.0 / 10 = 50th percentile; 90–95% pure facial beauty/skeletal aesthetics; ±0.1–0.3 PSL max for lighting/grooming):
-- < 2.50 PSL (< 3.1 / 10): Very Low Range (major recession, severe asymmetry, extreme bloat)
-- 2.50–3.49 PSL (3.1–4.3 / 10): LTN (below-average bone structure, soft jaw, or multiple flaws; if 2+ clear Failos exist—weak chin/jaw, facial bloat, heavy scleral show, negative canthal tilt, thirds imbalance—cap at 2.50–3.45 PSL)
-- 3.50–4.49 PSL (4.4–5.5 / 10): MTN (everyday average baseline)
-- 4.50–5.49 PSL (5.6–6.8 / 10): HTN (clearly above average handsomeness & bone structure)
-- 5.50–6.79 PSL (6.9–8.4 / 10): Chadlite (strong Halos; high-appeal prettyboy faces with narrow/tapered jaws or lighter brow ridges and any minor lower-third/harmony imperfection stay in Chadlite)
-- 6.80–7.60 PSL (8.5–9.5 / 10): Chad (reserved strictly for men combining elite harmony/eye area WITH unmistakable high-masculinity bone mass: wide square jaw, strong vertical ramus, prominent low-set brow ridge)
-- 7.61–8.00 PSL (9.6–10.0 / 10): True Adam (ultra-dense theoretical ceiling, essentially non-existent in everyday uploads, reserved strictly for prime-era supermodel perfection with zero Failos and stacked Halos)
+        text: `Act as an elite, unbiased human PSL rater ("Smart Human Eye") scoring each attribute directly on the 0.0–10.0 bell curve (5.0 / 10 = 50th percentile; 90–95% pure facial beauty/skeletal aesthetics; ±0.1–0.3 max for lighting/grooming):
+- < 3.1 / 10: Very Low Range (major recession, severe asymmetry, extreme bloat)
+- 3.1–4.3 / 10: LTN (below-average bone structure, soft jaw, or 2+ major Failos)
+- 4.4–5.5 / 10: MTN (everyday average baseline)
+- 5.6–6.8 / 10: HTN (clearly above average handsomeness & bone structure)
+- 6.9–8.4 / 10: Chadlite (strong Halos; high-appeal prettyboy faces with narrow/tapered jaws or lighter brow ridges and any minor lower-third/harmony imperfection stay in Chadlite)
+- 8.5–9.5 / 10: Chad (reserved strictly for men combining elite harmony/eye area WITH unmistakable high-masculinity bone mass: wide square jaw, strong vertical ramus, prominent low-set brow ridge)
+- 9.6–10.0 / 10: True Adam (ultra-dense theoretical ceiling, essentially non-existent in everyday uploads, reserved strictly for prime-era supermodel perfection with zero Failos and stacked Halos)
 
 Do NOT penalize cool poses, 3/4 angles, slight haze, film grain, or artistic filters, and do NOT mistake harsh shadows on soft/bloated cheeks for real jawline angularity.
 
@@ -461,36 +470,31 @@ ${metricsText}`,
       },
     ],
     questions: {
-      overall_psl: {
-        type: "score",
-        instructions: `Score overall holistic facial aesthetics for ${mode} calibration on the exact unified 0–8 PSL bell curve (apply Failo ceiling cap <= 3.45 PSL if 2+ clear Failos exist).`,
-        criteria: PSL_RUBRIC_CRITERIA,
-      },
       harmony: {
         type: "score",
         instructions:
-          "Score Harmony (35%): equal facial thirds, compact-to-balanced midface ratio, ES ratio, horizontal fifths, and left/right cohesion without penalizing angled poses.",
-        criteria: PSL_RUBRIC_CRITERIA,
+          "Score Harmony (0.0–10.0 scale, 35% weight): equal facial thirds, compact-to-balanced midface ratio, ES ratio, horizontal fifths, and left/right cohesion without penalizing angled poses.",
+        criteria: TEN_RUBRIC_CRITERIA,
       },
       dimorphism: {
         type: "score",
         instructions:
           mode === "masculine"
-            ? "Score Masculine Dimorphism (25%): rigorously evaluate bigonial jaw width vs. cheekbones, vertical ramus length, square/broad chin projection (penalize narrow/tapered/V-shaped chins), heavy/low-set supraorbital brow ridge, and deep-set orbital support—do NOT confuse prettyboy eye appeal with masculine bone mass."
-            : "Score Feminine Dimorphism (25%): feminine neoteny, soft-bone balance, zygomatic harmony, and graceful orbital/lower-third delicacy.",
-        criteria: PSL_RUBRIC_CRITERIA,
+            ? "Score Masculine Dimorphism (0.0–10.0 scale, 25% weight): rigorously evaluate bigonial jaw width vs. cheekbones, vertical ramus length, square/broad chin projection (penalize narrow/tapered/V-shaped chins), heavy/low-set supraorbital brow ridge, and deep-set orbital support—do NOT confuse prettyboy eye appeal with masculine bone mass."
+            : "Score Feminine Dimorphism (0.0–10.0 scale, 25% weight): feminine neoteny, soft-bone balance, zygomatic harmony, and graceful orbital/lower-third delicacy.",
+        criteria: TEN_RUBRIC_CRITERIA,
       },
       angularity: {
         type: "score",
         instructions:
-          "Score Angularity (25%): true skeletal sharpness—hollow cheeks, defined gonial angle, strong ramus, clean mandibular border (never fooled by harsh shadows on soft/bloated cheeks).",
-        criteria: PSL_RUBRIC_CRITERIA,
+          "Score Angularity (0.0–10.0 scale, 25% weight): true skeletal sharpness—hollow cheeks, defined gonial angle, strong ramus, clean mandibular border (never fooled by harsh shadows on soft/bloated cheeks).",
+        criteria: TEN_RUBRIC_CRITERIA,
       },
       miscellaneous: {
         type: "score",
         instructions:
-          "Score Miscellaneous / Individual Features (15%): eye area (canthal tilt, hooding/upper eyelid support, zero scleral show), eyebrow thickness & low-set position, nasolabial folds, coloring & facial contrast, nose bridge/tip shape, philtrum-to-lip ratio, skin clarity, and hair framing (ignore slight haze, film grain, or artistic filters).",
-        criteria: PSL_RUBRIC_CRITERIA,
+          "Score Miscellaneous / Individual Features (0.0–10.0 scale, 15% weight): eye area (canthal tilt, hooding/upper eyelid support, zero scleral show), eyebrow thickness & low-set position, nasolabial folds, coloring & facial contrast, nose bridge/tip shape, philtrum-to-lip ratio, skin clarity, and hair framing (ignore slight haze, film grain, or artistic filters).",
+        criteria: TEN_RUBRIC_CRITERIA,
       },
     },
   });
@@ -509,7 +513,6 @@ ${metricsText}`,
   };
 
   return buildFinalPayload(
-    readScore("overall_psl"),
     {
       harmony: readScore("harmony"),
       dimorphism: readScore("dimorphism"),
@@ -538,7 +541,6 @@ export async function POST(request: Request) {
     // Still gracefully fall back to recalibrated MediaPipe if image missing/oversized
     const local = calibratePslScores(body.metrics, mode, locale);
     const payload = buildFinalPayload(
-      local.pslScore,
       local.categories,
       mode,
       "mediapipe-fallback"
@@ -547,7 +549,7 @@ export async function POST(request: Request) {
   }
 
   const cacheKey = createHash("sha256")
-    .update("v12:")
+    .update("v13:")
     .update(parsedImage.bytes)
     .update(`:${mode}`)
     .digest("hex");
@@ -586,7 +588,6 @@ export async function POST(request: Request) {
 
   const local = calibratePslScores(body.metrics, mode, locale);
   const fallbackResult = buildFinalPayload(
-    local.pslScore,
     local.categories,
     mode,
     "mediapipe-fallback"

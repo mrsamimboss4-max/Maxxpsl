@@ -38,8 +38,8 @@ import {
   computeFacialMetrics,
   getTierLabel,
   getTierMeta,
-  pslToPercentIndex,
   pslToTenScale,
+  tenScaleToPercentIndex,
   type Landmark3D,
 } from "@/lib/psl-engine";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -488,6 +488,7 @@ export function PslScannerClient({
         if (apiRes.ok) {
           const vision = (await apiRes.json()) as {
             pslScore?: number;
+            tenScore?: number;
             tierKey?: PslScanResult["tierKey"];
             percentile?: number;
             categories?: PslScanResult["categories"];
@@ -504,6 +505,10 @@ export function PslScannerClient({
             result = {
               ...result,
               pslScore: vision.pslScore,
+              tenScore:
+                typeof vision.tenScore === "number"
+                  ? vision.tenScore
+                  : pslToTenScale(vision.pslScore),
               tierKey: vision.tierKey,
               percentile: vision.percentile,
               categories: vision.categories,
@@ -1115,14 +1120,21 @@ export function PslScannerClient({
                           <div className="mt-1 flex flex-wrap items-baseline gap-3">
                             <div className="flex items-baseline gap-1.5">
                               <span className="font-mono text-5xl font-bold tracking-tight text-zinc-50 tabular-nums">
-                                {pslToTenScale(scanResult.pslScore).toFixed(1)}
+                                {(
+                                  scanResult.tenScore ??
+                                  pslToTenScale(scanResult.pslScore)
+                                ).toFixed(1)}
                               </span>
                               <span className="font-mono text-lg text-zinc-500">
                                 {tRes("outOf")}
                               </span>
                             </div>
                             <span className="rounded-lg border border-[#f5c451]/40 bg-[#f5c451]/10 px-2.5 py-1 font-mono text-base font-bold text-[#f5c451] tabular-nums">
-                              {pslToPercentIndex(scanResult.pslScore)}%
+                              {tenScaleToPercentIndex(
+                                scanResult.tenScore ??
+                                  pslToTenScale(scanResult.pslScore)
+                              )}
+                              %
                             </span>
                           </div>
 
@@ -1184,9 +1196,8 @@ export function PslScannerClient({
                             "miscellaneous",
                           ] as const
                         ).map((catKey) => {
-                          const val = scanResult.categories[catKey];
-                          const tenVal = pslToTenScale(val);
-                          const pctVal = pslToPercentIndex(val);
+                          const tenVal = scanResult.categories[catKey];
+                          const pctVal = tenScaleToPercentIndex(tenVal);
                           const barWidth = Math.min(100, Math.max(8, (tenVal / 10) * 100));
                           const isExpanded = expandedCategory === catKey;
                           const displayKey =

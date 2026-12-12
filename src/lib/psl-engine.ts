@@ -123,6 +123,46 @@ export function pslToPercentIndex(psl: number): number {
   return Math.round(clamp((psl / 8) * 100, 0, 100));
 }
 
+/**
+ * Converts a 0–10 hero score to the 0–8 PSL equivalent rounded to 2 decimals: (score10 / 10) * 8.
+ */
+export function tenScaleToPsl(score10: number): number {
+  return round2(clamp((score10 / 10) * 8, 0.0, 8.0));
+}
+
+/**
+ * Converts a 0–10 score to 0–100% index.
+ */
+export function tenScaleToPercentIndex(score10: number): number {
+  return Math.round(clamp(score10 * 10, 0, 100));
+}
+
+/**
+ * Computes the weighted hero 0–10 score (1 decimal) from the 4 0–10 category pillars:
+ * 35% harmony + 25% dimorphism + 25% angularity + 15% miscellaneous.
+ */
+export function computeWeightedTenScore(categories: PslCategoryScores): number {
+  const weighted =
+    0.35 * categories.harmony +
+    0.25 * categories.dimorphism +
+    0.25 * categories.angularity +
+    0.15 * categories.miscellaneous;
+  return round1(clamp(weighted, 0.0, 10.0));
+}
+
+/**
+ * Classifies a 0–10 hero score into its locked tier key.
+ */
+export function classifyTierFromTen(score10: number): PslTierKey {
+  if (score10 >= 9.6) return "true_adam";
+  if (score10 >= 8.5) return "chad";
+  if (score10 >= 6.9) return "chadlite";
+  if (score10 >= 5.6) return "htn";
+  if (score10 >= 4.4) return "mtn";
+  if (score10 >= 3.1) return "ltn";
+  return "very_low";
+}
+
 function gaussianScore(value: number, ideal: number, tolerance: number): number {
   const z = (value - ideal) / tolerance;
   return Math.exp(-0.5 * z * z);
@@ -507,33 +547,25 @@ export function calibratePslScores(
   const underEyeNorm = clamp((metrics.underEyeContrast - 42) / 54, 0, 1);
   const miscRaw = 0.56 * skinNorm + 0.44 * underEyeNorm;
 
-  // Map [0..1] to honest bell-curve 1.00 - 8.00 PSL (no pose penalty)
-  const toPsl = (norm: number): number => {
+  // Map [0..1] directly onto native 0.0 - 10.0 pillar scale (1 decimal place, zero pose penalty)
+  const toTen = (norm: number): number => {
     const curved = Math.pow(clamp(norm, 0, 1), 1.32);
-    return round2(clamp(1.0 + curved * 5.6, 1.0, 8.0));
+    return round1(clamp(1.25 + curved * 7.0, 0.0, 10.0));
   };
 
   const categories: PslCategoryScores = {
-    harmony: toPsl(harmonyRaw),
-    dimorphism: toPsl(dimorphismRaw),
-    angularity: toPsl(angularityRaw),
-    miscellaneous: toPsl(miscRaw),
+    harmony: toTen(harmonyRaw),
+    dimorphism: toTen(dimorphismRaw),
+    angularity: toTen(angularityRaw),
+    miscellaneous: toTen(miscRaw),
   };
 
-  const weightedNorm =
-    0.34 * harmonyRaw +
-    0.26 * dimorphismRaw +
-    0.24 * angularityRaw +
-    0.16 * miscRaw;
-
-  const pslScore = round2(
-    clamp(1.0 + Math.pow(weightedNorm, 1.45) * 5.6, 1.0, 8.0)
-  );
-
-  const tierKey = classifyTier(pslScore);
-  // Bell-curve percentile centered at MTN midpoint 4.00 PSL, SD 1.00
+  const tenScore = computeWeightedTenScore(categories);
+  const pslScore = tenScaleToPsl(tenScore);
+  const tierKey = classifyTierFromTen(tenScore);
+  // Bell-curve percentile centered at MTN midpoint 5.0 / 10 (4.00 PSL), SD 1.25 / 10
   const percentile = round2(
-    clamp(normalCdf((pslScore - 4.0) / 1.0) * 100, 1.0, 99.9)
+    clamp(normalCdf((tenScore - 5.0) / 1.25) * 100, 1.0, 99.9)
   );
 
   return {
@@ -541,6 +573,7 @@ export function calibratePslScores(
     localId: crypto.randomUUID(),
     scaleMode,
     pslScore,
+    tenScore,
     tierKey,
     percentile,
     categories,

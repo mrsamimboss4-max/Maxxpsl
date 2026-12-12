@@ -1,8 +1,8 @@
 import {
   getTierLabel,
   getTierMeta,
-  pslToPercentIndex,
   pslToTenScale,
+  tenScaleToPercentIndex,
 } from "@/lib/psl-engine";
 import type { PslScanResult } from "@/types/psl";
 
@@ -154,9 +154,9 @@ export async function renderScorecardPng({
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Right side: Big 1–10 Hero Score + 0–100% Index
-  const tenScore = pslToTenScale(scan.pslScore);
-  const pctIndex = pslToPercentIndex(scan.pslScore);
+  // Right side: Big 0–10 Hero Score + 0–100% Index
+  const tenScore = scan.tenScore ?? pslToTenScale(scan.pslScore);
+  const pctIndex = tenScaleToPercentIndex(tenScore);
 
   const rightX = 524;
   ctx.fillStyle = "#a1a1aa";
@@ -223,8 +223,8 @@ export async function renderScorecardPng({
 
   let barY = 700;
   for (const cat of cats) {
-    const catTen = pslToTenScale(cat.value);
-    const catPct = pslToPercentIndex(cat.value);
+    const catTen = cat.value;
+    const catPct = tenScaleToPercentIndex(catTen);
 
     ctx.fillStyle = "#e4e4e7";
     ctx.font = "500 26px system-ui, -apple-system, sans-serif";
