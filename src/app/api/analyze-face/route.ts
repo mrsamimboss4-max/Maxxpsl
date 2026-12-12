@@ -46,15 +46,15 @@ const CACHE_MAX_ENTRIES = 500;
 const analysisCache = new Map<string, CacheEntry>();
 
 const PSL_RUBRIC_CRITERIA: string[] = [
-  "0.0–0.9 PSL: Severe occlusion or unrateable image.",
-  "1.0–1.9 PSL: Extreme craniofacial disharmony (<0.5th percentile).",
-  "2.0–2.9 PSL: Very low facial harmony with strongly recessed bone structure (~bottom 2%).",
-  "3.0–3.9 PSL (LTN): Below average; noticeable asymmetry, weak bone projection, or excess facial softness.",
-  "4.0–4.9 PSL (MTN): Average / Mid-Tier everyday face. Balanced normal features with neither standout bone structure nor severe flaws.",
-  "5.0–5.9 PSL (HTN): Noticeably above average / High-Tier; clean facial harmony, good orbital/jaw support, and attractive proportions.",
-  "6.0–6.9 PSL (Chadlite / Stacylite): Standout top ~2–5%; crisp bone structure, hollow cheeks or defined mandible, strong eye area & dimorphism.",
-  "7.0–7.5 PSL (Chad / Stacy): Rare elite (<1%); exceptional craniofacial projection, sharp gonial angle & high ramus, striking harmony.",
-  "7.6–8.0 PSL (True Adam / Eve): Ultra-rare (<0.1%) peak top-model bone structure and facial aesthetics.",
+  "0.0–1.4 PSL: Unrateable occlusion or extreme non-standard distortion.",
+  "1.5–2.2 PSL (1.9–2.8 / 10 — Sub-3): Severe structural recession, heavy asymmetry, or extreme facial bloat.",
+  "2.3–2.9 PSL (2.9–3.6 / 10 — Sub-3): Marked skeletal recession, weak orbital/jaw projection, or pronounced disharmony.",
+  "3.0–3.9 PSL (3.75–4.9 / 10 — LTN): Below-average bone structure, soft/recessed jaw, round cheeks, or weak eye area (a true 3.3 PSL face must score ~3.2–3.5 PSL / 4.0–4.4 / 10, never rounded up).",
+  "4.0–4.9 PSL (5.0–6.1 / 10 — MTN): Everyday average normie (4.0 PSL = 5.0 / 10 = 50th percentile). Normal features without standout skeletal projection.",
+  "5.0–5.9 PSL (6.25–7.4 / 10 — HTN): Clearly above average handsomeness, bone structure, facial harmony, and eye area.",
+  "6.0–6.8 PSL (7.5–8.5 / 10 — Chadlite / Stacylite): Striking craniofacial projection, elite eye area, and sharp skeletal angularity.",
+  "6.9–7.43 PSL (8.6–9.29 / 10 — Model-Tier / Chad): Exceptional bone structure, hollow cheeks, strong ramus/gonial sharpness, and commanding harmony.",
+  "7.44–8.00 PSL (9.3–10.0 / 10 — Top 0.7% Elite / Majestic): Very rare top-0.7% majestic beauty, piercing eye area, flawless harmony, and razor-sharp bone structure.",
 ];
 
 function clampPsl(val: number): number {
@@ -73,7 +73,8 @@ function normalCdf(z: number): number {
 }
 
 function computePercentile(psl: number): number {
-  return Math.round(Math.min(99.9, Math.max(1.0, normalCdf((psl - 4.45) / 0.85) * 100)) * 100) / 100;
+  // 4.0 PSL (5.0 / 10) = 50th percentile; 7.44 PSL (9.3 / 10) = 99.3rd percentile (Top 0.7%)
+  return Math.round(Math.min(99.9, Math.max(1.0, normalCdf((psl - 4.0) / 1.4) * 100)) * 100) / 100;
 }
 
 function parseDataUrl(dataUrl?: string): {
@@ -194,18 +195,29 @@ async function scoreWithFlashLitePrimary(
   const client = new GoogleGenAI({ apiKey });
   const metricsText = formatMetricsSummary(metrics, mode);
 
-  const prompt = `Act as an experienced human PSL facial aesthetics rater. Judge purely from visual human aesthetics using the FULL 1.00–8.00 PSL bell curve—do NOT cluster everyone near 5.0 and do NOT blend any automated sensor score:
-- 3.0–3.9 PSL: Noticeable flaws in harmony, jawline/cheek definition, or eye area (LTN)
-- 4.0–4.8 PSL: Everyday average / mid-tier features (MTN)
-- 5.0–5.9 PSL: Clearly above average bone structure, eye area, and harmony (HTN)
-- 6.0–6.9 PSL: Striking / model-adjacent craniofacial aesthetics (Chadlite / Stacylite)
-- 7.0+ PSL: Rare elite (Chad+ / Stacy+)
+  const prompt = `Act as an elite, completely objective human PSL facial aesthetics rater. Eliminate generosity bias and use the FULL 1.00–8.00 PSL scale with pinpoint precision—do NOT hesitate to score 2.5–3.8 PSL when warranted, and do NOT artificially round 3.2–3.5 PSL faces up to 4.0–4.5 PSL.
 
-Judgment guidelines:
-- Separate tiers cleanly using full decimal precision (e.g., 3.45, 4.35, 5.55, 6.45, 7.20) so standout faces truly score 6.0+ and below-average faces score 3.0–3.9 without middle-clustering.
+1. Core Attractiveness vs. Side Factors Rule:
+- 90–95% of the score MUST reflect pure facial beauty, handsomeness, natural harmony (including neoteny/appeal where genuinely attractive), and skeletal/feature aesthetics—independent of plain/messy backgrounds, camera quality, or studio vs. casual lighting.
+- Side factors (good lighting, sharp focus, clean grooming/hair styling) may provide ONLY a subtle boost (~0.1–0.3 PSL). Never let great lighting inflate an average face, and never let a plain background or casual lighting drag down a genuinely handsome or majestic face.
+
+2. Authentic 4-Pillar PSL Anatomical Guidelines (for ${mode} calibration):
+- Harmony (35% weight — "harmony"): Facial thirds balance, midface ratio (IPD to midface height), ES (eye separation) ratio, horizontal fifths, and left/right cohesion.
+- Dimorphism (25% weight — "dimorphism"): Brow ridge projection, cheekbone/zygomatic width, chin/jaw masculinity (or feminine neoteny/soft-bone balance in feminine mode).
+- Angularity (25% weight — "angularity"): True skeletal sharpness—hollow cheeks, defined gonial angle, strong ramus, clean jawline border (NEVER fooled by harsh shadows on soft cheeks).
+- Miscellaneous / Features (15% weight — "miscellaneous"): Eye area (canthal tilt, hooding/upper eyelid support, brow spacing), nose proportion, lip/philtrum balance, skin clarity, hair framing.
+
+3. Strict Bell-Curve Calibration (0–8 PSL -> 1–10 Hero Scale):
+- 1.5–2.9 PSL (1.9–3.6 / 10) — Sub-3: Heavy structural recession, severe asymmetry, or extreme facial bloat.
+- 3.0–3.9 PSL (3.75–4.9 / 10) — LTN: Below-average bone structure, soft/recessed jaw, round cheeks, or weak eye area (a true 3.3 PSL face must score ~3.2–3.5 PSL, NOT 4.2 PSL).
+- 4.0–4.9 PSL (5.0–6.1 / 10) — MTN: Everyday average (4.0 PSL = 5.0 / 10 = 50th percentile).
+- 5.0–5.9 PSL (6.25–7.4 / 10) — HTN: Clearly above average handsomeness, bone structure, and eye area.
+- 6.0–7.43 PSL (7.5–9.29 / 10) — Chadlite / Model-Tier: Striking, rare skeletal projection, elite eye area, and sharp angularity.
+- 7.44–8.00 PSL (9.3–10.0 / 10) — Top 0.7% Elite (Majestic / True Adam): Very rare, but NOT impossible—if a face genuinely radiates top-0.7% majestic beauty, piercing eye area, flawless harmony, and razor-sharp bone structure, award 7.44–8.00 PSL honestly.
+
+4. Smart Human Eye Pose & Filter Tolerance:
 - Do NOT penalize cool poses, 3/4 angles, head tilts, slight haze, or artistic filters.
-- Do NOT mistake harsh lighting shadows on soft cheeks for genuine hollow cheeks or sharp mandibular angularity.
-- Evaluate for ${mode} aesthetics across overall_psl, harmony, dimorphism, angularity, and miscellaneous (skin clarity, under-eye freshness, de-bloated look, hair framing).
+- Ensure overall_psl aligns consistently with the 35%/25%/25%/15% pillar weights using full 2-decimal precision (e.g., 3.35, 4.10, 5.45, 6.65, 7.60).
 
 ${metricsText}`;
 
@@ -292,12 +304,13 @@ async function scoreWithDecisionApiFallback(
       },
       {
         type: "text",
-        text: `Act as an experienced human PSL rater using the FULL 1–8 bell curve without middle-clustering:
-- 3.0–3.9 PSL: Noticeable flaws in harmony, jawline/cheek definition, or eye area (LTN)
-- 4.0–4.8 PSL: Everyday average / mid-tier features (MTN)
-- 5.0–5.9 PSL: Clearly above average bone structure, eye area, and harmony (HTN)
-- 6.0–6.9 PSL: Striking / model-adjacent (Chadlite)
-- 7.0+ PSL: Rare elite (Chad+)
+        text: `Act as an elite, unbiased human PSL rater using the FULL 1.00–8.00 bell curve (no generosity bias; 4.0 PSL = 5.0 / 10 = 50th percentile; 90–95% pure facial beauty/skeletal aesthetics, side factors like lighting/grooming at most ~0.1–0.3 PSL boost):
+- 1.5–2.9 PSL: Sub-3 (heavy recession, severe asymmetry, extreme bloat)
+- 3.0–3.9 PSL: LTN (below-average bone structure, soft/recessed jaw, weak eye area; do not round 3.3 up)
+- 4.0–4.9 PSL: MTN (everyday average)
+- 5.0–5.9 PSL: HTN (clearly above average handsomeness & bone structure)
+- 6.0–7.43 PSL: Chadlite / Model-Tier
+- 7.44–8.00 PSL: Top 0.7% Elite (Majestic / True Adam)
 
 Do NOT penalize cool poses, 3/4 angles, slight haze, or artistic filters, and do NOT mistake harsh shadows on soft cheeks for real jawline angularity.
 
@@ -388,7 +401,7 @@ export async function POST(request: Request) {
   }
 
   const cacheKey = createHash("sha256")
-    .update("v4:")
+    .update("v6:")
     .update(parsedImage.bytes)
     .update(`:${mode}`)
     .digest("hex");
