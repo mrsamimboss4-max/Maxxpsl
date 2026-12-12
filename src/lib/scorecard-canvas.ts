@@ -237,16 +237,17 @@ export async function renderScorecardPng({
     ctx.fillText(valStr, width - 96 - valW, barY);
 
     // Track
-    drawRoundedRect(ctx, 96, barY + 18, width - 192, 18, 9);
-    ctx.fillStyle = "#27272a";
+    drawRoundedRect(ctx, 96, barY + 18, width - 192, 22, 11);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.10)";
     ctx.fill();
 
-    // Fill scaled to 10
-    const fillW = Math.max(24, (catTen / 10) * (width - 192));
-    drawRoundedRect(ctx, 96, barY + 18, fillW, 18, 9);
+    // Fill scaled to 10 across full-track Red -> Yellow -> Green spectrum
+    const fillW = Math.max(22, (catTen / 10) * (width - 192));
+    drawRoundedRect(ctx, 96, barY + 18, fillW, 22, 11);
     const barGrad = ctx.createLinearGradient(96, 0, width - 96, 0);
-    barGrad.addColorStop(0, "#c9a23f");
-    barGrad.addColorStop(1, "#f5c451");
+    barGrad.addColorStop(0, "#ef4444");
+    barGrad.addColorStop(0.5, "#f59e0b");
+    barGrad.addColorStop(1, "#22c55e");
     ctx.fillStyle = barGrad;
     ctx.fill();
 

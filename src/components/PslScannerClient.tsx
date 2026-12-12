@@ -1365,7 +1365,7 @@ export function PslScannerClient({
                         ).map((catKey) => {
                           const tenVal = scanResult.categories[catKey];
                           const pctVal = tenScaleToPercentIndex(tenVal);
-                          const barWidth = Math.min(100, Math.max(8, (tenVal / 10) * 100));
+                          const barWidth = Math.min(100, Math.max(4, pctVal));
                           const isExpanded = expandedCategory === catKey;
                           const displayKey =
                             catKey === "dimorphism"
@@ -1403,10 +1403,19 @@ export function PslScannerClient({
                                     />
                                   </div>
                                 </div>
-                                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                                <div
+                                  dir="ltr"
+                                  className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-white/10"
+                                >
                                   <div
-                                    className="h-full rounded-full bg-gradient-to-r from-[#c9a23f] to-[#f5c451] transition-all duration-500 ease-out"
-                                    style={{ width: `${barWidth}%` }}
+                                    className="h-full rounded-full transition-all duration-700 ease-out"
+                                    style={{
+                                      width: `${barWidth}%`,
+                                      backgroundImage:
+                                        "linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #22c55e 100%)",
+                                      backgroundSize: `${100 / Math.max(barWidth / 100, 0.01)}% 100%`,
+                                      backgroundRepeat: "no-repeat",
+                                    }}
                                   />
                                 </div>
                               </button>
