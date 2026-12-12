@@ -1,4 +1,5 @@
 import {
+  getScoreBarGradient,
   getTierLabel,
   getTierMeta,
   pslToTenScale,
@@ -228,13 +229,13 @@ export async function renderScorecardPng({
     ctx.fillStyle = "rgba(255, 255, 255, 0.10)";
     ctx.fill();
 
-    // Fill scaled to 10 across full-track Red -> Yellow -> Green spectrum
+    // Score-tiered whole-bar gradient across the filled bar
     const fillW = Math.max(22, (catTen / 10) * (width - 192));
+    const [gradStart, gradEnd] = getScoreBarGradient(catTen);
     drawRoundedRect(ctx, 96, barY + 18, fillW, 22, 11);
-    const barGrad = ctx.createLinearGradient(96, 0, width - 96, 0);
-    barGrad.addColorStop(0, "#ef4444");
-    barGrad.addColorStop(0.5, "#f59e0b");
-    barGrad.addColorStop(1, "#22c55e");
+    const barGrad = ctx.createLinearGradient(96, 0, 96 + fillW, 0);
+    barGrad.addColorStop(0, gradStart);
+    barGrad.addColorStop(1, gradEnd);
     ctx.fillStyle = barGrad;
     ctx.fill();
 

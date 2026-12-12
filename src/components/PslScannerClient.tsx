@@ -36,6 +36,7 @@ import {
   FREE_DAILY_SHARE_LIMIT,
   calibratePslScores,
   computeFacialMetrics,
+  getScoreBarGradient,
   getTierLabel,
   getTierMeta,
   pslToTenScale,
@@ -1308,6 +1309,7 @@ export function PslScannerClient({
                           const tenVal = scanResult.categories[catKey];
                           const pctVal = tenScaleToPercentIndex(tenVal);
                           const barWidth = Math.min(100, Math.max(4, pctVal));
+                          const [gradStart, gradEnd] = getScoreBarGradient(tenVal);
                           const isExpanded = expandedCategory === catKey;
                           const displayKey =
                             catKey === "dimorphism"
@@ -1353,10 +1355,7 @@ export function PslScannerClient({
                                     className="h-full rounded-full transition-all duration-700 ease-out"
                                     style={{
                                       width: `${barWidth}%`,
-                                      backgroundImage:
-                                        "linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #22c55e 100%)",
-                                      backgroundSize: `${100 / Math.max(barWidth / 100, 0.01)}% 100%`,
-                                      backgroundRepeat: "no-repeat",
+                                      backgroundImage: `linear-gradient(90deg, ${gradStart}, ${gradEnd})`,
                                     }}
                                   />
                                 </div>

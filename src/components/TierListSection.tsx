@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import {
   PSL_TIERS,
-  pslToPercentIndex,
+  getTierBarGradient,
   pslToTenScale,
 } from "@/lib/psl-engine";
 import type { PslTierKey } from "@/types/psl";
@@ -39,6 +39,7 @@ export function TierListSection({ activeTierKey }: TierListSectionProps) {
             const tierName = t(`tiers.${tier.key}.name`);
             const tierDesc = t(`tiers.${tier.key}.desc`);
             const isBaselineRow = tier.key === "very_low";
+            const [gradStart, gradEnd] = getTierBarGradient(tier.key);
 
             return (
               <div
@@ -86,12 +87,12 @@ export function TierListSection({ activeTierKey }: TierListSectionProps) {
                   </p>
                 </div>
 
-                <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-zinc-800">
+                <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/10">
                   <div
-                    className="h-full rounded-full"
+                    className="h-full rounded-full transition-all duration-700 ease-out"
                     style={{
                       width: `${Math.min(100, (pslToTenScale(tier.maxScore) / 10) * 100)}%`,
-                      backgroundColor: tier.accentHex,
+                      backgroundImage: `linear-gradient(90deg, ${gradStart}, ${gradEnd})`,
                     }}
                   />
                 </div>

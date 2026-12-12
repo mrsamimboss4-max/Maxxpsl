@@ -216,6 +216,33 @@ export function getTierLabel(tierKey: PslTierKey, _mode?: ScaleMode): string {
   return getTierMeta(tierKey).label;
 }
 
+const TIER_BAR_GRADIENTS: Record<PslTierKey, [string, string]> = {
+  very_low: ["#dc2626", "#f87171"],
+  ltn: ["#d97706", "#fbbf24"],
+  mtn: ["#65a30d", "#4ade80"],
+  htn: ["#22c55e", "#10b981"],
+  chadlite: ["#16a34a", "#059669"],
+  chad: ["#16a34a", "#059669"],
+  true_adam: ["#16a34a", "#059669"],
+};
+
+/**
+ * Returns [startHex, endHex] gradient stops for a tier's progress bar.
+ */
+export function getTierBarGradient(tierKey: PslTierKey): [string, string] {
+  return TIER_BAR_GRADIENTS[tierKey];
+}
+
+/**
+ * Returns [startHex, endHex] score-tiered whole-bar gradient stops for a 0–10 attribute score.
+ */
+export function getScoreBarGradient(score10: number): [string, string] {
+  if (score10 < 3.5) return ["#dc2626", "#f87171"];
+  if (score10 < 4.4) return ["#d97706", "#fbbf24"];
+  if (score10 < 6.5) return ["#65a30d", "#4ade80"];
+  return ["#16a34a", "#059669"];
+}
+
 function samplePatchStats(
   ctx: CanvasRenderingContext2D,
   cx: number,
