@@ -1,7 +1,7 @@
 {
   "meta": {
-    "homeTitle": "Free PSL Ratings — AI Face Rating (1–10 Scale & PSL Index)",
-    "homeDescription": "Get an instant, zero-login 1–10 face rating and 0–100% index with PSL tier equivalents using 478 3D facial landmarks in your browser. Unlock AI #2 coaching & de-bloating guides.",
+    "homeTitle": "Free PSL Ratings — AI Face Rating (0–10 Scale & 0–8 PSL Index)",
+    "homeDescription": "Get an instant, zero-login 0–10 face rating and 0–100% index with 0–8 PSL tier equivalents using 478 3D facial landmarks in your browser. Unlock AI #2 coaching & de-bloating guides.",
     "aboutTitle": "About Us — Free PSL Ratings",
     "aboutDescription": "Learn how Free PSL Ratings combines zero-upload browser landmark geometry with personalized looksmaxxing coaching.",
     "privacyTitle": "Privacy Policy — Free PSL Ratings",
@@ -26,8 +26,8 @@
   },
   "hero": {
     "eyebrow": "478 3D Landmarks · Hybrid Vision AI #1",
-    "title": "Calibrated 1–10 Face Rating & PSL Looksmaxxing Blueprint",
-    "subtitle": "Zero login. Ephemeral AI analysis—your photos are never stored. Real bell-curve scoring on a 1–10 scale and 0–100% index across Harmony, Dimorphism, Angularity, and Skin/Definition—with PSL tier equivalents.",
+    "title": "Calibrated 0–10 Face Rating & PSL Looksmaxxing Blueprint",
+    "subtitle": "Zero login. Ephemeral AI analysis—your photos are never stored. Real bell-curve scoring on a 0–10 scale and 0–100% index across Harmony, Dimorphism, Angularity, and Skin/Definition—with 0–8 PSL tier equivalents.",
     "challengeBanner": "Challenge mode: Beat {score} / 10 — Think you mog them?",
     "privacyBadge": "Ephemeral AI analysis — photos are never stored",
     "dailyLimits": "{scansRemaining} / {scanLimit} free scans left today · {sharesRemaining} / {shareLimit} free shares left"
@@ -58,8 +58,8 @@
     "outOf": "/ 10",
     "indexLabel": "Index",
     "pslEquivalentShort": "PSL Equivalent",
-    "showPslToggle": "Show 1–8 PSL",
-    "hidePslToggle": "Hide 1–8 PSL",
+    "showPslToggle": "Show 0–8 PSL",
+    "hidePslToggle": "Hide 0–8 PSL",
     "percentileTeaserTitle": "See where you stand",
     "percentileLocked": "You score higher than [🔒]% of analyzed faces",
     "percentileUnlocked": "You score higher than {percentile}% of analyzed faces",
@@ -90,16 +90,45 @@
     "proUnlockedAction": "Generate AI #2 Coaching Plan"
   },
   "tierList": {
-    "title": "Visual Tier List (1–10 Scale & PSL Equivalents)",
-    "subtitle": "Objective bell-curve distribution without inflated scores. Most people fall in MTN (4.4–5.9 / 10 · 44–59%).",
+    "title": "Visual Tier List (0–10 Scale & 0–8 PSL Equivalents)",
+    "subtitle": "Objective bell-curve distribution without inflated scores. Most people fall in MTN (4.4–5.5 / 10 · 44%–55% · 3.50–4.49 PSL).",
     "yourTier": "Your Position",
     "tiers": {
-      "true_adam_eve": { "name": "True Adam / Eve", "range": "7.25 – 8.00", "desc": "Ultra-rare model-tier harmony, bone projection, and ideal dimorphism." },
-      "chad_stacy": { "name": "Chad / Stacy", "range": "6.50 – 7.24", "desc": "Elite angularity, strong canthal tilt, sharp mandible, and standout presence." },
-      "chadlite_stacylite": { "name": "Chadlite / Stacylite", "range": "5.75 – 6.49", "desc": "Noticeably above average bone structure with crisp proportions." },
-      "htn": { "name": "HTN", "range": "4.75 – 5.74", "desc": "High-Tier Normie: attractive balance with clear softmaxxing upside." },
-      "mtn": { "name": "MTN", "range": "3.50 – 4.74", "desc": "Mid-Tier Normie: average population baseline where lean de-bloating & grooming shine." },
-      "ltn": { "name": "LTN", "range": "1.00 – 3.49", "desc": "Low-Tier Normie: often held back by facial bloat, lighting, posture, or skin/grooming." }
+      "true_adam_eve": {
+        "name": "True Adam / Eve",
+        "range": "7.44 – 8.00",
+        "desc": "Ultra-dense theoretical ceiling (9.3–10.0 / 10), essentially non-existent in everyday life and reserved strictly for prime-era supermodel/archetype perfection with zero Failos and stacked Halos."
+      },
+      "chad_stacy": {
+        "name": "Chad / Stacy",
+        "range": "6.50 – 7.43",
+        "desc": "Rare elite (8.1–9.29 / 10): exceptional craniofacial projection, hollow cheeks, strong canthal tilt, and sharp ramus/mandible."
+      },
+      "chadlite_stacylite": {
+        "name": "Chadlite / Stacylite",
+        "range": "5.50 – 6.49",
+        "desc": "Noticeably standout structure (6.9–8.0 / 10): crisp bone projection, sharp angularity, and elite eye-area cohesion."
+      },
+      "htn": {
+        "name": "HTN",
+        "range": "4.50 – 5.49",
+        "desc": "High-Tier Normie (5.6–6.8 / 10): clearly above-average harmony and skeletal balance with strong softmaxxing upside."
+      },
+      "mtn": {
+        "name": "MTN",
+        "range": "3.50 – 4.49",
+        "desc": "Mid-Tier Normie (4.4–5.5 / 10): true everyday average baseline centered around 4.0 PSL (5.0 / 10) where de-bloating and grooming shine."
+      },
+      "ltn": {
+        "name": "LTN",
+        "range": "2.50 – 3.49",
+        "desc": "Low-Tier Normie (3.1–4.3 / 10): below-average skeletal definition, soft jaw/cheek tissue, or multiple minor flaws."
+      },
+      "very_low": {
+        "name": "Very Low Range",
+        "range": "< 2.50",
+        "desc": "Below 3.1 / 10 (< 31%): heavy structural recession, severe asymmetry, or extreme facial bloat requiring targeted structural/lifestyle intervention."
+      }
     }
   },
   "shareCard": {
@@ -161,9 +190,9 @@
   "seoGuide": {
     "title": "About the Free PSL Rating Tool & PSL Scale",
     "paragraphs": [
-      "Free PSL Ratings (freepslrating.com) is built to give you an honest, reproducible facial aesthetics assessment without login walls, inflated vanity scores, or server-side photo harvesting during your free scan. Traditional rating forums and gimmicky mobile apps routinely hand out 7/10 or 8/10 scores to average faces, making it impossible to track real progress from de-bloating, skincare, posture, or grooming changes. Our engine calibrates every result onto the strict 1–8 PSL scale, modeled on a realistic bell curve where most faces land in the Mid-Tier Normie (MTN, 3.50–4.74) range and scores above 6.50 represent genuine statistical outliers.",
+      "Free PSL Ratings (freepslrating.com) is built to give you an honest, reproducible facial aesthetics assessment without login walls, inflated vanity scores, or photo storage during your free scan. Traditional rating forums and gimmicky mobile apps routinely hand out 7/10 or 8/10 scores to average faces, making it impossible to track real progress from de-bloating, skincare, posture, or grooming changes. Our engine calibrates every result onto the strict 0–8 PSL scale mapped directly to a 0–10 hero rating and 0–100% index, modeled on a realistic bell curve where average faces land in the Mid-Tier Normie (MTN, 3.50–4.49 PSL / 4.4–5.5 out of 10) range, scores above 6.50 PSL (8.1+ / 10) represent rare Chad/Stacy outliers, and 7.44–8.00 PSL (9.3–10.0 / 10) marks the ultra-dense theoretical supermodel ceiling.",
       "Our Two-Stage AI architecture separates objective measurement from personalized coaching. Stage 1 (AI #1) combines local browser MediaPipe Face Landmarker 478-point 3D geometry and HTML Canvas pixel telemetry with ephemeral Vision AI rubric evaluation (photos are never stored). Each scan measures four foundational pillars: Harmony (bilateral symmetry, facial thirds proportionality, and midface compactness), Dimorphism (facial width-to-height ratio, eye canthal tilt, and chin-to-philtrum balance), Angularity (bigonial-to-bizygomatic taper, frontal jaw angle, and mandibular shadow contrast), and Miscellaneous (cheek/forehead skin texture evenness and under-eye luminance contrast).",
-      "Understanding where you stand on the Visual PSL Tier List—from LTN and MTN up through HTN, Chadlite/Stacylite, Chad/Stacy, and True Adam/Eve—matters only insofar as it points to actionable leverage. Structural bone ratios set your baseline ceiling, yet soft-tissue factors like water retention, under-eye vascular darkness, acne inflammation, eyebrow framing, and hairstyle proportion routinely swing perceived aesthetics by a full point or more on camera. Free users receive 10 browser scans and 2 viral Mog Me scorecard downloads per day with zero sign-up required.",
+      "Understanding where you stand on the Visual PSL Tier List—from Very Low Range (< 2.50 PSL / < 3.1 out of 10) and LTN (2.50–3.49) through MTN (3.50–4.49), HTN (4.50–5.49), Chadlite/Stacylite (5.50–6.49), Chad/Stacy (6.50–7.43), and the theoretical True Adam/Eve ceiling (7.44–8.00)—matters only insofar as it points to actionable leverage. Structural bone ratios set your baseline ceiling, yet soft-tissue factors like water retention, under-eye vascular darkness, acne inflammation, eyebrow framing, and hairstyle proportion routinely swing perceived aesthetics by a full point or more on camera. Free users receive 10 browser scans and 2 viral Mog Me scorecard downloads per day with zero sign-up required.",
       "When you are ready to move from a raw number to a concrete improvement roadmap, Stage 2 (AI #2) unlocks after a single Razorpay verification. Unlike generic checklists, AI #2 receives both your exact 478-point geometric ratios from AI #1 and your photo alongside a quick Diet & De-Bloating Quiz covering sleep, hydration, sodium exposure, and skin type. Using multimodal vision reasoning, it builds a structured plan in your chosen language covering facial harmony leverage, tailored haircut and facial hair geometry, an AM/PM skincare routine, and a specific What-to-Eat versus What-to-Avoid de-bloating protocol—while syncing your saved scan history in real time."
     ]
   },
@@ -175,8 +204,8 @@
         "a": "No. AI #1 runs 478-point MediaPipe geometry locally in your browser and performs ephemeral Vision AI evaluation over a downscaled frame. Your photos are never stored on our servers."
       },
       {
-        "q": "Why is the 1–8 PSL scale lower than standard 1–10 ratings?",
-        "a": "The 1–8 PSL scale follows a strict bell-curve distribution without score inflation. Around half of the population falls between 3.50 and 4.74 (MTN), while 5.75+ represents clearly above-average structure and 7.25+ is ultra-rare."
+        "q": "Why is the 0–8 PSL & calibrated 0–10 scale stricter than normal rating apps?",
+        "a": "Both scales follow an honest bell-curve distribution without score inflation. Everyday average faces center around MTN (3.50–4.49 PSL or 4.4–5.5 / 10), HTN spans 4.50–5.49 PSL (5.6–6.8 / 10), Chadlite+ begins at 5.50 PSL (6.9 / 10), and 7.44–8.00 PSL (9.3–10.0 / 10) is reserved strictly as an ultra-dense theoretical ceiling for prime-era perfection."
       },
       {
         "q": "What happens when I click Unlock to be Guided?",
@@ -193,7 +222,7 @@
     ]
   },
   "footer": {
-    "tagline": "Calibrated 1–10 facial geometry, PSL tier equivalents & looksmaxxing coaching.",
+    "tagline": "Calibrated 0–10 facial geometry, 0–8 PSL tier equivalents & looksmaxxing coaching.",
     "about": "About Us",
     "privacy": "Privacy Policy",
     "terms": "Terms & Conditions",
@@ -207,7 +236,7 @@
       "heading": "About Free PSL Ratings",
       "lead": "Objective, bell-curve facial aesthetics telemetry built with privacy-first browser AI.",
       "body": [
-        "Free PSL Ratings (freepslrating.com) was created to replace subjective forum guesswork and inflated 1–10 score apps with transparent geometric measurement.",
+        "Free PSL Ratings (freepslrating.com) was created to replace subjective forum guesswork and inflated 1–10 score apps with transparent, bell-curve 0–10 and 0–8 PSL geometric measurement.",
         "By running Stage 1 (478-point MediaPipe 3D landmarking + Canvas skin/shadow checks) directly on your device, anyone can benchmark facial harmony, dimorphism, angularity, and soft-tissue presentation in seconds without creating an account.",
         "For users who want structured guidance, our optional Stage 2 AI coaching combines exact biometric ratios with personalized grooming, skincare, and anti-bloating nutrition protocols."
       ]

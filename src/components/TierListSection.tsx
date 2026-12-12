@@ -24,7 +24,7 @@ export function TierListSection({ activeTierKey }: TierListSectionProps) {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-xs tracking-wider text-[#f5c451] uppercase">
-              BELL-CURVE DISTRIBUTION · 1–10 &amp; 0–100% INDEX
+              BELL-CURVE DISTRIBUTION · 0–10 &amp; 0–100% INDEX
             </p>
             <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-50 text-balance sm:text-3xl">
               {t("title")}
@@ -38,17 +38,14 @@ export function TierListSection({ activeTierKey }: TierListSectionProps) {
             const isActive = activeTierKey === tier.key;
             const tierName = t(`tiers.${tier.key}.name`);
             const tierDesc = t(`tiers.${tier.key}.desc`);
-
-            const minTen = pslToTenScale(tier.minScore).toFixed(1);
-            const maxTen = pslToTenScale(tier.maxScore).toFixed(1);
-            const minPct = pslToPercentIndex(tier.minScore);
-            const maxPct = pslToPercentIndex(tier.maxScore);
-            const pslRange = `${tier.minScore.toFixed(2)}–${tier.maxScore.toFixed(2)}`;
+            const isBaselineRow = tier.key === "very_low";
 
             return (
               <div
                 key={tier.key}
                 className={`relative flex flex-col justify-between rounded-2xl border p-5 transition-colors ${
+                  isBaselineRow ? "sm:col-span-2 lg:col-span-3" : ""
+                } ${
                   isActive
                     ? "border-[#f5c451] bg-gradient-to-br from-[#f5c451]/15 via-[#111113] to-[#111113] shadow-[0_0_32px_-12px_rgba(245,196,81,0.45)]"
                     : "border-zinc-800 bg-[#111113] hover:border-zinc-700"
@@ -64,7 +61,7 @@ export function TierListSection({ activeTierKey }: TierListSectionProps) {
                         className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: tier.accentHex }}
                       />
-                      {minTen}–{maxTen} / 10 · {minPct}–{maxPct}%
+                      {tier.tenRangeLabel} / 10 · {tier.percentRangeLabel}
                     </span>
 
                     {isActive ? (
@@ -83,7 +80,7 @@ export function TierListSection({ activeTierKey }: TierListSectionProps) {
                       {tierName}
                     </h3>
                     <span className="rounded-md border border-zinc-800 bg-[#09090b] px-2 py-0.5 font-mono text-[11px] text-zinc-400 tabular-nums">
-                      PSL {pslRange}
+                      PSL {tier.pslRangeLabel}
                     </span>
                   </div>
 

@@ -6,12 +6,16 @@ export type PslTierKey =
   | "chadlite_stacylite"
   | "htn"
   | "mtn"
-  | "ltn";
+  | "ltn"
+  | "very_low";
 
 export interface PslTierMeta {
   key: PslTierKey;
   minScore: number;
   maxScore: number;
+  tenRangeLabel: string;
+  percentRangeLabel: string;
+  pslRangeLabel: string;
   masculineLabel: string;
   feminineLabel: string;
   accentHex: string;

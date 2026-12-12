@@ -15,55 +15,85 @@ export const PSL_TIERS: PslTierMeta[] = [
     key: "true_adam_eve",
     minScore: 7.44,
     maxScore: 8.0,
+    tenRangeLabel: "9.3–10.0",
+    percentRangeLabel: "93%–100%",
+    pslRangeLabel: "7.44–8.00",
     masculineLabel: "True Adam",
     feminineLabel: "True Eve",
     accentHex: "#f5c451",
-    rarityLabel: "Top 0.7%",
+    rarityLabel: "Theoretical Ceiling",
   },
   {
     key: "chad_stacy",
-    minScore: 6.8,
+    minScore: 6.5,
     maxScore: 7.43,
+    tenRangeLabel: "8.1–9.29",
+    percentRangeLabel: "81%–93%",
+    pslRangeLabel: "6.50–7.43",
     masculineLabel: "Chad",
     feminineLabel: "Stacy",
     accentHex: "#e5b842",
-    rarityLabel: "Top 2%",
+    rarityLabel: "Top 0.7%",
   },
   {
     key: "chadlite_stacylite",
-    minScore: 6.0,
-    maxScore: 6.79,
+    minScore: 5.5,
+    maxScore: 6.49,
+    tenRangeLabel: "6.9–8.0",
+    percentRangeLabel: "69%–80%",
+    pslRangeLabel: "5.50–6.49",
     masculineLabel: "Chadlite",
     feminineLabel: "Stacylite",
     accentHex: "#c9a23f",
-    rarityLabel: "Top 8%",
+    rarityLabel: "Top 6–7%",
   },
   {
     key: "htn",
-    minScore: 5.0,
-    maxScore: 5.99,
+    minScore: 4.5,
+    maxScore: 5.49,
+    tenRangeLabel: "5.6–6.8",
+    percentRangeLabel: "56%–68%",
+    pslRangeLabel: "4.50–5.49",
     masculineLabel: "HTN",
     feminineLabel: "HTN (High Tier)",
     accentHex: "#a1a1aa",
-    rarityLabel: "Top 24%",
+    rarityLabel: "Top 30%",
   },
   {
     key: "mtn",
-    minScore: 4.0,
-    maxScore: 4.99,
+    minScore: 3.5,
+    maxScore: 4.49,
+    tenRangeLabel: "4.4–5.5",
+    percentRangeLabel: "44%–55%",
+    pslRangeLabel: "3.50–4.49",
     masculineLabel: "MTN",
     feminineLabel: "MTN (Mid Tier)",
     accentHex: "#71717a",
-    rarityLabel: "50th–75th%",
+    rarityLabel: "Middle Avg",
   },
   {
     key: "ltn",
-    minScore: 1.0,
-    maxScore: 3.99,
+    minScore: 2.5,
+    maxScore: 3.49,
+    tenRangeLabel: "3.1–4.3",
+    percentRangeLabel: "31%–43%",
+    pslRangeLabel: "2.50–3.49",
     masculineLabel: "LTN",
     feminineLabel: "LTN (Low Tier)",
     accentHex: "#52525b",
-    rarityLabel: "Below 50%",
+    rarityLabel: "Below Avg",
+  },
+  {
+    key: "very_low",
+    minScore: 0.0,
+    maxScore: 2.49,
+    tenRangeLabel: "< 3.1",
+    percentRangeLabel: "< 31%",
+    pslRangeLabel: "< 2.50",
+    masculineLabel: "Very Low Range",
+    feminineLabel: "Very Low Range",
+    accentHex: "#52525b",
+    rarityLabel: "Bottom ~7%",
   },
 ];
 
@@ -86,11 +116,11 @@ function round2(value: number): number {
 }
 
 /**
- * Converts internal calibrated 1–8 PSL score to primary 1–10 display score
+ * Converts internal calibrated 0–8 PSL score to primary 0–10 display score
  * rounded to 1 decimal place: (psl / 8) * 10.
  */
 export function pslToTenScale(psl: number): number {
-  return round1(clamp((psl / 8) * 10, 1.0, 10.0));
+  return round1(clamp((psl / 8) * 10, 0.0, 10.0));
 }
 
 /**
@@ -137,11 +167,12 @@ function normalCdf(z: number): number {
 
 export function classifyTier(score: number): PslTierKey {
   if (score >= 7.44) return "true_adam_eve";
-  if (score >= 6.8) return "chad_stacy";
-  if (score >= 6.0) return "chadlite_stacylite";
-  if (score >= 5.0) return "htn";
-  if (score >= 4.0) return "mtn";
-  return "ltn";
+  if (score >= 6.5) return "chad_stacy";
+  if (score >= 5.5) return "chadlite_stacylite";
+  if (score >= 4.5) return "htn";
+  if (score >= 3.5) return "mtn";
+  if (score >= 2.5) return "ltn";
+  return "very_low";
 }
 
 export function getTierMeta(tierKey: PslTierKey): PslTierMeta {
@@ -487,7 +518,7 @@ export function calibratePslScores(
   // Map [0..1] to honest bell-curve 1.00 - 8.00 PSL (no pose penalty)
   const toPsl = (norm: number): number => {
     const curved = Math.pow(clamp(norm, 0, 1), 1.32);
-    return round2(clamp(1.3 + curved * 5.95, 1.0, 8.0));
+    return round2(clamp(1.0 + curved * 5.6, 1.0, 8.0));
   };
 
   const categories: PslCategoryScores = {
@@ -497,21 +528,20 @@ export function calibratePslScores(
     miscellaneous: toPsl(miscRaw),
   };
 
-  // Weighted composite matching 35% Harmony / 25% Dimorphism / 25% Angularity / 15% Misc
   const weightedNorm =
-    0.35 * harmonyRaw +
-    0.25 * dimorphismRaw +
-    0.25 * angularityRaw +
-    0.15 * miscRaw;
+    0.34 * harmonyRaw +
+    0.26 * dimorphismRaw +
+    0.24 * angularityRaw +
+    0.16 * miscRaw;
 
   const pslScore = round2(
-    clamp(1.2 + Math.pow(weightedNorm, 1.35) * 6.05, 1.0, 8.0)
+    clamp(1.0 + Math.pow(weightedNorm, 1.45) * 5.6, 1.0, 8.0)
   );
 
   const tierKey = classifyTier(pslScore);
-  // Bell-curve percentile: 4.0 PSL = 50th percentile, 7.44 PSL = 99.3rd percentile (Top 0.7%)
+  // Bell-curve percentile centered at MTN midpoint 4.00 PSL, SD 1.00
   const percentile = round2(
-    clamp(normalCdf((pslScore - 4.0) / 1.4) * 100, 1.0, 99.9)
+    clamp(normalCdf((pslScore - 4.0) / 1.0) * 100, 1.0, 99.9)
   );
 
   return {

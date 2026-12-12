@@ -173,8 +173,8 @@ export async function renderScorecardPng({
   ctx.font = "500 38px system-ui, -apple-system, sans-serif";
   ctx.fillText("/ 10", rightX + heroScoreWidth + 14, 356);
 
-  // 0-100% Index pill + subtle PSL equivalent badge
-  drawRoundedRect(ctx, rightX, 382, 168, 44, 10);
+  // 0-100% Index pill + subtle PSL equivalent badge on its own clean row
+  drawRoundedRect(ctx, rightX, 376, 176, 42, 10);
   ctx.fillStyle = "rgba(245, 196, 81, 0.14)";
   ctx.fill();
   ctx.strokeStyle = "rgba(245, 196, 81, 0.45)";
@@ -182,14 +182,14 @@ export async function renderScorecardPng({
   ctx.stroke();
   ctx.fillStyle = "#f5c451";
   ctx.font = "700 22px ui-monospace, SFMono-Regular, monospace";
-  ctx.fillText(`${pctIndex}% ${labels.indexLabel}`, rightX + 16, 412);
+  ctx.fillText(`${pctIndex}% ${labels.indexLabel}`, rightX + 16, 405);
 
   ctx.fillStyle = "#a1a1aa";
   ctx.font = "500 18px ui-monospace, SFMono-Regular, monospace";
   ctx.fillText(
     `${labels.pslEquivalentPrefix}: ${tierLabel} (${scan.pslScore.toFixed(2)}/8)`,
-    rightX + 184,
-    410
+    rightX,
+    448
   );
 
   // Key biometric quick pills
@@ -198,9 +198,9 @@ export async function renderScorecardPng({
     `fWHR: ${scan.metrics.facialWidthToHeightRatio.toFixed(2)}`,
     `Symmetry: ${Math.round(scan.metrics.symmetryIndex)}%`,
   ];
-  let statY = 452;
+  let statY = 472;
   for (const stat of quickStats) {
-    drawRoundedRect(ctx, rightX, statY, 460, 48, 12);
+    drawRoundedRect(ctx, rightX, statY, 460, 46, 12);
     ctx.fillStyle = "#18181b";
     ctx.fill();
     ctx.strokeStyle = "#27272a";
@@ -209,8 +209,8 @@ export async function renderScorecardPng({
 
     ctx.fillStyle = "#e4e4e7";
     ctx.font = "500 22px ui-monospace, SFMono-Regular, monospace";
-    ctx.fillText(stat, rightX + 20, statY + 32);
-    statY += 60;
+    ctx.fillText(stat, rightX + 20, statY + 31);
+    statY += 54;
   }
 
   // 4 Category Breakdown Bars (1–10 + % Index)
