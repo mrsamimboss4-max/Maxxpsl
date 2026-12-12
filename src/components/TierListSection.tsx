@@ -79,9 +79,6 @@ export function TierListSection({ activeTierKey }: TierListSectionProps) {
                     <h3 className="text-lg font-semibold tracking-tight text-zinc-50">
                       {tierName}
                     </h3>
-                    <span className="rounded-md border border-zinc-800 bg-[#09090b] px-2 py-0.5 font-mono text-[11px] text-zinc-400 tabular-nums">
-                      PSL {tier.pslRangeLabel}
-                    </span>
                   </div>
 
                   <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">

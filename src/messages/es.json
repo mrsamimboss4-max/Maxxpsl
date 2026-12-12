@@ -1,7 +1,7 @@
 {
   "meta": {
-    "homeTitle": "Free PSL Ratings — Análisis Facial IA (Escala 0–10 e Índice PSL 0–8)",
-    "homeDescription": "Obtén tu puntuación facial 0–10 e índice 0–100% con equivalencias PSL 0–8 usando 478 puntos 3D en tu navegador y sin registro.",
+    "homeTitle": "Free PSL Ratings — Análisis Facial IA (Escala 0–10 e Índice 0–100%)",
+    "homeDescription": "Obtén tu puntuación facial 0–10 e índice 0–100% con equivalencias de nivel calibradas usando 478 puntos 3D en tu navegador y sin registro.",
     "aboutTitle": "Sobre Nosotros — Free PSL Ratings",
     "aboutDescription": "Descubre cómo Free PSL Ratings combina biometría local en navegador con coaching personalizado.",
     "privacyTitle": "Política de Privacidad — Free PSL Ratings",
@@ -27,7 +27,7 @@
   "hero": {
     "eyebrow": "478 Puntos 3D · IA de Visión Híbrida #1",
     "title": "Puntuación Facial 0–10 Calibrada y Plan PSL Looksmaxxing",
-    "subtitle": "Sin registro. Análisis efímero con IA — tus fotos nunca se almacenan. Escala realista 0–10 e índice 0–100% en Armonía, Dimorfismo, Angularidad y Piel—con equivalencia PSL 0–8.",
+    "subtitle": "Sin registro. Análisis efímero con IA — tus fotos nunca se almacenan. Escala realista 0–10 e índice 0–100% en Armonía, Dimorfismo, Angularidad y Piel—con equivalencia PSL calibrada.",
     "challengeBanner": "Modo reto: Supera {score} / 10 — ¿Crees que puedes superarlo?",
     "privacyBadge": "Análisis efímero con IA — tus fotos nunca se guardan",
     "dailyLimits": "{scansRemaining} / {scanLimit} escaneos hoy · {sharesRemaining} / {shareLimit} tarjetas hoy"
@@ -58,8 +58,6 @@
     "outOf": "/ 10",
     "indexLabel": "Índice",
     "pslEquivalentShort": "Equivalente PSL",
-    "showPslToggle": "Ver PSL 0–8",
-    "hidePslToggle": "Ocultar PSL 0–8",
     "percentileTeaserTitle": "Mira dónde te ubicas",
     "percentileLocked": "Superas al [🔒]% de los rostros analizados",
     "percentileUnlocked": "Superas al {percentile}% de los rostros analizados",
@@ -90,43 +88,43 @@
     "proUnlockedAction": "Generar Plan IA #2"
   },
   "tierList": {
-    "title": "Tabla Visual de Niveles (Escala 0–10 y Equivalentes PSL 0–8)",
-    "subtitle": "Distribución objetiva sin notas infladas. La mayoría se ubica en MTN (4.4–5.5 / 10 · 44%–55% · 3.50–4.49 PSL).",
+    "title": "Tabla Visual de Niveles (Escala 0–10 e Índice 0–100%)",
+    "subtitle": "Distribución objetiva sin notas infladas. La mayoría se ubica en MTN (4.4–5.5 / 10 · 44%–55%).",
     "yourTier": "Tu Nivel",
     "tiers": {
       "true_adam_eve": {
         "name": "True Adam / Eve",
-        "range": "7.44 – 8.00",
-        "desc": "Techo teórico ultra denso (9.3–10.0 / 10), prácticamente inexistente en la vida cotidiana y reservado exclusivamente a la perfección arquetípica de supermodelo (cero Failos)."
+        "range": "9.3 – 10.0 / 10",
+        "desc": "Techo teórico ultra denso (9.3–10.0 / 10 · 93%–100%), prácticamente inexistente en la vida cotidiana y reservado exclusivamente a la perfección arquetípica de supermodelo (cero Failos)."
       },
       "chad_stacy": {
         "name": "Chad / Stacy",
-        "range": "6.50 – 7.43",
-        "desc": "Élite poco común (8.1–9.29 / 10): proyección craneofacial excepcional, pómulos marcados y mandíbula definida."
+        "range": "8.1 – 9.29 / 10",
+        "desc": "Élite poco común (8.1–9.29 / 10 · 81%–93%): proyección craneofacial excepcional, pómulos marcados y mandíbula definida."
       },
       "chadlite_stacylite": {
         "name": "Chadlite / Stacylite",
-        "range": "5.50 – 6.49",
-        "desc": "Estructura ósea sobresaliente (6.9–8.0 / 10): angularidad marcada y excelente área ocular."
+        "range": "6.9 – 8.0 / 10",
+        "desc": "Estructura ósea sobresaliente (6.9–8.0 / 10 · 69%–80%): angularidad marcada y excelente área ocular."
       },
       "htn": {
         "name": "HTN",
-        "range": "4.50 – 5.49",
-        "desc": "Normie Nivel Alto (5.6–6.8 / 10): atractivo equilibrado por encima de la media con alto potencial de softmaxxing."
+        "range": "5.6 – 6.8 / 10",
+        "desc": "Normie Nivel Alto (5.6–6.8 / 10 · 56%–68%): atractivo equilibrado por encima de la media con alto potencial de softmaxxing."
       },
       "mtn": {
         "name": "MTN",
-        "range": "3.50 – 4.49",
-        "desc": "Normie Nivel Medio (4.4–5.5 / 10): promedio poblacional centrado en 4.0 PSL (5.0 / 10) donde desincharse y el grooming destacan."
+        "range": "4.4 – 5.5 / 10",
+        "desc": "Normie Nivel Medio (4.4–5.5 / 10 · 44%–55%): promedio poblacional centrado en 5.0 / 10 (50%) donde desincharse y el grooming destacan."
       },
       "ltn": {
         "name": "LTN",
-        "range": "2.50 – 3.49",
-        "desc": "Normie Nivel Bajo (3.1–4.3 / 10): estructura ósea por debajo del promedio, mandíbula suave o varios rasgos mejorables."
+        "range": "3.1 – 4.3 / 10",
+        "desc": "Normie Nivel Bajo (3.1–4.3 / 10 · 31%–43%): estructura ósea por debajo del promedio, mandíbula suave o varios rasgos mejorables."
       },
       "very_low": {
         "name": "Rango Muy Bajo (Very Low)",
-        "range": "< 2.50",
+        "range": "< 3.1 / 10",
         "desc": "Menos de 3.1 / 10 (< 31%): recesión estructural marcada, asimetría severa o retención facial extrema."
       }
     }
@@ -190,9 +188,9 @@
   "seoGuide": {
     "title": "Sobre la Herramienta Free PSL Rating y la Escala PSL",
     "paragraphs": [
-      "Free PSL Ratings (freepslrating.com) nació para ofrecer una evaluación estética objetiva y reproducible, sin muros de registro ni puntuaciones infladas. Muchas apps regalan 7 u 8 puntos a cualquier rostro, impidiendo medir cambios reales. Nuestro motor alinea cada análisis en la escala estricta 0–8 PSL y en la escala principal 0–10 (índice 0–100%), donde la media real está en MTN (3.50–4.49 PSL / 4.4–5.5 sobre 10), más de 6.50 PSL (8.1+ / 10) es élite y 7.44–8.00 PSL (9.3–10.0 / 10) representa el techo teórico casi inexistente.",
+      "Free PSL Ratings (freepslrating.com) nació para ofrecer una evaluación estética objetiva y reproducible, sin muros de registro ni puntuaciones infladas. Muchas apps regalan 7 u 8 puntos a cualquier rostro, impidiendo medir cambios reales. Nuestro motor calibra cada resultado sobre una campana estadística real en escala 0–10 e índice 0–100%, donde la media se ubica en MTN (4.4–5.5 / 10), más de 8.1 / 10 es élite Chad/Stacy y 9.3–10.0 / 10 representa el techo teórico casi inexistente.",
       "La arquitectura en dos etapas separa la medición de la asesoría. La Etapa 1 (IA #1) corre 100% en tu navegador usando MediaPipe Face Landmarker con 478 coordenadas 3D y análisis de píxeles en Canvas. Durante el escaneo gratuito tu foto nunca sale de tu dispositivo. Se evalúan cuatro pilares: Armonía (simetría y tercios faciales), Dimorfismo (fWHR, inclinación cantal y relación mentón-filtrum), Angularidad (proporción mandibular y definición de sombra) y Misceláneos (uniformidad cutánea y contraste bajo los ojos).",
-      "Conocer tu posición en la Tabla Visual PSL —desde Rango Muy Bajo (< 2.50 PSL / < 3.1 / 10) y LTN (2.50–3.49) hasta MTN (3.50–4.49), HTN (4.50–5.49), Chadlite/Stacylite (5.50–6.49), Chad/Stacy (6.50–7.43) y el techo teórico True Adam/Eve (7.44–8.00)— te permite enfocarte en mejoras prácticas. Los usuarios gratuitos disponen de 10 escaneos y 2 tarjetas descargables al día.",
+      "Conocer tu posición en la Tabla Visual —desde Rango Muy Bajo (< 3.1 / 10) y LTN (3.1–4.3 / 10) hasta MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite/Stacylite (6.9–8.0 / 10), Chad/Stacy (8.1–9.29 / 10) y el techo teórico True Adam/Eve (9.3–10.0 / 10)— te permite enfocarte en mejoras prácticas. Los usuarios gratuitos disponen de 10 escaneos y 2 tarjetas descargables al día.",
       "Al desbloquear la Etapa 2 (IA #2) mediante Razorpay, obtienes escaneos ilimitados, tarjetas sin marca de agua y un plan multimodal en tu idioma generado a partir de tu foto, tus métricas exactas de IA #1 y el Quiz de Dieta y Desinflamación, con historial sincronizado en tiempo real."
     ]
   },
@@ -204,8 +202,8 @@
         "a": "No. IA #1 calcula 478 puntos localmente en tu navegador y realiza una evaluación efímera de visión IA sin guardar jamás tu fotografía."
       },
       {
-        "q": "¿Por qué la escala PSL 0–8 y 0–10 calibrada es más exigente que otras apps?",
-        "a": "Ambas escalas siguen una campana estadística real sin notas infladas: el promedio se centra en MTN (3.50–4.49 PSL o 4.4–5.5 / 10), HTN va de 4.50 a 5.49 PSL (5.6–6.8 / 10), Chadlite empieza en 5.50 PSL (6.9 / 10) y 7.44–8.00 PSL (9.3–10.0 / 10) es estrictamente el techo teórico de supermodelo."
+        "q": "¿Por qué esta escala 0–10 es más exigente que otras apps?",
+        "a": "Nuestra escala 0–10 sigue una campana estadística real sin notas infladas: el promedio se centra en MTN (4.4–5.5 / 10), HTN va de 5.6 a 6.8 / 10, Chadlite empieza en 6.9 / 10 y 9.3–10.0 / 10 es estrictamente el techo teórico de supermodelo."
       },
       {
         "q": "¿Qué obtengo al desbloquear el coaching IA #2?",
@@ -222,7 +220,7 @@
     ]
   },
   "footer": {
-    "tagline": "Geometría facial 0–10 calibrada, equivalencias PSL 0–8 y coaching looksmaxxing.",
+    "tagline": "Geometría facial 0–10 calibrada, índice 0–100% y coaching looksmaxxing.",
     "about": "Sobre Nosotros",
     "privacy": "Privacidad",
     "terms": "Términos",
@@ -236,7 +234,7 @@
       "heading": "Sobre Free PSL Ratings",
       "lead": "Telemetría facial objetiva basada en privacidad local.",
       "body": [
-        "Free PSL Ratings reemplaza las estimaciones subjetivas con mediciones geométricas calibradas en 0–10 y 0–8 PSL directamente en el navegador.",
+        "Free PSL Ratings reemplaza las estimaciones subjetivas con mediciones geométricas calibradas en 0–10 y niveles objetivos directamente en el navegador.",
         "Tu foto gratuita nunca se sube a servidores; solo los usuarios que eligen IA #2 acceden a análisis multimodal en la nube."
       ]
     },

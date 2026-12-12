@@ -29,6 +29,13 @@ export interface PslCategoryScores {
   miscellaneous: number; // 1.0 - 8.0
 }
 
+export interface PslCategoryDescriptions {
+  harmony: string;
+  dimorphism: string;
+  angularity: string;
+  miscellaneous: string;
+}
+
 export interface FacialMetrics {
   facialWidthToHeightRatio: number;
   canthalTiltDeg: number;
@@ -64,6 +71,7 @@ export interface PslScanResult {
   halos?: string[];
   failos?: string[];
   anatomicalSummary?: string;
+  categoryDescriptions?: PslCategoryDescriptions;
 }
 
 export interface DietQuizAnswers {

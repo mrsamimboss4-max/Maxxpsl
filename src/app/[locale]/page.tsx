@@ -23,7 +23,7 @@ export async function generateMetadata({
       "free psl rating",
       "psl face rating",
       "looksmaxxing ai",
-      "0-8 psl scale",
+      "psl tier list",
       "0-10 face rating",
       "canthal tilt calculator",
       "facial harmony analyzer",

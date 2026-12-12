@@ -559,9 +559,6 @@ export function CoachingPanel({
                           {String(row.tier_key).replace(/_/g, " ")}
                         </span>
                       </div>
-                      <p className="mt-0.5 font-mono text-[10px] text-zinc-500 tabular-nums">
-                        PSL {rawPsl.toFixed(2)} / 8.00
-                      </p>
                       <p className="mt-1 text-xs text-zinc-400">
                         {new Intl.DateTimeFormat(locale, {
                           dateStyle: "medium",

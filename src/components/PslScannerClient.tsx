@@ -15,6 +15,7 @@ import {
   Bookmark,
   Camera,
   Check,
+  ChevronDown,
   Crown,
   Info,
   Loader2,
@@ -30,6 +31,7 @@ import { MogShareCard } from "@/components/MogShareCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TierListSection } from "@/components/TierListSection";
+import { buildLocalizedCategoryDescriptions } from "@/lib/category-descriptions";
 import {
   FREE_DAILY_SCAN_LIMIT,
   FREE_DAILY_SHARE_LIMIT,
@@ -52,6 +54,7 @@ import type {
   CoachingReport,
   DailyUsageState,
   FacialMetrics,
+  PslCategoryDescriptions,
   PslScanResult,
   ScaleMode,
 } from "@/types/psl";
@@ -82,7 +85,9 @@ export function PslScannerClient({
   const locale = useLocale();
 
   const [scaleMode, setScaleMode] = useState<ScaleMode>("masculine");
-  const [showPslDetails, setShowPslDetails] = useState(false);
+  const [expandedCategory, setExpandedCategory] = useState<
+    keyof PslScanResult["categories"] | null
+  >(null);
   const [usage, setUsage] = useState<DailyUsageState>({
     date: "",
     scansUsed: 0,
@@ -461,6 +466,7 @@ export function PslScannerClient({
     setStatusMessage(tScan("scoringAi"));
     setSavedFlag(false);
     setScanDbId(null);
+    setExpandedCategory(null);
 
     try {
       let result = calibratePslScores(
@@ -468,6 +474,12 @@ export function PslScannerClient({
         scaleMode,
         locale,
         verifiedFace.cleanDataUrl
+      );
+      result.categoryDescriptions = buildLocalizedCategoryDescriptions(
+        locale,
+        result.categories,
+        verifiedFace.metrics,
+        scaleMode
       );
 
       try {
@@ -490,6 +502,7 @@ export function PslScannerClient({
             halos?: string[];
             failos?: string[];
             anatomicalSummary?: string;
+            categoryDescriptions?: Partial<PslCategoryDescriptions>;
           };
           if (
             typeof vision.pslScore === "number" &&
@@ -497,6 +510,12 @@ export function PslScannerClient({
             typeof vision.percentile === "number" &&
             vision.categories
           ) {
+            const fallbackDescs = buildLocalizedCategoryDescriptions(
+              locale,
+              vision.categories,
+              verifiedFace.metrics,
+              scaleMode
+            );
             result = {
               ...result,
               pslScore: vision.pslScore,
@@ -509,6 +528,20 @@ export function PslScannerClient({
                 typeof vision.anatomicalSummary === "string"
                   ? vision.anatomicalSummary
                   : undefined,
+              categoryDescriptions: {
+                harmony:
+                  vision.categoryDescriptions?.harmony?.trim() ||
+                  fallbackDescs.harmony,
+                dimorphism:
+                  vision.categoryDescriptions?.dimorphism?.trim() ||
+                  fallbackDescs.dimorphism,
+                angularity:
+                  vision.categoryDescriptions?.angularity?.trim() ||
+                  fallbackDescs.angularity,
+                miscellaneous:
+                  vision.categoryDescriptions?.miscellaneous?.trim() ||
+                  fallbackDescs.miscellaneous,
+              },
             };
           }
         }
@@ -1133,16 +1166,6 @@ export function PslScannerClient({
                               </strong>{" "}
                               ({scanResult.pslScore.toFixed(2)} / 8)
                             </span>
-                            <button
-                              type="button"
-                              aria-pressed={showPslDetails}
-                              onClick={() => setShowPslDetails((prev) => !prev)}
-                              className="rounded-md border border-zinc-800 bg-[#09090b] px-2 py-1 font-mono text-[11px] text-zinc-400 transition-colors hover:border-zinc-600 hover:text-zinc-200 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
-                            >
-                              {showPslDetails
-                                ? tRes("hidePslToggle")
-                                : tRes("showPslToggle")}
-                            </button>
                           </div>
                         </div>
 
@@ -1180,8 +1203,8 @@ export function PslScannerClient({
                         </div>
                       ) : null}
 
-                      {/* 4 Category Scores (1–10 + 0–100% Index) */}
-                      <div className="grid grid-cols-2 gap-3">
+                      {/* 4 Expandable Horizontal Attribute Rows (0–10 + 0–100% Index) */}
+                      <div className="flex flex-col gap-2.5">
                         {(
                           [
                             "harmony",
@@ -1194,30 +1217,59 @@ export function PslScannerClient({
                           const tenVal = pslToTenScale(val);
                           const pctVal = pslToPercentIndex(val);
                           const barWidth = Math.min(100, Math.max(8, (tenVal / 10) * 100));
+                          const isExpanded = expandedCategory === catKey;
+                          const fallbackDescs = buildLocalizedCategoryDescriptions(
+                            locale,
+                            scanResult.categories,
+                            scanResult.metrics,
+                            scanResult.scaleMode
+                          );
+                          const description =
+                            scanResult.categoryDescriptions?.[catKey] ||
+                            fallbackDescs[catKey];
+
                           return (
                             <div
                               key={catKey}
-                              className="rounded-xl border border-zinc-800 bg-[#09090b] p-3.5"
+                              className="overflow-hidden rounded-xl border border-zinc-800 bg-[#09090b] transition-colors hover:border-zinc-700"
                             >
-                              <div className="flex items-center justify-between gap-2 text-xs">
-                                <span className="text-zinc-400">
-                                  {tRes(`categories.${catKey}`)}
-                                </span>
-                                <span className="font-mono font-semibold text-[#f5c451] tabular-nums">
-                                  {tenVal.toFixed(1)} · {pctVal}%
-                                </span>
-                              </div>
-                              {showPslDetails ? (
-                                <p className="mt-1 font-mono text-[10px] text-zinc-500 tabular-nums">
-                                  {val.toFixed(2)} / 8.00 PSL
-                                </p>
+                              <button
+                                type="button"
+                                aria-expanded={isExpanded}
+                                onClick={() =>
+                                  setExpandedCategory(isExpanded ? null : catKey)
+                                }
+                                className="w-full p-3.5 text-start focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                              >
+                                <div className="flex items-center justify-between gap-3">
+                                  <span className="text-sm font-medium text-zinc-200">
+                                    {tRes(`categories.${catKey}`)}
+                                  </span>
+                                  <div className="flex items-center gap-2.5">
+                                    <span className="font-mono text-xs font-semibold text-[#f5c451] tabular-nums">
+                                      {tenVal.toFixed(1)} / 10 · {pctVal}%
+                                    </span>
+                                    <ChevronDown
+                                      aria-hidden="true"
+                                      className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-200 ${
+                                        isExpanded ? "rotate-180 text-[#f5c451]" : ""
+                                      }`}
+                                    />
+                                  </div>
+                                </div>
+                                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                                  <div
+                                    className="h-full rounded-full bg-gradient-to-r from-[#c9a23f] to-[#f5c451] transition-all duration-500 ease-out"
+                                    style={{ width: `${barWidth}%` }}
+                                  />
+                                </div>
+                              </button>
+
+                              {isExpanded ? (
+                                <div className="border-t border-zinc-800/80 bg-[#111113]/60 px-3.5 py-3 text-xs leading-relaxed text-zinc-300">
+                                  {description}
+                                </div>
                               ) : null}
-                              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-                                <div
-                                  className="h-full rounded-full bg-gradient-to-r from-[#c9a23f] to-[#f5c451]"
-                                  style={{ width: `${barWidth}%` }}
-                                />
-                              </div>
                             </div>
                           );
                         })}

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "homeTitle": "Free PSL Ratings — Tes Wajah AI & Panduan Looksmaxxing (Skala 0–10 & PSL 0–8)",
-    "homeDescription": "Dapatkan skor wajah 0–10 dan indeks 0–100% yang terkalibrasi dengan 478 titik 3D langsung di browser tanpa login, lengkap dengan ekuivalen PSL 0–8.",
+    "homeTitle": "Free PSL Ratings — Tes Wajah AI & Panduan Looksmaxxing (Skala 0–10 & 0–100%)",
+    "homeDescription": "Dapatkan skor wajah 0–10 dan indeks 0–100% yang terkalibrasi dengan 478 titik 3D langsung di browser tanpa login, lengkap dengan ekuivalen tingkat PSL.",
     "aboutTitle": "Tentang Kami — Free PSL Ratings",
     "aboutDescription": "Pelajari cara Free PSL Ratings menggabungkan geometri wajah lokal di browser dengan coaching looksmaxxing personal.",
     "privacyTitle": "Kebijakan Privasi — Free PSL Ratings",
@@ -27,7 +27,7 @@
   "hero": {
     "eyebrow": "478 Titik 3D · Hybrid Vision AI #1",
     "title": "Rating Wajah 0–10 Terkalibrasi & Rencana Looksmaxxing PSL",
-    "subtitle": "Tanpa login. Analisis AI sementara — foto Anda tidak pernah disimpan. Skor kurva normal realistis skala 0–10 dan indeks 0–100% dengan ekuivalen tingkat PSL 0–8.",
+    "subtitle": "Tanpa login. Analisis AI sementara — foto Anda tidak pernah disimpan. Skor kurva normal realistis skala 0–10 dan indeks 0–100% dengan ekuivalen tingkat PSL terkalibrasi.",
     "challengeBanner": "Mode tantangan: Kalahkan {score} / 10 — Merasa bisa unggul?",
     "privacyBadge": "Analisis AI sementara — foto tidak pernah disimpan",
     "dailyLimits": "Sisa hari ini: {scansRemaining} / {scanLimit} scan gratis · {sharesRemaining} / {shareLimit} kartu bagikan"
@@ -58,8 +58,6 @@
     "outOf": "/ 10",
     "indexLabel": "Indeks",
     "pslEquivalentShort": "Ekuivalen PSL",
-    "showPslToggle": "Lihat PSL 0–8",
-    "hidePslToggle": "Sembunyikan PSL 0–8",
     "percentileTeaserTitle": "Lihat posisi Anda",
     "percentileLocked": "Skor Anda lebih tinggi dari [🔒]% wajah yang dianalisis",
     "percentileUnlocked": "Skor Anda lebih tinggi dari {percentile}% wajah yang dianalisis",
@@ -90,43 +88,43 @@
     "proUnlockedAction": "Buat Rencana AI #2"
   },
   "tierList": {
-    "title": "Daftar Tier Visual (Skala 0–10 & Ekuivalen PSL 0–8)",
-    "subtitle": "Distribusi kurva normal objektif tanpa skor dilebih-lebihkan. Sebagian besar orang berada di MTN (4.4–5.5 / 10 · 44%–55% · 3.50–4.49 PSL).",
+    "title": "Daftar Tier Visual (Skala 0–10 & Indeks 0–100%)",
+    "subtitle": "Distribusi kurva normal objektif tanpa skor dilebih-lebihkan. Sebagian besar orang berada di MTN (4.4–5.5 / 10 · 44%–55%).",
     "yourTier": "Posisi Anda",
     "tiers": {
       "true_adam_eve": {
         "name": "True Adam / Eve",
-        "range": "7.44 – 8.00",
-        "desc": "Batas teoretis ultra-padat (9.3–10.0 / 10), hampir tidak ada dalam kehidupan sehari-hari dan khusus untuk kesempurnaan supermodel tanpa Failo sama sekali."
+        "range": "9.3 – 10.0 / 10",
+        "desc": "Batas teoretis ultra-padat (9.3–10.0 / 10 · 93%–100%), hampir tidak ada dalam kehidupan sehari-hari dan khusus untuk kesempurnaan supermodel tanpa Failo sama sekali."
       },
       "chad_stacy": {
         "name": "Chad / Stacy",
-        "range": "6.50 – 7.43",
-        "desc": "Elit langka (8.1–9.29 / 10): proyeksi tulang luar biasa, pipi tirus tegas, dan rahang tajam."
+        "range": "8.1 – 9.29 / 10",
+        "desc": "Elit langka (8.1–9.29 / 10 · 81%–93%): proyeksi tulang luar biasa, pipi tirus tegas, dan rahang tajam."
       },
       "chadlite_stacylite": {
         "name": "Chadlite / Stacylite",
-        "range": "5.50 – 6.49",
-        "desc": "Struktur tulang menonjol (6.9–8.0 / 10): angularitas tajam dan area mata yang sangat kuat."
+        "range": "6.9 – 8.0 / 10",
+        "desc": "Struktur tulang menonjol (6.9–8.0 / 10 · 69%–80%): angularitas tajam dan area mata yang sangat kuat."
       },
       "htn": {
         "name": "HTN",
-        "range": "4.50 – 5.49",
-        "desc": "High-Tier Normie (5.6–6.8 / 10): di atas rata-rata dengan potensi besar melalui softmaxxing."
+        "range": "5.6 – 6.8 / 10",
+        "desc": "High-Tier Normie (5.6–6.8 / 10 · 56%–68%): di atas rata-rata dengan potensi besar melalui softmaxxing."
       },
       "mtn": {
         "name": "MTN",
-        "range": "3.50 – 4.49",
-        "desc": "Mid-Tier Normie (4.4–5.5 / 10): rata-rata populasi berpusat di 4.0 PSL (5.0 / 10) di mana de-bloating dan grooming berdampak besar."
+        "range": "4.4 – 5.5 / 10",
+        "desc": "Mid-Tier Normie (4.4–5.5 / 10 · 44%–55%): rata-rata populasi berpusat di 5.0 / 10 (50%) di mana de-bloating dan grooming berdampak besar."
       },
       "ltn": {
         "name": "LTN",
-        "range": "2.50 – 3.49",
-        "desc": "Low-Tier Normie (3.1–4.3 / 10): definisi tulang di bawah rata-rata, rahang lunak, atau beberapa kekurangan kecil."
+        "range": "3.1 – 4.3 / 10",
+        "desc": "Low-Tier Normie (3.1–4.3 / 10 · 31%–43%): definisi tulang di bawah rata-rata, rahang lunak, atau beberapa kekurangan kecil."
       },
       "very_low": {
         "name": "Rentang Sangat Rendah (Very Low)",
-        "range": "< 2.50",
+        "range": "< 3.1 / 10",
         "desc": "Di bawah 3.1 / 10 (< 31%): resesi struktur berat, asimetri signifikan, atau pembengkakan wajah ekstrem."
       }
     }
@@ -190,9 +188,9 @@
   "seoGuide": {
     "title": "Tentang Alat Free PSL Rating & Skala PSL",
     "paragraphs": [
-      "Free PSL Ratings (freepslrating.com) dirancang untuk memberikan penilaian estetika wajah yang objektif tanpa login wajib, tanpa skor berlebihan, dan tanpa penyimpanan foto. Sistem kami menyelaraskan skala ketat 0–8 PSL langsung dengan skor 0–10 dan indeks 0–100%: mayoritas berada di tingkat MTN (3.50–4.49 PSL / 4.4–5.5 dari 10), skor 6.50+ PSL (8.1+ / 10) adalah elit langka Chad/Stacy, dan 7.44–8.00 PSL (9.3–10.0 / 10) merupakan batas teoretis supermodel.",
+      "Free PSL Ratings (freepslrating.com) dirancang untuk memberikan penilaian estetika wajah yang objektif tanpa login wajib, tanpa skor berlebihan, dan tanpa penyimpanan foto. Sistem kami mengkalibrasi skor ke kurva normal skala 0–10 dan indeks 0–100%: mayoritas berada di tingkat MTN (4.4–5.5 dari 10), skor 8.1+ / 10 adalah elit langka Chad/Stacy, dan 9.3–10.0 / 10 merupakan batas teoretis supermodel.",
       "Arsitektur AI Dua Tahap memisahkan pengukuran dari coaching. Tahap 1 (AI #1) berjalan 100% di browser menggunakan MediaPipe Face Landmarker (478 titik 3D) dan analisis piksel Canvas pada Harmoni, Dimorfisme, Angularitas, dan kualitas kulit.",
-      "Mengetahui tier Anda — dari Very Low (< 2.50 PSL / < 3.1 / 10) dan LTN (2.50–3.49) hingga MTN (3.50–4.49), HTN (4.50–5.49), Chadlite (5.50–6.49), Chad/Stacy (6.50–7.43), sampai batas teoretis True Adam/Eve (7.44–8.00) — membantu menentukan perbaikan berdampak tinggi. Pengguna gratis mendapat 10 scan dan 2 kartu PNG per hari.",
+      "Mengetahui tier Anda — dari Very Low (< 3.1 / 10) dan LTN (3.1–4.3 / 10) hingga MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite (6.9–8.0 / 10), Chad/Stacy (8.1–9.29 / 10), sampai batas teoretis True Adam/Eve (9.3–10.0 / 10) — membantu menentukan perbaikan berdampak tinggi. Pengguna gratis mendapat 10 scan dan 2 kartu PNG per hari.",
       "Tahap 2 (AI #2) terbuka setelah pembayaran Razorpay, menggabungkan data 478 titik, foto, dan kuis de-bloating menjadi panduan terstruktur dalam bahasa Indonesia yang tersinkronisasi secara real-time."
     ]
   },
@@ -204,8 +202,8 @@
         "a": "Tidak. AI #1 menghitung 478 titik secara lokal di browser dan melakukan evaluasi Vision AI sementara tanpa pernah menyimpan foto Anda."
       },
       {
-        "q": "Mengapa skala 0–8 PSL dan 0–10 terkalibrasi lebih ketat dibanding aplikasi lain?",
-        "a": "Keduanya mengikuti kurva normal PSL tanpa inflasi nilai: rata-rata populasi berada di MTN (3.50–4.49 PSL atau 4.4–5.5 / 10), HTN di 4.50–5.49 PSL (5.6–6.8 / 10), dan 7.44–8.00 PSL (9.3–10.0 / 10) disediakan khusus sebagai batas teoretis kesempurnaan."
+        "q": "Mengapa skala 0–10 terkalibrasi ini lebih ketat dibanding aplikasi lain?",
+        "a": "Skala 0–10 kami mengikuti kurva normal tanpa inflasi nilai: rata-rata populasi berada di MTN (4.4–5.5 / 10), HTN di 5.6–6.8 / 10, Chadlite dimulai dari 6.9 / 10, dan 9.3–10.0 / 10 disediakan khusus sebagai batas teoretis kesempurnaan."
       },
       {
         "q": "Apa yang terbuka saat saya membeli panduan AI #2?",
@@ -222,7 +220,7 @@
     ]
   },
   "footer": {
-    "tagline": "Geometri wajah 0–10 terkalibrasi, ekuivalen PSL 0–8 & coaching looksmaxxing.",
+    "tagline": "Geometri wajah 0–10 terkalibrasi, indeks 0–100% & coaching looksmaxxing.",
     "about": "Tentang Kami",
     "privacy": "Kebijakan Privasi",
     "terms": "Syarat & Ketentuan",
@@ -236,7 +234,7 @@
       "heading": "Tentang Free PSL Ratings",
       "lead": "Telemetri estetika wajah objektif dengan privasi lokal di browser.",
       "body": [
-        "Free PSL Ratings menggantikan penilaian subjektif dengan pengukuran geometris 0–10 dan 0–8 PSL yang transparan.",
+        "Free PSL Ratings menggantikan penilaian subjektif dengan pengukuran geometris 0–10 yang transparan.",
         "Tahap 1 berjalan sepenuhnya di perangkat Anda, sedangkan Tahap 2 (opsional) menghadirkan rencana perawatan dan nutrisi dari AI #2."
       ]
     },

@@ -187,7 +187,7 @@ export async function renderScorecardPng({
   ctx.fillStyle = "#a1a1aa";
   ctx.font = "500 18px ui-monospace, SFMono-Regular, monospace";
   ctx.fillText(
-    `${labels.pslEquivalentPrefix}: ${tierLabel} (${scan.pslScore.toFixed(2)}/8)`,
+    `${labels.pslEquivalentPrefix}: ${tierLabel}`,
     rightX,
     448
   );
