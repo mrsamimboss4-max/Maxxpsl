@@ -354,7 +354,24 @@
       "emailLabel": "支持邮箱",
       "emailValue": "blackrose.devs@gmail.com",
       "responseTime": "常规回复时间：24–48 个工作小时内。",
-      "note": "如需快速处理账单问题，请附上您的登录邮箱和支付交易参考号。"
+      "note": "如需快速处理账单问题，请附上您的登录邮箱和支付交易参考号。",
+      "selectTopicLabel": "选择主题",
+      "topics": {
+        "billing": "Pro 权限与账单帮助",
+        "bug": "问题反馈 / 技术故障",
+        "deletion": "数据与照片删除请求",
+        "partnership": "商务合作咨询",
+        "feedback": "综合建议与反馈"
+      },
+      "accountEmailLabel": "您的账户邮箱（可选）",
+      "accountEmailPlaceholder": "you@example.com",
+      "transactionIdLabel": "支付 / 交易 ID（可选）",
+      "transactionIdPlaceholder": "pay_... 或 order_...",
+      "messageLabel": "留言内容（可选）",
+      "messagePlaceholder": "请简述您的问题，以便我们更快协助解决…",
+      "openEmailApp": "在邮件应用中打开",
+      "copyEmail": "复制邮箱",
+      "copiedEmail": "已复制！"
     },
     "deletion": {
       "heading": "请求删除数据",

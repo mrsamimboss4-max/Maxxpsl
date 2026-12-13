@@ -354,7 +354,24 @@
       "emailLabel": "Support Email",
       "emailValue": "blackrose.devs@gmail.com",
       "responseTime": "Typical response time: within 24–48 business hours.",
-      "note": "For faster billing assistance, please include the email address used during sign-in and your payment transaction ID."
+      "note": "For faster billing assistance, please include the email address used during sign-in and your payment transaction ID.",
+      "selectTopicLabel": "Select Topic",
+      "topics": {
+        "billing": "Pro Access & Billing Help",
+        "bug": "Bug Report / Technical Issue",
+        "deletion": "Data & Photo Deletion Request",
+        "partnership": "Business / Partnership Inquiry",
+        "feedback": "General Feedback"
+      },
+      "accountEmailLabel": "Your Account Email (optional)",
+      "accountEmailPlaceholder": "you@example.com",
+      "transactionIdLabel": "Payment / Transaction ID (optional)",
+      "transactionIdPlaceholder": "pay_... or order_...",
+      "messageLabel": "Message (optional)",
+      "messagePlaceholder": "Describe your question or issue so we can resolve it quickly…",
+      "openEmailApp": "Open in Email App",
+      "copyEmail": "Copy Email",
+      "copiedEmail": "Copied!"
     },
     "deletion": {
       "heading": "Request Data Deletion",

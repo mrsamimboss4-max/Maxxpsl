@@ -354,7 +354,24 @@
       "emailLabel": "Email Dukungan",
       "emailValue": "blackrose.devs@gmail.com",
       "responseTime": "Waktu respons standar: 24–48 jam kerja.",
-      "note": "Sertakan email akun dan ID transaksi pembayaran Anda untuk bantuan cepat."
+      "note": "Sertakan email akun dan ID transaksi pembayaran Anda untuk bantuan cepat.",
+      "selectTopicLabel": "Pilih Topik",
+      "topics": {
+        "billing": "Akses Pro & Bantuan Pembayaran",
+        "bug": "Laporan Bug / Kendala Teknis",
+        "deletion": "Permintaan Hapus Data & Foto",
+        "partnership": "Kerja Sama Bisnis / Kemitraan",
+        "feedback": "Masukan Umum"
+      },
+      "accountEmailLabel": "Email Akun Anda (opsional)",
+      "accountEmailPlaceholder": "anda@contoh.com",
+      "transactionIdLabel": "ID Pembayaran / Transaksi (opsional)",
+      "transactionIdPlaceholder": "pay_... atau order_...",
+      "messageLabel": "Pesan (opsional)",
+      "messagePlaceholder": "Jelaskan pertanyaan atau kendala Anda agar cepat kami bantu…",
+      "openEmailApp": "Buka di Aplikasi Email",
+      "copyEmail": "Salin Email",
+      "copiedEmail": "Disalin!"
     },
     "deletion": {
       "heading": "Permintaan Hapus Data",

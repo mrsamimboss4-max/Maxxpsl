@@ -354,7 +354,24 @@
       "emailLabel": "E-mail de support",
       "emailValue": "blackrose.devs@gmail.com",
       "responseTime": "Délai de réponse habituel : sous 24 à 48 heures ouvrées.",
-      "note": "Pour un traitement rapide, précisez votre e-mail de connexion et votre référence de paiement."
+      "note": "Pour un traitement rapide, précisez votre e-mail de connexion et votre référence de paiement.",
+      "selectTopicLabel": "Choisir un Sujet",
+      "topics": {
+        "billing": "Accès Pro & Aide à la Facturation",
+        "bug": "Signaler un Bug / Problème Technique",
+        "deletion": "Demande de Suppression de Données & Photos",
+        "partnership": "Partenariat / Demande Professionnelle",
+        "feedback": "Avis & Retours Généraux"
+      },
+      "accountEmailLabel": "E-mail du Compte (optionnel)",
+      "accountEmailPlaceholder": "vous@exemple.com",
+      "transactionIdLabel": "ID de Paiement / Transaction (optionnel)",
+      "transactionIdPlaceholder": "pay_... ou order_...",
+      "messageLabel": "Message (optionnel)",
+      "messagePlaceholder": "Décrivez votre question ou souci pour une réponse rapide…",
+      "openEmailApp": "Ouvrir dans l'App E-mail",
+      "copyEmail": "Copier l'E-mail",
+      "copiedEmail": "Copié !"
     },
     "deletion": {
       "heading": "Demande de Suppression de Données",

@@ -354,7 +354,24 @@
       "emailLabel": "بريد الدعم",
       "emailValue": "blackrose.devs@gmail.com",
       "responseTime": "متوسط وقت الرد: 24–48 ساعة عمل.",
-      "note": "يُرجى إرفاق البريد الإلكتروني للحساب ورقم مرجع المعاملة المالية."
+      "note": "يُرجى إرفاق البريد الإلكتروني للحساب ورقم مرجع المعاملة المالية.",
+      "selectTopicLabel": "اختر الموضوع",
+      "topics": {
+        "billing": "وصول Pro ومساعدة الفوترة",
+        "bug": "الإبلاغ عن خطأ / مشكلة تقنية",
+        "deletion": "طلب حذف البيانات والصور",
+        "partnership": "استفسار أعمال / شراكة",
+        "feedback": "ملاحظات عامة"
+      },
+      "accountEmailLabel": "بريد الحساب الإلكتروني (اختياري)",
+      "accountEmailPlaceholder": "you@example.com",
+      "transactionIdLabel": "معرّف الدفع / المعاملة (اختياري)",
+      "transactionIdPlaceholder": "pay_... أو order_...",
+      "messageLabel": "الرسالة (اختياري)",
+      "messagePlaceholder": "اشرح استفسارك أو مشكلتك لنتمكن من مساعدتك بسرعة…",
+      "openEmailApp": "فتح في تطبيق البريد",
+      "copyEmail": "نسخ البريد",
+      "copiedEmail": "تم النسخ!"
     },
     "deletion": {
       "heading": "طلب حذف البيانات",

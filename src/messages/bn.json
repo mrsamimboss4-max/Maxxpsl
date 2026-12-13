@@ -354,7 +354,24 @@
       "emailLabel": "সাপোর্ট ইমেইল",
       "emailValue": "blackrose.devs@gmail.com",
       "responseTime": "সাধারণ উত্তর সময়: ২৪–৪৮ কর্মঘণ্টা।",
-      "note": "দ্রুত সহায়তার জন্য সাইন-ইন ইমেইল ও পেমেন্ট ট্রানজ্যাকশন আইডি উল্লেখ করুন।"
+      "note": "দ্রুত সহায়তার জন্য সাইন-ইন ইমেইল ও পেমেন্ট ট্রানজ্যাকশন আইডি উল্লেখ করুন।",
+      "selectTopicLabel": "বিষয় নির্বাচন করুন",
+      "topics": {
+        "billing": "Pro অ্যাক্সেস ও বিলিং সহায়তা",
+        "bug": "বাগ রিপোর্ট / প্রযুক্তিগত সমস্যা",
+        "deletion": "ডেটা ও ছবি মুছে ফেলার অনুরোধ",
+        "partnership": "ব্যবসা / পার্টনারশিপ জিজ্ঞাসা",
+        "feedback": "সাধারণ মতামত"
+      },
+      "accountEmailLabel": "আপনার অ্যাকাউন্ট ইমেইল (ঐচ্ছিক)",
+      "accountEmailPlaceholder": "you@example.com",
+      "transactionIdLabel": "পেমেন্ট / ট্রানজ্যাকশন আইডি (ঐচ্ছিক)",
+      "transactionIdPlaceholder": "pay_... অথবা order_...",
+      "messageLabel": "বার্তা (ঐচ্ছিক)",
+      "messagePlaceholder": "দ্রুত সমাধানের জন্য আপনার প্রশ্ন বা সমস্যা লিখুন…",
+      "openEmailApp": "ইমেইল অ্যাপে খুলুন",
+      "copyEmail": "ইমেইল কপি করুন",
+      "copiedEmail": "কপি হয়েছে!"
     },
     "deletion": {
       "heading": "ডেটা মুছে ফেলার অনুরোধ",

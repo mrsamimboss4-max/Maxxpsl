@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ContactSupportForm } from "@/components/ContactSupportForm";
 import { LegalPageShell } from "@/components/LegalPageShell";
 import type { AppLocale } from "@/i18n/routing";
 import { buildLocalizedMetadata } from "@/lib/seo";
@@ -36,19 +37,11 @@ export default async function ContactPage({
       heading={t("heading")}
       lead={t("lead")}
     >
-      <div>
-        <p className="font-mono text-xs text-zinc-500 uppercase dark:text-zinc-400">
-          {t("emailLabel")}
-        </p>
-        <a
-          href={`mailto:${t("emailValue")}`}
-          className="mt-1 inline-block font-mono text-base font-semibold text-[#9E7812] hover:underline dark:text-[#f5c451]"
-        >
-          {t("emailValue")}
-        </a>
-      </div>
-      <p>{t("responseTime")}</p>
-      <p className="text-zinc-600 dark:text-zinc-400">{t("note")}</p>
+      <ContactSupportForm
+        emailLabel={t("emailLabel")}
+        responseTime={t("responseTime")}
+        note={t("note")}
+      />
     </LegalPageShell>
   );
 }

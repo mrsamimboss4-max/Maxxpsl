@@ -354,7 +354,24 @@
       "emailLabel": "सपोर्ट ईमेल",
       "emailValue": "blackrose.devs@gmail.com",
       "responseTime": "सामान्य उत्तर समय: 24–48 कार्य घंटे।",
-      "note": "त्वरित सहायता के लिए साइन-इन ईमेल और भुगतान ट्रांज़ैक्शन आईडी अवश्य लिखें।"
+      "note": "त्वरित सहायता के लिए साइन-इन ईमेल और भुगतान ट्रांज़ैक्शन आईडी अवश्य लिखें।",
+      "selectTopicLabel": "विषय चुनें",
+      "topics": {
+        "billing": "Pro एक्सेस और बिलिंग सहायता",
+        "bug": "बग रिपोर्ट / तकनीकी समस्या",
+        "deletion": "डेटा और फोटो डिलीट अनुरोध",
+        "partnership": "बिज़नेस / पार्टनरशिप पूछताछ",
+        "feedback": "सामान्य फीडबैक"
+      },
+      "accountEmailLabel": "आपका अकाउंट ईमेल (वैकल्पिक)",
+      "accountEmailPlaceholder": "you@example.com",
+      "transactionIdLabel": "पेमेंट / ट्रांज़ैक्शन आईडी (वैकल्पिक)",
+      "transactionIdPlaceholder": "pay_... या order_...",
+      "messageLabel": "संदेश (वैकल्पिक)",
+      "messagePlaceholder": "अपना प्रश्न या समस्या लिखें ताकि हम जल्दी सहायता कर सकें…",
+      "openEmailApp": "ईमेल ऐप में खोलें",
+      "copyEmail": "ईमेल कॉपी करें",
+      "copiedEmail": "कॉपी हो गया!"
     },
     "deletion": {
       "heading": "डेटा हटाने का अनुरोध",

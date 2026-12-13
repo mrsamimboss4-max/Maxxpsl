@@ -354,7 +354,24 @@
       "emailLabel": "Correo de soporte",
       "emailValue": "blackrose.devs@gmail.com",
       "responseTime": "Tiempo de respuesta habitual: 24–48 horas hábiles.",
-      "note": "Incluye el correo de tu cuenta y el identificador de tu transacción para asistencia rápida."
+      "note": "Incluye el correo de tu cuenta y el identificador de tu transacción para asistencia rápida.",
+      "selectTopicLabel": "Seleccionar Tema",
+      "topics": {
+        "billing": "Acceso Pro y Ayuda de Facturación",
+        "bug": "Reporte de Error / Problema Técnico",
+        "deletion": "Solicitud de Eliminación de Datos y Fotos",
+        "partnership": "Consulta de Negocios / Alianzas",
+        "feedback": "Comentarios Generales"
+      },
+      "accountEmailLabel": "Tu Correo de Cuenta (opcional)",
+      "accountEmailPlaceholder": "tu@ejemplo.com",
+      "transactionIdLabel": "ID de Pago / Transacción (opcional)",
+      "transactionIdPlaceholder": "pay_... o order_...",
+      "messageLabel": "Mensaje (opcional)",
+      "messagePlaceholder": "Describe tu duda o problema para resolverlo rápido…",
+      "openEmailApp": "Abrir en App de Correo",
+      "copyEmail": "Copiar Correo",
+      "copiedEmail": "¡Copiado!"
     },
     "deletion": {
       "heading": "Solicitar Eliminación de Datos",

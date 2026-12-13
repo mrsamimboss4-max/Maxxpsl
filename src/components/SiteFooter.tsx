@@ -33,7 +33,7 @@ export function SiteFooter() {
             </p>
             <p className="text-xs">
               <a
-                href="mailto:blackrose.devs@gmail.com"
+                href="mailto:blackrose.devs@gmail.com?subject=%5BFPR%20Support%5D%20General%20Inquiry"
                 className="font-mono text-zinc-700 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-[#9E7812] dark:text-zinc-300 dark:decoration-zinc-700 dark:hover:text-[#D4AF37]"
               >
                 blackrose.devs@gmail.com

@@ -354,7 +354,24 @@
       "emailLabel": "Почта поддержки",
       "emailValue": "blackrose.devs@gmail.com",
       "responseTime": "Обычное время ответа: 24–48 рабочих часов.",
-      "note": "Укажите email аккаунта и номер транзакции для быстрого ответа."
+      "note": "Укажите email аккаунта и номер транзакции для быстрого ответа.",
+      "selectTopicLabel": "Выберите тему",
+      "topics": {
+        "billing": "Доступ Pro и вопросы оплаты",
+        "bug": "Сообщение об ошибке / сбое",
+        "deletion": "Запрос на удаление данных и фото",
+        "partnership": "Деловые предложения / Партнёрство",
+        "feedback": "Общий отзыв"
+      },
+      "accountEmailLabel": "Email аккаунта (необязательно)",
+      "accountEmailPlaceholder": "you@example.com",
+      "transactionIdLabel": "ID платежа / транзакции (необязательно)",
+      "transactionIdPlaceholder": "pay_... или order_...",
+      "messageLabel": "Сообщение (необязательно)",
+      "messagePlaceholder": "Опишите ваш вопрос или проблему для быстрого решения…",
+      "openEmailApp": "Открыть в почтовом клиенте",
+      "copyEmail": "Копировать Email",
+      "copiedEmail": "Скопировано!"
     },
     "deletion": {
       "heading": "Запрос на удаление данных",
