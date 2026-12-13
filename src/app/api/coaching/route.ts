@@ -1,11 +1,10 @@
-import {
-  GoogleGenAI,
-  ThinkingLevel,
-  Type,
-  type GenerateContentConfig,
-  type Part,
-} from "@google/genai";
+import { Type, type GenerateContentConfig, type Part } from "@google/genai";
 import { NextResponse } from "next/server";
+import {
+  GUIDE_LANGUAGE_NAMES,
+  MAX_DAILY_PRO_REPORTS,
+  generateGuideJsonWithFallback,
+} from "@/lib/guide-ai";
 import { getProfileProState } from "@/lib/profile-pro";
 import {
   pslToTenScale,
@@ -17,24 +16,12 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type {
   CoachingReport,
   DietQuizAnswers,
+  HabitVsFaceAuditItem,
   PslScanResult,
   ZoneVisualFeedback,
 } from "@/types/psl";
 
-const MODEL_ID = "gemini-3.1-flash-lite";
-
-const LANGUAGE_NAMES: Record<string, string> = {
-  en: "English",
-  zh: "Simplified Chinese",
-  hi: "Hindi",
-  es: "Spanish",
-  fr: "French",
-  ar: "Arabic",
-  bn: "Bengali",
-  pt: "Portuguese",
-  ru: "Russian",
-  id: "Indonesian",
-};
+export const dynamic = "force-dynamic";
 
 function extractBase64Image(dataUrl?: string): {
   mimeType: string;
@@ -51,21 +38,49 @@ function extractBase64Image(dataUrl?: string): {
   };
 }
 
+function toStrArray(val: unknown): string[] {
+  return Array.isArray(val)
+    ? val
+        .filter(
+          (item): item is string =>
+            typeof item === "string" && item.trim().length > 0
+        )
+        .map((item) => item.trim())
+    : [];
+}
+
 function normalizeZone(raw: unknown): ZoneVisualFeedback {
   const obj = (raw && typeof raw === "object" ? raw : {}) as {
     halos?: unknown;
     fixes?: unknown;
   };
-  const toList = (val: unknown) =>
-    Array.isArray(val)
-      ? val
-          .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
-          .map((item) => item.trim())
-      : [];
   return {
-    halos: toList(obj.halos),
-    fixes: toList(obj.fixes),
+    halos: toStrArray(obj.halos),
+    fixes: toStrArray(obj.fixes),
   };
+}
+
+function normalizeAuditItems(raw: unknown): HabitVsFaceAuditItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const obj = item as {
+        habitTrigger?: unknown;
+        facialImpact?: unknown;
+        fixAction?: unknown;
+      };
+      const habitTrigger =
+        typeof obj.habitTrigger === "string" ? obj.habitTrigger.trim() : "";
+      const facialImpact =
+        typeof obj.facialImpact === "string" ? obj.facialImpact.trim() : "";
+      const fixAction =
+        typeof obj.fixAction === "string" ? obj.fixAction.trim() : "";
+      if (!habitTrigger && !facialImpact && !fixAction) return null;
+      return { habitTrigger, facialImpact, fixAction };
+    })
+    .filter((x): x is HabitVsFaceAuditItem => x !== null)
+    .slice(0, 4);
 }
 
 export async function POST(request: Request) {
@@ -112,25 +127,88 @@ export async function POST(request: Request) {
 
   if (!body?.scan || !body?.quiz) {
     return NextResponse.json(
-      { error: "Missing scan telemetry or health quiz answers." },
+      { error: "Missing scan telemetry or health survey answers." },
       { status: 400 }
     );
   }
 
-  const targetLanguage = LANGUAGE_NAMES[body.locale || "en"] || "English";
+  const groomingRoutine = body.quiz.groomingRoutine?.trim() || "";
+  const gutAndBloating = body.quiz.gutAndBloating?.trim() || "";
+  const sleepAndHydration = body.quiz.sleepAndHydration?.trim() || "";
+  const bodyCompositionAndTraining =
+    body.quiz.bodyCompositionAndTraining?.trim() || "";
+  const selfDescription = (body.quiz.selfDescription || "").trim().slice(0, 300);
+
+  if (
+    !groomingRoutine ||
+    !gutAndBloating ||
+    !sleepAndHydration ||
+    !bodyCompositionAndTraining ||
+    selfDescription.length < 3
+  ) {
+    return NextResponse.json(
+      { error: "Please complete all 5 survey sections before generating your report." },
+      { status: 400 }
+    );
+  }
+
+  const admin = getSupabaseAdminClient();
+  const dbReader = admin ?? supabase;
+
+  // Enforce strict 3 personal reports/day limit per paid user (UTC day)
+  const utcDayStart = `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`;
+  const { count: todayReportCount, error: countErr } = await dbReader
+    .from("coaching_reports")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .gte("created_at", utcDayStart);
+
+  if (countErr) {
+    console.error("[coaching] Daily report count lookup error:", countErr.message);
+  }
+
+  const reportsUsedToday = typeof todayReportCount === "number" ? todayReportCount : 0;
+  if (reportsUsedToday >= MAX_DAILY_PRO_REPORTS) {
+    return NextResponse.json(
+      {
+        error: `Daily limit of ${MAX_DAILY_PRO_REPORTS} personalized reports reached for today. Your quota resets tomorrow.`,
+        reportsUsedToday,
+        reportDailyLimit: MAX_DAILY_PRO_REPORTS,
+      },
+      { status: 429 }
+    );
+  }
+
+  const targetLanguage = GUIDE_LANGUAGE_NAMES[body.locale || "en"] || "English";
   const imageData = extractBase64Image(body.photoDataUrl || body.scan.photoDataUrl);
   const tenScore = body.scan.tenScore ?? pslToTenScale(body.scan.pslScore);
   const topPercent = Math.max(0.1, 100 - body.scan.percentile).toFixed(1);
 
-  const systemPrompt = `You are an elite facial aesthetics, grooming, skincare, and de-bloating analyst creating a concise, high-impact Visual Looksmaxxing & Health Guide (NOT conversational text—strictly crisp visual card bullets).
+  const sanitizedQuiz: DietQuizAnswers = {
+    groomingRoutine,
+    gutAndBloating,
+    sleepAndHydration,
+    bodyCompositionAndTraining,
+    selfDescription,
+  };
 
-Analyze ALL THREE inputs carefully:
-1. The scan telemetry below (including identified Halos, Failos, anatomical summary, and 4 pillar ratings).
-2. The attached facial photograph (if provided) for eyes/brows, jaw/neck contour, skin texture, under-eye hollowness/darkness, and facial hair/haircut framing.
-3. The user's 4-part Personal Health & De-Bloating Quiz answers (strictly obey dietary restrictions such as Vegetarian, Halal/No-Pork, or Dairy-free in What to Eat / Avoid!).
+  const systemPrompt = `You are an elite facial aesthetics, grooming, skincare, gut health, and de-bloating analyst creating a crisp, structured Visual Looksmaxxing & Health Report (zero chat filler—scannable visual cards only).
 
-Keep every bullet crisp, specific, and scannable (6–14 words per item, zero fluff, zero conversational filler).
-Respond ONLY in valid JSON written entirely in ${targetLanguage}.
+Cross-analyze ALL inputs together:
+1. Scan Telemetry (detected Halos, Failos, anatomical summary, and 4 pillar scores).
+2. Attached facial portrait (if present) for eye/brow structure, jaw/neck sharpness, under-eye hollowness/darkness, skin clarity, facial puffiness, and hair framing.
+3. All 5 Paid Survey sections below, INCLUDING the user's own self-description.
+
+Critical Directives:
+- In "whatWasHoldingYouBack", output 3 to 4 concrete cross-analyzed connections linking THIS user's specific survey habits, grooming gaps, sleep/hydration issues, or gut triggers directly to their visible facial failos/softness, plus one crisp corrective action for each.
+- Strictly obey any dietary preference or restriction (e.g., Vegetarian, Halal/No-Pork, Dairy-Free) in "dietAndDebloating".
+- Keep every bullet crisp and actionable (6–16 words per item).
+- Return ONLY valid raw JSON written entirely in ${targetLanguage}. Required keys:
+  - summary (string, 1–2 concise sentences)
+  - whatWasHoldingYouBack (array of { habitTrigger, facialImpact, fixAction })
+  - zones: { eyesAndBrows: { halos, fixes }, jawAndNeck: { halos, fixes }, skinAndUnderEyes: { halos, fixes }, hairAndGrooming: { halos, fixes } }
+  - dietAndDebloating: { eat: string[], avoid: string[], dailyHabits: string[] }
+  - routine: { morning: string[], night: string[] }
 
 Scan Telemetry & Anatomical Findings:
 - Calibration Mode: ${body.scan.scaleMode}
@@ -141,11 +219,12 @@ Scan Telemetry & Anatomical Findings:
 - Detected Failos: ${JSON.stringify(body.scan.failos ?? [])}
 - Anatomical Summary: ${body.scan.anatomicalSummary || "N/A"}
 
-Personal Health & De-Bloating Quiz Answers:
-- Sleep & Hydration: ${body.quiz.sleepAndHydration || body.quiz.sleepHours || "Balanced"}
-- Skin & Inflammation: ${body.quiz.skinAndInflammation || body.quiz.skinType || "Mixed"}
-- Body Composition & Jawline: ${body.quiz.bodyCompositionAndJaw || body.quiz.bodyFatEstimate || "Average"}
-- Diet & Restrictions: ${body.quiz.dietAndRestrictions || body.quiz.sodiumLevel || "Standard"}`;
+5-Section Interactive Survey:
+1. Grooming & Daily Routine: ${groomingRoutine}
+2. Gut & Bloating System: ${gutAndBloating}
+3. Sleep, Hydration & Morning Puffiness: ${sleepAndHydration}
+4. Body Composition & Training: ${bodyCompositionAndTraining}
+5. Self-Description from User: "${selfDescription}"`;
 
   const zoneSchema = {
     type: Type.OBJECT,
@@ -160,6 +239,18 @@ Personal Health & De-Bloating Quiz Answers:
     type: Type.OBJECT,
     properties: {
       summary: { type: Type.STRING },
+      whatWasHoldingYouBack: {
+        type: Type.ARRAY,
+        items: {
+          type: Type.OBJECT,
+          properties: {
+            habitTrigger: { type: Type.STRING },
+            facialImpact: { type: Type.STRING },
+            fixAction: { type: Type.STRING },
+          },
+          required: ["habitTrigger", "facialImpact", "fixAction"],
+        },
+      },
       zones: {
         type: Type.OBJECT,
         properties: {
@@ -193,68 +284,23 @@ Personal Health & De-Bloating Quiz Answers:
         required: ["morning", "night"],
       },
     },
-    required: ["summary", "zones", "dietAndDebloating", "routine"],
+    required: [
+      "summary",
+      "whatWasHoldingYouBack",
+      "zones",
+      "dietAndDebloating",
+      "routine",
+    ],
   };
-
-  const baseConfig: GenerateContentConfig = {
-    responseMimeType: "application/json",
-    responseSchema: schema,
-    temperature: 0.35,
-  };
-
-  const ai = new GoogleGenAI({ apiKey: geminiKey });
 
   const parts: Part[] = [{ text: systemPrompt }];
   if (imageData) {
     parts.push({ inlineData: imageData });
   }
 
-  const attempts: GenerateContentConfig[] = [
-    { ...baseConfig, thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM } },
-    { ...baseConfig, thinkingConfig: { thinkingBudget: 1024 } },
-    baseConfig,
-  ];
-
-  let rawText = "";
-  let lastErr: unknown;
-  for (let i = 0; i < attempts.length; i++) {
-    try {
-      const result = await ai.models.generateContent({
-        model: MODEL_ID,
-        contents: [{ role: "user", parts }],
-        config: attempts[i],
-      });
-      rawText = result.text || "";
-      lastErr = undefined;
-      break;
-    } catch (err) {
-      lastErr = err;
-      const msg = err instanceof Error ? err.message : String(err);
-      const isThinkingUnsupported =
-        /400|INVALID_ARGUMENT|unknown name|not supported|thinking/i.test(msg);
-      if (!isThinkingUnsupported || i === attempts.length - 1) {
-        return NextResponse.json(
-          { error: msg || "Visual guide engine failed. Please retry." },
-          { status: 502 }
-        );
-      }
-    }
-  }
-
-  if (lastErr) {
-    return NextResponse.json(
-      { error: "Visual guide engine unavailable. Please retry." },
-      { status: 502 }
-    );
-  }
-
-  const cleaned = rawText
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/```$/i, "")
-    .trim();
-
   let parsed: {
     summary?: string;
+    whatWasHoldingYouBack?: unknown;
     zones?: {
       eyesAndBrows?: unknown;
       jawAndNeck?: unknown;
@@ -271,18 +317,23 @@ Personal Health & De-Bloating Quiz Answers:
       night?: unknown;
     };
   };
+  let modelUsed = "";
 
   try {
-    parsed = JSON.parse(cleaned || "{}");
-  } catch {
-    return NextResponse.json(
-      { error: "Guide engine returned malformed JSON. Please retry." },
-      { status: 502 }
-    );
+    const generated = await generateGuideJsonWithFallback<typeof parsed>({
+      geminiKey,
+      parts,
+      schema,
+      temperature: 0.35,
+    });
+    parsed = generated.data;
+    modelUsed = generated.modelUsed;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Visual guide engine failed. Please retry.";
+    return NextResponse.json({ error: msg }, { status: 502 });
   }
 
   let resolvedScanId = body.scanDbId || null;
-  const admin = getSupabaseAdminClient();
 
   if (admin && !resolvedScanId) {
     const toDbPsl = (score10: number) =>
@@ -334,16 +385,10 @@ Personal Health & De-Bloating Quiz Answers:
     }
   }
 
-  const toStrArray = (v: unknown) =>
-    Array.isArray(v)
-      ? v
-          .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
-          .map((item) => item.trim())
-      : [];
-
   const report: CoachingReport = {
     scanId: resolvedScanId || undefined,
     summary: typeof parsed.summary === "string" ? parsed.summary.trim() : "",
+    whatWasHoldingYouBack: normalizeAuditItems(parsed.whatWasHoldingYouBack),
     zones: {
       eyesAndBrows: normalizeZone(parsed.zones?.eyesAndBrows),
       jawAndNeck: normalizeZone(parsed.zones?.jawAndNeck),
@@ -359,27 +404,50 @@ Personal Health & De-Bloating Quiz Answers:
       morning: toStrArray(parsed.routine?.morning),
       night: toStrArray(parsed.routine?.night),
     },
-    modelUsed: MODEL_ID,
+    doubts: [],
+    modelUsed,
     createdAt: new Date().toISOString(),
   };
 
   if (admin && resolvedScanId) {
-    const { data: savedRow } = await admin
+    const insertPayload: Record<string, unknown> = {
+      scan_id: resolvedScanId,
+      user_id: user.id,
+      locale: body.locale || "en",
+      quiz_answers: sanitizedQuiz,
+      report_json: report,
+      doubts: [],
+      model_used: modelUsed,
+    };
+
+    const { data: savedRow, error: saveErr } = await admin
       .from("coaching_reports")
-      .insert({
-        scan_id: resolvedScanId,
-        user_id: user.id,
-        locale: body.locale || "en",
-        quiz_answers: body.quiz,
-        report_json: report,
-        model_used: MODEL_ID,
-      })
+      .insert(insertPayload)
       .select("id")
       .single();
-    if (savedRow?.id) {
+
+    if (!saveErr && savedRow?.id) {
       report.id = savedRow.id;
+    } else if (saveErr) {
+      // Fallback if doubts column has not been migrated in live DB yet
+      delete insertPayload.doubts;
+      const { data: legacySavedRow, error: legacySaveErr } = await admin
+        .from("coaching_reports")
+        .insert(insertPayload)
+        .select("id")
+        .single();
+      if (!legacySaveErr && legacySavedRow?.id) {
+        report.id = legacySavedRow.id;
+      } else if (legacySaveErr) {
+        console.error("[coaching] Failed saving report row:", legacySaveErr.message);
+      }
     }
   }
 
-  return NextResponse.json({ report, scanDbId: resolvedScanId });
+  return NextResponse.json({
+    report,
+    scanDbId: resolvedScanId,
+    reportsUsedToday: reportsUsedToday + 1,
+    reportDailyLimit: MAX_DAILY_PRO_REPORTS,
+  });
 }

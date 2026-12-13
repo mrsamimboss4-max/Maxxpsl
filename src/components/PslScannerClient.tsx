@@ -201,6 +201,7 @@ export function PslScannerClient({
   const justUnlockedAtRef = useRef<number>(0);
   const [savedScans, setSavedScans] = useState<Array<Record<string, unknown>>>([]);
   const [reports, setReports] = useState<Array<Record<string, unknown>>>([]);
+  const [reportsUsedToday, setReportsUsedToday] = useState<number>(0);
 
   const PENDING_GUEST_STORAGE_KEY = "freepsl_pending_guest_auth_v1";
 
@@ -274,6 +275,7 @@ export function PslScannerClient({
         proExpiresAt?: string | null;
         scans: Array<Record<string, unknown>>;
         reports: Array<Record<string, unknown>>;
+        reportsUsedToday?: number;
       };
 
       const withinRecentUnlock =
@@ -297,6 +299,9 @@ export function PslScannerClient({
       }
       setSavedScans(data.scans || []);
       setReports(data.reports || []);
+      if (typeof data.reportsUsedToday === "number") {
+        setReportsUsedToday(data.reportsUsedToday);
+      }
 
       if (data.user?.id && typeof window !== "undefined") {
         const rawPending = window.localStorage.getItem(PENDING_GUEST_STORAGE_KEY);
@@ -528,6 +533,7 @@ export function PslScannerClient({
     setProExpiresAt(null);
     setSavedScans([]);
     setReports([]);
+    setReportsUsedToday(0);
     setSavedFlag(false);
   };
 
@@ -1754,6 +1760,7 @@ export function PslScannerClient({
           serverCurrency={serverCurrency}
           savedScans={savedScans}
           reports={reports}
+          reportsUsedToday={reportsUsedToday}
           upgradeModalOpen={upgradeModalOpen}
           onCloseUpgradeModal={() => setUpgradeModalOpen(false)}
           onRequireAuthForUnlock={() => {

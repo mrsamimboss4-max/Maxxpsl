@@ -102,7 +102,8 @@ create table if not exists public.coaching_reports (
   locale text not null default 'en',
   quiz_answers jsonb not null default '{}'::jsonb,
   report_json jsonb not null,
-  model_used text not null default 'gemini-4-hydrogen',
+  doubts jsonb not null default '[]'::jsonb,
+  model_used text not null default 'gemma-4-26b-a4b-it',
   created_at timestamptz not null default now()
 );
 
@@ -160,3 +161,4 @@ alter publication supabase_realtime add table public.coaching_reports;
 alter table public.profiles add column if not exists pro_plan text;
 alter table public.profiles add column if not exists pro_expires_at timestamptz;
 alter table public.payments add column if not exists plan_id text not null default 'pro_lifetime';
+alter table public.coaching_reports add column if not exists doubts jsonb not null default '[]'::jsonb;

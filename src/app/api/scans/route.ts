@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { MAX_DAILY_PRO_REPORTS } from "@/lib/guide-ai";
 import { getProfileProState } from "@/lib/profile-pro";
 import { tenScaleToPsl } from "@/lib/psl-engine";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -60,6 +61,36 @@ export async function GET() {
     (typeof userMeta.picture === "string" && userMeta.picture.trim()) ||
     null;
 
+  const normalizedReports: Array<Record<string, unknown>> = (reports ?? []).map((row) => {
+    const r = row as Record<string, unknown>;
+    const rawJson =
+      r.report_json && typeof r.report_json === "object"
+        ? (r.report_json as Record<string, unknown>)
+        : {};
+    const resolvedDoubts =
+      Array.isArray(r.doubts) && r.doubts.length > 0
+        ? r.doubts
+        : Array.isArray(rawJson.doubts)
+          ? rawJson.doubts
+          : [];
+    return {
+      ...r,
+      doubts: resolvedDoubts,
+      report_json: {
+        ...rawJson,
+        id: r.id,
+        scanId: r.scan_id,
+        doubts: resolvedDoubts,
+      },
+    };
+  });
+
+  const utcDayPrefix = new Date().toISOString().slice(0, 10);
+  const reportsUsedToday = normalizedReports.filter((r) => {
+    const created = typeof r.created_at === "string" ? r.created_at : "";
+    return created.slice(0, 10) === utcDayPrefix;
+  }).length;
+
   return NextResponse.json({
     configured: true,
     user: {
@@ -72,7 +103,9 @@ export async function GET() {
     proPlan: proState.proPlan,
     proExpiresAt: proState.proExpiresAt,
     scans: scans ?? [],
-    reports: reports ?? [],
+    reports: normalizedReports,
+    reportsUsedToday,
+    reportDailyLimit: MAX_DAILY_PRO_REPORTS,
   });
 }
 

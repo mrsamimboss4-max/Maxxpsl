@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  AlertTriangle,
+  ArrowRight,
   Award,
   Check,
   CheckCircle2,
@@ -11,12 +13,14 @@ import {
   Dumbbell,
   Eye,
   FileText,
+  HelpCircle,
   History,
   Loader2,
   Lock,
   Moon,
   ScanFace,
   Scissors,
+  Send,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -46,9 +50,13 @@ import type {
   DietQuizAnswers,
   PslScanResult,
   PslTierKey,
+  ReportDoubtItem,
   ScaleMode,
   ZoneVisualFeedback,
 } from "@/types/psl";
+
+const MAX_DAILY_PRO_REPORTS = 3;
+const MAX_DOUBTS_PER_REPORT = 3;
 
 declare global {
   interface Window {
@@ -68,6 +76,7 @@ interface CoachingPanelProps {
   serverCurrency?: BillingCurrency | null;
   savedScans: Array<Record<string, unknown>>;
   reports: Array<Record<string, unknown>>;
+  reportsUsedToday?: number;
   upgradeModalOpen: boolean;
   onCloseUpgradeModal: () => void;
   onRequireAuthForUnlock: () => void;
@@ -583,6 +592,7 @@ export function CoachingPanel({
   serverCurrency = null,
   savedScans,
   reports,
+  reportsUsedToday: reportsUsedTodayProp,
   upgradeModalOpen,
   onCloseUpgradeModal,
   onRequireAuthForUnlock,
@@ -603,6 +613,10 @@ export function CoachingPanel({
   const [error, setError] = useState<string | null>(null);
   const [activeReport, setActiveReport] = useState<CoachingReport | null>(null);
   const [checkedRoutine, setCheckedRoutine] = useState<Record<string, boolean>>({});
+  const [reportsUsedTodayOverride, setReportsUsedTodayOverride] = useState<number | null>(null);
+  const [doubtQuestion, setDoubtQuestion] = useState("");
+  const [askingDoubt, setAskingDoubt] = useState(false);
+  const [doubtError, setDoubtError] = useState<string | null>(null);
 
   useEffect(() => {
     if (serverCurrency) {
@@ -621,12 +635,43 @@ export function CoachingPanel({
     return () => window.removeEventListener("keydown", handleEsc);
   }, [upgradeModalOpen, onCloseUpgradeModal]);
 
-  const [quiz, setQuiz] = useState<DietQuizAnswers>({
-    sleepAndHydration: "6–7h sleep · 1.5–2.5L water · mild morning puffiness",
-    skinAndInflammation: "Combination skin · occasional blemishes or uneven tone",
-    bodyCompositionAndJaw: "Moderate fullness (15–20% BF) · 2–3 workouts/wk",
-    dietAndRestrictions: "Standard diet · moderate salt & sugar intake",
+  // 5-Section Interactive Survey (zero pre-selected defaults)
+  const [surveyState, setSurveyState] = useState({
+    groomingA: "",
+    groomingB: "",
+    gutA: "",
+    gutB: "",
+    sleepA: "",
+    sleepB: "",
+    bodyA: "",
+    bodyB: "",
+    selfDescription: "",
   });
+
+  const step1Done = Boolean(surveyState.groomingA && surveyState.groomingB);
+  const step2Done = Boolean(surveyState.gutA && surveyState.gutB);
+  const step3Done = Boolean(surveyState.sleepA && surveyState.sleepB);
+  const step4Done = Boolean(surveyState.bodyA && surveyState.bodyB);
+  const step5Done = surveyState.selfDescription.trim().length >= 3;
+
+  const completedSurveySteps =
+    (step1Done ? 1 : 0) +
+    (step2Done ? 1 : 0) +
+    (step3Done ? 1 : 0) +
+    (step4Done ? 1 : 0) +
+    (step5Done ? 1 : 0);
+  const isSurveyComplete = completedSurveySteps === 5;
+
+  const reportsUsedToday = useMemo(() => {
+    const utcDayPrefix = new Date().toISOString().slice(0, 10);
+    const localCount = reports.filter((r) => {
+      const created = typeof r.created_at === "string" ? r.created_at : "";
+      return created.slice(0, 10) === utcDayPrefix;
+    }).length;
+    return Math.max(reportsUsedTodayProp ?? 0, localCount, reportsUsedTodayOverride ?? 0);
+  }, [reports, reportsUsedTodayProp, reportsUsedTodayOverride]);
+
+  const reportsRemainingToday = Math.max(0, MAX_DAILY_PRO_REPORTS - reportsUsedToday);
 
   const activePlanTitle =
     proPlan === "pro_1m"
@@ -766,10 +811,19 @@ export function CoachingPanel({
 
   const handleGenerateGuide = async (e: FormEvent) => {
     e.preventDefault();
-    if (!currentScan) return;
+    if (!currentScan || !isSurveyComplete || reportsRemainingToday <= 0) return;
 
     setGenerating(true);
     setError(null);
+    setDoubtError(null);
+
+    const quizPayload: DietQuizAnswers = {
+      groomingRoutine: `${surveyState.groomingA} · ${surveyState.groomingB}`,
+      gutAndBloating: `${surveyState.gutA} · ${surveyState.gutB}`,
+      sleepAndHydration: `${surveyState.sleepA} · ${surveyState.sleepB}`,
+      bodyCompositionAndTraining: `${surveyState.bodyA} · Diet: ${surveyState.bodyB}`,
+      selfDescription: surveyState.selfDescription.trim().slice(0, 300),
+    };
 
     try {
       const res = await fetch("/api/coaching", {
@@ -778,7 +832,7 @@ export function CoachingPanel({
         body: JSON.stringify({
           scan: currentScan,
           scanDbId: currentScanDbId,
-          quiz,
+          quiz: quizPayload,
           locale,
           photoDataUrl: currentScan.photoDataUrl,
         }),
@@ -787,8 +841,13 @@ export function CoachingPanel({
       const data = (await res.json()) as {
         report?: CoachingReport;
         scanDbId?: string | null;
+        reportsUsedToday?: number;
         error?: string;
       };
+
+      if (typeof data.reportsUsedToday === "number") {
+        setReportsUsedTodayOverride(data.reportsUsedToday);
+      }
 
       if (!res.ok || !data.report) {
         throw new Error(data.error || t("errors.coachingFailed"));
@@ -796,6 +855,7 @@ export function CoachingPanel({
 
       setActiveReport(data.report);
       setCheckedRoutine({});
+      setDoubtQuestion("");
       onReportCreated(data.report, data.scanDbId ?? currentScanDbId);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("errors.coachingFailed"));
@@ -804,16 +864,107 @@ export function CoachingPanel({
     }
   };
 
-  // Resolve active report: explicit generated/selected report, or matching report for active scan, or latest saved report
-  const matchedScanReport = useMemo(() => {
+  // Resolve active report row + JSON cleanly (preserving persisted id & doubts)
+  const matchedReportRow = useMemo(() => {
     if (currentScanDbId) {
       const hit = reports.find((r) => String(r.scan_id) === currentScanDbId);
-      if (hit?.report_json) return hit.report_json as CoachingReport;
+      if (hit?.report_json) return hit;
     }
-    return (reports[0]?.report_json as CoachingReport | undefined) || null;
+    return reports[0] || null;
   }, [reports, currentScanDbId]);
 
-  const latestSavedReport = activeReport || matchedScanReport;
+  const matchedScanReport = useMemo(() => {
+    if (!matchedReportRow?.report_json) return null;
+    const rawJson = matchedReportRow.report_json as CoachingReport;
+    const rowDoubts = Array.isArray(matchedReportRow.doubts)
+      ? (matchedReportRow.doubts as ReportDoubtItem[])
+      : rawJson.doubts || [];
+    return {
+      ...rawJson,
+      id: rawJson.id || (matchedReportRow.id ? String(matchedReportRow.id) : undefined),
+      scanId: rawJson.scanId || (matchedReportRow.scan_id ? String(matchedReportRow.scan_id) : undefined),
+      doubts: rowDoubts,
+    };
+  }, [matchedReportRow]);
+
+  const latestSavedReport = useMemo(() => {
+    if (activeReport) {
+      const syncedRow = activeReport.id
+        ? reports.find((r) => String(r.id) === String(activeReport.id))
+        : matchedReportRow;
+      if (syncedRow) {
+        const syncedDoubts = Array.isArray(syncedRow.doubts)
+          ? (syncedRow.doubts as ReportDoubtItem[])
+          : (syncedRow.report_json as CoachingReport | undefined)?.doubts;
+        if (
+          Array.isArray(syncedDoubts) &&
+          syncedDoubts.length > (activeReport.doubts?.length ?? 0)
+        ) {
+          return { ...activeReport, doubts: syncedDoubts };
+        }
+      }
+      return activeReport;
+    }
+    return matchedScanReport;
+  }, [activeReport, matchedScanReport, matchedReportRow, reports]);
+
+  const activeDoubts = useMemo(
+    () => (Array.isArray(latestSavedReport?.doubts) ? latestSavedReport.doubts : []),
+    [latestSavedReport]
+  );
+  const doubtsRemaining = Math.max(0, MAX_DOUBTS_PER_REPORT - activeDoubts.length);
+
+  const handleAskDoubt = async (e: FormEvent) => {
+    e.preventDefault();
+    const reportId = latestSavedReport?.id;
+    const trimmed = doubtQuestion.trim();
+    if (!reportId || trimmed.length < 3 || doubtsRemaining <= 0 || askingDoubt) {
+      return;
+    }
+
+    setAskingDoubt(true);
+    setDoubtError(null);
+
+    try {
+      const res = await fetch("/api/coaching/doubt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reportId,
+          question: trimmed.slice(0, 250),
+          locale,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        doubts?: ReportDoubtItem[];
+        error?: string;
+      };
+
+      if (!res.ok || !Array.isArray(data.doubts)) {
+        if (Array.isArray(data.doubts) && latestSavedReport) {
+          setActiveReport({ ...latestSavedReport, doubts: data.doubts });
+        }
+        throw new Error(data.error || t("doubts.errorFailed"));
+      }
+
+      if (latestSavedReport) {
+        const updatedReport: CoachingReport = {
+          ...latestSavedReport,
+          doubts: data.doubts,
+        };
+        setActiveReport(updatedReport);
+        onReportCreated(updatedReport, latestSavedReport.scanId ?? currentScanDbId);
+      }
+      setDoubtQuestion("");
+    } catch (err) {
+      setDoubtError(
+        err instanceof Error ? err.message : t("doubts.errorFailed")
+      );
+    } finally {
+      setAskingDoubt(false);
+    }
+  };
 
   // Match telemetry for Bell Curve card
   const bellCurveTarget = useMemo(() => {
@@ -889,12 +1040,9 @@ export function CoachingPanel({
 
   const handleOpenSavedCard = (row: Record<string, unknown>) => {
     onSelectSavedScan(row);
-    const linked = reports.find((r) => String(r.scan_id) === String(row.id));
-    if (linked?.report_json) {
-      setActiveReport(linked.report_json as CoachingReport);
-    } else {
-      setActiveReport(null);
-    }
+    setActiveReport(null);
+    setDoubtError(null);
+    setDoubtQuestion("");
     document.getElementById("scanner")?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -946,174 +1094,528 @@ export function CoachingPanel({
                 </p>
               </div>
 
-              <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#8B670B] dark:text-[#D4AF37]">
-                {t("proBenefitsTag")}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#8B670B] dark:text-[#D4AF37]">
+                  {t("reportsQuotaBadge", {
+                    remaining: reportsRemainingToday,
+                    total: MAX_DAILY_PRO_REPORTS,
+                  })}
+                </span>
+                <span className="rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 font-mono text-[11px] font-medium text-zinc-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300">
+                  {t("proBenefitsTag")}
+                </span>
+              </div>
             </div>
 
-            {/* 4-Step Personal Health & De-Bloating Quiz Cards */}
+            {/* 5-Section Interactive Survey (No pre-selected defaults; locked until 5/5 completed) */}
             <form onSubmit={handleGenerateGuide} className="space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                {/* Step 01: Sleep & Hydration */}
-                <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-white/10 dark:bg-white/[0.02]">
+              {/* Survey Progress Header */}
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50/80 p-4 dark:border-white/10 dark:bg-white/[0.02]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-mono font-semibold tracking-wider text-[#8B670B] uppercase dark:text-[#D4AF37]">
+                    {t("survey.progressLabel", {
+                      completed: completedSurveySteps,
+                      total: 5,
+                    })}
+                  </span>
+                  <span className="text-zinc-600 dark:text-zinc-400">
+                    {isSurveyComplete
+                      ? t("survey.readyUnlock")
+                      : t("survey.completeAllHint")}
+                  </span>
+                </div>
+                <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-white/10">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] transition-all duration-300"
+                    style={{ width: `${(completedSurveySteps / 5) * 100}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                {/* 01. Grooming & Daily Routine */}
+                <div
+                  className={`rounded-xl border p-4 transition-colors ${
+                    step1Done
+                      ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.04] dark:border-[#D4AF37]/40"
+                      : "border-zinc-200 bg-zinc-50/70 dark:border-white/10 dark:bg-white/[0.02]"
+                  }`}
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                       <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
-                        <Droplets aria-hidden="true" className="h-3.5 w-3.5" />
+                        <Scissors aria-hidden="true" className="h-3.5 w-3.5" />
                       </span>
-                      <span>{t("healthQuiz.step1Title")}</span>
+                      <span>{t("survey.step1Title")}</span>
                     </span>
-                    <span className="font-mono text-[10px] text-zinc-400">01</span>
+                    <span className="font-mono text-[10px] text-zinc-500">
+                      {step1Done ? "✓ 01" : "01"}
+                    </span>
                   </div>
                   <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-                    {t("healthQuiz.step1Desc")}
+                    {t("survey.step1Desc")}
                   </p>
-                  <select
-                    id="quiz-sleep-hydration"
-                    aria-label={t("healthQuiz.step1Title")}
-                    value={quiz.sleepAndHydration}
-                    onChange={(e) =>
-                      setQuiz((q) => ({ ...q, sleepAndHydration: e.target.value }))
-                    }
-                    className="mt-3 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100"
-                  >
-                    <option value="<6h sleep · <1.5L water · noticeable morning puffiness">
-                      {t("healthQuiz.s1Opt1")}
-                    </option>
-                    <option value="6–7h sleep · 1.5–2.5L water · mild morning puffiness">
-                      {t("healthQuiz.s1Opt2")}
-                    </option>
-                    <option value="7.5–9h sleep · 3L+ water · minimal facial puffiness">
-                      {t("healthQuiz.s1Opt3")}
-                    </option>
-                  </select>
-                </div>
 
-                {/* Step 02: Skin & Inflammation */}
-                <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
-                        <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-                      </span>
-                      <span>{t("healthQuiz.step2Title")}</span>
-                    </span>
-                    <span className="font-mono text-[10px] text-zinc-400">02</span>
+                  <div className="mt-3 space-y-3">
+                    <div>
+                      <p className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                        {t("survey.s1SubA")}
+                      </p>
+                      <div className="mt-1.5 grid gap-1.5">
+                        {[
+                          {
+                            value: "No skincare actives · irregular haircuts",
+                            label: t("survey.s1AOpt1"),
+                          },
+                          {
+                            value: "Basic cleanser & SPF · monthly haircut",
+                            label: t("survey.s1AOpt2"),
+                          },
+                          {
+                            value: "Full skincare actives (retinoid/SPF) · sharp cut every 2–3 weeks",
+                            label: t("survey.s1AOpt3"),
+                          },
+                        ].map((opt) => {
+                          const active = surveyState.groomingA === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() =>
+                                setSurveyState((s) => ({ ...s, groomingA: opt.value }))
+                              }
+                              className={`rounded-lg border px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
+                                active
+                                  ? "border-[#D4AF37] bg-[#D4AF37]/15 font-medium text-zinc-950 dark:text-zinc-50"
+                                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-300 dark:hover:border-white/25"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                        {t("survey.s1SubB")}
+                      </p>
+                      <div className="mt-1.5 grid gap-1.5">
+                        {[
+                          {
+                            value: "Untrimmed brows/stubble · occasional mouth breathing/forward posture",
+                            label: t("survey.s1BOpt1"),
+                          },
+                          {
+                            value: "Clean shave or trimmed beard · mostly nasal breathing",
+                            label: t("survey.s1BOpt2"),
+                          },
+                          {
+                            value: "Groomed brows & sculpted jawline trim · strict nasal posture",
+                            label: t("survey.s1BOpt3"),
+                          },
+                        ].map((opt) => {
+                          const active = surveyState.groomingB === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() =>
+                                setSurveyState((s) => ({ ...s, groomingB: opt.value }))
+                              }
+                              className={`rounded-lg border px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
+                                active
+                                  ? "border-[#D4AF37] bg-[#D4AF37]/15 font-medium text-zinc-950 dark:text-zinc-50"
+                                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-300 dark:hover:border-white/25"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
-                  <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-                    {t("healthQuiz.step2Desc")}
-                  </p>
-                  <select
-                    id="quiz-skin-inflammation"
-                    aria-label={t("healthQuiz.step2Title")}
-                    value={quiz.skinAndInflammation}
-                    onChange={(e) =>
-                      setQuiz((q) => ({ ...q, skinAndInflammation: e.target.value }))
-                    }
-                    className="mt-3 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100"
-                  >
-                    <option value="Oily skin · active acne or clogged pores">
-                      {t("healthQuiz.s2Opt1")}
-                    </option>
-                    <option value="Combination skin · occasional blemishes or uneven tone">
-                      {t("healthQuiz.s2Opt2")}
-                    </option>
-                    <option value="Under-eye dark circles · vascular shadowing or thin skin">
-                      {t("healthQuiz.s2Opt3")}
-                    </option>
-                    <option value="Dry or sensitive · facial redness or irritation">
-                      {t("healthQuiz.s2Opt4")}
-                    </option>
-                  </select>
                 </div>
 
-                {/* Step 03: Body Composition & Jawline */}
-                <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
-                        <Dumbbell aria-hidden="true" className="h-3.5 w-3.5" />
-                      </span>
-                      <span>{t("healthQuiz.step3Title")}</span>
-                    </span>
-                    <span className="font-mono text-[10px] text-zinc-400">03</span>
-                  </div>
-                  <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-                    {t("healthQuiz.step3Desc")}
-                  </p>
-                  <select
-                    id="quiz-body-jaw"
-                    aria-label={t("healthQuiz.step3Title")}
-                    value={quiz.bodyCompositionAndJaw}
-                    onChange={(e) =>
-                      setQuiz((q) => ({ ...q, bodyCompositionAndJaw: e.target.value }))
-                    }
-                    className="mt-3 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100"
-                  >
-                    <option value="Higher fullness (21%+ BF) · 0–1 workouts/wk">
-                      {t("healthQuiz.s3Opt1")}
-                    </option>
-                    <option value="Moderate fullness (15–20% BF) · 2–3 workouts/wk">
-                      {t("healthQuiz.s3Opt2")}
-                    </option>
-                    <option value="Lean (<14% BF) · 4+ workouts/wk">
-                      {t("healthQuiz.s3Opt3")}
-                    </option>
-                  </select>
-                </div>
-
-                {/* Step 04: Diet & Restrictions */}
-                <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-white/10 dark:bg-white/[0.02]">
+                {/* 02. Gut & Bloating System */}
+                <div
+                  className={`rounded-xl border p-4 transition-colors ${
+                    step2Done
+                      ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.04] dark:border-[#D4AF37]/40"
+                      : "border-zinc-200 bg-zinc-50/70 dark:border-white/10 dark:bg-white/[0.02]"
+                  }`}
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                       <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
                         <Utensils aria-hidden="true" className="h-3.5 w-3.5" />
                       </span>
-                      <span>{t("healthQuiz.step4Title")}</span>
+                      <span>{t("survey.step2Title")}</span>
                     </span>
-                    <span className="font-mono text-[10px] text-zinc-400">04</span>
+                    <span className="font-mono text-[10px] text-zinc-500">
+                      {step2Done ? "✓ 02" : "02"}
+                    </span>
                   </div>
                   <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-                    {t("healthQuiz.step4Desc")}
+                    {t("survey.step2Desc")}
                   </p>
-                  <select
-                    id="quiz-diet-restrictions"
-                    aria-label={t("healthQuiz.step4Title")}
-                    value={quiz.dietAndRestrictions}
-                    onChange={(e) =>
-                      setQuiz((q) => ({ ...q, dietAndRestrictions: e.target.value }))
-                    }
-                    className="mt-3 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100"
-                  >
-                    <option value="Standard diet · high salt & processed takeout">
-                      {t("healthQuiz.s4Opt1")}
-                    </option>
-                    <option value="Standard diet · moderate salt & sugar intake">
-                      {t("healthQuiz.s4Opt2")}
-                    </option>
-                    <option value="Vegetarian (no meat/fish) · de-bloating focus">
-                      {t("healthQuiz.s4Opt3")}
-                    </option>
-                    <option value="Halal / No-Pork · clean high-potassium whole foods">
-                      {t("healthQuiz.s4Opt4")}
-                    </option>
-                    <option value="Dairy-Free & low refined sugar">
-                      {t("healthQuiz.s4Opt5")}
-                    </option>
-                  </select>
+
+                  <div className="mt-3 space-y-3">
+                    <div>
+                      <p className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                        {t("survey.s2SubA")}
+                      </p>
+                      <div className="mt-1.5 grid gap-1.5">
+                        {[
+                          {
+                            value: "Frequent post-meal bloating · irregular digestion",
+                            label: t("survey.s2AOpt1"),
+                          },
+                          {
+                            value: "Occasional bloating after heavy carbs or restaurant food",
+                            label: t("survey.s2AOpt2"),
+                          },
+                          {
+                            value: "Smooth digestion & regularity · rare post-meal bloat",
+                            label: t("survey.s2AOpt3"),
+                          },
+                        ].map((opt) => {
+                          const active = surveyState.gutA === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() =>
+                                setSurveyState((s) => ({ ...s, gutA: opt.value }))
+                              }
+                              className={`rounded-lg border px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
+                                active
+                                  ? "border-[#D4AF37] bg-[#D4AF37]/15 font-medium text-zinc-950 dark:text-zinc-50"
+                                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-300 dark:hover:border-white/25"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                        {t("survey.s2SubB")}
+                      </p>
+                      <div className="mt-1.5 grid gap-1.5">
+                        {[
+                          {
+                            value: "Dairy/gluten/spicy triggers · frequent late-night eating",
+                            label: t("survey.s2BOpt1"),
+                          },
+                          {
+                            value: "Moderate spicy/salty intake · occasional late dinner",
+                            label: t("survey.s2BOpt2"),
+                          },
+                          {
+                            value: "Low food triggers · finishes eating 3+ hours before sleep",
+                            label: t("survey.s2BOpt3"),
+                          },
+                        ].map((opt) => {
+                          const active = surveyState.gutB === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() =>
+                                setSurveyState((s) => ({ ...s, gutB: opt.value }))
+                              }
+                              className={`rounded-lg border px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
+                                active
+                                  ? "border-[#D4AF37] bg-[#D4AF37]/15 font-medium text-zinc-950 dark:text-zinc-50"
+                                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-300 dark:hover:border-white/25"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
                 </div>
+
+                {/* 03. Sleep, Hydration & Morning Puffiness */}
+                <div
+                  className={`rounded-xl border p-4 transition-colors ${
+                    step3Done
+                      ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.04] dark:border-[#D4AF37]/40"
+                      : "border-zinc-200 bg-zinc-50/70 dark:border-white/10 dark:bg-white/[0.02]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
+                        <Droplets aria-hidden="true" className="h-3.5 w-3.5" />
+                      </span>
+                      <span>{t("survey.step3Title")}</span>
+                    </span>
+                    <span className="font-mono text-[10px] text-zinc-500">
+                      {step3Done ? "✓ 03" : "03"}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+                    {t("survey.step3Desc")}
+                  </p>
+
+                  <div className="mt-3 space-y-3">
+                    <div>
+                      <p className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                        {t("survey.s3SubA")}
+                      </p>
+                      <div className="mt-1.5 grid gap-1.5">
+                        {[
+                          {
+                            value: "<6h sleep · <1.5L water/day",
+                            label: t("survey.s3AOpt1"),
+                          },
+                          {
+                            value: "6–7h sleep · 1.5–2.5L water/day",
+                            label: t("survey.s3AOpt2"),
+                          },
+                          {
+                            value: "7.5–9h sleep · 3L+ water/day",
+                            label: t("survey.s3AOpt3"),
+                          },
+                        ].map((opt) => {
+                          const active = surveyState.sleepA === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() =>
+                                setSurveyState((s) => ({ ...s, sleepA: opt.value }))
+                              }
+                              className={`rounded-lg border px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
+                                active
+                                  ? "border-[#D4AF37] bg-[#D4AF37]/15 font-medium text-zinc-950 dark:text-zinc-50"
+                                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-300 dark:hover:border-white/25"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                        {t("survey.s3SubB")}
+                      </p>
+                      <div className="mt-1.5 grid gap-1.5">
+                        {[
+                          {
+                            value: "Noticeable morning under-eye/cheek puffiness · frequent caffeine/sugar/alcohol",
+                            label: t("survey.s3BOpt1"),
+                          },
+                          {
+                            value: "Mild morning puffiness · moderate coffee or sugar",
+                            label: t("survey.s3BOpt2"),
+                          },
+                          {
+                            value: "Minimal morning puffiness · low sugar & rare/no alcohol",
+                            label: t("survey.s3BOpt3"),
+                          },
+                        ].map((opt) => {
+                          const active = surveyState.sleepB === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() =>
+                                setSurveyState((s) => ({ ...s, sleepB: opt.value }))
+                              }
+                              className={`rounded-lg border px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
+                                active
+                                  ? "border-[#D4AF37] bg-[#D4AF37]/15 font-medium text-zinc-950 dark:text-zinc-50"
+                                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-300 dark:hover:border-white/25"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 04. Body Composition & Training */}
+                <div
+                  className={`rounded-xl border p-4 transition-colors ${
+                    step4Done
+                      ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.04] dark:border-[#D4AF37]/40"
+                      : "border-zinc-200 bg-zinc-50/70 dark:border-white/10 dark:bg-white/[0.02]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
+                        <Dumbbell aria-hidden="true" className="h-3.5 w-3.5" />
+                      </span>
+                      <span>{t("survey.step4Title")}</span>
+                    </span>
+                    <span className="font-mono text-[10px] text-zinc-500">
+                      {step4Done ? "✓ 04" : "04"}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+                    {t("survey.step4Desc")}
+                  </p>
+
+                  <div className="mt-3 space-y-3">
+                    <div>
+                      <p className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                        {t("survey.s4SubA")}
+                      </p>
+                      <div className="mt-1.5 grid gap-1.5">
+                        {[
+                          {
+                            value: "Higher cheek/jaw fullness · 0–1 workouts/week",
+                            label: t("survey.s4AOpt1"),
+                          },
+                          {
+                            value: "Moderate fullness · 2–3 workouts + cardio/week",
+                            label: t("survey.s4AOpt2"),
+                          },
+                          {
+                            value: "Lean build · 4+ training/cardio sessions/week",
+                            label: t("survey.s4AOpt3"),
+                          },
+                        ].map((opt) => {
+                          const active = surveyState.bodyA === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() =>
+                                setSurveyState((s) => ({ ...s, bodyA: opt.value }))
+                              }
+                              className={`rounded-lg border px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
+                                active
+                                  ? "border-[#D4AF37] bg-[#D4AF37]/15 font-medium text-zinc-950 dark:text-zinc-50"
+                                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-300 dark:hover:border-white/25"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                        {t("survey.s4SubB")}
+                      </p>
+                      <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                        {[
+                          { value: "Standard", label: t("survey.s4BOpt1") },
+                          { value: "Vegetarian", label: t("survey.s4BOpt2") },
+                          { value: "Halal / No-Pork", label: t("survey.s4BOpt3") },
+                          { value: "Dairy-Free", label: t("survey.s4BOpt4") },
+                        ].map((opt) => {
+                          const active = surveyState.bodyB === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() =>
+                                setSurveyState((s) => ({ ...s, bodyB: opt.value }))
+                              }
+                              className={`rounded-lg border px-2.5 py-2 text-center text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
+                                active
+                                  ? "border-[#D4AF37] bg-[#D4AF37]/15 font-medium text-zinc-950 dark:text-zinc-50"
+                                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-300 dark:hover:border-white/25"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 05. Self-Description (max 300 chars) */}
+              <div
+                className={`rounded-xl border p-4 transition-colors ${
+                  step5Done
+                    ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.04] dark:border-[#D4AF37]/40"
+                    : "border-zinc-200 bg-zinc-50/70 dark:border-white/10 dark:bg-white/[0.02]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="survey-self-description"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100"
+                  >
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
+                      <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+                    </span>
+                    <span>{t("survey.step5Title")}</span>
+                  </label>
+                  <span className="font-mono text-[11px] text-zinc-500 tabular-nums">
+                    {surveyState.selfDescription.length} / 300
+                  </span>
+                </div>
+                <textarea
+                  id="survey-self-description"
+                  rows={3}
+                  maxLength={300}
+                  value={surveyState.selfDescription}
+                  onChange={(e) =>
+                    setSurveyState((s) => ({
+                      ...s,
+                      selfDescription: e.target.value.slice(0, 300),
+                    }))
+                  }
+                  placeholder={t("survey.step5Placeholder")}
+                  className="mt-2.5 w-full resize-none rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                />
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  disabled={generating || !currentScan}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-6 text-sm font-semibold text-[#0A0B0E] shadow-xs transition-opacity hover:opacity-95 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                  disabled={
+                    generating ||
+                    !currentScan ||
+                    !isSurveyComplete ||
+                    reportsRemainingToday <= 0
+                  }
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-6 text-sm font-semibold text-[#0A0B0E] shadow-xs transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                 >
                   {generating ? (
                     <>
                       <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
                       <span>{t("generating")}</span>
+                    </>
+                  ) : !isSurveyComplete ? (
+                    <>
+                      <Lock aria-hidden="true" className="h-4 w-4" />
+                      <span>{t("generatePlanLocked")}</span>
                     </>
                   ) : (
                     <>
@@ -1125,6 +1627,10 @@ export function CoachingPanel({
                 {!currentScan ? (
                   <p className="text-xs text-zinc-600 dark:text-zinc-400">
                     {t("runScanFirst")}
+                  </p>
+                ) : reportsRemainingToday <= 0 ? (
+                  <p className="text-xs text-amber-700 dark:text-amber-400">
+                    {t("reportsLimitReached")}
                   </p>
                 ) : null}
               </div>
@@ -1147,6 +1653,43 @@ export function CoachingPanel({
                   scaleMode={bellCurveTarget.scaleMode}
                   summary={latestSavedReport.summary}
                 />
+
+                {/* 1B. What Was Holding You Back (Habit vs. Face Audit) */}
+                {Array.isArray(latestSavedReport.whatWasHoldingYouBack) &&
+                latestSavedReport.whatWasHoldingYouBack.length > 0 ? (
+                  <div className="rounded-xl border border-amber-500/35 bg-gradient-to-br from-amber-500/[0.07] via-white to-white p-5 dark:border-[#D4AF37]/35 dark:from-[#D4AF37]/[0.08] dark:via-[#0D0F14] dark:to-[#0A0B0E]">
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle
+                        aria-hidden="true"
+                        className="h-4 w-4 text-amber-600 dark:text-[#F6D365]"
+                      />
+                      <h3 className="font-mono text-xs font-semibold tracking-wider text-amber-800 uppercase dark:text-[#F6D365]">
+                        {t("sections.auditHeading")}
+                      </h3>
+                    </div>
+
+                    <div className="mt-4 grid gap-3 md:grid-cols-2">
+                      {latestSavedReport.whatWasHoldingYouBack.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="rounded-xl border border-zinc-200 bg-white/90 p-4 dark:border-white/10 dark:bg-black/30"
+                        >
+                          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-red-700 dark:text-red-300">
+                            <span>{item.habitTrigger}</span>
+                            <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                            <span className="text-amber-800 dark:text-[#F6D365]">
+                              {item.facialImpact}
+                            </span>
+                          </div>
+                          <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-emerald-800 dark:text-emerald-300">
+                            <Check aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                            <span>{item.fixAction}</span>
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
 
                 {/* 2. Zone-by-Zone Visual Breakdown (4 Cards) */}
                 <div>
@@ -1399,6 +1942,89 @@ export function CoachingPanel({
                     </div>
                   </div>
                 ) : null}
+
+                {/* 5. Report Doubts (3 Questions Included) */}
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50/90 p-5 dark:border-white/10 dark:bg-white/[0.02]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <HelpCircle
+                        aria-hidden="true"
+                        className="h-4 w-4 text-[#9E7812] dark:text-[#D4AF37]"
+                      />
+                      <h3 className="font-semibold text-zinc-950 dark:text-zinc-100">
+                        {t("doubts.heading")}
+                      </h3>
+                    </div>
+                    <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#8B670B] dark:text-[#F6D365]">
+                      {t("doubts.remainingBadge", {
+                        remaining: doubtsRemaining,
+                        total: MAX_DOUBTS_PER_REPORT,
+                      })}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                    {t("doubts.subtitle")}
+                  </p>
+
+                  {activeDoubts.length > 0 ? (
+                    <div className="mt-4 space-y-3">
+                      {activeDoubts.map((d) => (
+                        <div
+                          key={d.id}
+                          className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-white/10 dark:bg-[#09090b]"
+                        >
+                          <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                            {d.question}
+                          </p>
+                          <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+                            {d.answer}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  <form onSubmit={handleAskDoubt} className="mt-4 space-y-2">
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <input
+                        type="text"
+                        maxLength={250}
+                        disabled={askingDoubt || doubtsRemaining <= 0 || !latestSavedReport?.id}
+                        value={doubtQuestion}
+                        onChange={(e) => setDoubtQuestion(e.target.value.slice(0, 250))}
+                        placeholder={
+                          doubtsRemaining <= 0
+                            ? t("doubts.exhaustedNote")
+                            : t("doubts.placeholder")
+                        }
+                        className="h-11 flex-1 rounded-xl border border-zinc-300 bg-white px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                      />
+                      <button
+                        type="submit"
+                        disabled={
+                          askingDoubt ||
+                          doubtsRemaining <= 0 ||
+                          !latestSavedReport?.id ||
+                          doubtQuestion.trim().length < 3
+                        }
+                        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-5 text-sm font-semibold text-[#0A0B0E] transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                      >
+                        {askingDoubt ? (
+                          <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Send aria-hidden="true" className="h-4 w-4" />
+                        )}
+                        <span>{t("doubts.askCta")}</span>
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                      <span>{doubtError || ""}</span>
+                      <span className="font-mono tabular-nums">
+                        {doubtQuestion.length} / 250
+                      </span>
+                    </div>
+                  </form>
+                </div>
               </div>
             ) : null}
           </div>

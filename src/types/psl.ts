@@ -67,10 +67,15 @@ export interface PslScanResult {
 }
 
 export interface DietQuizAnswers {
+  groomingRoutine: string;
+  gutAndBloating: string;
   sleepAndHydration: string;
-  skinAndInflammation: string;
-  bodyCompositionAndJaw: string;
-  dietAndRestrictions: string;
+  bodyCompositionAndTraining: string;
+  selfDescription: string;
+  // Legacy optional fields retained for compatibility with older saved rows
+  skinAndInflammation?: string;
+  bodyCompositionAndJaw?: string;
+  dietAndRestrictions?: string;
   sleepHours?: string;
   waterIntake?: string;
   sodiumLevel?: string;
@@ -85,10 +90,25 @@ export interface ZoneVisualFeedback {
   fixes: string[];
 }
 
+export interface HabitVsFaceAuditItem {
+  habitTrigger: string;
+  facialImpact: string;
+  fixAction: string;
+}
+
+export interface ReportDoubtItem {
+  id: string;
+  question: string;
+  answer: string;
+  modelUsed?: string;
+  createdAt: string;
+}
+
 export interface CoachingReport {
   id?: string;
   scanId?: string;
   summary: string;
+  whatWasHoldingYouBack?: HabitVsFaceAuditItem[];
   zones?: {
     eyesAndBrows: ZoneVisualFeedback;
     jawAndNeck: ZoneVisualFeedback;
@@ -108,6 +128,7 @@ export interface CoachingReport {
     dailyHabits: string[];
   };
   thirtyDayChecklist?: string[];
+  doubts?: ReportDoubtItem[];
   modelUsed: string;
   createdAt: string;
 }
