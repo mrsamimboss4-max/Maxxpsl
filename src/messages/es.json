@@ -40,7 +40,7 @@
     "challengeBanner": "Modo reto: Supera {score} / 10 — ¿Crees que puedes superarlo?",
     "privacyBadge": "Análisis efímero con IA — tus fotos nunca se guardan",
     "dailyLimits": "{scansRemaining} / {scanLimit} escaneos hoy · {sharesRemaining} / {shareLimit} tarjetas hoy",
-    "proLimits": "100 escaneos/día y Tarjetas Mog Verificadas Ilimitadas activas",
+    "proLimits": "100 escaneos/día y 100 Tarjetas Mog Pro Verificadas/día desbloqueados",
     "authorityNote": "Puntuación absoluta FPR impulsada por nuestro motor de IA híbrido, calibrado estrictamente según las directrices de la comunidad PSL."
   },
   "scanner": {
@@ -59,7 +59,7 @@
     "scoringAi": "Evaluando con IA de Visión Híbrida…",
     "analyzing": "Mapeando 478 puntos 3D…",
     "modelLoading": "Detectando el rostro...",
-    "limitReached": "Alcanzaste los 10 escaneos gratuitos de hoy. Inicia sesión y desbloquea Pro para 100 escaneos/día.",
+    "limitReached": "Alcanzaste el límite de 5 escaneos gratuitos hoy. Desbloquea Pro para tener 100/día o espera a las 00:00 UTC.",
     "noFaceError": "No se detectó un rostro claro — sube una foto frontal.",
     "angledPoseTip": "Se detectó una pose inclinada — tu puntuación no se penaliza, aunque una foto frontal recta ofrece el desglose geométrico más claro.",
     "poseWarning": "Inclinación detectada ({yaw}° yaw / {roll}° roll). Una foto recta mejora la precisión.",
@@ -160,14 +160,15 @@
     "downloadPng": "Descargar Tarjeta PNG",
     "copyChallenge": "Copiar enlace \"Think you mog me?\"",
     "copied": "¡Enlace de reto copiado!",
-    "shareLimitReached": "Límite gratuito alcanzado (2 al día). Desbloquea Pro para Tarjetas Mog Verificadas Ilimitadas y Sello de Percentil.",
+    "shareLimitReached": "Límite gratuito alcanzado (5 compartidos/día). Desbloquea Pro para 100 Tarjetas Mog Pro Verificadas/día y Sello Percentil.",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
     "photoHiddenLabel": "Foto Oculta (Modo Privacidad)",
     "verifiedSeal": "VERIFIED · FPR ENGINE",
     "verifiedBadgeUi": "VERIFICADO · MOTOR FPR",
     "topPercentPrefix": "Top",
-    "verifiedProSeal": "VERIFICADO · FPR+ PRO"
+    "verifiedProSeal": "VERIFICADO · FPR+ PRO",
+    "proShareLimitReached": "Alcanzaste el límite Pro de 100 tarjetas compartidas hoy. Se reinicia automáticamente a las 00:00 UTC."
   },
   "auth": {
     "modalTitle": "Guarda y Desbloquea tu Plan",
@@ -216,7 +217,7 @@
     "verifyingPayment": "Verificando pago y activando Pro…",
     "checkoutDescription": "Free PSL Ratings Pro + Guía Personalizada de Looksmaxxing",
     "proEngineTag": "MOTOR PERSONAL DE LOOKSMAXXING Y DIETA",
-    "proBenefitsTag": "100 Escaneos/Día · Tarjetas Verificadas Activas",
+    "proBenefitsTag": "100 Escaneos/Día · 100 Tarjetas Mog Verificadas/Día",
     "runScanFirst": "Realiza primero un escaneo facial arriba para generar tu plan.",
     "errors": {
       "checkoutScript": "No se pudo cargar el script de pago seguro.",
@@ -235,13 +236,13 @@
       "guideTitle": "Guía Personalizada de Looksmaxxing y Dieta",
       "guideDesc": "Cuidado personal, estilismo y plan Qué Comer vs. Evitar según tu cuestionario.",
       "scansTitle": "100 Escaneos/Día y Tarjetas Verificadas",
-      "scansDesc": "Registra tu progreso diario con Tarjetas Mog Verificadas Ilimitadas y Sello de Percentil."
+      "scansDesc": "Registra tu progreso facial diario con 100 Tarjetas Mog Pro Verificadas/día y Sello Percentil."
     },
     "plans": {
       "bestValue": "Mejor Valor",
       "featureScans": "{limit} escaneos/día",
       "featureGuide": "Guía completa de Looksmaxxing y Dieta",
-      "featureCards": "Tarjetas Mog Verificadas Ilimitadas y Sello de Percentil",
+      "featureCards": "100 Tarjetas Mog Pro Verificadas/día y Sello Percentil",
       "pro_1m": {
         "title": "Pro 1 Mes",
         "duration": "30 días de acceso"
@@ -358,7 +359,7 @@
     "paragraphs": [
       "Free PSL Ratings (freepslrating.com) te ofrece una evaluación facial honesta y reproducible en escala 0–10 e índice 0–100% sin muros de inicio de sesión ni almacenamiento de fotos. El promedio diario se ubica en MTN (4.4–5.5 / 10), 8.5+ marca Chad excepcional y 9.6–10.0 representa el techo teórico.",
       "Nuestro sistema combina detección local de 478 puntos en el navegador con evaluación visual efímera en Armonía, Dimorfismo, Angularidad y Detalles generales.",
-      "Desde Muy Bajo (<3.1) hasta True Adam (9.6–10.0), conocer tu nivel ayuda a enfocar hábitos de desinflamación, piel y estilo. Los usuarios gratuitos obtienen 10 escaneos y 2 tarjetas descargables al día.",
+      "Saber dónde te ubicas en la lista visual de niveles—desde Very Low Range (< 3.1 / 10) y LTN (3.1–4.3 / 10) hasta MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite (6.9–8.4 / 10), Chad (8.5–9.5 / 10) y el techo teórico True Adam (9.6–10.0 / 10)—sirve para detectar mejoras accionables. Los usuarios gratuitos reciben 5 escaneos y 5 descargas de tarjetas Mog Me al día sin registro.",
       "Con un pago único de Acceso Pro (sin suscripción), desbloqueas 100 escaneos/día, Tarjetas Mog Verificadas Ilimitadas y Sello de Percentil, percentil exacto y tu Guía Personalizada de Looksmaxxing y Dieta."
     ]
   },
@@ -375,7 +376,7 @@
       },
       {
         "q": "¿Qué ocurre al desbloquear el Acceso Pro?",
-        "a": "Inicias sesión, eliges tu pase de pago único (1 mes, 1 año o de por vida) y al confirmarse se activan 100 escaneos/día, Tarjetas Mog Verificadas Ilimitadas y Sello de Percentil, percentil exacto y tu guía personalizada."
+        "a": "Inicias sesión con Google o Código OTP para vincular tu escaneo y eliges un pase único de 1 Mes, 1 Año o Vitalicio. Al verificarse el pago, se desbloquean al instante 100 escaneos/día, 100 Tarjetas Mog Pro Verificadas/día y Sello Percentil, tu percentil exacto y tu guía personalizada."
       },
       {
         "q": "¿Puedo ocultar mi foto en la tarjeta Mog Me?",
@@ -429,7 +430,7 @@
       "body": [
         "1. Uso Informativo: Las calificaciones y guías son informativas y no constituyen consejo médico.",
         "2. Elegibilidad: Debes ser mayor de 18 años para crear cuenta o adquirir Pro.",
-        "3. Cuotas Diarias: Usuarios gratuitos tienen 10 escaneos/día y 2 descargas; cuentas Pro tienen hasta 100 escaneos/día.",
+        "3. Uso Justo y Cuotas Diarias: Los escaneos gratuitos se limitan a 5 por día y las tarjetas descargables a 5 por día. Las cuentas Pro incluyen hasta 100 escaneos IA/día y 100 Tarjetas Mog Pro Verificadas/día y Sello Percentil durante el pase activo (reinicio diario a las 00:00 UTC).",
         "4. Compras Digitales y Política Sin Reembolso: Todos los pases Pro son pagos únicos de entrega instantánea y carácter no reembolsable.",
         "Esta puntuación refleja únicamente la geometría facial bajo las directrices estéticas PSL; no mide tu valía personal ni tu personalidad, y el atractivo siempre varía según las preferencias personales."
       ]
@@ -481,7 +482,7 @@
       "heading": "Política de Reembolso",
       "lead": "Todas las compras en Free PSL Ratings (freepslrating.com) son finales y no reembolsables tras desbloquear el acceso digital.",
       "body": [
-        "1. Entrega Digital Instantánea: Cada pase Pro (1 Mes, 1 Año y De Por Vida) habilita de inmediato el cómputo de IA, percentil exacto, Tarjetas Mog Verificadas Ilimitadas y Sello de Percentil, y generación de guías personalizadas.",
+        "1. Entrega Digital Inmediata: Cada pase Pro (1 Mes, 1 Año y Vitalicio) otorga acceso instantáneo tras verificar el pago a cómputo IA, ranking percentil, 100 Tarjetas Mog Pro Verificadas/día y Sello Percentil, y generación de guías personalizadas.",
         "2. Regla Estricta Sin Reembolsos: Dado que los informes digitales y recursos de cómputo se entregan al instante, no se emiten reembolsos totales ni parciales una vez confirmado el pago.",
         "3. Pago Único: No existen suscripciones ocultas ni cobros recurrentes.",
         "4. Cargos Duplicados o Fallos Técnicos: Si ocurrió un cargo duplicado accidental o un error impidió la activación, escribe dentro de 7 días a blackrose.devs@gmail.com con tu comprobante."

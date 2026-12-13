@@ -37,6 +37,7 @@ import {
 } from "@/lib/guide-session";
 import {
   PRO_DAILY_SCAN_LIMIT,
+  PRO_DAILY_SHARE_LIMIT,
   isProProfileActive,
   type BillingCurrency,
   type ProPlanId,
@@ -382,15 +383,26 @@ export function PslScannerClient({
       .then((r) => (r.ok ? r.json() : null))
       .then(
         (
-          d: { date: string; scansUsed: number; sharesUsed: number } | null
+          d: {
+            date: string;
+            isPro?: boolean;
+            scansUsed: number;
+            sharesUsed: number;
+          } | null
         ) => {
           if (!d) return;
           setUsage((prev) => {
-            const merged = {
-              date: d.date,
-              scansUsed: Math.max(prev.scansUsed, d.scansUsed),
-              sharesUsed: Math.max(prev.sharesUsed, d.sharesUsed),
-            };
+            const merged = d.isPro
+              ? {
+                  date: d.date,
+                  scansUsed: d.scansUsed,
+                  sharesUsed: d.sharesUsed,
+                }
+              : {
+                  date: d.date,
+                  scansUsed: Math.max(prev.scansUsed, d.scansUsed),
+                  sharesUsed: Math.max(prev.sharesUsed, d.sharesUsed),
+                };
             saveLocalDailyUsage(merged);
             return merged;
           });
@@ -771,6 +783,8 @@ export function PslScannerClient({
       );
 
       let quotaExceeded = false;
+      let serverScansUsed: number | null = null;
+      let serverSharesUsed: number | null = null;
       try {
         const apiRes = await fetch("/api/analyze-face", {
           method: "POST",
@@ -794,7 +808,15 @@ export function PslScannerClient({
             halos?: string[];
             failos?: string[];
             anatomicalSummary?: string;
+            scansUsed?: number;
+            sharesUsed?: number;
           };
+          if (typeof vision.scansUsed === "number") {
+            serverScansUsed = vision.scansUsed;
+          }
+          if (typeof vision.sharesUsed === "number") {
+            serverSharesUsed = vision.sharesUsed;
+          }
           if (
             typeof vision.pslScore === "number" &&
             vision.tierKey &&
@@ -821,7 +843,14 @@ export function PslScannerClient({
           }
         }
       } catch {
-        // Keep recalibrated MediaPipe fallback result if offline
+        // Offline fallback: record scan count via /api/limits if reachable
+        if (isPro || !TEMP_BYPASS_FREE_SCAN_LIMIT) {
+          fetch("/api/limits", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "scan" }),
+          }).catch(() => { });
+        }
       }
 
       if (quotaExceeded) {
@@ -831,16 +860,13 @@ export function PslScannerClient({
       if (isPro || !TEMP_BYPASS_FREE_SCAN_LIMIT) {
         const nextUsage: DailyUsageState = {
           date: usage.date,
-          scansUsed: usage.scansUsed + 1,
-          sharesUsed: usage.sharesUsed,
+          scansUsed:
+            serverScansUsed !== null ? serverScansUsed : usage.scansUsed + 1,
+          sharesUsed:
+            serverSharesUsed !== null ? serverSharesUsed : usage.sharesUsed,
         };
         setUsage(nextUsage);
         saveLocalDailyUsage(nextUsage);
-        fetch("/api/limits", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "scan" }),
-        }).catch(() => { });
       }
 
       setScanResult(result);
@@ -1041,8 +1067,8 @@ export function PslScannerClient({
   };
 
   const handleShareRecorded = async (): Promise<boolean> => {
-    if (isPro) return true;
-    if (usage.sharesUsed >= FREE_DAILY_SHARE_LIMIT) return false;
+    const shareLimit = isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT;
+    if (usage.sharesUsed >= shareLimit) return false;
 
     const res = await fetch("/api/limits", {
       method: "POST",
@@ -1052,10 +1078,22 @@ export function PslScannerClient({
 
     if (res && res.status === 429) return false;
 
+    const data =
+      res && res.ok
+        ? ((await res.json().catch(() => null)) as {
+            scansUsed?: number;
+            sharesUsed?: number;
+          } | null)
+        : null;
+
     const nextUsage: DailyUsageState = {
       date: usage.date,
-      scansUsed: usage.scansUsed,
-      sharesUsed: usage.sharesUsed + 1,
+      scansUsed:
+        typeof data?.scansUsed === "number" ? data.scansUsed : usage.scansUsed,
+      sharesUsed:
+        typeof data?.sharesUsed === "number"
+          ? data.sharesUsed
+          : usage.sharesUsed + 1,
     };
     setUsage(nextUsage);
     saveLocalDailyUsage(nextUsage);
@@ -1729,6 +1767,13 @@ export function PslScannerClient({
             if (typeof info?.proExpiresAt !== "undefined") {
               setProExpiresAt(info.proExpiresAt ?? null);
             }
+            const freshProUsage: DailyUsageState = {
+              date: usage.date,
+              scansUsed: 0,
+              sharesUsed: 0,
+            };
+            setUsage(freshProUsage);
+            saveLocalDailyUsage(freshProUsage);
             setUpgradeModalOpen(false);
             refreshAccountState();
             setTimeout(() => {

@@ -15,6 +15,7 @@ import {
   renderScorecardPng,
   type ScorecardAccount,
 } from "@/lib/scorecard-canvas";
+import { PRO_DAILY_SHARE_LIMIT } from "@/lib/plans";
 import { FREE_DAILY_SHARE_LIMIT, pslToTenScale } from "@/lib/psl-engine";
 import type { PslScanResult } from "@/types/psl";
 
@@ -108,19 +109,22 @@ export function MogShareCard({
       });
   }, [scan, scan.photoDataUrl, showPhoto, isPro, account, scorecardLabels]);
 
+  const activeShareLimit = isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT;
+
   const handleDownload = async () => {
     setLimitError(false);
-    if (!isPro && sharesUsed >= FREE_DAILY_SHARE_LIMIT) {
+    if (sharesUsed >= activeShareLimit) {
       setLimitError(true);
-      onNeedUpgrade();
+      if (!isPro) onNeedUpgrade();
       return;
     }
 
     setDownloading(true);
     try {
       const ok = await onShareRecorded();
-      if (!ok && !isPro) {
+      if (!ok) {
         setLimitError(true);
+        if (!isPro) onNeedUpgrade();
         return;
       }
 
@@ -145,13 +149,15 @@ export function MogShareCard({
 
   const handleCopyChallenge = async () => {
     setLimitError(false);
-    if (!isPro && sharesUsed >= FREE_DAILY_SHARE_LIMIT) {
+    if (sharesUsed >= activeShareLimit) {
       setLimitError(true);
+      if (!isPro) onNeedUpgrade();
       return;
     }
     const ok = await onShareRecorded();
-    if (!ok && !isPro) {
+    if (!ok) {
       setLimitError(true);
+      if (!isPro) onNeedUpgrade();
       return;
     }
 
@@ -262,7 +268,7 @@ export function MogShareCard({
 
           {limitError ? (
             <p className="text-xs text-amber-600 dark:text-amber-400" aria-live="polite">
-              {t("shareLimitReached")}
+              {isPro ? t("proShareLimitReached") : t("shareLimitReached")}
             </p>
           ) : null}
         </div>

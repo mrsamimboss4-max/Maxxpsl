@@ -1,4 +1,8 @@
 import {
+  PRO_DAILY_SCAN_LIMIT,
+  PRO_DAILY_SHARE_LIMIT,
+} from "@/lib/plans";
+import {
   FREE_DAILY_SCAN_LIMIT,
   FREE_DAILY_SHARE_LIMIT,
 } from "@/lib/psl-engine";
@@ -7,17 +11,19 @@ import type { DailyUsageState } from "@/types/psl";
 const STORAGE_KEY = "freepsl_daily_usage_v1";
 
 /**
- * Temporary testing toggle: set to `false` to restore the exact 10/day free scan limit.
- * Note: Paid Pro accounts are always capped at 100 scans/day server-side in `/api/analyze-face`.
+ * Production daily limit enforcement (no bypass).
+ * Free accounts & guests: 5 scans/day, 5 Mog card shares/day.
+ * Paid (FPR+ PRO) accounts: 100 scans/day, 100 Mog card shares/day.
+ * Daily counter key resets at 00:00 UTC (5:30 AM IST).
  */
-export const TEMP_BYPASS_FREE_SCAN_LIMIT = true;
+export const TEMP_BYPASS_FREE_SCAN_LIMIT = false;
 
-function getTodayKey(): string {
+export function getUtcTodayKey(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
 export function readLocalDailyUsage(): DailyUsageState {
-  const today = getTodayKey();
+  const today = getUtcTodayKey();
   if (typeof window === "undefined") {
     return { date: today, scansUsed: 0, sharesUsed: 0 };
   }
@@ -51,11 +57,12 @@ export function saveLocalDailyUsage(state: DailyUsageState): void {
 }
 
 export function canPerformFreeScan(usage: DailyUsageState, isPro: boolean): boolean {
-  if (TEMP_BYPASS_FREE_SCAN_LIMIT || isPro) return true;
-  return usage.scansUsed < FREE_DAILY_SCAN_LIMIT;
+  if (TEMP_BYPASS_FREE_SCAN_LIMIT) return true;
+  const limit = isPro ? PRO_DAILY_SCAN_LIMIT : FREE_DAILY_SCAN_LIMIT;
+  return usage.scansUsed < limit;
 }
 
 export function canPerformFreeShare(usage: DailyUsageState, isPro: boolean): boolean {
-  if (isPro) return true;
-  return usage.sharesUsed < FREE_DAILY_SHARE_LIMIT;
+  const limit = isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT;
+  return usage.sharesUsed < limit;
 }

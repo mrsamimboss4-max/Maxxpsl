@@ -3,6 +3,7 @@ export type ProPlanId = "pro_1m" | "pro_1y" | "pro_lifetime";
 export type BillingCurrency = "USD" | "INR";
 
 export const PRO_DAILY_SCAN_LIMIT = 100;
+export const PRO_DAILY_SHARE_LIMIT = 100;
 
 export interface ProPlanConfig {
   id: ProPlanId;
