@@ -26,7 +26,10 @@
     "proBadge": "PRO ACTIF",
     "languageLabel": "Langue",
     "switchToLight": "Passer en mode clair",
-    "switchToDark": "Passer en mode sombre"
+    "switchToDark": "Passer en mode sombre",
+    "planShort1m": "1M",
+    "planShort1y": "1A",
+    "planShortLifetime": "À vie"
   },
   "hero": {
     "eyebrow": "478 Repères 3D · IA Vision Hybride #1",
@@ -161,7 +164,8 @@
     "photoHiddenLabel": "Photo Masquée (Mode Privé)",
     "verifiedSeal": "VERIFIED · FPR ENGINE",
     "verifiedBadgeUi": "VÉRIFIÉ · MOTEUR FPR",
-    "topPercentPrefix": "Top"
+    "topPercentPrefix": "Top",
+    "verifiedProSeal": "VÉRIFIÉ · FPR+ PRO"
   },
   "auth": {
     "modalTitle": "Enregistrez et Débloquez Votre Programme",
@@ -184,22 +188,24 @@
     "unlockDesc": "Analyse faciale de précision en 478 points, classement percentile exact et feuille de route sur mesure d'esthétique et de dégonflement par notre moteur AI calibré PSL.",
     "payCta": "Débloquer l'Accès Pro — {price}",
     "processing": "Ouverture du paiement sécurisé…",
-    "quizTitle": "Quiz Rapide Nutrition & Dégonflement",
-    "quizSubtitle": "Associé à votre photo et vos 478 points pour générer votre guide personnalisé.",
-    "sleepLabel": "Sommeil moyen par nuit",
-    "waterLabel": "Hydratation quotidienne",
-    "sodiumLabel": "Apport en sodium / aliments transformés",
+    "quizTitle": "Questionnaire Santé & Anti-Rétention",
+    "quizSubtitle": "Répondez à 4 questions simples sur votre hygiène de vie—combinées à vos atouts, défauts et géométrie à 478 points—pour générer votre guide visuel.",
     "generatePlan": "Générer Mon Plan Personnalisé",
     "generating": "Création de votre guide personnalisé looksmaxxing et nutrition…",
     "sections": {
       "summary": "Bilan Général",
-      "harmony": "Structure Faciale & Harmonie",
-      "haircut": "Coiffure & Entretien",
-      "skincare": "Protocole Skincare",
       "eat": "Aliments à Privilégier",
       "avoid": "Aliments à Éviter",
       "habits": "Habitudes Quotidiennes Anti-Rétention",
-      "checklist": "Plan d'Action sur 30 Jours"
+      "zonesHeading": "Analyse Visuelle par Zone",
+      "zoneEyes": "Yeux & Sourcils",
+      "zoneJaw": "Mâchoire & Cou",
+      "zoneSkin": "Peau & Cernes",
+      "zoneHair": "Cheveux & Soins",
+      "whatsWorking": "Points Forts (Halos)",
+      "priorityFixes": "Corrections Prioritaires",
+      "morningRoutine": "Routine Matin",
+      "nightRoutine": "Routine Soir"
     },
     "historyTitle": "Historique Synchronisé en Temps Réel",
     "noHistory": "Aucun scan enregistré pour le moment.",
@@ -208,23 +214,7 @@
     "checkoutDescription": "Free PSL Ratings Pro + Guide Personnalisé Looksmaxxing",
     "proEngineTag": "MOTEUR PERSONNEL LOOKSMAXXING & NUTRITION",
     "proBenefitsTag": "100 Scans/Jour · Cartes Vérifiées Actives",
-    "debloatPriorityLabel": "Priorité principale anti-rétention & esthétique",
     "runScanFirst": "Effectuez d'abord un scan facial ci-dessus pour générer un plan.",
-    "quizOptions": {
-      "waterLow": "< 1,5 L / jour",
-      "waterMedium": "1,5 – 2,5 L / jour",
-      "waterHigh": "3+ L / jour",
-      "sodiumLow": "Faible (aliments bruts)",
-      "sodiumMedium": "Modéré (équilibré)",
-      "sodiumHigh": "Élevé (plats préparés / snacks salés)",
-      "sleepLow": "< 6 heures",
-      "sleepMedium": "6 – 7 heures",
-      "sleepHigh": "7,5 – 9 heures",
-      "priorityJawline": "Réduire le gonflement facial et affiner la mâchoire",
-      "priorityEyes": "Atténuer poches et cernes sous les yeux",
-      "prioritySkin": "Peau nette et définition affinée",
-      "priorityGrooming": "Optimiser coupe, sourcils et encadrement facial"
-    },
     "errors": {
       "checkoutScript": "Impossible de charger le module de paiement sécurisé.",
       "createOrder": "Impossible de créer la commande de paiement.",
@@ -265,7 +255,38 @@
     "oneTimeNote": "Paiement unique · Aucun abonnement ni renouvellement automatique",
     "noRefundNote": "Tous les achats sont définitifs et non remboursables dès le déblocage de l'accès numérique.",
     "refundLinkText": "Politique de Remboursement",
-    "paymentBadges": "UPI · Cartes · Banque en Ligne"
+    "paymentBadges": "UPI · Cartes · Banque en Ligne",
+    "reopenHint": "Cliquez sur un scan pour rouvrir sa carte et son guide",
+    "guideSavedTag": "Guide Prêt",
+    "bellCurve": {
+      "eyebrow": "CLASSEMENT PERCENTILE EXACT",
+      "topBadge": "Top {topPercent}%"
+    },
+    "healthQuiz": {
+      "step1Title": "Sommeil & Hydratation",
+      "step1Desc": "Sommeil moyen, consommation d'eau et gonflement matinal",
+      "s1Opt1": "<6h sommeil · <1,5L eau · gonflement matinal marqué",
+      "s1Opt2": "6–7h sommeil · 1,5–2,5L eau · gonflement léger",
+      "s1Opt3": "7,5–9h sommeil · 3L+ eau · gonflement minimal",
+      "step2Title": "Peau & Inflammation",
+      "step2Desc": "Type de peau, cernes ou sensibilité cutanée",
+      "s2Opt1": "Peau grasse · acné active ou pores obstrués",
+      "s2Opt2": "Peau mixte · imperfections occasionnelles ou teint irrégulier",
+      "s2Opt3": "Cernes marqués · ombre vasculaire ou peau fine",
+      "s2Opt4": "Peau sèche ou sensible · rougeurs ou irritation",
+      "step3Title": "Composition Corporelle & Mâchoire",
+      "step3Desc": "Volume actuel joues/mâchoire et fréquence sportive",
+      "s3Opt1": "Volume visible joues/mâchoire · peu d'exercice hebdo",
+      "s3Opt2": "Équilibre moyen · 2–3 séances/semaine",
+      "s3Opt3": "Physique sec · 4+ séances/semaine · définition finale",
+      "step4Title": "Régime & Restrictions",
+      "step4Desc": "Habitudes sel/sucre et préférences alimentaires",
+      "s4Opt1": "Riche en sel/sucre · Alimentation standard",
+      "s4Opt2": "Alimentation équilibrée · sel et encas modérés",
+      "s4Opt3": "Végétarien · glucides ou produits laitiers modérés",
+      "s4Opt4": "Halal / Sans porc · équilibrée ou salée",
+      "s4Opt5": "Sans produits laitiers / Aliments bruts"
+    }
   },
   "seoGuide": {
     "title": "À propos de l'outil Free PSL Rating et de l'échelle PSL",

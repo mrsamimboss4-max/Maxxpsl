@@ -26,7 +26,10 @@
     "proBadge": "PRO UNLOCKED",
     "languageLabel": "Language",
     "switchToLight": "Switch to light mode",
-    "switchToDark": "Switch to dark mode"
+    "switchToDark": "Switch to dark mode",
+    "planShort1m": "1M",
+    "planShort1y": "1Y",
+    "planShortLifetime": "Lifetime"
   },
   "hero": {
     "eyebrow": "478 3D Landmarks · Hybrid Vision AI #1",
@@ -161,7 +164,8 @@
     "photoHiddenLabel": "Photo Hidden (Privacy Mode)",
     "verifiedSeal": "VERIFIED · FPR ENGINE",
     "verifiedBadgeUi": "VERIFIED · FPR ENGINE",
-    "topPercentPrefix": "Top"
+    "topPercentPrefix": "Top",
+    "verifiedProSeal": "VERIFIED · FPR+ PRO"
   },
   "auth": {
     "modalTitle": "Save & Unlock Your Looksmaxxing Journey",
@@ -184,22 +188,24 @@
     "unlockDesc": "Precision 478-point facial analysis, exact percentile standing, and a tailored looksmaxxing & de-bloating roadmap powered by our PSL-calibrated AI engine.",
     "payCta": "Unlock Pro Access — {price}",
     "processing": "Opening Secure Checkout…",
-    "quizTitle": "Quick Diet & De-Bloating Quiz",
-    "quizSubtitle": "Paired with your photo and 478-point facial telemetry to generate your personalized guide.",
-    "sleepLabel": "Average nightly sleep",
-    "waterLabel": "Daily water intake",
-    "sodiumLabel": "Processed / high-sodium intake",
+    "quizTitle": "Personal Health & De-Bloating Quiz",
+    "quizSubtitle": "Answer 4 quick lifestyle questions—paired with your scan halos, failos, and 478-point geometry—to generate your visual guide.",
     "generatePlan": "Generate My Personalized Plan",
     "generating": "Building your personalized looksmaxxing & diet guide…",
     "sections": {
       "summary": "Executive Assessment",
-      "harmony": "Facial Structure & Harmony",
-      "haircut": "Haircut & Grooming",
-      "skincare": "Skincare Protocol",
       "eat": "What to Eat",
       "avoid": "What to Avoid",
       "habits": "Daily De-Bloating Habits",
-      "checklist": "30-Day Execution Checklist"
+      "zonesHeading": "Zone-by-Zone Visual Breakdown",
+      "zoneEyes": "Eyes & Brows",
+      "zoneJaw": "Jaw & Neck",
+      "zoneSkin": "Skin & Under-Eyes",
+      "zoneHair": "Hair & Grooming",
+      "whatsWorking": "What's Working (Halos)",
+      "priorityFixes": "Priority Fixes",
+      "morningRoutine": "Morning Routine",
+      "nightRoutine": "Night Routine"
     },
     "historyTitle": "Saved Scans & Real-Time History",
     "noHistory": "No saved scans yet. Run a scan above and click Save Result.",
@@ -208,23 +214,7 @@
     "checkoutDescription": "Free PSL Ratings Pro Access + Personalized Looksmaxxing Guide",
     "proEngineTag": "PERSONALIZED LOOKSMAXXING & DIET ENGINE",
     "proBenefitsTag": "100 Scans/Day · Verified Mog Cards Active",
-    "debloatPriorityLabel": "Primary de-bloating & aesthetics priority",
     "runScanFirst": "Run a face scan above first to generate a personalized guide for it.",
-    "quizOptions": {
-      "waterLow": "< 1.5 L / day",
-      "waterMedium": "1.5 – 2.5 L / day",
-      "waterHigh": "3+ L / day",
-      "sodiumLow": "Low (mostly whole foods)",
-      "sodiumMedium": "Moderate (balanced)",
-      "sodiumHigh": "High (takeout / salty snacks)",
-      "sleepLow": "< 6 hours",
-      "sleepMedium": "6 – 7 hours",
-      "sleepHigh": "7.5 – 9 hours",
-      "priorityJawline": "Flush facial bloat & sharpen jawline",
-      "priorityEyes": "Reduce under-eye puffiness & circles",
-      "prioritySkin": "Clear skin & lean definition",
-      "priorityGrooming": "Optimize haircut, brows & facial framing"
-    },
     "errors": {
       "checkoutScript": "Could not load the payment checkout script.",
       "createOrder": "Unable to create payment order.",
@@ -265,7 +255,38 @@
     "oneTimeNote": "One-time payment · No subscription or auto-renewal",
     "noRefundNote": "All purchases are final and non-refundable once digital access is unlocked.",
     "refundLinkText": "Refund Policy",
-    "paymentBadges": "UPI · Cards · NetBanking"
+    "paymentBadges": "UPI · Cards · NetBanking",
+    "reopenHint": "Click any scan to reopen its card & guide",
+    "guideSavedTag": "Guide Ready",
+    "bellCurve": {
+      "eyebrow": "EXACT PERCENTILE STANDING",
+      "topBadge": "Top {topPercent}%"
+    },
+    "healthQuiz": {
+      "step1Title": "Sleep & Hydration",
+      "step1Desc": "Average sleep, daily water intake, and morning puffiness",
+      "s1Opt1": "<6h sleep · <1.5L water · noticeable morning puffiness",
+      "s1Opt2": "6–7h sleep · 1.5–2.5L water · mild morning puffiness",
+      "s1Opt3": "7.5–9h sleep · 3L+ water · minimal facial puffiness",
+      "step2Title": "Skin & Inflammation",
+      "step2Desc": "Primary skin profile, dark circles, or barrier sensitivity",
+      "s2Opt1": "Oily skin · active acne or clogged pores",
+      "s2Opt2": "Combination skin · occasional blemishes or uneven tone",
+      "s2Opt3": "Under-eye dark circles · vascular shadowing or thin skin",
+      "s2Opt4": "Dry or sensitive · facial redness or irritation",
+      "step3Title": "Body Composition & Jawline",
+      "step3Desc": "Current cheek/jawline fullness and weekly training cadence",
+      "s3Opt1": "Visible cheek/jaw fullness · minimal weekly exercise",
+      "s3Opt2": "Average lean/soft balance · 2–3 workouts/week",
+      "s3Opt3": "Lean build · 4+ workouts/week · refining final definition",
+      "step4Title": "Diet & Restrictions",
+      "step4Desc": "Sodium/sugar intake and any food preferences to respect",
+      "s4Opt1": "High sodium/sugar takeout · Standard diet",
+      "s4Opt2": "Balanced diet · moderate sodium & snacks",
+      "s4Opt3": "Vegetarian · moderate-to-high carb/dairy",
+      "s4Opt4": "Halal / No-Pork · balanced or high-sodium",
+      "s4Opt5": "Dairy-free / Clean whole foods focus"
+    }
   },
   "seoGuide": {
     "title": "About the Free PSL Rating Tool & PSL Scale",

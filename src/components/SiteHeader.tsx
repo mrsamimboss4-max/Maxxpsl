@@ -22,6 +22,7 @@ interface SiteHeaderProps {
   userName?: string | null;
   userAvatarUrl?: string | null;
   isPro?: boolean;
+  proPlan?: string | null;
   onOpenAuth?: () => void;
   onSignOut?: () => void;
 }
@@ -33,6 +34,7 @@ export function SiteHeader({
   userName,
   userAvatarUrl,
   isPro,
+  proPlan,
   onOpenAuth,
   onSignOut,
 }: SiteHeaderProps) {
@@ -49,6 +51,7 @@ export function SiteHeader({
     fullName: string | null;
     avatarUrl: string | null;
     isPro: boolean;
+    proPlan: string | null;
   } | null>(null);
 
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -74,6 +77,7 @@ export function SiteHeader({
               avatarUrl?: string | null;
             } | null;
             isPro?: boolean;
+            proPlan?: string | null;
           } | null
         ) => {
           if (!active || !data) return;
@@ -82,6 +86,7 @@ export function SiteHeader({
             fullName: data.user?.fullName ?? null,
             avatarUrl: data.user?.avatarUrl ?? null,
             isPro: Boolean(data.isPro),
+            proPlan: data.proPlan ?? null,
           });
         }
       )
@@ -101,6 +106,17 @@ export function SiteHeader({
       : (hydratedAccount?.avatarUrl ?? null);
   const effectivePro =
     isPro !== undefined ? isPro : Boolean(hydratedAccount?.isPro);
+  const effectivePlan =
+    proPlan !== undefined ? proPlan : (hydratedAccount?.proPlan ?? null);
+
+  const planShortLabel =
+    effectivePlan === "pro_1m"
+      ? t("planShort1m")
+      : effectivePlan === "pro_1y"
+        ? t("planShort1y")
+        : effectivePlan === "pro_lifetime"
+          ? t("planShortLifetime")
+          : null;
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -179,6 +195,7 @@ export function SiteHeader({
       fullName: null,
       avatarUrl: null,
       isPro: false,
+      proPlan: null,
     });
   };
 
@@ -253,12 +270,12 @@ export function SiteHeader({
           {/* Quick-Upgrade / Unlocked Pro Guide Pill (FPR+) */}
           {(() => {
             const pillClass = effectivePro
-              ? "inline-flex h-8 sm:h-9 shrink-0 items-center gap-1 rounded-full border border-[#D4AF37] bg-[#D4AF37] px-2.5 sm:px-3 font-mono text-[11px] font-bold tracking-wide text-[#0A0B0E] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+              ? "inline-flex h-8 sm:h-9 shrink-0 items-center gap-1 rounded-full border border-[#F6D365]/80 bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#AA7C11] px-2.5 sm:px-3 font-mono text-[11px] font-bold tracking-wide text-[#0A0B0E] shadow-[0_0_16px_-4px_rgba(212,175,55,0.55)] transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
               : "inline-flex h-8 sm:h-9 shrink-0 items-center gap-1 rounded-full border border-[#D4AF37]/55 bg-[#D4AF37]/10 px-2.5 sm:px-3 font-mono text-[11px] font-bold tracking-wide text-[#8B670B] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-[#D4AF37]/50 dark:text-[#D4AF37]";
             const content = (
               <>
                 <Crown aria-hidden="true" className="h-3 w-3 shrink-0" />
-                <span translate="no">FPR+</span>
+                <span translate="no">{effectivePro ? "FPR+ PRO" : "FPR+"}</span>
               </>
             );
             if (pathname === "/") {
@@ -395,9 +412,14 @@ export function SiteHeader({
               </span>
 
               {effectivePro ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#D4AF37] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0A0B0E] uppercase">
-                  <Crown aria-hidden="true" className="h-2.5 w-2.5" />
-                  <span>PRO</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0A0B0E] uppercase shadow-2xs">
+                  <Crown aria-hidden="true" className="h-2.5 w-2.5 shrink-0" />
+                  <span translate="no">FPR+ PRO</span>
+                  {planShortLabel ? (
+                    <span className="hidden opacity-85 md:inline">
+                      · {planShortLabel}
+                    </span>
+                  ) : null}
                 </span>
               ) : null}
 

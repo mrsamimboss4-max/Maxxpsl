@@ -67,28 +67,47 @@ export interface PslScanResult {
 }
 
 export interface DietQuizAnswers {
-  sleepHours: string;
-  waterIntake: string;
-  sodiumLevel: string;
-  debloatPriority: string;
+  sleepAndHydration: string;
+  skinAndInflammation: string;
+  bodyCompositionAndJaw: string;
+  dietAndRestrictions: string;
+  sleepHours?: string;
+  waterIntake?: string;
+  sodiumLevel?: string;
+  debloatPriority?: string;
   bodyFatEstimate?: string;
   primaryGoal?: string;
   skinType?: string;
+}
+
+export interface ZoneVisualFeedback {
+  halos: string[];
+  fixes: string[];
 }
 
 export interface CoachingReport {
   id?: string;
   scanId?: string;
   summary: string;
-  facialStructureAndHarmony: string[];
-  haircutAndGrooming: string[];
-  skincareProtocol: string[];
+  zones?: {
+    eyesAndBrows: ZoneVisualFeedback;
+    jawAndNeck: ZoneVisualFeedback;
+    skinAndUnderEyes: ZoneVisualFeedback;
+    hairAndGrooming: ZoneVisualFeedback;
+  };
+  routine?: {
+    morning: string[];
+    night: string[];
+  };
+  facialStructureAndHarmony?: string[];
+  haircutAndGrooming?: string[];
+  skincareProtocol?: string[];
   dietAndDebloating: {
     eat: string[];
     avoid: string[];
     dailyHabits: string[];
   };
-  thirtyDayChecklist: string[];
+  thirtyDayChecklist?: string[];
   modelUsed: string;
   createdAt: string;
 }

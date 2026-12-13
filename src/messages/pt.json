@@ -26,7 +26,10 @@
     "proBadge": "PRO ATIVO",
     "languageLabel": "Idioma",
     "switchToLight": "Mudar para o modo claro",
-    "switchToDark": "Mudar para o modo escuro"
+    "switchToDark": "Mudar para o modo escuro",
+    "planShort1m": "1M",
+    "planShort1y": "1A",
+    "planShortLifetime": "Vitalício"
   },
   "hero": {
     "eyebrow": "478 Pontos 3D · IA de Visão Híbrida #1",
@@ -161,7 +164,8 @@
     "photoHiddenLabel": "Foto Oculta (Modo Privacidade)",
     "verifiedSeal": "VERIFIED · FPR ENGINE",
     "verifiedBadgeUi": "VERIFICADO · MOTOR FPR",
-    "topPercentPrefix": "Top"
+    "topPercentPrefix": "Top",
+    "verifiedProSeal": "VERIFICADO · FPR+ PRO"
   },
   "auth": {
     "modalTitle": "Salve e Desbloqueie seu Plano",
@@ -184,22 +188,24 @@
     "unlockDesc": "Análise facial de precisão em 478 pontos, percentil exato e um plano sob medida de looksmaxxing e desinchaço com nosso motor de IA calibrado em PSL.",
     "payCta": "Desbloquear Acesso Pro — {price}",
     "processing": "Abrindo checkout seguro…",
-    "quizTitle": "Questionário Rápido de Dieta e Desinchaço",
-    "quizSubtitle": "Combinado com sua foto e telemetria de 478 pontos para gerar seu guia personalizado.",
-    "sleepLabel": "Média de sono por noite",
-    "waterLabel": "Ingestão diária de água",
-    "sodiumLabel": "Consumo de sódio / ultraprocessados",
+    "quizTitle": "Quiz de Saúde e Desinchaço",
+    "quizSubtitle": "Responda 4 perguntas rápidas de hábitos—combinadas aos seus halos, falhas e geometria de 478 pontos—para gerar seu guia visual.",
     "generatePlan": "Gerar Meu Plano Personalizado",
     "generating": "Gerando seu guia personalizado de looksmaxxing e dieta…",
     "sections": {
       "summary": "Avaliação Geral",
-      "harmony": "Estrutura Facial e Harmonia",
-      "haircut": "Corte de Cabelo e Estilo",
-      "skincare": "Protocolo de Skincare",
       "eat": "O que Comer",
       "avoid": "O que Evitar",
       "habits": "Hábitos Diários Anti-Inchaço",
-      "checklist": "Checklist de 30 Dias"
+      "zonesHeading": "Análise Visual por Zona",
+      "zoneEyes": "Olhos e Sobrancelhas",
+      "zoneJaw": "Mandíbula e Pescoço",
+      "zoneSkin": "Pele e Olheiras",
+      "zoneHair": "Cabelo e Cuidados",
+      "whatsWorking": "Pontos Fortes (Halos)",
+      "priorityFixes": "Ajustes Prioritários",
+      "morningRoutine": "Rotina Matinal",
+      "nightRoutine": "Rotina Noturna"
     },
     "historyTitle": "Scans Salvos em Tempo Real",
     "noHistory": "Nenhum scan salvo ainda.",
@@ -208,23 +214,7 @@
     "checkoutDescription": "Free PSL Ratings Pro + Guia Personalizado de Looksmaxxing",
     "proEngineTag": "MOTOR PESSOAL DE LOOKSMAXXING E DIETA",
     "proBenefitsTag": "100 Escaneamentos/Dia · Cartões Verificados Ativos",
-    "debloatPriorityLabel": "Prioridade principal anti-inchaço e estética",
     "runScanFirst": "Faça primeiro um escaneamento facial acima para gerar seu plano.",
-    "quizOptions": {
-      "waterLow": "< 1,5 L / dia",
-      "waterMedium": "1,5 – 2,5 L / dia",
-      "waterHigh": "3+ L / dia",
-      "sodiumLow": "Baixo (alimentos naturais)",
-      "sodiumMedium": "Moderado (equilibrado)",
-      "sodiumHigh": "Alto (delivery / salgadinhos)",
-      "sleepLow": "< 6 horas",
-      "sleepMedium": "6 – 7 horas",
-      "sleepHigh": "7,5 – 9 horas",
-      "priorityJawline": "Reduzir inchaço facial e definir mandíbula",
-      "priorityEyes": "Reduzir bolsas e olheiras",
-      "prioritySkin": "Pele limpa e definição facial",
-      "priorityGrooming": "Otimizar corte, sobrancelhas e moldura facial"
-    },
     "errors": {
       "checkoutScript": "Não foi possível carregar o script de pagamento seguro.",
       "createOrder": "Não foi possível criar o pedido de pagamento.",
@@ -265,7 +255,38 @@
     "oneTimeNote": "Pagamento único · Sem assinatura ou renovação automática",
     "noRefundNote": "Todas as compras são finais e não reembolsáveis após a liberação do acesso digital.",
     "refundLinkText": "Política de Reembolso",
-    "paymentBadges": "UPI · Cartões · Internet Banking"
+    "paymentBadges": "UPI · Cartões · Internet Banking",
+    "reopenHint": "Clique em qualquer escaneamento para reabrir seu cartão e guia",
+    "guideSavedTag": "Guia Pronto",
+    "bellCurve": {
+      "eyebrow": "POSIÇÃO EXATA NO PERCENTIL",
+      "topBadge": "Top {topPercent}%"
+    },
+    "healthQuiz": {
+      "step1Title": "Sono e Hidratação",
+      "step1Desc": "Média de sono, consumo diário de água e inchaço matinal",
+      "s1Opt1": "<6h de sono · <1,5L água · inchaço matinal visível",
+      "s1Opt2": "6–7h de sono · 1,5–2,5L água · inchaço leve",
+      "s1Opt3": "7,5–9h de sono · 3L+ água · inchaço facial mínimo",
+      "step2Title": "Pele e Inflamação",
+      "step2Desc": "Tipo de pele, olheiras ou sensibilidade cutânea",
+      "s2Opt1": "Pele oleosa · acne ativa ou poros obstruídos",
+      "s2Opt2": "Pele mista · manchas ocasionais ou tom irregular",
+      "s2Opt3": "Olheiras marcadas · sombra vascular ou pele fina",
+      "s2Opt4": "Seca ou sensível · vermelhidão facial ou irritação",
+      "step3Title": "Composição Corporal e Mandíbula",
+      "step3Desc": "Volume atual em bochechas/mandíbula e treinos na semana",
+      "s3Opt1": "Volume visível em bochechas/mandíbula · pouco exercício",
+      "s3Opt2": "Equilíbrio médio · 2–3 treinos/semana",
+      "s3Opt3": "Físico seco · 4+ treinos/semana · lapidando definição",
+      "step4Title": "Dieta e Restrições",
+      "step4Desc": "Consumo de sódio/açúcar e preferências alimentares",
+      "s4Opt1": "Alto sódio/açúcar · Dieta padrão",
+      "s4Opt2": "Dieta equilibrada · sódio e lanches moderados",
+      "s4Opt3": "Vegetariano · carboidratos e laticínios moderados",
+      "s4Opt4": "Halal / Sem porco · equilibrada ou rica em sódio",
+      "s4Opt5": "Sem laticínios / Foco em alimentos naturais"
+    }
   },
   "seoGuide": {
     "title": "Sobre a Ferramenta Free PSL Rating e a Escala PSL",

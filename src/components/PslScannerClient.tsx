@@ -31,11 +31,16 @@ import { MogShareCard } from "@/components/MogShareCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TierListSection } from "@/components/TierListSection";
-import { PRO_DAILY_SCAN_LIMIT, type BillingCurrency } from "@/lib/plans";
+import {
+  PRO_DAILY_SCAN_LIMIT,
+  type BillingCurrency,
+  type ProPlanId,
+} from "@/lib/plans";
 import {
   FREE_DAILY_SCAN_LIMIT,
   FREE_DAILY_SHARE_LIMIT,
   calibratePslScores,
+  classifyTier,
   computeFacialMetrics,
   getScoreBarGradient,
   getTierLabel,
@@ -56,6 +61,7 @@ import type {
   DailyUsageState,
   FacialMetrics,
   PslScanResult,
+  PslTierKey,
   ScaleMode,
 } from "@/types/psl";
 
@@ -189,6 +195,8 @@ export function PslScannerClient({
   const [userName, setUserName] = useState<string | null>(null);
   const [userAvatarUrl, setUserAvatarUrl] = useState<string | null>(null);
   const [isPro, setIsPro] = useState(false);
+  const [proPlan, setProPlan] = useState<string | null>(null);
+  const [proExpiresAt, setProExpiresAt] = useState<string | null>(null);
   const [savedScans, setSavedScans] = useState<Array<Record<string, unknown>>>([]);
   const [reports, setReports] = useState<Array<Record<string, unknown>>>([]);
 
@@ -258,6 +266,8 @@ export function PslScannerClient({
           avatarUrl?: string | null;
         } | null;
         isPro: boolean;
+        proPlan?: string | null;
+        proExpiresAt?: string | null;
         scans: Array<Record<string, unknown>>;
         reports: Array<Record<string, unknown>>;
       };
@@ -267,6 +277,8 @@ export function PslScannerClient({
       setUserName(data.user?.fullName ?? null);
       setUserAvatarUrl(data.user?.avatarUrl ?? null);
       setIsPro(Boolean(data.isPro));
+      setProPlan(data.proPlan ?? null);
+      setProExpiresAt(data.proExpiresAt ?? null);
       setSavedScans(data.scans || []);
       setReports(data.reports || []);
 
@@ -375,9 +387,21 @@ export function PslScannerClient({
           filter: `id=eq.${userId}`,
         },
         (payload) => {
-          const next = payload.new as { is_pro?: boolean } | undefined;
+          const next = payload.new as
+            | {
+                is_pro?: boolean;
+                pro_plan?: string | null;
+                pro_expires_at?: string | null;
+              }
+            | undefined;
           if (typeof next?.is_pro === "boolean") {
             setIsPro(next.is_pro);
+          }
+          if (typeof next?.pro_plan !== "undefined") {
+            setProPlan(next.pro_plan ?? null);
+          }
+          if (typeof next?.pro_expires_at !== "undefined") {
+            setProExpiresAt(next.pro_expires_at ?? null);
           }
         }
       )
@@ -469,6 +493,8 @@ export function PslScannerClient({
     setUserName(null);
     setUserAvatarUrl(null);
     setIsPro(false);
+    setProPlan(null);
+    setProExpiresAt(null);
     setSavedScans([]);
     setReports([]);
     setSavedFlag(false);
@@ -998,6 +1024,81 @@ export function PslScannerClient({
     return true;
   };
 
+  const handleSelectSavedScan = useCallback(
+    (row: Record<string, unknown>) => {
+      const pslScore = Number(row.psl_score);
+      if (!Number.isFinite(pslScore)) return;
+
+      const harmonyPsl = Number(row.harmony_score) || pslScore;
+      const dimorphismPsl = Number(row.dimorphism_score) || pslScore;
+      const angularityPsl = Number(row.angularity_score) || pslScore;
+      const miscellaneousPsl = Number(row.misc_score) || pslScore;
+
+      const metricsRaw =
+        row.metrics_json && typeof row.metrics_json === "object"
+          ? (row.metrics_json as FacialMetrics & {
+              halos?: string[];
+              failos?: string[];
+              anatomicalSummary?: string;
+            })
+          : null;
+
+      const rebuilt: PslScanResult = {
+        id: String(row.id),
+        localId: String(row.guest_token || row.id),
+        createdAt: String(row.created_at || new Date().toISOString()),
+        scaleMode: row.scale_mode === "feminine" ? "feminine" : "masculine",
+        pslScore: Number(pslScore.toFixed(2)),
+        tenScore: pslToTenScale(pslScore),
+        percentile: Number(row.percentile) || 50,
+        tierKey: String(row.tier_key || classifyTier(pslScore)) as PslTierKey,
+        categories: {
+          harmony: pslToTenScale(harmonyPsl),
+          dimorphism: pslToTenScale(dimorphismPsl),
+          angularity: pslToTenScale(angularityPsl),
+          miscellaneous: pslToTenScale(miscellaneousPsl),
+        },
+        metrics: metricsRaw ?? {
+          facialWidthToHeightRatio: 1.85,
+          canthalTiltDeg: 3.5,
+          midfaceRatio: 1.0,
+          jawToCheekboneRatio: 0.78,
+          gonialAngleDeg: 122,
+          chinToPhiltrumRatio: 2.0,
+          symmetryIndex: 75,
+          thirdsBalance: 75,
+          skinEvenness: 74,
+          underEyeContrast: 72,
+          jawlineShadowDef: 70,
+          yawDeg: 0,
+          pitchDeg: 0,
+          rollDeg: 0,
+          poseWarning: false,
+          isAngledPose: false,
+        },
+        isUnlocked: isPro,
+        locale,
+        halos: Array.isArray(metricsRaw?.halos) ? metricsRaw.halos : undefined,
+        failos: Array.isArray(metricsRaw?.failos) ? metricsRaw.failos : undefined,
+        anatomicalSummary:
+          typeof metricsRaw?.anatomicalSummary === "string"
+            ? metricsRaw.anatomicalSummary
+            : undefined,
+      };
+
+      setVerifiedFace(null);
+      setScanResult(rebuilt);
+      setScanDbId(String(row.id));
+      setSavedFlag(true);
+      setScanError(null);
+      setStatusMessage(null);
+      document
+        .getElementById("scanner")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
+    [isPro, locale]
+  );
+
   const handleClickSave = async () => {
     if (!scanResult) return;
     if (!userEmail) {
@@ -1039,6 +1140,7 @@ export function PslScannerClient({
         userName={userName}
         userAvatarUrl={userAvatarUrl}
         isPro={isPro}
+        proPlan={proPlan}
         onOpenAuth={() => {
           setPendingAction(null);
           setAuthOpen(true);
@@ -1616,6 +1718,8 @@ export function PslScannerClient({
           currentScanDbId={scanDbId}
           userEmail={userEmail}
           isPro={isPro}
+          proPlan={proPlan}
+          proExpiresAt={proExpiresAt}
           serverCurrency={serverCurrency}
           savedScans={savedScans}
           reports={reports}
@@ -1626,8 +1730,15 @@ export function PslScannerClient({
             persistPendingGuestToStorage(scanResult, "unlock");
             setAuthOpen(true);
           }}
-          onPaymentVerified={() => {
+          onPaymentVerified={(info?: {
+            planId?: ProPlanId;
+            proExpiresAt?: string | null;
+          }) => {
             setIsPro(true);
+            if (info?.planId) setProPlan(info.planId);
+            if (typeof info?.proExpiresAt !== "undefined") {
+              setProExpiresAt(info.proExpiresAt ?? null);
+            }
             setUpgradeModalOpen(false);
             refreshAccountState();
           }}
@@ -1638,6 +1749,7 @@ export function PslScannerClient({
             }
             refreshAccountState();
           }}
+          onSelectSavedScan={handleSelectSavedScan}
         />
 
         {/* On-Page SEO Guide & FAQ Accordion */}

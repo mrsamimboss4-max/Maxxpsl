@@ -15,6 +15,7 @@ export interface ScorecardAccount {
 export interface ScorecardLabels {
   brandTitle: string;
   verifiedSeal: string;
+  verifiedProSeal: string;
   scoreSubtitle: string;
   indexLabel: string;
   pslEquivalentPrefix: string;
@@ -45,6 +46,29 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+function drawMiniCrown(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: string
+) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x, y + h);
+  ctx.lineTo(x + w, y + h);
+  ctx.lineTo(x + w, y + h * 0.28);
+  ctx.lineTo(x + w * 0.72, y + h * 0.56);
+  ctx.lineTo(x + w * 0.5, y);
+  ctx.lineTo(x + w * 0.28, y + h * 0.56);
+  ctx.lineTo(x, y + h * 0.28);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
 function loadLocalOrDataImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -62,7 +86,6 @@ async function loadCorsSafeAvatar(
 ): Promise<{ img: HTMLImageElement; cleanup?: () => void } | null> {
   if (!url) return null;
 
-  // Prefer fetch with CORS so tainted canvas errors are structurally impossible
   if (!url.startsWith("data:")) {
     try {
       const res = await fetch(url, { mode: "cors", credentials: "omit" });
@@ -82,7 +105,7 @@ async function loadCorsSafeAvatar(
         }
       }
     } catch {
-      // Try anonymous Image element fallback below
+      // Fallback below
     }
   }
 
@@ -140,74 +163,127 @@ export async function renderScorecardPng({
   ctx.fillStyle = "#060709";
   ctx.fillRect(0, 0, width, height);
 
-  const outerGlow = ctx.createRadialGradient(540, 180, 30, 540, 260, 740);
-  outerGlow.addColorStop(0, "rgba(212, 175, 55, 0.14)");
-  outerGlow.addColorStop(0.55, "rgba(255, 255, 255, 0.03)");
-  outerGlow.addColorStop(1, "rgba(6, 7, 9, 0)");
+  const outerGlow = ctx.createRadialGradient(540, 180, 30, 540, 260, 780);
+  if (isPro) {
+    outerGlow.addColorStop(0, "rgba(246, 211, 101, 0.22)");
+    outerGlow.addColorStop(0.45, "rgba(212, 175, 55, 0.08)");
+    outerGlow.addColorStop(1, "rgba(6, 7, 9, 0)");
+  } else {
+    outerGlow.addColorStop(0, "rgba(212, 175, 55, 0.12)");
+    outerGlow.addColorStop(0.55, "rgba(255, 255, 255, 0.025)");
+    outerGlow.addColorStop(1, "rgba(6, 7, 9, 0)");
+  }
   ctx.fillStyle = outerGlow;
   ctx.fillRect(0, 0, width, height);
 
-  // 2. Collector Card Base (#0B0C10) + Diagonal Metallic Sheen + Spotlight
+  // 2. Collector Card Base (#0B0C10) + Diagonal Metallic Gloss Streaks + Spotlight
   const cardX = 42;
   const cardY = 42;
   const cardW = width - 84;
   const cardH = height - 84;
 
-  drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 32);
-  ctx.fillStyle = "#0B0C10";
-  ctx.fill();
+  if (isPro) {
+    ctx.save();
+    ctx.shadowColor = "rgba(212, 175, 55, 0.32)";
+    ctx.shadowBlur = 32;
+    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 32);
+    ctx.fillStyle = "#0B0C10";
+    ctx.fill();
+    ctx.restore();
+  } else {
+    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 32);
+    ctx.fillStyle = "#0B0C10";
+    ctx.fill();
+  }
 
   ctx.save();
   drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 32);
   ctx.clip();
 
+  // Diagonal metallic card sheen
   const sheen = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
-  sheen.addColorStop(0, "rgba(255, 255, 255, 0.04)");
-  sheen.addColorStop(0.28, "rgba(212, 175, 55, 0.05)");
-  sheen.addColorStop(0.52, "rgba(255, 255, 255, 0.015)");
-  sheen.addColorStop(0.75, "rgba(212, 175, 55, 0.04)");
-  sheen.addColorStop(1, "rgba(255, 255, 255, 0.02)");
+  if (isPro) {
+    sheen.addColorStop(0, "rgba(246, 211, 101, 0.09)");
+    sheen.addColorStop(0.24, "rgba(212, 175, 55, 0.07)");
+    sheen.addColorStop(0.5, "rgba(255, 255, 255, 0.03)");
+    sheen.addColorStop(0.76, "rgba(246, 211, 101, 0.07)");
+    sheen.addColorStop(1, "rgba(170, 124, 17, 0.05)");
+  } else {
+    sheen.addColorStop(0, "rgba(255, 255, 255, 0.04)");
+    sheen.addColorStop(0.3, "rgba(212, 175, 55, 0.04)");
+    sheen.addColorStop(0.55, "rgba(255, 255, 255, 0.015)");
+    sheen.addColorStop(1, "rgba(255, 255, 255, 0.02)");
+  }
   ctx.fillStyle = sheen;
   ctx.fillRect(cardX, cardY, cardW, cardH);
 
-  ctx.fillStyle = "rgba(255, 255, 255, 0.024)";
-  ctx.beginPath();
-  ctx.moveTo(cardX + 340, cardY);
-  ctx.lineTo(cardX + 560, cardY);
-  ctx.lineTo(cardX + 180, cardY + cardH);
-  ctx.lineTo(cardX - 40, cardY + cardH);
-  ctx.closePath();
-  ctx.fill();
+  // Subtle diagonal metallic gloss/shine streaks
+  const drawGlossBand = (offsetX: number, bandW: number, alphaGold: number, alphaWhite: number) => {
+    const bandGrad = ctx.createLinearGradient(offsetX, cardY, offsetX + bandW, cardY + 280);
+    bandGrad.addColorStop(0, "rgba(255,255,255,0)");
+    bandGrad.addColorStop(0.45, `rgba(246, 211, 101, ${alphaGold})`);
+    bandGrad.addColorStop(0.55, `rgba(255, 255, 255, ${alphaWhite})`);
+    bandGrad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = bandGrad;
+    ctx.beginPath();
+    ctx.moveTo(cardX + offsetX, cardY);
+    ctx.lineTo(cardX + offsetX + bandW, cardY);
+    ctx.lineTo(cardX + offsetX + bandW - 420, cardY + cardH);
+    ctx.lineTo(cardX + offsetX - 420, cardY + cardH);
+    ctx.closePath();
+    ctx.fill();
+  };
 
-  // Soft radial spotlight behind the hero score
-  const scoreSpot = ctx.createRadialGradient(730, 320, 20, 730, 320, 340);
-  scoreSpot.addColorStop(0, "rgba(212, 175, 55, 0.20)");
-  scoreSpot.addColorStop(0.45, "rgba(212, 175, 55, 0.06)");
-  scoreSpot.addColorStop(1, "rgba(11, 12, 16, 0)");
+  if (isPro) {
+    drawGlossBand(240, 210, 0.055, 0.045);
+    drawGlossBand(660, 140, 0.045, 0.035);
+  } else {
+    drawGlossBand(340, 180, 0.015, 0.02);
+  }
+
+  // Warm radial spotlight behind the hero score
+  const scoreSpot = ctx.createRadialGradient(730, 320, 20, 730, 320, isPro ? 390 : 320);
+  if (isPro) {
+    scoreSpot.addColorStop(0, "rgba(246, 211, 101, 0.34)");
+    scoreSpot.addColorStop(0.42, "rgba(212, 175, 55, 0.14)");
+    scoreSpot.addColorStop(1, "rgba(11, 12, 16, 0)");
+  } else {
+    scoreSpot.addColorStop(0, "rgba(212, 175, 55, 0.16)");
+    scoreSpot.addColorStop(0.5, "rgba(212, 175, 55, 0.04)");
+    scoreSpot.addColorStop(1, "rgba(11, 12, 16, 0)");
+  }
   ctx.fillStyle = scoreSpot;
-  ctx.fillRect(420, 100, 620, 480);
+  ctx.fillRect(420, 100, 620, 500);
 
   ctx.restore();
 
-  // Gold-tinted metallic outer hairline border + subtle inner bevel
+  // Metallic Champagne-Gold outer border (#F6D365 -> #D4AF37 -> #AA7C11 for Pro)
   const goldBorder = ctx.createLinearGradient(
     cardX,
     cardY,
     cardX + cardW,
     cardY + cardH
   );
-  goldBorder.addColorStop(0, "rgba(245, 211, 114, 0.75)");
-  goldBorder.addColorStop(0.35, "rgba(212, 175, 55, 0.25)");
-  goldBorder.addColorStop(0.7, "rgba(245, 211, 114, 0.55)");
-  goldBorder.addColorStop(1, "rgba(154, 116, 32, 0.35)");
+  if (isPro) {
+    goldBorder.addColorStop(0, "#F6D365");
+    goldBorder.addColorStop(0.35, "#D4AF37");
+    goldBorder.addColorStop(0.65, "#F6D365");
+    goldBorder.addColorStop(1, "#AA7C11");
+  } else {
+    goldBorder.addColorStop(0, "rgba(245, 211, 114, 0.55)");
+    goldBorder.addColorStop(0.5, "rgba(212, 175, 55, 0.2)");
+    goldBorder.addColorStop(1, "rgba(154, 116, 32, 0.3)");
+  }
   drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 32);
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = isPro ? 3.5 : 2;
   ctx.strokeStyle = goldBorder;
   ctx.stroke();
 
   drawRoundedRect(ctx, cardX + 12, cardY + 12, cardW - 24, cardH - 24, 24);
   ctx.lineWidth = 1;
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.07)";
+  ctx.strokeStyle = isPro
+    ? "rgba(246, 211, 101, 0.24)"
+    : "rgba(255, 255, 255, 0.07)";
   ctx.stroke();
 
   // Load official FPR logo once for header + hidden-photo medallion
@@ -218,15 +294,15 @@ export async function renderScorecardPng({
     logoImg = null;
   }
 
-  // 3. Top Header: Official FPR emblem + Brand Name + Glowing VERIFIED seal + Tier Pill
+  // 3. Top Header: Official FPR emblem + Brand Name + (FPR+ Crown Badge if Pro) + Seal + Tier Pill
   const emblemX = 88;
   const emblemY = 82;
   const emblemSize = 56;
   drawRoundedRect(ctx, emblemX, emblemY, emblemSize, emblemSize, 14);
   ctx.fillStyle = "#050608";
   ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+  ctx.lineWidth = isPro ? 2 : 1.5;
+  ctx.strokeStyle = isPro ? "#D4AF37" : "rgba(255, 255, 255, 0.22)";
   ctx.stroke();
 
   if (logoImg) {
@@ -247,9 +323,36 @@ export async function renderScorecardPng({
     ctx.fillText("FPR", emblemX + 10, emblemY + 36);
   }
 
+  const brandX = emblemX + emblemSize + 16;
   ctx.fillStyle = "#fafafa";
-  ctx.font = "600 28px system-ui, -apple-system, sans-serif";
-  ctx.fillText(labels.brandTitle, emblemX + emblemSize + 16, 120);
+  ctx.font = "600 27px system-ui, -apple-system, sans-serif";
+  ctx.fillText(labels.brandTitle, brandX, 119);
+  const brandTextW = ctx.measureText(labels.brandTitle).width;
+
+  if (isPro) {
+    const badgeX = brandX + brandTextW + 12;
+    const badgeY = 93;
+    const badgeW = 92;
+    const badgeH = 34;
+
+    const foilGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX + badgeW, badgeY + badgeH);
+    foilGrad.addColorStop(0, "#F6D365");
+    foilGrad.addColorStop(0.55, "#D4AF37");
+    foilGrad.addColorStop(1, "#AA7C11");
+
+    ctx.save();
+    ctx.shadowColor = "rgba(246, 211, 101, 0.45)";
+    ctx.shadowBlur = 14;
+    drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 17);
+    ctx.fillStyle = foilGrad;
+    ctx.fill();
+    ctx.restore();
+
+    drawMiniCrown(ctx, badgeX + 12, badgeY + 10, 15, 13, "#0A0B0E");
+    ctx.fillStyle = "#0A0B0E";
+    ctx.font = "800 16px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("FPR+", badgeX + 32, badgeY + 23);
+  }
 
   const tierMeta = getTierMeta(scan.tierKey);
   const tierLabel = getTierLabel(scan.tierKey, scan.scaleMode);
@@ -261,52 +364,91 @@ export async function renderScorecardPng({
   const tierPillX = rightEdge - tierPillW;
 
   drawRoundedRect(ctx, tierPillX, 88, tierPillW, 44, 22);
-  ctx.fillStyle = "rgba(212, 175, 55, 0.14)";
+  ctx.fillStyle = isPro ? "rgba(246, 211, 101, 0.16)" : "rgba(212, 175, 55, 0.14)";
   ctx.fill();
-  ctx.strokeStyle = tierMeta.accentHex;
+  ctx.strokeStyle = isPro ? "#F6D365" : tierMeta.accentHex;
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  ctx.fillStyle = tierMeta.accentHex;
+  ctx.fillStyle = isPro ? "#F6D365" : tierMeta.accentHex;
   ctx.fillText(tierText, tierPillX + 18, 117);
 
-  // Glowing VERIFIED · FPR ENGINE seal badge beside the Tier pill
-  ctx.font = "700 17px ui-monospace, SFMono-Regular, monospace";
-  const verifiedText = labels.verifiedSeal.toUpperCase();
+  // Top-right Seal Pill: Gold foil "VERIFIED · FPR+ PRO" when Pro, emerald "VERIFIED · FPR ENGINE" when Free
+  ctx.font = "700 16px ui-monospace, SFMono-Regular, monospace";
+  const verifiedText = (isPro ? labels.verifiedProSeal : labels.verifiedSeal).toUpperCase();
   const verifiedTextW = ctx.measureText(verifiedText).width;
-  const verifiedPillW = verifiedTextW + 52;
+  const verifiedPillW = verifiedTextW + 50;
   const verifiedPillX = tierPillX - verifiedPillW - 12;
 
-  ctx.save();
-  ctx.shadowColor = "rgba(16, 185, 129, 0.45)";
-  ctx.shadowBlur = 16;
-  drawRoundedRect(ctx, verifiedPillX, 88, verifiedPillW, 44, 22);
-  ctx.fillStyle = "rgba(16, 185, 129, 0.12)";
-  ctx.fill();
-  ctx.restore();
+  if (isPro) {
+    const proSealGrad = ctx.createLinearGradient(
+      verifiedPillX,
+      88,
+      verifiedPillX + verifiedPillW,
+      132
+    );
+    proSealGrad.addColorStop(0, "#F6D365");
+    proSealGrad.addColorStop(0.5, "#D4AF37");
+    proSealGrad.addColorStop(1, "#AA7C11");
 
-  drawRoundedRect(ctx, verifiedPillX, 88, verifiedPillW, 44, 22);
-  ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
+    ctx.save();
+    ctx.shadowColor = "rgba(246, 211, 101, 0.45)";
+    ctx.shadowBlur = 18;
+    drawRoundedRect(ctx, verifiedPillX, 88, verifiedPillW, 44, 22);
+    ctx.fillStyle = proSealGrad;
+    ctx.fill();
+    ctx.restore();
 
-  const sealCx = verifiedPillX + 20;
-  const sealCy = 110;
-  ctx.beginPath();
-  ctx.arc(sealCx, sealCy, 9, 0, Math.PI * 2);
-  ctx.fillStyle = "#10b981";
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(sealCx - 4.2, sealCy + 0.3);
-  ctx.lineTo(sealCx - 1.2, sealCy + 3.4);
-  ctx.lineTo(sealCx + 4.5, sealCy - 3.0);
-  ctx.strokeStyle = "#060709";
-  ctx.lineWidth = 2.2;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.stroke();
+    const sealCx = verifiedPillX + 20;
+    const sealCy = 110;
+    ctx.beginPath();
+    ctx.arc(sealCx, sealCy, 9, 0, Math.PI * 2);
+    ctx.fillStyle = "#0A0B0E";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(sealCx - 4.2, sealCy + 0.3);
+    ctx.lineTo(sealCx - 1.2, sealCy + 3.4);
+    ctx.lineTo(sealCx + 4.5, sealCy - 3.0);
+    ctx.strokeStyle = "#F6D365";
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke();
 
-  ctx.fillStyle = "#d1fae5";
-  ctx.fillText(verifiedText, verifiedPillX + 36, 116);
+    ctx.fillStyle = "#0A0B0E";
+    ctx.fillText(verifiedText, verifiedPillX + 35, 116);
+  } else {
+    ctx.save();
+    ctx.shadowColor = "rgba(16, 185, 129, 0.45)";
+    ctx.shadowBlur = 16;
+    drawRoundedRect(ctx, verifiedPillX, 88, verifiedPillW, 44, 22);
+    ctx.fillStyle = "rgba(16, 185, 129, 0.12)";
+    ctx.fill();
+    ctx.restore();
+
+    drawRoundedRect(ctx, verifiedPillX, 88, verifiedPillW, 44, 22);
+    ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    const sealCx = verifiedPillX + 20;
+    const sealCy = 110;
+    ctx.beginPath();
+    ctx.arc(sealCx, sealCy, 9, 0, Math.PI * 2);
+    ctx.fillStyle = "#10b981";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(sealCx - 4.2, sealCy + 0.3);
+    ctx.lineTo(sealCx - 1.2, sealCy + 3.4);
+    ctx.lineTo(sealCx + 4.5, sealCy - 3.0);
+    ctx.strokeStyle = "#060709";
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    ctx.fillStyle = "#d1fae5";
+    ctx.fillText(verifiedText, verifiedPillX + 35, 116);
+  }
 
   // 4. Left Photo Frame OR Sleek FPR Verified Emblem Placeholder when Hidden
   const photoBoxX = 88;
@@ -336,19 +478,17 @@ export async function renderScorecardPng({
   }
 
   if (!drewUserPhoto) {
-    // Sleek FPR Verified Emblem Placeholder (zero broken images)
     const centerX = photoBoxX + photoBoxW / 2;
     const centerY = photoBoxY + photoBoxH / 2 - 22;
 
     const spot = ctx.createRadialGradient(centerX, centerY, 16, centerX, centerY, 180);
-    spot.addColorStop(0, "rgba(212, 175, 55, 0.16)");
+    spot.addColorStop(0, isPro ? "rgba(246, 211, 101, 0.24)" : "rgba(212, 175, 55, 0.16)");
     spot.addColorStop(0.65, "rgba(212, 175, 55, 0.04)");
     spot.addColorStop(1, "rgba(7, 8, 11, 0)");
     ctx.fillStyle = spot;
     ctx.fillRect(photoBoxX, photoBoxY, photoBoxW, photoBoxH);
 
-    // Subtle calibration rings
-    ctx.strokeStyle = "rgba(212, 175, 55, 0.18)";
+    ctx.strokeStyle = isPro ? "rgba(246, 211, 101, 0.28)" : "rgba(212, 175, 55, 0.18)";
     ctx.lineWidth = 1.25;
     ctx.beginPath();
     ctx.arc(centerX, centerY, 120, 0, Math.PI * 2);
@@ -358,7 +498,6 @@ export async function renderScorecardPng({
     ctx.arc(centerX, centerY, 94, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Centered FPR emblem inside obsidian medallion
     const medSize = 132;
     drawRoundedRect(
       ctx,
@@ -370,8 +509,8 @@ export async function renderScorecardPng({
     );
     ctx.fillStyle = "#050608";
     ctx.fill();
-    ctx.lineWidth = 1.75;
-    ctx.strokeStyle = "rgba(212, 175, 55, 0.48)";
+    ctx.lineWidth = isPro ? 2.2 : 1.75;
+    ctx.strokeStyle = isPro ? "#F6D365" : "rgba(212, 175, 55, 0.48)";
     ctx.stroke();
 
     if (logoImg) {
@@ -401,10 +540,10 @@ export async function renderScorecardPng({
       ctx.textAlign = "left";
     }
 
-    ctx.fillStyle = "#f5d372";
+    ctx.fillStyle = "#F6D365";
     ctx.font = "700 17px ui-monospace, SFMono-Regular, monospace";
     ctx.textAlign = "center";
-    ctx.fillText("FPR VERIFIED", centerX, centerY + 114);
+    ctx.fillText(isPro ? "FPR+ PRO VERIFIED" : "FPR VERIFIED", centerX, centerY + 114);
 
     ctx.fillStyle = "#a1a1aa";
     ctx.font = "500 19px system-ui, -apple-system, sans-serif";
@@ -414,7 +553,7 @@ export async function renderScorecardPng({
   ctx.restore();
 
   drawRoundedRect(ctx, photoBoxX, photoBoxY, photoBoxW, photoBoxH, 22);
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.28)";
+  ctx.strokeStyle = isPro ? "rgba(246, 211, 101, 0.5)" : "rgba(212, 175, 55, 0.28)";
   ctx.lineWidth = 2;
   ctx.stroke();
 
@@ -424,20 +563,26 @@ export async function renderScorecardPng({
   const topPercent = Math.max(0.1, 100 - scan.percentile).toFixed(1);
 
   const rightX = 516;
-  ctx.fillStyle = "#a1a1aa";
+  ctx.fillStyle = isPro ? "#D4AF37" : "#a1a1aa";
   ctx.font = "600 20px ui-monospace, SFMono-Regular, monospace";
   ctx.fillText(labels.scoreSubtitle.toUpperCase(), rightX, 222);
 
   const scoreTextGrad = ctx.createLinearGradient(rightX, 240, rightX, 360);
-  scoreTextGrad.addColorStop(0, "#ffffff");
-  scoreTextGrad.addColorStop(1, "#d4d4d8");
+  if (isPro) {
+    scoreTextGrad.addColorStop(0, "#FFF9E6");
+    scoreTextGrad.addColorStop(0.55, "#F6D365");
+    scoreTextGrad.addColorStop(1, "#D4AF37");
+  } else {
+    scoreTextGrad.addColorStop(0, "#ffffff");
+    scoreTextGrad.addColorStop(1, "#d4d4d8");
+  }
   ctx.fillStyle = scoreTextGrad;
   ctx.font = "700 128px system-ui, -apple-system, sans-serif";
   const heroScoreText = tenScore.toFixed(1);
   ctx.fillText(heroScoreText, rightX, 354);
 
   const heroScoreWidth = ctx.measureText(heroScoreText).width;
-  ctx.fillStyle = "#71717a";
+  ctx.fillStyle = isPro ? "#b89635" : "#71717a";
   ctx.font = "500 38px system-ui, -apple-system, sans-serif";
   ctx.fillText("/ 10", rightX + heroScoreWidth + 14, 354);
 
@@ -446,12 +591,12 @@ export async function renderScorecardPng({
   const indexPillW = ctx.measureText(indexText).width + 32;
 
   drawRoundedRect(ctx, rightX, 378, indexPillW, 44, 11);
-  ctx.fillStyle = "rgba(212, 175, 55, 0.16)";
+  ctx.fillStyle = isPro ? "rgba(246, 211, 101, 0.20)" : "rgba(212, 175, 55, 0.16)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.52)";
+  ctx.strokeStyle = isPro ? "#F6D365" : "rgba(212, 175, 55, 0.52)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  ctx.fillStyle = "#f5d372";
+  ctx.fillStyle = "#F6D365";
   ctx.fillText(indexText, rightX + 16, 407);
 
   if (isPro) {
@@ -459,11 +604,16 @@ export async function renderScorecardPng({
     const topW = ctx.measureText(topText).width + 32;
     const topX = rightX + indexPillW + 12;
 
+    const topFoil = ctx.createLinearGradient(topX, 378, topX + topW, 422);
+    topFoil.addColorStop(0, "#F6D365");
+    topFoil.addColorStop(0.55, "#D4AF37");
+    topFoil.addColorStop(1, "#AA7C11");
+
     ctx.save();
-    ctx.shadowColor = "rgba(212, 175, 55, 0.38)";
-    ctx.shadowBlur = 14;
+    ctx.shadowColor = "rgba(246, 211, 101, 0.5)";
+    ctx.shadowBlur = 18;
     drawRoundedRect(ctx, topX, 378, topW, 44, 11);
-    ctx.fillStyle = "#D4AF37";
+    ctx.fillStyle = topFoil;
     ctx.fill();
     ctx.restore();
 
@@ -475,21 +625,21 @@ export async function renderScorecardPng({
   const equivText = `${labels.pslEquivalentPrefix}: ${tierLabel} (${scan.pslScore.toFixed(2)} / 8)`;
   const equivW = Math.min(width - 88 - rightX, ctx.measureText(equivText).width + 28);
   drawRoundedRect(ctx, rightX, 444, equivW, 40, 10);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+  ctx.fillStyle = isPro ? "rgba(246, 211, 101, 0.08)" : "rgba(255, 255, 255, 0.04)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+  ctx.strokeStyle = isPro ? "rgba(246, 211, 101, 0.3)" : "rgba(255, 255, 255, 0.12)";
   ctx.lineWidth = 1.2;
   ctx.stroke();
-  ctx.fillStyle = "#d4d4d8";
+  ctx.fillStyle = isPro ? "#F6D365" : "#d4d4d8";
   ctx.fillText(equivText, rightX + 14, 470);
 
   const dividerGrad = ctx.createLinearGradient(88, 0, width - 88, 0);
   dividerGrad.addColorStop(0, "rgba(212, 175, 55, 0)");
-  dividerGrad.addColorStop(0.2, "rgba(212, 175, 55, 0.35)");
-  dividerGrad.addColorStop(0.8, "rgba(212, 175, 55, 0.35)");
+  dividerGrad.addColorStop(0.2, isPro ? "rgba(246, 211, 101, 0.6)" : "rgba(212, 175, 55, 0.35)");
+  dividerGrad.addColorStop(0.8, isPro ? "rgba(246, 211, 101, 0.6)" : "rgba(212, 175, 55, 0.35)");
   dividerGrad.addColorStop(1, "rgba(212, 175, 55, 0)");
   ctx.strokeStyle = dividerGrad;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = isPro ? 2 : 1.5;
   ctx.beginPath();
   ctx.moveTo(88, 654);
   ctx.lineTo(width - 88, 654);
@@ -512,7 +662,7 @@ export async function renderScorecardPng({
     ctx.font = "500 26px system-ui, -apple-system, sans-serif";
     ctx.fillText(cat.label, 88, barY);
 
-    ctx.fillStyle = "#f5d372";
+    ctx.fillStyle = "#F6D365";
     ctx.font = "600 25px ui-monospace, SFMono-Regular, monospace";
     const valStr = `${catTen.toFixed(1)} / 10 (${catPct}%)`;
     const valW = ctx.measureText(valStr).width;
@@ -534,22 +684,22 @@ export async function renderScorecardPng({
     barY += 106;
   }
 
-  // 7. Luxury Footer Watermark Stamp (+ optional subtle signed-in Account Stamp)
+  // 7. Luxury Footer Watermark Stamp (+ subtle signed-in Account Stamp)
   const footerX = 88;
   const footerY = 1142;
   const footerW = width - 176;
   const footerH = 116;
 
   drawRoundedRect(ctx, footerX, footerY, footerW, footerH, 22);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+  ctx.fillStyle = isPro ? "rgba(246, 211, 101, 0.05)" : "rgba(255, 255, 255, 0.03)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
+  ctx.strokeStyle = isPro ? "rgba(246, 211, 101, 0.55)" : "rgba(212, 175, 55, 0.35)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
   const maxLeftWidth = account?.displayName ? footerW - 310 : footerW - 72;
 
-  ctx.fillStyle = "#f5d372";
+  ctx.fillStyle = "#F6D365";
   ctx.font = "700 26px system-ui, -apple-system, sans-serif";
   const footerHeadline = truncateTextWithEllipsis(
     ctx,
@@ -576,9 +726,9 @@ export async function renderScorecardPng({
     const pillY = footerY + (footerH - pillH) / 2;
 
     drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 29);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
+    ctx.fillStyle = isPro ? "rgba(246, 211, 101, 0.09)" : "rgba(255, 255, 255, 0.045)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
+    ctx.strokeStyle = isPro ? "rgba(246, 211, 101, 0.55)" : "rgba(212, 175, 55, 0.35)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
@@ -607,21 +757,20 @@ export async function renderScorecardPng({
 
       ctx.beginPath();
       ctx.arc(cx, cy, avatarRadius, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(212, 175, 55, 0.65)";
+      ctx.strokeStyle = isPro ? "#F6D365" : "rgba(212, 175, 55, 0.65)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
     } else {
-      // Clean circular monogram fallback when CORS blocks external avatar or user signed in via Email OTP
       const initial = (cleanName.charAt(0) || "U").toUpperCase();
       ctx.beginPath();
       ctx.arc(cx, cy, avatarRadius, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(212, 175, 55, 0.16)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(212, 175, 55, 0.65)";
+      ctx.strokeStyle = isPro ? "#F6D365" : "rgba(212, 175, 55, 0.65)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      ctx.fillStyle = "#f5d372";
+      ctx.fillStyle = "#F6D365";
       ctx.font = "700 20px ui-monospace, SFMono-Regular, monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -630,7 +779,7 @@ export async function renderScorecardPng({
       ctx.textBaseline = "alphabetic";
     }
 
-    ctx.fillStyle = "#e4e4e7";
+    ctx.fillStyle = isPro ? "#FFF6D6" : "#e4e4e7";
     ctx.font = "600 20px system-ui, -apple-system, sans-serif";
     ctx.fillText(clippedName, cx + avatarRadius + 12, cy + 7);
   }

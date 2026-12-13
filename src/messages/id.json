@@ -26,7 +26,10 @@
     "proBadge": "PRO AKTIF",
     "languageLabel": "Bahasa",
     "switchToLight": "Beralih ke mode terang",
-    "switchToDark": "Beralih ke mode gelap"
+    "switchToDark": "Beralih ke mode gelap",
+    "planShort1m": "1Bln",
+    "planShort1y": "1Thn",
+    "planShortLifetime": "Selamanya"
   },
   "hero": {
     "eyebrow": "478 Titik 3D · Hybrid Vision AI #1",
@@ -161,7 +164,8 @@
     "photoHiddenLabel": "Foto Disembunyikan (Mode Privasi)",
     "verifiedSeal": "VERIFIED · FPR ENGINE",
     "verifiedBadgeUi": "TERVERIFIKASI · MESIN FPR",
-    "topPercentPrefix": "Top"
+    "topPercentPrefix": "Top",
+    "verifiedProSeal": "TERVERIFIKASI · FPR+ PRO"
   },
   "auth": {
     "modalTitle": "Simpan & Buka Rencana Looksmaxxing Anda",
@@ -184,22 +188,24 @@
     "unlockDesc": "Analisis wajah presisi 478 titik, peringkat persentil akurat, serta peta jalan looksmaxxing & anti-bengkak khusus dari mesin AI terkalibrasi PSL kami.",
     "payCta": "Buka Akses Pro — {price}",
     "processing": "Membuka pembayaran aman…",
-    "quizTitle": "Kuis Singkat Diet & Anti-Bengkak",
-    "quizSubtitle": "Dipadukan dengan foto dan data 478 titik untuk membuat panduan pribadi Anda.",
-    "sleepLabel": "Rata-rata tidur malam",
-    "waterLabel": "Asupan air harian",
-    "sodiumLabel": "Konsumsi natrium / makanan olahan",
+    "quizTitle": "Kuis Kesehatan & Anti-Bengkak Wajah",
+    "quizSubtitle": "Jawab 4 pertanyaan gaya hidup singkat—dipadukan dengan halo, failo, dan geometri 478 titik—untuk membuat panduan visual Anda.",
     "generatePlan": "Buat Rencana Personal Saya",
     "generating": "Menyusun panduan looksmaxxing & diet pribadi Anda…",
     "sections": {
       "summary": "Evaluasi Utama",
-      "harmony": "Struktur Wajah & Harmoni",
-      "haircut": "Gaya Rambut & Grooming",
-      "skincare": "Protokol Skincare",
       "eat": "Makanan yang Dianjurkan",
       "avoid": "Makanan yang Dihindari",
       "habits": "Kebiasaan Harian Anti-Bengkak",
-      "checklist": "Daftar Aksi 30 Hari"
+      "zonesHeading": "Rincian Visual per Zona",
+      "zoneEyes": "Mata & Alis",
+      "zoneJaw": "Rahang & Leher",
+      "zoneSkin": "Kulit & Bawah Mata",
+      "zoneHair": "Rambut & Perawatan",
+      "whatsWorking": "Sisi Unggul (Halos)",
+      "priorityFixes": "Perbaikan Prioritas",
+      "morningRoutine": "Rutinitas Pagi",
+      "nightRoutine": "Rutinitas Malam"
     },
     "historyTitle": "Riwayat Scan Tersimpan Real-Time",
     "noHistory": "Belum ada scan yang disimpan.",
@@ -208,23 +214,7 @@
     "checkoutDescription": "Free PSL Ratings Pro + Panduan Looksmaxxing Pribadi",
     "proEngineTag": "MESIN PANDUAN LOOKSMAXXING & DIET PRIBADI",
     "proBenefitsTag": "100 Scan/Hari · Kartu Terverifikasi Aktif",
-    "debloatPriorityLabel": "Prioritas utama anti-bengkak & estetika wajah",
     "runScanFirst": "Lakukan pemindaian wajah di atas terlebih dahulu untuk membuat rencana.",
-    "quizOptions": {
-      "waterLow": "< 1,5 L / hari",
-      "waterMedium": "1,5 – 2,5 L / hari",
-      "waterHigh": "3+ L / hari",
-      "sodiumLow": "Rendah (makanan utuh)",
-      "sodiumMedium": "Sedang (seimbang)",
-      "sodiumHigh": "Tinggi (makanan cepat saji / camilan asin)",
-      "sleepLow": "< 6 jam",
-      "sleepMedium": "6 – 7 jam",
-      "sleepHigh": "7,5 – 9 jam",
-      "priorityJawline": "Kurangi retensi air wajah & pertajam rahang",
-      "priorityEyes": "Kurangi kantung mata & lingkaran hitam",
-      "prioritySkin": "Kulit bersih & definisi wajah lebih ramping",
-      "priorityGrooming": "Optimalkan potongan rambut, alis & bingkai wajah"
-    },
     "errors": {
       "checkoutScript": "Gagal memuat skrip pembayaran aman.",
       "createOrder": "Tidak dapat membuat pesanan pembayaran.",
@@ -265,7 +255,38 @@
     "oneTimeNote": "Pembayaran sekali bayar · Tanpa langganan atau perpanjangan otomatis",
     "noRefundNote": "Semua pembelian bersifat final dan tidak dapat dikembalikan setelah akses digital terbuka.",
     "refundLinkText": "Kebijakan Pengembalian",
-    "paymentBadges": "UPI · Kartu · Internet Banking"
+    "paymentBadges": "UPI · Kartu · Internet Banking",
+    "reopenHint": "Klik pindaian mana saja untuk membuka kembali kartu & panduan",
+    "guideSavedTag": "Panduan Siap",
+    "bellCurve": {
+      "eyebrow": "PERINGKAT PERSENTIL PASTI",
+      "topBadge": "Top {topPercent}%"
+    },
+    "healthQuiz": {
+      "step1Title": "Tidur & Hidrasi",
+      "step1Desc": "Rata-rata tidur, asupan air harian, dan bengkak pagi hari",
+      "s1Opt1": "<6 jam tidur · <1,5L air · bengkak pagi terlihat jelas",
+      "s1Opt2": "6–7 jam tidur · 1,5–2,5L air · bengkak ringan",
+      "s1Opt3": "7,5–9 jam tidur · 3L+ air · bengkak wajah minimal",
+      "step2Title": "Kulit & Inflamasi",
+      "step2Desc": "Tipe kulit utama, mata panda, atau sensitivitas kulit",
+      "s2Opt1": "Kulit berminyak · jerawat aktif atau pori tersumbat",
+      "s2Opt2": "Kulit kombinasi · noda sesekali atau warna tidak merata",
+      "s2Opt3": "Lingkaran hitam mata · bayangan vaskular atau kulit tipis",
+      "s2Opt4": "Kering atau sensitif · kemerahan wajah atau iritasi",
+      "step3Title": "Komposisi Tubuh & Rahang",
+      "step3Desc": "Ketebalan pipi/rahang saat ini dan frekuensi olahraga mingguan",
+      "s3Opt1": "Pipi/rahang tampak penuh · minim olahraga mingguan",
+      "s3Opt2": "Keseimbangan sedang · 2–3 kali latihan/minggu",
+      "s3Opt3": "Tubuh lean · 4+ kali latihan/minggu · menajamkan definisi",
+      "step4Title": "Pola Makan & Pantangan",
+      "step4Desc": "Kebiasaan garam/gula serta preferensi makanan",
+      "s4Opt1": "Tinggi garam/gula · Pola makan standar",
+      "s4Opt2": "Pola makan seimbang · garam & camilan sedang",
+      "s4Opt3": "Vegetarian · karbohidrat/susu sedang hingga tinggi",
+      "s4Opt4": "Halal / Tanpa Babi · seimbang atau tinggi natrium",
+      "s4Opt5": "Bebas susu / Fokus makanan utuh bersih"
+    }
   },
   "seoGuide": {
     "title": "Tentang Alat Free PSL Rating & Skala PSL",

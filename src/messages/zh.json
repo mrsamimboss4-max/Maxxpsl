@@ -26,7 +26,10 @@
     "proBadge": "PRO 已解锁",
     "languageLabel": "语言",
     "switchToLight": "切换至浅色模式",
-    "switchToDark": "切换至深色模式"
+    "switchToDark": "切换至深色模式",
+    "planShort1m": "1个月",
+    "planShort1y": "1年",
+    "planShortLifetime": "终身"
   },
   "hero": {
     "eyebrow": "478 个 3D 关键点 · 混合视觉 AI #1",
@@ -161,7 +164,8 @@
     "photoHiddenLabel": "照片已隐藏（隐私模式）",
     "verifiedSeal": "VERIFIED · FPR ENGINE",
     "verifiedBadgeUi": "认证 · FPR 引擎",
-    "topPercentPrefix": "前"
+    "topPercentPrefix": "前",
+    "verifiedProSeal": "已验证 · FPR+ PRO"
   },
   "auth": {
     "modalTitle": "保存结果并解锁你的提升计划",
@@ -184,22 +188,24 @@
     "unlockDesc": "由校准 PSL 的 AI 引擎提供精准 478 点面部分析、精确百分位排名，以及量身定制的造型与消肿改善路线图。",
     "payCta": "解锁 Pro 权限 — {price}",
     "processing": "正在打开安全结账…",
-    "quizTitle": "快速饮食与消肿问卷",
-    "quizSubtitle": "结合您的照片与 478 点面部测量数据，生成专属改进方案。",
-    "sleepLabel": "日均睡眠时长",
-    "waterLabel": "每日饮水量",
-    "sodiumLabel": "加工食品 / 高钠饮食频率",
+    "quizTitle": "个人健康与消肿问卷",
+    "quizSubtitle": "回答 4 个简短的生活方式问题，结合您的面部亮点、短板与 478 点三维几何数据，生成专属视觉指南。",
     "generatePlan": "生成我的个性化方案",
     "generating": "正在结合关键点与照片生成专属颜值提升指南…",
     "sections": {
       "summary": "综合评估",
-      "harmony": "面部结构与和谐度",
-      "haircut": "发型与眉须打理",
-      "skincare": "护肤流程",
       "eat": "推荐摄入食物",
       "avoid": "建议避免食物",
       "habits": "日常去水肿习惯",
-      "checklist": "30 天执行清单"
+      "zonesHeading": "分区域视觉解析",
+      "zoneEyes": "眼周与眉部",
+      "zoneJaw": "下颌与颈部",
+      "zoneSkin": "肤质与眼下",
+      "zoneHair": "发型与仪容",
+      "whatsWorking": "优势亮点 (Halos)",
+      "priorityFixes": "优先改进项",
+      "morningRoutine": "早间护理流程",
+      "nightRoutine": "夜间护理流程"
     },
     "historyTitle": "实时保存的扫描历史",
     "noHistory": "暂无已保存的扫描记录。在上方完成扫描后点击保存结果。",
@@ -208,23 +214,7 @@
     "checkoutDescription": "Free PSL Ratings Pro 通行证 + 专属颜值提升指南",
     "proEngineTag": "专属颜值提升与饮食引擎",
     "proBenefitsTag": "每日 100 次扫描 · 认证评分卡已启用",
-    "debloatPriorityLabel": "首要消肿与颜值提升目标",
     "runScanFirst": "请先在上方完成一次面部扫描，再生成专属指导方案。",
-    "quizOptions": {
-      "waterLow": "每天少于 1.5 升",
-      "waterMedium": "每天 1.5 – 2.5 升",
-      "waterHigh": "每天 3 升以上",
-      "sodiumLow": "低钠（以天然食物为主）",
-      "sodiumMedium": "中等（饮食均衡）",
-      "sodiumHigh": "高钠（常吃外卖 / 咸味零食）",
-      "sleepLow": "少于 6 小时",
-      "sleepMedium": "6 – 7 小时",
-      "sleepHigh": "7.5 – 9 小时",
-      "priorityJawline": "消除面部水肿并凸显下颌线",
-      "priorityEyes": "改善眼下浮肿与黑眼圈",
-      "prioritySkin": "改善肤质并提升面部紧致度",
-      "priorityGrooming": "优化发型、眉形与面部轮廓修饰"
-    },
     "errors": {
       "checkoutScript": "无法加载安全结账组件。",
       "createOrder": "无法创建支付订单。",
@@ -265,7 +255,38 @@
     "oneTimeNote": "一次性付款 · 无订阅、不自动续费",
     "noRefundNote": "数字权限一经解锁即视为最终交易，所有购买均不可退款。",
     "refundLinkText": "退款政策",
-    "paymentBadges": "UPI · 银行卡 · 网上银行"
+    "paymentBadges": "UPI · 银行卡 · 网上银行",
+    "reopenHint": "点击任意扫描记录可重新打开评分卡与指南",
+    "guideSavedTag": "指南已就绪",
+    "bellCurve": {
+      "eyebrow": "精确百分位排名",
+      "topBadge": "前 {topPercent}%"
+    },
+    "healthQuiz": {
+      "step1Title": "睡眠与饮水",
+      "step1Desc": "平均睡眠时长、每日饮水量及晨起浮肿情况",
+      "s1Opt1": "睡眠<6小时 · 饮水<1.5升 · 晨起浮肿明显",
+      "s1Opt2": "睡眠6–7小时 · 饮水1.5–2.5升 · 轻度晨起浮肿",
+      "s1Opt3": "睡眠7.5–9小时 · 饮水3升+ · 面部几乎无浮肿",
+      "step2Title": "皮肤与炎症状态",
+      "step2Desc": "主要肤质状况、黑眼圈或屏障敏感问题",
+      "s2Opt1": "油性肌肤 · 易长痘或毛孔堵塞",
+      "s2Opt2": "混合性肌肤 · 偶发瑕疵或肤色不均",
+      "s2Opt3": "眼下黑眼圈 · 血管型暗沉或眼周皮肤偏薄",
+      "s2Opt4": "干性或敏感肌 · 面部泛红或易受刺激",
+      "step3Title": "体脂状态与下颌线",
+      "step3Desc": "当前面颊/下颌软组织饱满度及每周运动频率",
+      "s3Opt1": "面颊/下颌较饱满 · 每周几乎不运动",
+      "s3Opt2": "体脂中等均衡 · 每周运动 2–3 次",
+      "s3Opt3": "偏精瘦体型 · 每周运动 4+ 次 · 追求极致轮廓度",
+      "step4Title": "饮食习惯与忌口",
+      "step4Desc": "日常盐分/糖分摄入及需要遵守的饮食偏好",
+      "s4Opt1": "高盐高糖外卖较多 · 常规饮食",
+      "s4Opt2": "饮食均衡 · 适量盐分与零食",
+      "s4Opt3": "素食 · 中高碳水或乳制品摄入",
+      "s4Opt4": "清真 / 不含猪肉 · 常规或偏咸饮食",
+      "s4Opt5": "无乳制品 / 注重天然原型食物"
+    }
   },
   "seoGuide": {
     "title": "关于 Free PSL Rating 工具与 PSL 评分标准",
