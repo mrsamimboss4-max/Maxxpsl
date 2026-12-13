@@ -12,13 +12,15 @@ export function SiteFooter() {
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <Image
-                src="/logo.svg"
-                alt="FPR — Free PSL Ratings"
-                width={26}
-                height={26}
-                className="h-6.5 w-6.5"
-              />
+              <span className="inline-flex shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#0B0C10] p-1 shadow-xs">
+                <Image
+                  src="/logo.png"
+                  alt="FPR — Free PSL Ratings"
+                  width={26}
+                  height={26}
+                  className="h-6 w-6 rounded-lg object-contain"
+                />
+              </span>
               <span
                 translate="no"
                 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100"

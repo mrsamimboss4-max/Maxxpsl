@@ -77,9 +77,8 @@ export function SeoAndFaqSection() {
                     <span>{item.q}</span>
                     <ChevronDown
                       aria-hidden="true"
-                      className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 dark:text-zinc-400 ${
-                        isOpen ? "rotate-180 text-[#9E7812] dark:text-[#f5c451]" : ""
-                      }`}
+                      className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 dark:text-zinc-400 ${isOpen ? "rotate-180 text-[#9E7812] dark:text-[#f5c451]" : ""
+                        }`}
                     />
                   </button>
                   {isOpen ? (

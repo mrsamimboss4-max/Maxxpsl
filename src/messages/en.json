@@ -35,7 +35,7 @@
     "challengeBanner": "Challenge mode: Beat {score} / 10 — Think you mog them?",
     "privacyBadge": "Ephemeral AI analysis — photos are never stored",
     "dailyLimits": "{scansRemaining} / {scanLimit} free scans left today · {sharesRemaining} / {shareLimit} free shares left",
-    "proLimits": "100 scans/day & watermark-free scorecards unlocked",
+    "proLimits": "100 scans/day & Unlimited Verified Mog Cards unlocked",
     "authorityNote": "FPR absolute score powered by our hybrid AI engine, calibrated strictly on PSL community guidelines."
   },
   "scanner": {
@@ -155,10 +155,13 @@
     "downloadPng": "Download PNG Card",
     "copyChallenge": "Copy \"Think you mog me?\" Link",
     "copied": "Challenge link copied!",
-    "shareLimitReached": "Free limit reached (2 shares/day). Unlock Pro for unlimited watermark-free scorecards.",
+    "shareLimitReached": "Free limit reached (2 shares/day). Unlock Pro for Unlimited Verified Mog Cards & Percentile Stamp.",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
-    "photoHiddenLabel": "Photo Hidden (Privacy Mode)"
+    "photoHiddenLabel": "Photo Hidden (Privacy Mode)",
+    "verifiedSeal": "VERIFIED · FPR ENGINE",
+    "verifiedBadgeUi": "VERIFIED · FPR ENGINE",
+    "topPercentPrefix": "Top"
   },
   "auth": {
     "modalTitle": "Save & Unlock Your Looksmaxxing Journey",
@@ -204,7 +207,7 @@
     "verifyingPayment": "Verifying payment & activating Pro…",
     "checkoutDescription": "Free PSL Ratings Pro Access + Personalized Looksmaxxing Guide",
     "proEngineTag": "PERSONALIZED LOOKSMAXXING & DIET ENGINE",
-    "proBenefitsTag": "100 Scans/Day · Watermark-Free Cards Active",
+    "proBenefitsTag": "100 Scans/Day · Verified Mog Cards Active",
     "debloatPriorityLabel": "Primary de-bloating & aesthetics priority",
     "runScanFirst": "Run a face scan above first to generate a personalized guide for it.",
     "quizOptions": {
@@ -238,14 +241,14 @@
       "zonesDesc": "Detailed breakdown across Harmony, Dimorphism, Angularity, eye area, jaw, and skin.",
       "guideTitle": "Personalized Looksmaxxing & Diet Guide",
       "guideDesc": "Tailored grooming, styling, and What-to-Eat vs. Avoid de-bloating plan from your quiz.",
-      "scansTitle": "100 Scans/Day & Clean Mog Cards",
-      "scansDesc": "Track facial progress daily with watermark-free shareable scorecards."
+      "scansTitle": "100 Scans/Day & Verified Mog Cards",
+      "scansDesc": "Track facial progress daily with Unlimited Verified Mog Cards & Percentile Stamp."
     },
     "plans": {
       "bestValue": "Best Value",
       "featureScans": "{limit} scans/day",
       "featureGuide": "Full AI Looksmaxxing & Diet Guide",
-      "featureCards": "Watermark-free Mog cards",
+      "featureCards": "Unlimited Verified Mog Cards & Percentile Stamp",
       "pro_1m": {
         "title": "1-Month Pro",
         "duration": "30 days access"
@@ -286,7 +289,7 @@
       },
       {
         "q": "What happens when I unlock Pro Access?",
-        "a": "You sign in with Google or Email OTP so your current scan attaches to your account, then select a one-time 1-Month, 1-Year, or Lifetime Pro pass. Immediately upon checkout verification, 100 scans/day, watermark-free Mog cards, your exact percentile standing, and your Personalized Looksmaxxing & Diet Guide unlock in real time."
+        "a": "You sign in with Google or Email OTP so your current scan attaches to your account, then select a one-time 1-Month, 1-Year, or Lifetime Pro pass. Immediately upon checkout verification, 100 scans/day, Unlimited Verified Mog Cards & Percentile Stamp, your exact percentile standing, and your Personalized Looksmaxxing & Diet Guide unlock in real time."
       },
       {
         "q": "Can I control whether my face appears on the Mog Me share card?",
@@ -340,7 +343,7 @@
       "body": [
         "1. Informational Purpose Only: PSL scores, geometric telemetry, and personalized looksmaxxing or diet recommendations are provided for aesthetic, grooming, and lifestyle self-improvement education. They do not constitute medical, dermatological, nutritional, or psychological advice.",
         "2. Eligibility: You must be at least 18 years old (or the age of majority in your jurisdiction) to create an account or purchase Pro Access, and you may only scan photos of yourself or photos for which you have explicit permission.",
-        "3. Fair Use & Daily Quotas: Free scans are limited to 10 per day and downloadable scorecards to 2 per day. Paid Pro accounts include up to 100 AI scans per day and unlimited watermark-free scorecards during the active pass period.",
+        "3. Fair Use & Daily Quotas: Free scans are limited to 10 per day and downloadable scorecards to 2 per day. Paid Pro accounts include up to 100 AI scans per day and Unlimited Verified Mog Cards & Percentile Stamp during the active pass period.",
         "4. Digital Purchases & Strict No-Refund Policy: Pro Access passes (1-Month, 1-Year, and Lifetime) are one-time, non-recurring purchases that unlock instant digital AI compute and personalized reports immediately upon confirmation. As detailed in our Refund Policy, all purchases are final and non-refundable.",
         "This score reflects facial geometry under PSL aesthetic guidelines only—it is not a measure of your personal worth or personality, and attractiveness always varies by personal preference."
       ]
@@ -378,7 +381,7 @@
       "heading": "Refund Policy",
       "lead": "All purchases on Free PSL Ratings (freepslrating.com) are final and non-refundable once digital access is unlocked.",
       "body": [
-        "1. Instant Digital Delivery: Every Pro Access pass (1-Month Pro, 1-Year Pro, and Lifetime Pro) grants immediate access to server-side AI compute, percentile ranking telemetry, watermark-free scorecards, and custom Looksmaxxing & Diet Guide generation immediately after payment verification.",
+        "1. Instant Digital Delivery: Every Pro Access pass (1-Month Pro, 1-Year Pro, and Lifetime Pro) grants immediate access to server-side AI compute, percentile ranking telemetry, Unlimited Verified Mog Cards & Percentile Stamp, and custom Looksmaxxing & Diet Guide generation immediately after payment verification.",
         "2. Strict No-Refund Rule: Because digital reports, AI compute, and Pro capabilities are delivered instantly and cannot be returned once unlocked, all sales are strictly final. We do not issue partial or full refunds, credits, or prorated cancellations after a transaction is verified.",
         "3. One-Time Payments Only: Free PSL Ratings does not use hidden subscriptions or automatic renewals. You are charged strictly once for the pass duration you explicitly select (30 days, 365 days, or Lifetime).",
         "4. Duplicate Charges & Technical Issues: If you experienced an accidental duplicate gateway charge for the exact same order or a verified technical failure prevented Pro activation after capture, contact support@freepslrating.com within 7 days with your account email and payment transaction reference so our team can restore access or investigate duplicate billing."

@@ -46,13 +46,11 @@ export function TierListSection({ activeTierKey }: TierListSectionProps) {
             return (
               <div
                 key={tier.key}
-                className={`relative flex flex-col justify-between rounded-2xl border p-5 transition-colors ${
-                  isBaselineRow ? "sm:col-span-2 lg:col-span-3" : ""
-                } ${
-                  isActive
+                className={`relative flex flex-col justify-between rounded-2xl border p-5 transition-colors ${isBaselineRow ? "sm:col-span-2 lg:col-span-3" : ""
+                  } ${isActive
                     ? "border-[#D4AF37] bg-gradient-to-br from-[#D4AF37]/15 via-white to-white shadow-[0_0_28px_-12px_rgba(212,175,55,0.4)] dark:border-[#f5c451] dark:from-[#f5c451]/15 dark:via-[#111113] dark:to-[#111113]"
                     : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-[#111113] dark:hover:border-zinc-700"
-                }`}
+                  }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">

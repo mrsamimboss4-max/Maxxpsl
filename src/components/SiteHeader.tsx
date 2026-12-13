@@ -85,7 +85,7 @@ export function SiteHeader({
           });
         }
       )
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       active = false;
     };
@@ -195,14 +195,16 @@ export function SiteHeader({
           href="/"
           className="flex items-center gap-2.5 rounded-md focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
         >
-          <Image
-            src="/logo.svg"
-            alt="FPR — Free PSL Ratings"
-            width={30}
-            height={30}
-            priority
-            className="h-7 w-7 shrink-0 sm:h-8 sm:w-8"
-          />
+          <span className="inline-flex shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#0B0C10] p-1 shadow-xs">
+            <Image
+              src="/logo.png"
+              alt="FPR — Free PSL Ratings"
+              width={28}
+              height={28}
+              priority
+              className="h-6.5 w-6.5 rounded-lg object-contain sm:h-7 sm:w-7"
+            />
+          </span>
           <span
             translate="no"
             className="text-sm font-semibold tracking-tight text-zinc-950 sm:text-base dark:text-zinc-50"
@@ -280,9 +282,8 @@ export function SiteHeader({
               </span>
               <ChevronDown
                 aria-hidden="true"
-                className={`h-3.5 w-3.5 text-zinc-500 transition-transform duration-150 dark:text-zinc-400 ${
-                  langMenuOpen ? "rotate-180" : ""
-                }`}
+                className={`h-3.5 w-3.5 text-zinc-500 transition-transform duration-150 dark:text-zinc-400 ${langMenuOpen ? "rotate-180" : ""
+                  }`}
               />
             </button>
 
@@ -302,11 +303,10 @@ export function SiteHeader({
                       role="option"
                       aria-selected={isSelected}
                       onClick={() => handleLocaleChange(loc)}
-                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
-                        isSelected
+                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${isSelected
                           ? "bg-[#D4AF37]/15 font-semibold text-[#8B670B] dark:text-[#D4AF37]"
                           : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
-                      }`}
+                        }`}
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         <span

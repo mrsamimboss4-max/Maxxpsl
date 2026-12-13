@@ -35,7 +35,7 @@
     "challengeBanner": "Modo reto: Supera {score} / 10 — ¿Crees que puedes superarlo?",
     "privacyBadge": "Análisis efímero con IA — tus fotos nunca se guardan",
     "dailyLimits": "{scansRemaining} / {scanLimit} escaneos hoy · {sharesRemaining} / {shareLimit} tarjetas hoy",
-    "proLimits": "100 escaneos/día y tarjetas sin marca de agua activas",
+    "proLimits": "100 escaneos/día y Tarjetas Mog Verificadas Ilimitadas activas",
     "authorityNote": "Puntuación absoluta FPR impulsada por nuestro motor de IA híbrido, calibrado estrictamente según las directrices de la comunidad PSL."
   },
   "scanner": {
@@ -155,10 +155,13 @@
     "downloadPng": "Descargar Tarjeta PNG",
     "copyChallenge": "Copiar enlace \"Think you mog me?\"",
     "copied": "¡Enlace de reto copiado!",
-    "shareLimitReached": "Límite gratuito alcanzado (2 al día). Desbloquea Pro para tarjetas ilimitadas sin marca de agua.",
+    "shareLimitReached": "Límite gratuito alcanzado (2 al día). Desbloquea Pro para Tarjetas Mog Verificadas Ilimitadas y Sello de Percentil.",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
-    "photoHiddenLabel": "Foto Oculta (Modo Privacidad)"
+    "photoHiddenLabel": "Foto Oculta (Modo Privacidad)",
+    "verifiedSeal": "VERIFIED · FPR ENGINE",
+    "verifiedBadgeUi": "VERIFICADO · MOTOR FPR",
+    "topPercentPrefix": "Top"
   },
   "auth": {
     "modalTitle": "Guarda y Desbloquea tu Plan",
@@ -204,7 +207,7 @@
     "verifyingPayment": "Verificando pago y activando Pro…",
     "checkoutDescription": "Free PSL Ratings Pro + Guía Personalizada de Looksmaxxing",
     "proEngineTag": "MOTOR PERSONAL DE LOOKSMAXXING Y DIETA",
-    "proBenefitsTag": "100 Escaneos/Día · Tarjetas Limpias Activas",
+    "proBenefitsTag": "100 Escaneos/Día · Tarjetas Verificadas Activas",
     "debloatPriorityLabel": "Prioridad principal anti-retención y estética",
     "runScanFirst": "Realiza primero un escaneo facial arriba para generar tu plan.",
     "quizOptions": {
@@ -238,14 +241,14 @@
       "zonesDesc": "Desglose detallado en Armonía, Dimorfismo, Angularidad, zona ocular, mandíbula y piel.",
       "guideTitle": "Guía Personalizada de Looksmaxxing y Dieta",
       "guideDesc": "Cuidado personal, estilismo y plan Qué Comer vs. Evitar según tu cuestionario.",
-      "scansTitle": "100 Escaneos/Día y Tarjetas Limpias",
-      "scansDesc": "Registra tu progreso facial diario con tarjetas compartibles sin marca de agua."
+      "scansTitle": "100 Escaneos/Día y Tarjetas Verificadas",
+      "scansDesc": "Registra tu progreso diario con Tarjetas Mog Verificadas Ilimitadas y Sello de Percentil."
     },
     "plans": {
       "bestValue": "Mejor Valor",
       "featureScans": "{limit} escaneos/día",
       "featureGuide": "Guía completa de Looksmaxxing y Dieta",
-      "featureCards": "Tarjetas Mog sin marca de agua",
+      "featureCards": "Tarjetas Mog Verificadas Ilimitadas y Sello de Percentil",
       "pro_1m": {
         "title": "Pro 1 Mes",
         "duration": "30 días de acceso"
@@ -270,7 +273,7 @@
       "Free PSL Ratings (freepslrating.com) te ofrece una evaluación facial honesta y reproducible en escala 0–10 e índice 0–100% sin muros de inicio de sesión ni almacenamiento de fotos. El promedio diario se ubica en MTN (4.4–5.5 / 10), 8.5+ marca Chad excepcional y 9.6–10.0 representa el techo teórico.",
       "Nuestro sistema combina detección local de 478 puntos en el navegador con evaluación visual efímera en Armonía, Dimorfismo, Angularidad y Detalles generales.",
       "Desde Muy Bajo (<3.1) hasta True Adam (9.6–10.0), conocer tu nivel ayuda a enfocar hábitos de desinflamación, piel y estilo. Los usuarios gratuitos obtienen 10 escaneos y 2 tarjetas descargables al día.",
-      "Con un pago único de Acceso Pro (sin suscripción), desbloqueas 100 escaneos/día, tarjetas sin marca de agua, percentil exacto y tu Guía Personalizada de Looksmaxxing y Dieta."
+      "Con un pago único de Acceso Pro (sin suscripción), desbloqueas 100 escaneos/día, Tarjetas Mog Verificadas Ilimitadas y Sello de Percentil, percentil exacto y tu Guía Personalizada de Looksmaxxing y Dieta."
     ]
   },
   "faq": {
@@ -286,7 +289,7 @@
       },
       {
         "q": "¿Qué ocurre al desbloquear el Acceso Pro?",
-        "a": "Inicias sesión, eliges tu pase de pago único (1 mes, 1 año o de por vida) y al confirmarse se activan 100 escaneos/día, tarjetas sin marca de agua, percentil exacto y tu guía personalizada."
+        "a": "Inicias sesión, eliges tu pase de pago único (1 mes, 1 año o de por vida) y al confirmarse se activan 100 escaneos/día, Tarjetas Mog Verificadas Ilimitadas y Sello de Percentil, percentil exacto y tu guía personalizada."
       },
       {
         "q": "¿Puedo ocultar mi foto en la tarjeta Mog Me?",
@@ -378,7 +381,7 @@
       "heading": "Política de Reembolso",
       "lead": "Todas las compras en Free PSL Ratings (freepslrating.com) son finales y no reembolsables tras desbloquear el acceso digital.",
       "body": [
-        "1. Entrega Digital Instantánea: Cada pase Pro (1 Mes, 1 Año y De Por Vida) habilita de inmediato el cómputo de IA, percentil exacto, tarjetas sin marca de agua y generación de guías personalizadas.",
+        "1. Entrega Digital Instantánea: Cada pase Pro (1 Mes, 1 Año y De Por Vida) habilita de inmediato el cómputo de IA, percentil exacto, Tarjetas Mog Verificadas Ilimitadas y Sello de Percentil, y generación de guías personalizadas.",
         "2. Regla Estricta Sin Reembolsos: Dado que los informes digitales y recursos de cómputo se entregan al instante, no se emiten reembolsos totales ni parciales una vez confirmado el pago.",
         "3. Pago Único: No existen suscripciones ocultas ni cobros recurrentes.",
         "4. Cargos Duplicados o Fallos Técnicos: Si ocurrió un cargo duplicado accidental o un error impidió la activación, escribe dentro de 7 días a support@freepslrating.com con tu comprobante."

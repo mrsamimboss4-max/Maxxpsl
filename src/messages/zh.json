@@ -35,7 +35,7 @@
     "challengeBanner": "挑战模式：超越 {score} / 10 — 觉得你能赢过对方吗？",
     "privacyBadge": "临时 AI 分析 — 照片绝不存储",
     "dailyLimits": "今日剩余免费扫描：{scansRemaining} / {scanLimit} · 剩余分享次数：{sharesRemaining} / {shareLimit}",
-    "proLimits": "已解锁每日 100 次扫描与无水印评分卡",
+    "proLimits": "已解锁每日 100 次扫描与无限次认证 Mog 评分卡",
     "authorityNote": "FPR 绝对评分由混合 AI 引擎驱动，严格依据 PSL 社区美学标准校准。"
   },
   "scanner": {
@@ -155,10 +155,13 @@
     "downloadPng": "下载 PNG 评分卡",
     "copyChallenge": "复制 \"Think you mog me?\" 挑战链接",
     "copied": "挑战链接已复制！",
-    "shareLimitReached": "今日 2 次免费分享已用完。解锁 Pro 即可享受无限次无水印评分卡。",
+    "shareLimitReached": "今日 2 次免费分享已用完。解锁 Pro 即可获取无限次认证 Mog 评分卡与百分位徽章。",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
-    "photoHiddenLabel": "照片已隐藏（隐私模式）"
+    "photoHiddenLabel": "照片已隐藏（隐私模式）",
+    "verifiedSeal": "VERIFIED · FPR ENGINE",
+    "verifiedBadgeUi": "认证 · FPR 引擎",
+    "topPercentPrefix": "前"
   },
   "auth": {
     "modalTitle": "保存结果并解锁你的提升计划",
@@ -204,7 +207,7 @@
     "verifyingPayment": "正在验证付款并激活 Pro…",
     "checkoutDescription": "Free PSL Ratings Pro 通行证 + 专属颜值提升指南",
     "proEngineTag": "专属颜值提升与饮食引擎",
-    "proBenefitsTag": "每日 100 次扫描 · 无水印分享卡已启用",
+    "proBenefitsTag": "每日 100 次扫描 · 认证评分卡已启用",
     "debloatPriorityLabel": "首要消肿与颜值提升目标",
     "runScanFirst": "请先在上方完成一次面部扫描，再生成专属指导方案。",
     "quizOptions": {
@@ -238,14 +241,14 @@
       "zonesDesc": "深度解析面部协调度、性别特征、立体骨相、眼区、下颌线与肤质表现。",
       "guideTitle": "专属颜值提升与饮食指南",
       "guideDesc": "结合问卷定制发型胡须修饰、护肤方案以及「推荐饮食 vs 忌口」消肿食谱。",
-      "scansTitle": "每日 100 次扫描与无水印分享卡",
-      "scansDesc": "每日跟踪面部变化进展，随时下载无水印高清对比评分卡。"
+      "scansTitle": "每日 100 次扫描与认证 Mog 评分卡",
+      "scansDesc": "每日跟踪面部进步，畅享无限次认证 Mog 评分卡与百分位徽章。"
     },
     "plans": {
       "bestValue": "超值推荐",
       "featureScans": "每日 {limit} 次扫描",
       "featureGuide": "完整 AI 颜值提升与饮食指南",
-      "featureCards": "无水印 Mog 评分卡",
+      "featureCards": "无限次认证 Mog 评分卡与百分位徽章",
       "pro_1m": {
         "title": "1 个月 Pro",
         "duration": "30 天使用权"
@@ -286,7 +289,7 @@
       },
       {
         "q": "解锁 Pro 权限后会发生什么？",
-        "a": "登录账户并一次性购买 1 个月、1 年或终身方案后，每日 100 次扫描、无水印分享卡、精确百分位排名及专属颜值提升饮食指南将实时解锁。"
+        "a": "登录账户并一次性购买 1 个月、1 年或终身方案后，每日 100 次扫描、无限次认证 Mog 评分卡与百分位徽章、精确百分位排名及专属颜值提升饮食指南将实时解锁。"
       },
       {
         "q": "我可以隐藏分享卡上的照片吗？",
@@ -340,7 +343,7 @@
       "body": [
         "1. 仅供参考：本平台评分及饮食护肤建议仅用于美学与生活护理参考，不构成医疗诊断。",
         "2. 使用资格：购买 Pro 或创建账户须年满 18 周岁，且仅可上传本人或获授权照片。",
-        "3. 每日额度：免费用户每日限 10 次扫描与 2 次卡片下载；Pro 用户每日享 100 次扫描及无限无水印卡片。",
+        "3. 每日额度：免费用户每日限 10 次扫描与 2 次卡片下载；Pro 用户每日享 100 次扫描以及无限次认证 Mog 评分卡与百分位徽章。",
         "4. 一次性付款与不退款政策：1 个月、1 年及终身 Pro 均属一次性数字权益，一经激活即生效，依据《退款政策》一经购买概不退款。",
         "此评分仅反映 PSL 美学准则下的面部几何特征——它并不衡量您的个人价值或人格魅力，吸引力也始终因个人审美偏好而异。"
       ]
@@ -378,7 +381,7 @@
       "heading": "退款政策",
       "lead": "在 Free PSL Ratings (freepslrating.com) 解锁数字访问权限后，所有购买均为最终交易且不予退款。",
       "body": [
-        "1. 即时数字交付：所有 Pro 通行证（1 个月、1 年、终身版）在支付验证后均立即开放服务器端 AI 计算、全球百分位数据、无水印评分卡及专属提升指南。",
+        "1. 即时数字交付：所有 Pro 通行证（1 个月、1 年、终身版）在支付验证后均立即开放服务器端 AI 计算、全球百分位数据、无限次认证 Mog 评分卡与百分位徽章及专属提升指南。",
         "2. 严格不退款原则：由于数字分析服务与 AI 计算资源在付款确认后立即消耗并解锁，一经购买概不提供全额或部分退款。",
         "3. 仅限一次性付款：本平台无任何隐藏订阅或自动扣费续约，仅按您选定的周期一次性收费。",
         "4. 重复扣款或技术异常：如同一订单发生意外重复扣款或验证后未激活权限，请在 7 天内携带支付凭证联系 support@freepslrating.com 处理。"

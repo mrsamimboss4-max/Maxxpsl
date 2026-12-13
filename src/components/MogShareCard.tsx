@@ -34,9 +34,11 @@ export function MogShareCard({
 
   const scorecardLabels = {
     brandTitle: "Free PSL Ratings",
+    verifiedSeal: t("verifiedSeal"),
     scoreSubtitle: tResults("scoreLabel"),
     indexLabel: tResults("indexLabel"),
     pslEquivalentPrefix: tResults("pslEquivalentShort"),
+    topPercentPrefix: t("topPercentPrefix"),
     harmony: tResults("categories.harmony"),
     dimorphism: tResults(
       scan.scaleMode === "feminine"
@@ -131,7 +133,7 @@ export function MogShareCard({
         <div>
           <div className="flex items-center gap-2 font-mono text-xs text-[#9E7812] dark:text-[#f5c451]">
             <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-            <span>MOG ME SCORECARD</span>
+            <span>MOG ME SCORECARD · {t("verifiedBadgeUi")}</span>
           </div>
           <h3 className="mt-1 text-lg font-semibold text-zinc-950 dark:text-zinc-50">
             {t("title")}

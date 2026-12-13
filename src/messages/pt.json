@@ -35,7 +35,7 @@
     "challengeBanner": "Modo desafio: Supere {score} / 10 — Acha que supera?",
     "privacyBadge": "Análise efêmera por IA — fotos nunca são armazenadas",
     "dailyLimits": "{scansRemaining} / {scanLimit} scans hoje · {sharesRemaining} / {shareLimit} cards hoje",
-    "proLimits": "100 escaneamentos/dia e cartões sem marca d'água desbloqueados",
+    "proLimits": "100 escaneamentos/dia e Cartões Mog Verificados Ilimitados ativos",
     "authorityNote": "Pontuação absoluta FPR gerada por nosso motor de IA híbrido, calibrado estritamente pelas diretrizes da comunidade PSL."
   },
   "scanner": {
@@ -155,10 +155,13 @@
     "downloadPng": "Baixar Card PNG",
     "copyChallenge": "Copiar link \"Think you mog me?\"",
     "copied": "Link de desafio copiado!",
-    "shareLimitReached": "Limite gratuito atingido (2 por dia). Desbloqueie o Pro para cartões ilimitados sem marca d'água.",
+    "shareLimitReached": "Limite gratuito atingido (2 por dia). Desbloqueie o Pro para Cartões Mog Verificados Ilimitados e Selo de Percentil.",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
-    "photoHiddenLabel": "Foto Oculta (Modo Privacidade)"
+    "photoHiddenLabel": "Foto Oculta (Modo Privacidade)",
+    "verifiedSeal": "VERIFIED · FPR ENGINE",
+    "verifiedBadgeUi": "VERIFICADO · MOTOR FPR",
+    "topPercentPrefix": "Top"
   },
   "auth": {
     "modalTitle": "Salve e Desbloqueie seu Plano",
@@ -204,7 +207,7 @@
     "verifyingPayment": "Verificando pagamento e ativando Pro…",
     "checkoutDescription": "Free PSL Ratings Pro + Guia Personalizado de Looksmaxxing",
     "proEngineTag": "MOTOR PESSOAL DE LOOKSMAXXING E DIETA",
-    "proBenefitsTag": "100 Escaneamentos/Dia · Cartões Limpos Ativos",
+    "proBenefitsTag": "100 Escaneamentos/Dia · Cartões Verificados Ativos",
     "debloatPriorityLabel": "Prioridade principal anti-inchaço e estética",
     "runScanFirst": "Faça primeiro um escaneamento facial acima para gerar seu plano.",
     "quizOptions": {
@@ -238,14 +241,14 @@
       "zonesDesc": "Detalhamento em Harmonia, Dimorfismo, Angularidade, área dos olhos, mandíbula e pele.",
       "guideTitle": "Guia Personalizado de Looksmaxxing e Dieta",
       "guideDesc": "Estilo, cuidados e plano O que Comer vs. Evitar a partir do seu questionário.",
-      "scansTitle": "100 Escaneamentos/Dia e Cartões Limpos",
-      "scansDesc": "Acompanhe sua evolução facial diariamente com cartões sem marca d'água."
+      "scansTitle": "100 Escaneamentos/Dia e Cartões Verificados",
+      "scansDesc": "Acompanhe sua evolução diária com Cartões Mog Verificados Ilimitados e Selo de Percentil."
     },
     "plans": {
       "bestValue": "Melhor Valor",
       "featureScans": "{limit} escaneamentos/dia",
       "featureGuide": "Guia completo de Looksmaxxing e Dieta",
-      "featureCards": "Cartões Mog sem marca d'água",
+      "featureCards": "Cartões Mog Verificados Ilimitados e Selo de Percentil",
       "pro_1m": {
         "title": "Pro 1 Mês",
         "duration": "30 dias de acesso"
@@ -286,7 +289,7 @@
       },
       {
         "q": "O que acontece ao desbloquear o Acesso Pro?",
-        "a": "Você entra com Google ou OTP, escolhe seu passe único (1 mês, 1 ano ou vitalício) e desbloqueia na hora 100 escaneamentos/dia, cartões sem marca d'água, percentil exato e seu guia personalizado."
+        "a": "Você entra com Google ou OTP, escolhe seu passe único (1 mês, 1 ano ou vitalício) e desbloqueia na hora 100 escaneamentos/dia, Cartões Mog Verificados Ilimitados e Selo de Percentil, percentil exato e seu guia personalizado."
       },
       {
         "q": "Posso ocultar minha foto no cartão Mog Me?",

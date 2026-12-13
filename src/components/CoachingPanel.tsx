@@ -229,11 +229,10 @@ function UpgradeOfferContent({
               role="radio"
               aria-checked={isSelected}
               onClick={() => onSelectPlan(planId)}
-              className={`relative flex flex-col justify-between rounded-xl border p-5 text-start transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
-                isSelected
+              className={`relative flex flex-col justify-between rounded-xl border p-5 text-start transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${isSelected
                   ? "border-[#D4AF37] bg-[#D4AF37]/10 shadow-[0_0_28px_-12px_rgba(212,175,55,0.45)] dark:bg-[#D4AF37]/[0.07]"
                   : "border-zinc-200 bg-zinc-50/70 hover:border-zinc-300 hover:bg-zinc-100/70 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/25 dark:hover:bg-white/[0.04]"
-              }`}
+                }`}
             >
               {meta.badge ? (
                 <span className="absolute -top-2.5 right-4 rounded-full bg-[#D4AF37] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#0A0B0E] uppercase">
@@ -247,11 +246,10 @@ function UpgradeOfferContent({
                     {meta.title}
                   </span>
                   <span
-                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                      isSelected
+                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${isSelected
                         ? "border-[#D4AF37] bg-[#D4AF37] text-[#0A0B0E]"
                         : "border-zinc-400 bg-transparent dark:border-white/25"
-                    }`}
+                      }`}
                   >
                     {isSelected ? (
                       <Check aria-hidden="true" className="h-3 w-3 stroke-[3]" />

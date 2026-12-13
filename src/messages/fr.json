@@ -35,7 +35,7 @@
     "challengeBanner": "Mode défi : Battez {score} / 10 — Pensez-vous faire mieux ?",
     "privacyBadge": "Analyse IA éphémère — vos photos ne sont jamais stockées",
     "dailyLimits": "{scansRemaining} / {scanLimit} scans gratuits restants · {sharesRemaining} / {shareLimit} partages restants",
-    "proLimits": "100 scans/jour et cartes sans filigrane débloqués",
+    "proLimits": "100 scans/jour et Cartes Mog Vérifiées Illimitées débloquées",
     "authorityNote": "Score absolu FPR propulsé par notre moteur d'IA hybride, calibré strictement selon les critères de la communauté PSL."
   },
   "scanner": {
@@ -155,10 +155,13 @@
     "downloadPng": "Télécharger en PNG",
     "copyChallenge": "Copier le lien \"Think you mog me?\"",
     "copied": "Lien de défi copié !",
-    "shareLimitReached": "Limite gratuite atteinte (2 partages/jour). Passez Pro pour des cartes illimitées sans filigrane.",
+    "shareLimitReached": "Limite gratuite atteinte (2 partages/jour). Passez Pro pour des Cartes Mog Vérifiées Illimitées & Sceau de Percentile.",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
-    "photoHiddenLabel": "Photo Masquée (Mode Privé)"
+    "photoHiddenLabel": "Photo Masquée (Mode Privé)",
+    "verifiedSeal": "VERIFIED · FPR ENGINE",
+    "verifiedBadgeUi": "VÉRIFIÉ · MOTEUR FPR",
+    "topPercentPrefix": "Top"
   },
   "auth": {
     "modalTitle": "Enregistrez et Débloquez Votre Programme",
@@ -204,7 +207,7 @@
     "verifyingPayment": "Vérification du paiement et activation Pro…",
     "checkoutDescription": "Free PSL Ratings Pro + Guide Personnalisé Looksmaxxing",
     "proEngineTag": "MOTEUR PERSONNEL LOOKSMAXXING & NUTRITION",
-    "proBenefitsTag": "100 Scans/Jour · Cartes Sans Filigrane Actives",
+    "proBenefitsTag": "100 Scans/Jour · Cartes Vérifiées Actives",
     "debloatPriorityLabel": "Priorité principale anti-rétention & esthétique",
     "runScanFirst": "Effectuez d'abord un scan facial ci-dessus pour générer un plan.",
     "quizOptions": {
@@ -238,14 +241,14 @@
       "zonesDesc": "Analyse détaillée : Harmonie, Dimorphisme, Angularité, regard, mâchoire et peau.",
       "guideTitle": "Guide Personnalisé Looksmaxxing & Nutrition",
       "guideDesc": "Soins, coiffure et plan alimentaire « À Privilégier vs À Éviter » issu de votre quiz.",
-      "scansTitle": "100 Scans/Jour & Cartes Sans Filigrane",
-      "scansDesc": "Suivez vos progrès faciaux quotidiennement avec des cartes partageables épurées."
+      "scansTitle": "100 Scans/Jour & Cartes Mog Vérifiées",
+      "scansDesc": "Suivez vos progrès quotidiens avec Cartes Mog Vérifiées Illimitées & Sceau de Percentile."
     },
     "plans": {
       "bestValue": "Meilleure Offre",
       "featureScans": "{limit} scans/jour",
       "featureGuide": "Guide complet Looksmaxxing & Nutrition",
-      "featureCards": "Cartes Mog sans filigrane",
+      "featureCards": "Cartes Mog Vérifiées Illimitées & Sceau de Percentile",
       "pro_1m": {
         "title": "Pro 1 Mois",
         "duration": "Accès 30 jours"
@@ -286,7 +289,7 @@
       },
       {
         "q": "Que se passe-t-il après le passage en Pro ?",
-        "a": "Après connexion et paiement unique (1 mois, 1 an ou à vie), vos 100 scans/jour, cartes sans filigrane, rang percentile et guide personnalisé s'activent immédiatement."
+        "a": "Après connexion et paiement unique (1 mois, 1 an ou à vie), vos 100 scans/jour, Cartes Mog Vérifiées Illimitées & Sceau de Percentile, rang percentile et guide personnalisé s'activent immédiatement."
       },
       {
         "q": "Puis-je masquer ma photo sur la carte Mog Me ?",
@@ -378,7 +381,7 @@
       "heading": "Politique de Remboursement",
       "lead": "Tous les achats sur Free PSL Ratings (freepslrating.com) sont définitifs et non remboursables dès le déblocage de l'accès numérique.",
       "body": [
-        "1. Livraison Numérique Instantanée : Chaque pass Pro (1 Mois, 1 An, À Vie) débloque immédiatement le calcul IA, le rang percentile, les cartes sans filigrane et les guides personnalisés.",
+        "1. Livraison Numérique Instantanée : Chaque pass Pro (1 Mois, 1 An, À Vie) débloque immédiatement le calcul IA, le rang percentile, les Cartes Mog Vérifiées Illimitées & Sceau de Percentile et les guides personnalisés.",
         "2. Règle Stricte Sans Remboursement : L'accès numérique étant fourni instantanément après confirmation, aucun remboursement total ou partiel n'est accordé.",
         "3. Paiement Unique Uniquement : Aucun abonnement ni prélèvement récurrent n'est appliqué.",
         "4. Erreur Technique ou Double Débit : En cas de double facturation avérée, contactez support@freepslrating.com sous 7 jours avec votre justificatif."

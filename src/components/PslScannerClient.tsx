@@ -429,7 +429,7 @@ export function PslScannerClient({
     if (video.srcObject !== streamRef.current) {
       video.srcObject = streamRef.current;
     }
-    video.play().catch(() => {});
+    video.play().catch(() => { });
   }, [cameraActive]);
 
   useEffect(() => {
@@ -776,7 +776,7 @@ export function PslScannerClient({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "scan" }),
-        }).catch(() => {});
+        }).catch(() => { });
       }
 
       setScanResult(result);
@@ -790,869 +790,867 @@ export function PslScannerClient({
     }
   };
 
-    const processSelectedFile = (file: File) => {
-      if (!file.type.startsWith("image/")) {
-        setScanError(tScan("noFaceError"));
+  const processSelectedFile = (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      setScanError(tScan("noFaceError"));
+      return;
+    }
+    stopCamera();
+
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      verifyFaceSource(img, img.naturalWidth, img.naturalHeight).finally(
+        () => URL.revokeObjectURL(objectUrl)
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      setScanError(tScan("noFaceError"));
+    };
+    img.src = objectUrl;
+  };
+
+  const processFileRef = useRef(processSelectedFile);
+  processFileRef.current = processSelectedFile;
+
+  useEffect(() => {
+    const handleWindowPaste = (event: ClipboardEvent) => {
+      if (scanning || scoring || cameraActive || authOpen) return;
+
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
         return;
       }
-      stopCamera();
 
-      const objectUrl = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        verifyFaceSource(img, img.naturalWidth, img.naturalHeight).finally(
-          () => URL.revokeObjectURL(objectUrl)
-        );
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(objectUrl);
-        setScanError(tScan("noFaceError"));
-      };
-      img.src = objectUrl;
+      const items = event.clipboardData?.items;
+      let imageFile: File | null = null;
+      if (items) {
+        for (const item of Array.from(items)) {
+          if (item.type.startsWith("image/")) {
+            imageFile = item.getAsFile();
+            if (imageFile) break;
+          }
+        }
+      }
+      if (!imageFile && event.clipboardData?.files?.length) {
+        const candidate = event.clipboardData.files[0];
+        if (candidate.type.startsWith("image/")) {
+          imageFile = candidate;
+        }
+      }
+
+      if (imageFile) {
+        event.preventDefault();
+        processFileRef.current(imageFile);
+      }
     };
 
-    const processFileRef = useRef(processSelectedFile);
-    processFileRef.current = processSelectedFile;
+    window.addEventListener("paste", handleWindowPaste);
+    return () => {
+      window.removeEventListener("paste", handleWindowPaste);
+    };
+  }, [scanning, scoring, cameraActive, authOpen]);
 
-    useEffect(() => {
-      const handleWindowPaste = (event: ClipboardEvent) => {
-        if (scanning || scoring || cameraActive || authOpen) return;
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    processSelectedFile(file);
+  };
 
-        const target = event.target as HTMLElement | null;
-        if (
-          target &&
-          (target.tagName === "INPUT" ||
-            target.tagName === "TEXTAREA" ||
-            target.tagName === "SELECT" ||
-            target.isContentEditable)
-        ) {
+  const handleDragOver = (e: DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!scanning && !isDragging) {
+      setIsDragging(true);
+    }
+  };
+
+  const handleDragLeave = (e: DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (scanning) return;
+
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    processSelectedFile(file);
+  };
+
+  const handleStartCamera = async () => {
+    setScanError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: "user",
+          width: { ideal: 1280 },
+          height: { ideal: 960 },
+        },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setCameraActive(true);
+    } catch {
+      setScanError("Camera permission denied or unavailable.");
+    }
+  };
+
+  const handleCaptureCamera = async () => {
+    const video = videoRef.current;
+    if (!video || scanning) return;
+
+    const waitForFrame = () =>
+      new Promise<boolean>((resolve) => {
+        if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+          resolve(true);
           return;
         }
-
-        const items = event.clipboardData?.items;
-        let imageFile: File | null = null;
-        if (items) {
-          for (const item of Array.from(items)) {
-            if (item.type.startsWith("image/")) {
-              imageFile = item.getAsFile();
-              if (imageFile) break;
-            }
-          }
-        }
-        if (!imageFile && event.clipboardData?.files?.length) {
-          const candidate = event.clipboardData.files[0];
-          if (candidate.type.startsWith("image/")) {
-            imageFile = candidate;
-          }
-        }
-
-        if (imageFile) {
-          event.preventDefault();
-          processFileRef.current(imageFile);
-        }
-      };
-
-      window.addEventListener("paste", handleWindowPaste);
-      return () => {
-        window.removeEventListener("paste", handleWindowPaste);
-      };
-    }, [scanning, scoring, cameraActive, authOpen]);
-
-    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      e.target.value = "";
-      if (!file) return;
-      processSelectedFile(file);
-    };
-
-    const handleDragOver = (e: DragEvent<HTMLElement>) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (!scanning && !isDragging) {
-        setIsDragging(true);
-      }
-    };
-
-    const handleDragLeave = (e: DragEvent<HTMLElement>) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setIsDragging(false);
-    };
-
-    const handleDrop = (e: DragEvent<HTMLElement>) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setIsDragging(false);
-      if (scanning) return;
-
-      const file = e.dataTransfer?.files?.[0];
-      if (!file) return;
-      processSelectedFile(file);
-    };
-
-    const handleStartCamera = async () => {
-      setScanError(null);
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: "user",
-            width: { ideal: 1280 },
-            height: { ideal: 960 },
-          },
-          audio: false,
-        });
-        streamRef.current = stream;
-        setCameraActive(true);
-      } catch {
-        setScanError("Camera permission denied or unavailable.");
-      }
-    };
-
-    const handleCaptureCamera = async () => {
-      const video = videoRef.current;
-      if (!video || scanning) return;
-
-      const waitForFrame = () =>
-        new Promise<boolean>((resolve) => {
+        const startedAt = performance.now();
+        const check = () => {
           if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
             resolve(true);
             return;
           }
-          const startedAt = performance.now();
-          const check = () => {
-            if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
-              resolve(true);
-              return;
-            }
-            if (performance.now() - startedAt > 1500) {
-              resolve(false);
-              return;
-            }
-            requestAnimationFrame(check);
-          };
+          if (performance.now() - startedAt > 1500) {
+            resolve(false);
+            return;
+          }
           requestAnimationFrame(check);
-        });
+        };
+        requestAnimationFrame(check);
+      });
 
-      const ready = await waitForFrame();
-      if (!ready) {
-        setScanError("Camera frame not ready yet. Please try capturing again.");
-        return;
-      }
+    const ready = await waitForFrame();
+    if (!ready) {
+      setScanError("Camera frame not ready yet. Please try capturing again.");
+      return;
+    }
 
-      const vw = video.videoWidth;
-      const vh = video.videoHeight;
-      const captureCanvas = document.createElement("canvas");
-      captureCanvas.width = vw;
-      captureCanvas.height = vh;
-      const ctx = captureCanvas.getContext("2d");
-      if (!ctx) return;
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const captureCanvas = document.createElement("canvas");
+    captureCanvas.width = vw;
+    captureCanvas.height = vh;
+    const ctx = captureCanvas.getContext("2d");
+    if (!ctx) return;
 
-      // Match the live mirrored front-camera view cleanly
-      ctx.save();
-      ctx.translate(vw, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(video, 0, 0, vw, vh);
-      ctx.restore();
+    // Match the live mirrored front-camera view cleanly
+    ctx.save();
+    ctx.translate(vw, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, vw, vh);
+    ctx.restore();
 
-      const blob = await new Promise<Blob | null>((resolve) =>
-        captureCanvas.toBlob(resolve, "image/jpeg", 0.92)
-      );
-
-      let captureFile: File | null = null;
-      if (blob) {
-        captureFile = new File([blob], "camera-capture.jpg", {
-          type: "image/jpeg",
-        });
-      } else {
-        const fallbackDataUrl = captureCanvas.toDataURL("image/jpeg", 0.92);
-        const res = await fetch(fallbackDataUrl);
-        const fallbackBlob = await res.blob();
-        captureFile = new File([fallbackBlob], "camera-capture.jpg", {
-          type: "image/jpeg",
-        });
-      }
-
-      stopCamera();
-      processSelectedFile(captureFile);
-    };
-
-    const handleShareRecorded = async (): Promise<boolean> => {
-      if (isPro) return true;
-      if (usage.sharesUsed >= FREE_DAILY_SHARE_LIMIT) return false;
-
-      const res = await fetch("/api/limits", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "share" }),
-      }).catch(() => null);
-
-      if (res && res.status === 429) return false;
-
-      const nextUsage: DailyUsageState = {
-        date: usage.date,
-        scansUsed: usage.scansUsed,
-        sharesUsed: usage.sharesUsed + 1,
-      };
-      setUsage(nextUsage);
-      saveLocalDailyUsage(nextUsage);
-      return true;
-    };
-
-    const handleClickSave = async () => {
-      if (!scanResult) return;
-      if (!userEmail) {
-        setPendingAction("save");
-        persistPendingGuestToStorage(scanResult, "save");
-        setAuthOpen(true);
-        return;
-      }
-      await persistScanToAccount(scanResult);
-      await refreshAccountState();
-    };
-
-    const handleClickUnlock = () => {
-      if (!userEmail) {
-        setPendingAction("unlock");
-        persistPendingGuestToStorage(scanResult, "unlock");
-        setAuthOpen(true);
-        return;
-      }
-      if (!isPro) {
-        setUpgradeModalOpen(true);
-        return;
-      }
-      document.getElementById("coaching")?.scrollIntoView({ behavior: "smooth" });
-    };
-
-    const activeTierMeta = useMemo(
-      () => (scanResult ? getTierMeta(scanResult.tierKey) : null),
-      [scanResult]
+    const blob = await new Promise<Blob | null>((resolve) =>
+      captureCanvas.toBlob(resolve, "image/jpeg", 0.92)
     );
 
-    const scansRemaining = Math.max(0, FREE_DAILY_SCAN_LIMIT - usage.scansUsed);
-    const sharesRemaining = Math.max(0, FREE_DAILY_SHARE_LIMIT - usage.sharesUsed);
+    let captureFile: File | null = null;
+    if (blob) {
+      captureFile = new File([blob], "camera-capture.jpg", {
+        type: "image/jpeg",
+      });
+    } else {
+      const fallbackDataUrl = captureCanvas.toDataURL("image/jpeg", 0.92);
+      const res = await fetch(fallbackDataUrl);
+      const fallbackBlob = await res.blob();
+      captureFile = new File([fallbackBlob], "camera-capture.jpg", {
+        type: "image/jpeg",
+      });
+    }
 
-    return (
-      <div className="flex min-h-screen flex-col bg-[#f8fafc] text-zinc-950 transition-colors dark:bg-[#09090b] dark:text-zinc-50">
-        <SiteHeader
-          userEmail={userEmail}
-          userName={userName}
-          userAvatarUrl={userAvatarUrl}
-          isPro={isPro}
-          onOpenAuth={() => {
-            setPendingAction(null);
-            setAuthOpen(true);
-          }}
-          onSignOut={handleSignOut}
-        />
+    stopCamera();
+    processSelectedFile(captureFile);
+  };
 
-        <main id="main-content" className="flex-1">
-          {/* Hero + Scanner */}
-          <section
-            id="scanner"
-            className="mesh-hero-glow scroll-mt-20 pb-16 pt-10 sm:pt-14"
-          >
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
-              {challengeScore ? (
-                <div className="mb-6 flex items-center justify-center">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-1.5 text-xs font-medium text-[#8B670B] dark:text-[#f5c451]">
-                    <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>{tHero("challengeBanner", { score: challengeScore })}</span>
-                  </div>
-                </div>
-              ) : null}
+  const handleShareRecorded = async (): Promise<boolean> => {
+    if (isPro) return true;
+    if (usage.sharesUsed >= FREE_DAILY_SHARE_LIMIT) return false;
 
-              <div className="mx-auto max-w-3xl text-center">
-                <p className="font-mono text-xs tracking-wider text-[#9E7812] uppercase dark:text-[#f5c451]">
-                  {tHero("eyebrow")}
-                </p>
-                <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-950 text-balance sm:text-5xl dark:text-zinc-50">
-                  {tHero("title")}
-                </h1>
-                <p className="mt-4 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
-                  {tHero("subtitle")}
-                </p>
-                <p className="mt-2.5 text-xs font-medium text-zinc-700 sm:text-sm dark:text-zinc-300">
-                  {tHero("authorityNote")}
-                </p>
+    const res = await fetch("/api/limits", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "share" }),
+    }).catch(() => null);
 
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs text-zinc-600 dark:text-zinc-400">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 shadow-2xs dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
-                    <Shield aria-hidden="true" className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                    {tHero("privacyBadge")}
-                  </span>
-                  {!isPro ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 font-mono tabular-nums shadow-2xs dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
-                      {tHero("dailyLimits", {
-                        scansRemaining,
-                        scanLimit: FREE_DAILY_SCAN_LIMIT,
-                        sharesRemaining,
-                        shareLimit: FREE_DAILY_SHARE_LIMIT,
-                      })}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[#8B670B] dark:text-[#f5c451]">
-                      <Crown aria-hidden="true" className="h-3.5 w-3.5" />
-                      {tHero("proLimits")}
-                    </span>
-                  )}
+    if (res && res.status === 429) return false;
+
+    const nextUsage: DailyUsageState = {
+      date: usage.date,
+      scansUsed: usage.scansUsed,
+      sharesUsed: usage.sharesUsed + 1,
+    };
+    setUsage(nextUsage);
+    saveLocalDailyUsage(nextUsage);
+    return true;
+  };
+
+  const handleClickSave = async () => {
+    if (!scanResult) return;
+    if (!userEmail) {
+      setPendingAction("save");
+      persistPendingGuestToStorage(scanResult, "save");
+      setAuthOpen(true);
+      return;
+    }
+    await persistScanToAccount(scanResult);
+    await refreshAccountState();
+  };
+
+  const handleClickUnlock = () => {
+    if (!userEmail) {
+      setPendingAction("unlock");
+      persistPendingGuestToStorage(scanResult, "unlock");
+      setAuthOpen(true);
+      return;
+    }
+    if (!isPro) {
+      setUpgradeModalOpen(true);
+      return;
+    }
+    document.getElementById("coaching")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const activeTierMeta = useMemo(
+    () => (scanResult ? getTierMeta(scanResult.tierKey) : null),
+    [scanResult]
+  );
+
+  const scansRemaining = Math.max(0, FREE_DAILY_SCAN_LIMIT - usage.scansUsed);
+  const sharesRemaining = Math.max(0, FREE_DAILY_SHARE_LIMIT - usage.sharesUsed);
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#f8fafc] text-zinc-950 transition-colors dark:bg-[#09090b] dark:text-zinc-50">
+      <SiteHeader
+        userEmail={userEmail}
+        userName={userName}
+        userAvatarUrl={userAvatarUrl}
+        isPro={isPro}
+        onOpenAuth={() => {
+          setPendingAction(null);
+          setAuthOpen(true);
+        }}
+        onSignOut={handleSignOut}
+      />
+
+      <main id="main-content" className="flex-1">
+        {/* Hero + Scanner */}
+        <section
+          id="scanner"
+          className="mesh-hero-glow scroll-mt-20 pb-16 pt-10 sm:pt-14"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            {challengeScore ? (
+              <div className="mb-6 flex items-center justify-center">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-1.5 text-xs font-medium text-[#8B670B] dark:text-[#f5c451]">
+                  <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>{tHero("challengeBanner", { score: challengeScore })}</span>
                 </div>
               </div>
+            ) : null}
 
-              {/* Scanner Console Card */}
-              <div className="mt-10 grid gap-6 lg:grid-cols-[1.05fr_1fr]">
-                {/* Left: Upload / Camera / Wireframe Canvas */}
-                <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="font-mono text-xs text-zinc-500 uppercase dark:text-zinc-400">
-                      {tScan("modeLabel")}
-                    </span>
-                    <div
-                      role="group"
-                      aria-label={tScan("modeLabel")}
-                      className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-[#09090b]"
-                    >
-                      {(["masculine", "feminine"] as const).map((mode) => (
-                        <button
-                          key={mode}
-                          type="button"
-                          onClick={() => setScaleMode(mode)}
-                          className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${scaleMode === mode
-                              ? "bg-[#D4AF37] text-[#09090b]"
-                              : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
-                            }`}
-                        >
-                          {tScan(mode)}
-                        </button>
-                      ))}
-                    </div>
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="font-mono text-xs tracking-wider text-[#9E7812] uppercase dark:text-[#f5c451]">
+                {tHero("eyebrow")}
+              </p>
+              <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-950 text-balance sm:text-5xl dark:text-zinc-50">
+                {tHero("title")}
+              </h1>
+              <p className="mt-4 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+                {tHero("subtitle")}
+              </p>
+              <p className="mt-2.5 text-xs font-medium text-zinc-700 sm:text-sm dark:text-zinc-300">
+                {tHero("authorityNote")}
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs text-zinc-600 dark:text-zinc-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 shadow-2xs dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
+                  <Shield aria-hidden="true" className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                  {tHero("privacyBadge")}
+                </span>
+                {!isPro ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 font-mono tabular-nums shadow-2xs dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
+                    {tHero("dailyLimits", {
+                      scansRemaining,
+                      scanLimit: FREE_DAILY_SCAN_LIMIT,
+                      sharesRemaining,
+                      shareLimit: FREE_DAILY_SHARE_LIMIT,
+                    })}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[#8B670B] dark:text-[#f5c451]">
+                    <Crown aria-hidden="true" className="h-3.5 w-3.5" />
+                    {tHero("proLimits")}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Scanner Console Card */}
+            <div className="mt-10 grid gap-6 lg:grid-cols-[1.05fr_1fr]">
+              {/* Left: Upload / Camera / Wireframe Canvas */}
+              <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-mono text-xs text-zinc-500 uppercase dark:text-zinc-400">
+                    {tScan("modeLabel")}
+                  </span>
+                  <div
+                    role="group"
+                    aria-label={tScan("modeLabel")}
+                    className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-[#09090b]"
+                  >
+                    {(["masculine", "feminine"] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setScaleMode(mode)}
+                        className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${scaleMode === mode
+                          ? "bg-[#D4AF37] text-[#09090b]"
+                          : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                          }`}
+                      >
+                        {tScan(mode)}
+                      </button>
+                    ))}
                   </div>
+                </div>
 
-                  <div className="mt-5">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      className="sr-only"
-                      aria-label={tScan("choosePhoto")}
-                    />
+                <div className="mt-5">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="sr-only"
+                    aria-label={tScan("choosePhoto")}
+                  />
 
-                    {cameraActive ? (
-                      <div className="space-y-4">
-                        <div className="relative flex h-[340px] w-full items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-black sm:h-[380px] dark:border-zinc-800">
-                          <video
-                            ref={videoRef}
-                            playsInline
-                            autoPlay
-                            muted
-                            className="h-full w-full -scale-x-100 object-contain"
-                          />
-                        </div>
-                        <div className="flex flex-wrap gap-3">
-                          <button
-                            type="button"
-                            onClick={handleCaptureCamera}
-                            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#D4AF37] px-5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
-                          >
-                            <Camera aria-hidden="true" className="h-4 w-4" />
-                            <span>{tScan("capturePhoto")}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={stopCamera}
-                            className="inline-flex h-10 items-center rounded-full border border-zinc-300 px-4 text-sm text-zinc-700 transition-colors hover:border-zinc-500 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:text-zinc-300"
-                          >
-                            {tScan("cancelCamera")}
-                          </button>
-                        </div>
+                  {cameraActive ? (
+                    <div className="space-y-4">
+                      <div className="relative flex h-[340px] w-full items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-black sm:h-[380px] dark:border-zinc-800">
+                        <video
+                          ref={videoRef}
+                          playsInline
+                          autoPlay
+                          muted
+                          className="h-full w-full -scale-x-100 object-contain"
+                        />
                       </div>
-                    ) : (
-                      <div className="space-y-4">
+                      <div className="flex flex-wrap gap-3">
+                        <button
+                          type="button"
+                          onClick={handleCaptureCamera}
+                          className="inline-flex h-10 items-center gap-2 rounded-full bg-[#D4AF37] px-5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                        >
+                          <Camera aria-hidden="true" className="h-4 w-4" />
+                          <span>{tScan("capturePhoto")}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={stopCamera}
+                          className="inline-flex h-10 items-center rounded-full border border-zinc-300 px-4 text-sm text-zinc-700 transition-colors hover:border-zinc-500 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:text-zinc-300"
+                        >
+                          {tScan("cancelCamera")}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <button
+                        type="button"
+                        disabled={scanning || scoring}
+                        onClick={() => fileInputRef.current?.click()}
+                        onDragEnter={handleDragOver}
+                        onDragOver={handleDragOver}
+                        onDragLeave={handleDragLeave}
+                        onDrop={handleDrop}
+                        aria-label={tScan("dropzoneTitle")}
+                        className={`relative flex h-[340px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed text-center transition-colors disabled:cursor-wait focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-[380px] ${isDragging
+                            ? "border-[#D4AF37] bg-[#D4AF37]/10 ring-2 ring-[#D4AF37]/40"
+                            : "border-zinc-300 bg-zinc-50 hover:border-zinc-400 hover:bg-zinc-100/80 dark:border-zinc-700 dark:bg-[#09090b] dark:hover:border-zinc-500 dark:hover:bg-zinc-900/60"
+                          } ${verifiedFace?.previewUrl || scanResult?.photoDataUrl ? "p-2" : "p-4"}`}
+                      >
+                        {verifiedFace?.previewUrl || scanResult?.photoDataUrl ? (
+                          <img
+                            src={verifiedFace?.previewUrl || scanResult?.photoDataUrl}
+                            alt="Focused face scan preview with 478 landmarks"
+                            className="pointer-events-none h-full w-full rounded-lg object-contain"
+                          />
+                        ) : null}
+
+                        {!verifiedFace?.previewUrl && !scanResult?.photoDataUrl && !scanning && !scoring ? (
+                          <div className="pointer-events-none max-w-xs space-y-3">
+                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111113]">
+                              <Upload
+                                aria-hidden="true"
+                                className="h-5 w-5 text-[#9E7812] dark:text-[#f5c451]"
+                              />
+                            </div>
+                            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                              {tScan("dropzoneTitle")}
+                            </p>
+                            <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                              {tScan("dropzoneHint")}
+                            </p>
+                          </div>
+                        ) : null}
+
+                        {scanning || scoring ? (
+                          <div
+                            aria-live="polite"
+                            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/85 backdrop-blur-xs dark:bg-[#09090b]/85"
+                          >
+                            <Loader2
+                              aria-hidden="true"
+                              className="h-7 w-7 animate-spin text-[#9E7812] dark:text-[#f5c451]"
+                            />
+                            <p className="font-mono text-xs text-zinc-800 dark:text-zinc-200">
+                              {statusMessage || tScan("analyzing")}
+                            </p>
+                          </div>
+                        ) : null}
+                      </button>
+
+                      {verifiedFace && !scanResult ? (
+                        <div
+                          aria-live="polite"
+                          className="flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-800 dark:border-emerald-500/30 dark:text-emerald-300"
+                        >
+                          <Check
+                            aria-hidden="true"
+                            className="h-4 w-4 shrink-0"
+                          />
+                          <span>{tScan("faceVerified")}</span>
+                        </div>
+                      ) : null}
+
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          disabled={!verifiedFace || scanning || scoring}
+                          onClick={handleGetMyScore}
+                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                        >
+                          {scoring ? (
+                            <Loader2
+                              aria-hidden="true"
+                              className="h-4 w-4 animate-spin"
+                            />
+                          ) : (
+                            <Sparkles aria-hidden="true" className="h-4 w-4" />
+                          )}
+                          <span>{tScan("getMyScore")}</span>
+                        </button>
+
                         <button
                           type="button"
                           disabled={scanning || scoring}
                           onClick={() => fileInputRef.current?.click()}
-                          onDragEnter={handleDragOver}
-                          onDragOver={handleDragOver}
-                          onDragLeave={handleDragLeave}
-                          onDrop={handleDrop}
-                          aria-label={tScan("dropzoneTitle")}
-                          className={`relative flex h-[340px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed text-center transition-colors disabled:cursor-wait focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-[380px] ${
-                            isDragging
-                              ? "border-[#D4AF37] bg-[#D4AF37]/10 ring-2 ring-[#D4AF37]/40"
-                              : "border-zinc-300 bg-zinc-50 hover:border-zinc-400 hover:bg-zinc-100/80 dark:border-zinc-700 dark:bg-[#09090b] dark:hover:border-zinc-500 dark:hover:bg-zinc-900/60"
-                          } ${verifiedFace?.previewUrl || scanResult?.photoDataUrl ? "p-2" : "p-4"}`}
+                          className="inline-flex h-11 items-center gap-2 rounded-full bg-zinc-900 px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:bg-[#fafafa] dark:text-[#09090b] dark:hover:bg-zinc-200"
                         >
-                          {verifiedFace?.previewUrl || scanResult?.photoDataUrl ? (
-                            <img
-                              src={verifiedFace?.previewUrl || scanResult?.photoDataUrl}
-                              alt="Focused face scan preview with 478 landmarks"
-                              className="pointer-events-none h-full w-full rounded-lg object-contain"
-                            />
-                          ) : null}
-
-                          {!verifiedFace?.previewUrl && !scanResult?.photoDataUrl && !scanning && !scoring ? (
-                            <div className="pointer-events-none max-w-xs space-y-3">
-                              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111113]">
-                                <Upload
-                                  aria-hidden="true"
-                                  className="h-5 w-5 text-[#9E7812] dark:text-[#f5c451]"
-                                />
-                              </div>
-                              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                                {tScan("dropzoneTitle")}
-                              </p>
-                              <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                                {tScan("dropzoneHint")}
-                              </p>
-                            </div>
-                          ) : null}
-
-                          {scanning || scoring ? (
-                            <div
-                              aria-live="polite"
-                              className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/85 backdrop-blur-xs dark:bg-[#09090b]/85"
-                            >
-                              <Loader2
-                                aria-hidden="true"
-                                className="h-7 w-7 animate-spin text-[#9E7812] dark:text-[#f5c451]"
-                              />
-                              <p className="font-mono text-xs text-zinc-800 dark:text-zinc-200">
-                                {statusMessage || tScan("analyzing")}
-                              </p>
-                            </div>
-                          ) : null}
-                        </button>
-
-                        {verifiedFace && !scanResult ? (
-                          <div
-                            aria-live="polite"
-                            className="flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-800 dark:border-emerald-500/30 dark:text-emerald-300"
-                          >
-                            <Check
-                              aria-hidden="true"
-                              className="h-4 w-4 shrink-0"
-                            />
-                            <span>{tScan("faceVerified")}</span>
-                          </div>
-                        ) : null}
-
-                        <div className="flex flex-wrap items-center gap-3">
-                          <button
-                            type="button"
-                            disabled={!verifiedFace || scanning || scoring}
-                            onClick={handleGetMyScore}
-                            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
-                          >
-                            {scoring ? (
-                              <Loader2
-                                aria-hidden="true"
-                                className="h-4 w-4 animate-spin"
-                              />
-                            ) : (
-                              <Sparkles aria-hidden="true" className="h-4 w-4" />
-                            )}
-                            <span>{tScan("getMyScore")}</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={scanning || scoring}
-                            onClick={() => fileInputRef.current?.click()}
-                            className="inline-flex h-11 items-center gap-2 rounded-full bg-zinc-900 px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:bg-[#fafafa] dark:text-[#09090b] dark:hover:bg-zinc-200"
-                          >
-                            {verifiedFace || scanResult ? (
-                              <RefreshCw aria-hidden="true" className="h-4 w-4" />
-                            ) : (
-                              <Upload aria-hidden="true" className="h-4 w-4" />
-                            )}
-                            <span>
-                              {verifiedFace || scanResult
-                                ? tScan("rescan")
-                                : tScan("choosePhoto")}
-                            </span>
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={scanning || scoring}
-                            onClick={handleStartCamera}
-                            className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-300 bg-zinc-100 px-5 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-200 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
-                          >
-                            <Camera aria-hidden="true" className="h-4 w-4" />
-                            <span>{tScan("useCamera")}</span>
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {scanError ? (
-                      <div
-                        role="alert"
-                        aria-live="polite"
-                        className="mt-4 flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-700 dark:border-red-500/30 dark:text-red-300"
-                      >
-                        <AlertTriangle
-                          aria-hidden="true"
-                          className="mt-0.5 h-4 w-4 shrink-0"
-                        />
-                        <span>{scanError}</span>
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-
-                {/* Right: Calibrated PSL Readout & Telemetry */}
-                <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
-                  {!scanResult ? (
-                    <div className="flex h-full flex-col justify-between space-y-6">
-                      <div>
-                        <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
-                          {tRes("telemetryEyebrow")}
-                        </p>
-                        <div className="mt-4 flex flex-wrap items-baseline gap-3">
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="font-mono text-5xl font-bold tracking-tight text-zinc-300 tabular-nums dark:text-zinc-700">
-                              —.—
-                            </span>
-                            <span className="font-mono text-lg text-zinc-400 dark:text-zinc-600">
-                              {tRes("outOf")}
-                            </span>
-                          </div>
-                          <span className="rounded-lg border border-zinc-200 bg-zinc-100 px-2.5 py-1 font-mono text-sm font-semibold text-zinc-400 tabular-nums dark:border-zinc-800/80 dark:bg-[#09090b] dark:text-zinc-600">
-                            —%
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        {(
-                          [
-                            "harmony",
-                            "dimorphism",
-                            "angularity",
-                            "miscellaneous",
-                          ] as const
-                        ).map((key) => (
-                          <div
-                            key={key}
-                            className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-zinc-800/80 dark:bg-[#09090b]"
-                          >
-                            <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                              {tRes(`categories.${key}`)}
-                            </p>
-                            <p className="mt-1 font-mono text-lg font-semibold text-zinc-400 tabular-nums dark:text-zinc-600">
-                              —.— / 10 · —%
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-
-                      {verifiedFace?.metrics.isAngledPose ? (
-                        <div className="flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-900 dark:border-sky-500/25 dark:text-sky-200">
-                          <Info
-                            aria-hidden="true"
-                            className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-300"
-                          />
-                          <span>{tScan("angledPoseTip")}</span>
-                        </div>
-                      ) : null}
-
-                      <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-xs text-zinc-600 dark:border-zinc-800/80 dark:bg-[#09090b] dark:text-zinc-400">
-                        <p className="font-mono text-[11px] text-[#8B670B] uppercase dark:text-[#f5c451]">
-                          {tRes("percentileTeaserTitle")}
-                        </p>
-                        <p className="mt-1">{tRes("percentileLocked")}</p>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-5">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                          <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
-                            {tRes("scoreLabel")}
-                          </p>
-                          <div className="mt-1 flex flex-wrap items-baseline gap-3">
-                            <div className="flex items-baseline gap-1.5">
-                              <span className="font-mono text-5xl font-bold tracking-tight text-zinc-950 tabular-nums dark:text-zinc-50">
-                                {(
-                                  scanResult.tenScore ??
-                                  pslToTenScale(scanResult.pslScore)
-                                ).toFixed(1)}
-                              </span>
-                              <span className="font-mono text-lg text-zinc-500">
-                                {tRes("outOf")}
-                              </span>
-                            </div>
-                            <span className="rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-2.5 py-1 font-mono text-base font-bold text-[#8B670B] tabular-nums dark:border-[#f5c451]/40 dark:bg-[#f5c451]/10 dark:text-[#f5c451]">
-                              {tenScaleToPercentIndex(
-                                scanResult.tenScore ??
-                                  pslToTenScale(scanResult.pslScore)
-                              )}
-                              %
-                            </span>
-                          </div>
-
-                          <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                            <span className="rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-1 font-mono text-[11px] text-zinc-600 tabular-nums dark:border-zinc-800 dark:bg-[#09090b] dark:text-zinc-400">
-                              {tRes("pslEquivalentShort")}:{" "}
-                              <strong className="text-zinc-900 dark:text-zinc-200">
-                                {getTierLabel(
-                                  scanResult.tierKey,
-                                  scanResult.scaleMode
-                                )}
-                              </strong>{" "}
-                              ({scanResult.pslScore.toFixed(2)} / 8)
-                            </span>
-                          </div>
-                        </div>
-
-                        {activeTierMeta ? (
-                          <div className="flex flex-col items-end gap-1.5">
-                            <span
-                              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3 py-1 font-mono text-xs font-semibold text-[#8B670B] uppercase dark:text-[#f5c451]"
-                            >
-                              <span
-                                className="h-2 w-2 rounded-full"
-                                style={{ backgroundColor: activeTierMeta.accentHex }}
-                              />
-                              {getTierLabel(
-                                scanResult.tierKey,
-                                scanResult.scaleMode
-                              )}
-                            </span>
-                            {scanResult.metrics.isAngledPose ? (
-                              <span className="font-mono text-[11px] text-sky-700 dark:text-sky-300">
-                                {tRes("poseAdjustedBadge")}
-                              </span>
-                            ) : null}
-                          </div>
-                        ) : null}
-                      </div>
-
-                      {scanResult.metrics.isAngledPose ? (
-                        <div className="flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-900 dark:border-sky-500/25 dark:text-sky-200">
-                          <Info
-                            aria-hidden="true"
-                            className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-300"
-                          />
-                          <span>{tScan("angledPoseTip")}</span>
-                        </div>
-                      ) : null}
-
-                      {/* 4 Expandable Horizontal Attribute Rows (0–10 + 0–100% Index) */}
-                      <div className="flex flex-col gap-2.5">
-                        {(
-                          [
-                            "harmony",
-                            "dimorphism",
-                            "angularity",
-                            "miscellaneous",
-                          ] as const
-                        ).map((catKey) => {
-                          const tenVal = scanResult.categories[catKey];
-                          const pctVal = tenScaleToPercentIndex(tenVal);
-                          const barWidth = Math.min(100, Math.max(4, pctVal));
-                          const [gradStart, gradEnd] = getScoreBarGradient(tenVal);
-                          const isExpanded = expandedCategory === catKey;
-                          const displayKey =
-                            catKey === "dimorphism"
-                              ? scanResult.scaleMode === "feminine"
-                                ? "femininity"
-                                : "masculinity"
-                              : catKey;
-
-                          return (
-                            <div
-                              key={catKey}
-                              className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-[#09090b] dark:hover:border-zinc-700"
-                            >
-                              <button
-                                type="button"
-                                aria-expanded={isExpanded}
-                                onClick={() =>
-                                  setExpandedCategory(isExpanded ? null : catKey)
-                                }
-                                className="w-full p-3.5 text-start focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
-                              >
-                                <div className="flex items-center justify-between gap-3">
-                                  <span className="text-sm font-medium text-zinc-900 dark:text-zinc-200">
-                                    {tRes(`categories.${displayKey}`)}
-                                  </span>
-                                  <div className="flex items-center gap-2.5">
-                                    <span className="font-mono text-xs font-semibold text-[#8B670B] tabular-nums dark:text-[#f5c451]">
-                                      {tenVal.toFixed(1)} / 10 · {pctVal}%
-                                    </span>
-                                    <ChevronDown
-                                      aria-hidden="true"
-                                      className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 dark:text-zinc-400 ${
-                                        isExpanded ? "rotate-180 text-[#9E7812] dark:text-[#f5c451]" : ""
-                                      }`}
-                                    />
-                                  </div>
-                                </div>
-                                <div
-                                  dir="ltr"
-                                  className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-white/10"
-                                >
-                                  <div
-                                    className="h-full rounded-full transition-all duration-700 ease-out"
-                                    style={{
-                                      width: `${barWidth}%`,
-                                      backgroundImage: `linear-gradient(90deg, ${gradStart}, ${gradEnd})`,
-                                    }}
-                                  />
-                                </div>
-                              </button>
-
-                              {isExpanded ? (
-                                <div className="border-t border-zinc-200 bg-white px-3.5 py-3 text-xs leading-relaxed text-zinc-700 dark:border-zinc-800/80 dark:bg-[#111113]/60 dark:text-zinc-300">
-                                  {tRes(`categoryDescriptions.${displayKey}`)}
-                                </div>
-                              ) : null}
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Percentile Teaser (Locked when Free, Unlocked when Pro) */}
-                      <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-zinc-800 dark:bg-[#09090b]">
-                        <div>
-                          <p className="font-mono text-[11px] text-[#8B670B] uppercase dark:text-[#f5c451]">
-                            {tRes("percentileTeaserTitle")}
-                          </p>
-                          <p className="mt-0.5 text-sm font-medium text-zinc-900 tabular-nums dark:text-zinc-100">
-                            {isPro
-                              ? tRes("percentileUnlocked", {
-                                percentile: scanResult.percentile.toFixed(1),
-                              })
-                              : tRes("percentileLocked")}
-                          </p>
-                        </div>
-                        {isPro ? (
-                          <Crown
-                            aria-hidden="true"
-                            className="h-5 w-5 shrink-0 text-[#9E7812] dark:text-[#f5c451]"
-                          />
-                        ) : (
-                          <Lock
-                            aria-hidden="true"
-                            className="h-5 w-5 shrink-0 text-zinc-400 dark:text-zinc-500"
-                          />
-                        )}
-                      </div>
-
-                      {/* Action Buttons: Save Result + Unlock to be Guided */}
-                      <div className="flex flex-wrap gap-3 pt-1">
-                        <button
-                          type="button"
-                          onClick={handleClickSave}
-                          className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-300 bg-zinc-100 px-5 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
-                        >
-                          {savedFlag ? (
-                            <>
-                              <Check
-                                aria-hidden="true"
-                                className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
-                              />
-                              <span>{tRes("savedBadge")}</span>
-                            </>
+                          {verifiedFace || scanResult ? (
+                            <RefreshCw aria-hidden="true" className="h-4 w-4" />
                           ) : (
-                            <>
-                              <Bookmark aria-hidden="true" className="h-4 w-4" />
-                              <span>{tRes("saveResult")}</span>
-                            </>
+                            <Upload aria-hidden="true" className="h-4 w-4" />
                           )}
+                          <span>
+                            {verifiedFace || scanResult
+                              ? tScan("rescan")
+                              : tScan("choosePhoto")}
+                          </span>
                         </button>
 
                         <button
                           type="button"
-                          onClick={handleClickUnlock}
-                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                          disabled={scanning || scoring}
+                          onClick={handleStartCamera}
+                          className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-300 bg-zinc-100 px-5 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-200 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
                         >
-                          <Sparkles aria-hidden="true" className="h-4 w-4" />
-                          <span>
-                            {isPro
-                              ? tRes("proUnlockedAction")
-                              : tRes("unlockGuided")}
-                          </span>
+                          <Camera aria-hidden="true" className="h-4 w-4" />
+                          <span>{tScan("useCamera")}</span>
                         </button>
                       </div>
                     </div>
                   )}
+
+                  {scanError ? (
+                    <div
+                      role="alert"
+                      aria-live="polite"
+                      className="mt-4 flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-700 dark:border-red-500/30 dark:text-red-300"
+                    >
+                      <AlertTriangle
+                        aria-hidden="true"
+                        className="mt-0.5 h-4 w-4 shrink-0"
+                      />
+                      <span>{scanError}</span>
+                    </div>
+                  ) : null}
                 </div>
               </div>
 
-              {/* Respectful Aesthetic Disclaimer */}
-              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-zinc-200 bg-white/80 px-4 py-3 text-xs leading-relaxed text-zinc-600 dark:border-white/10 dark:bg-[#0A0B0E]/80 dark:text-zinc-400">
-                <Info
-                  aria-hidden="true"
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
-                />
-                <p>{tScan("disclaimer")}</p>
+              {/* Right: Calibrated PSL Readout & Telemetry */}
+              <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
+                {!scanResult ? (
+                  <div className="flex h-full flex-col justify-between space-y-6">
+                    <div>
+                      <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
+                        {tRes("telemetryEyebrow")}
+                      </p>
+                      <div className="mt-4 flex flex-wrap items-baseline gap-3">
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-mono text-5xl font-bold tracking-tight text-zinc-300 tabular-nums dark:text-zinc-700">
+                            —.—
+                          </span>
+                          <span className="font-mono text-lg text-zinc-400 dark:text-zinc-600">
+                            {tRes("outOf")}
+                          </span>
+                        </div>
+                        <span className="rounded-lg border border-zinc-200 bg-zinc-100 px-2.5 py-1 font-mono text-sm font-semibold text-zinc-400 tabular-nums dark:border-zinc-800/80 dark:bg-[#09090b] dark:text-zinc-600">
+                          —%
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      {(
+                        [
+                          "harmony",
+                          "dimorphism",
+                          "angularity",
+                          "miscellaneous",
+                        ] as const
+                      ).map((key) => (
+                        <div
+                          key={key}
+                          className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-zinc-800/80 dark:bg-[#09090b]"
+                        >
+                          <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                            {tRes(`categories.${key}`)}
+                          </p>
+                          <p className="mt-1 font-mono text-lg font-semibold text-zinc-400 tabular-nums dark:text-zinc-600">
+                            —.— / 10 · —%
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {verifiedFace?.metrics.isAngledPose ? (
+                      <div className="flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-900 dark:border-sky-500/25 dark:text-sky-200">
+                        <Info
+                          aria-hidden="true"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-300"
+                        />
+                        <span>{tScan("angledPoseTip")}</span>
+                      </div>
+                    ) : null}
+
+                    <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-xs text-zinc-600 dark:border-zinc-800/80 dark:bg-[#09090b] dark:text-zinc-400">
+                      <p className="font-mono text-[11px] text-[#8B670B] uppercase dark:text-[#f5c451]">
+                        {tRes("percentileTeaserTitle")}
+                      </p>
+                      <p className="mt-1">{tRes("percentileLocked")}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
+                          {tRes("scoreLabel")}
+                        </p>
+                        <div className="mt-1 flex flex-wrap items-baseline gap-3">
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="font-mono text-5xl font-bold tracking-tight text-zinc-950 tabular-nums dark:text-zinc-50">
+                              {(
+                                scanResult.tenScore ??
+                                pslToTenScale(scanResult.pslScore)
+                              ).toFixed(1)}
+                            </span>
+                            <span className="font-mono text-lg text-zinc-500">
+                              {tRes("outOf")}
+                            </span>
+                          </div>
+                          <span className="rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-2.5 py-1 font-mono text-base font-bold text-[#8B670B] tabular-nums dark:border-[#f5c451]/40 dark:bg-[#f5c451]/10 dark:text-[#f5c451]">
+                            {tenScaleToPercentIndex(
+                              scanResult.tenScore ??
+                              pslToTenScale(scanResult.pslScore)
+                            )}
+                            %
+                          </span>
+                        </div>
+
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                          <span className="rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-1 font-mono text-[11px] text-zinc-600 tabular-nums dark:border-zinc-800 dark:bg-[#09090b] dark:text-zinc-400">
+                            {tRes("pslEquivalentShort")}:{" "}
+                            <strong className="text-zinc-900 dark:text-zinc-200">
+                              {getTierLabel(
+                                scanResult.tierKey,
+                                scanResult.scaleMode
+                              )}
+                            </strong>{" "}
+                            ({scanResult.pslScore.toFixed(2)} / 8)
+                          </span>
+                        </div>
+                      </div>
+
+                      {activeTierMeta ? (
+                        <div className="flex flex-col items-end gap-1.5">
+                          <span
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3 py-1 font-mono text-xs font-semibold text-[#8B670B] uppercase dark:text-[#f5c451]"
+                          >
+                            <span
+                              className="h-2 w-2 rounded-full"
+                              style={{ backgroundColor: activeTierMeta.accentHex }}
+                            />
+                            {getTierLabel(
+                              scanResult.tierKey,
+                              scanResult.scaleMode
+                            )}
+                          </span>
+                          {scanResult.metrics.isAngledPose ? (
+                            <span className="font-mono text-[11px] text-sky-700 dark:text-sky-300">
+                              {tRes("poseAdjustedBadge")}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    {scanResult.metrics.isAngledPose ? (
+                      <div className="flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-900 dark:border-sky-500/25 dark:text-sky-200">
+                        <Info
+                          aria-hidden="true"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-300"
+                        />
+                        <span>{tScan("angledPoseTip")}</span>
+                      </div>
+                    ) : null}
+
+                    {/* 4 Expandable Horizontal Attribute Rows (0–10 + 0–100% Index) */}
+                    <div className="flex flex-col gap-2.5">
+                      {(
+                        [
+                          "harmony",
+                          "dimorphism",
+                          "angularity",
+                          "miscellaneous",
+                        ] as const
+                      ).map((catKey) => {
+                        const tenVal = scanResult.categories[catKey];
+                        const pctVal = tenScaleToPercentIndex(tenVal);
+                        const barWidth = Math.min(100, Math.max(4, pctVal));
+                        const [gradStart, gradEnd] = getScoreBarGradient(tenVal);
+                        const isExpanded = expandedCategory === catKey;
+                        const displayKey =
+                          catKey === "dimorphism"
+                            ? scanResult.scaleMode === "feminine"
+                              ? "femininity"
+                              : "masculinity"
+                            : catKey;
+
+                        return (
+                          <div
+                            key={catKey}
+                            className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-[#09090b] dark:hover:border-zinc-700"
+                          >
+                            <button
+                              type="button"
+                              aria-expanded={isExpanded}
+                              onClick={() =>
+                                setExpandedCategory(isExpanded ? null : catKey)
+                              }
+                              className="w-full p-3.5 text-start focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                            >
+                              <div className="flex items-center justify-between gap-3">
+                                <span className="text-sm font-medium text-zinc-900 dark:text-zinc-200">
+                                  {tRes(`categories.${displayKey}`)}
+                                </span>
+                                <div className="flex items-center gap-2.5">
+                                  <span className="font-mono text-xs font-semibold text-[#8B670B] tabular-nums dark:text-[#f5c451]">
+                                    {tenVal.toFixed(1)} / 10 · {pctVal}%
+                                  </span>
+                                  <ChevronDown
+                                    aria-hidden="true"
+                                    className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 dark:text-zinc-400 ${isExpanded ? "rotate-180 text-[#9E7812] dark:text-[#f5c451]" : ""
+                                      }`}
+                                  />
+                                </div>
+                              </div>
+                              <div
+                                dir="ltr"
+                                className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-white/10"
+                              >
+                                <div
+                                  className="h-full rounded-full transition-all duration-700 ease-out"
+                                  style={{
+                                    width: `${barWidth}%`,
+                                    backgroundImage: `linear-gradient(90deg, ${gradStart}, ${gradEnd})`,
+                                  }}
+                                />
+                              </div>
+                            </button>
+
+                            {isExpanded ? (
+                              <div className="border-t border-zinc-200 bg-white px-3.5 py-3 text-xs leading-relaxed text-zinc-700 dark:border-zinc-800/80 dark:bg-[#111113]/60 dark:text-zinc-300">
+                                {tRes(`categoryDescriptions.${displayKey}`)}
+                              </div>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Percentile Teaser (Locked when Free, Unlocked when Pro) */}
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-zinc-800 dark:bg-[#09090b]">
+                      <div>
+                        <p className="font-mono text-[11px] text-[#8B670B] uppercase dark:text-[#f5c451]">
+                          {tRes("percentileTeaserTitle")}
+                        </p>
+                        <p className="mt-0.5 text-sm font-medium text-zinc-900 tabular-nums dark:text-zinc-100">
+                          {isPro
+                            ? tRes("percentileUnlocked", {
+                              percentile: scanResult.percentile.toFixed(1),
+                            })
+                            : tRes("percentileLocked")}
+                        </p>
+                      </div>
+                      {isPro ? (
+                        <Crown
+                          aria-hidden="true"
+                          className="h-5 w-5 shrink-0 text-[#9E7812] dark:text-[#f5c451]"
+                        />
+                      ) : (
+                        <Lock
+                          aria-hidden="true"
+                          className="h-5 w-5 shrink-0 text-zinc-400 dark:text-zinc-500"
+                        />
+                      )}
+                    </div>
+
+                    {/* Action Buttons: Save Result + Unlock to be Guided */}
+                    <div className="flex flex-wrap gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleClickSave}
+                        className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-300 bg-zinc-100 px-5 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
+                      >
+                        {savedFlag ? (
+                          <>
+                            <Check
+                              aria-hidden="true"
+                              className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                            />
+                            <span>{tRes("savedBadge")}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Bookmark aria-hidden="true" className="h-4 w-4" />
+                            <span>{tRes("saveResult")}</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleClickUnlock}
+                        className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                      >
+                        <Sparkles aria-hidden="true" className="h-4 w-4" />
+                        <span>
+                          {isPro
+                            ? tRes("proUnlockedAction")
+                            : tRes("unlockGuided")}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-
-              {/* Viral Mog Me Share Card directly below result */}
-              {scanResult ? (
-                <MogShareCard
-                  scan={scanResult}
-                  isPro={isPro}
-                  sharesUsed={usage.sharesUsed}
-                  onShareRecorded={handleShareRecorded}
-                  onNeedUpgrade={handleClickUnlock}
-                />
-              ) : null}
             </div>
-          </section>
 
-          {/* Visual PSL Tier List */}
-          <TierListSection activeTierKey={scanResult?.tierKey} />
+            {/* Respectful Aesthetic Disclaimer */}
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-zinc-200 bg-white/80 px-4 py-3 text-xs leading-relaxed text-zinc-600 dark:border-white/10 dark:bg-[#0A0B0E]/80 dark:text-zinc-400">
+              <Info
+                aria-hidden="true"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
+              />
+              <p>{tScan("disclaimer")}</p>
+            </div>
 
-          {/* Personalized Guide & Saved History */}
-          <CoachingPanel
-            currentScan={scanResult}
-            currentScanDbId={scanDbId}
-            userEmail={userEmail}
-            isPro={isPro}
-            serverCurrency={serverCurrency}
-            savedScans={savedScans}
-            reports={reports}
-            upgradeModalOpen={upgradeModalOpen}
-            onCloseUpgradeModal={() => setUpgradeModalOpen(false)}
-            onRequireAuthForUnlock={() => {
-              setPendingAction("unlock");
-              persistPendingGuestToStorage(scanResult, "unlock");
-              setAuthOpen(true);
-            }}
-            onPaymentVerified={() => {
-              setIsPro(true);
-              setUpgradeModalOpen(false);
-              refreshAccountState();
-            }}
-            onReportCreated={(_report: CoachingReport, savedScanId?: string | null) => {
-              if (savedScanId) {
-                setScanDbId(savedScanId);
-                setSavedFlag(true);
-              }
-              refreshAccountState();
-            }}
-          />
+            {/* Viral Mog Me Share Card directly below result */}
+            {scanResult ? (
+              <MogShareCard
+                scan={scanResult}
+                isPro={isPro}
+                sharesUsed={usage.sharesUsed}
+                onShareRecorded={handleShareRecorded}
+                onNeedUpgrade={handleClickUnlock}
+              />
+            ) : null}
+          </div>
+        </section>
 
-          {/* On-Page SEO Guide & FAQ Accordion */}
-          {seoAndFaqSlot}
-        </main>
+        {/* Visual PSL Tier List */}
+        <TierListSection activeTierKey={scanResult?.tierKey} />
 
-        <SiteFooter />
-
-        <AuthModal
-          open={authOpen}
-          onClose={() => setAuthOpen(false)}
-          onAuthenticated={handleAuthComplete}
-          onBeforeOAuthRedirect={() =>
-            persistPendingGuestToStorage(scanResult, pendingAction)
-          }
+        {/* Personalized Guide & Saved History */}
+        <CoachingPanel
+          currentScan={scanResult}
+          currentScanDbId={scanDbId}
+          userEmail={userEmail}
+          isPro={isPro}
+          serverCurrency={serverCurrency}
+          savedScans={savedScans}
+          reports={reports}
+          upgradeModalOpen={upgradeModalOpen}
+          onCloseUpgradeModal={() => setUpgradeModalOpen(false)}
+          onRequireAuthForUnlock={() => {
+            setPendingAction("unlock");
+            persistPendingGuestToStorage(scanResult, "unlock");
+            setAuthOpen(true);
+          }}
+          onPaymentVerified={() => {
+            setIsPro(true);
+            setUpgradeModalOpen(false);
+            refreshAccountState();
+          }}
+          onReportCreated={(_report: CoachingReport, savedScanId?: string | null) => {
+            if (savedScanId) {
+              setScanDbId(savedScanId);
+              setSavedFlag(true);
+            }
+            refreshAccountState();
+          }}
         />
-      </div>
-    );
-  }
+
+        {/* On-Page SEO Guide & FAQ Accordion */}
+        {seoAndFaqSlot}
+      </main>
+
+      <SiteFooter />
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onAuthenticated={handleAuthComplete}
+        onBeforeOAuthRedirect={() =>
+          persistPendingGuestToStorage(scanResult, pendingAction)
+        }
+      />
+    </div>
+  );
+}

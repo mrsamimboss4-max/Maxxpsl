@@ -35,7 +35,7 @@
     "challengeBanner": "Mode tantangan: Kalahkan {score} / 10 — Merasa bisa unggul?",
     "privacyBadge": "Analisis AI sementara — foto tidak pernah disimpan",
     "dailyLimits": "Sisa hari ini: {scansRemaining} / {scanLimit} scan gratis · {sharesRemaining} / {shareLimit} kartu bagikan",
-    "proLimits": "100 scan/hari & kartu skor tanpa watermark terbuka",
+    "proLimits": "100 scan/hari & Kartu Mog Terverifikasi Tanpa Batas aktif",
     "authorityNote": "Skor absolut FPR ditenagai mesin AI hibrida kami, dikalibrasi secara ketat berdasarkan pedoman komunitas PSL."
   },
   "scanner": {
@@ -155,10 +155,13 @@
     "downloadPng": "Unduh Kartu PNG",
     "copyChallenge": "Salin tautan \"Think you mog me?\"",
     "copied": "Tautan tantangan disalin!",
-    "shareLimitReached": "Batas gratis tercapai (2 bagikan/hari). Buka Pro untuk kartu skor bebas watermark tanpa batas.",
+    "shareLimitReached": "Batas gratis tercapai (2 bagikan/hari). Buka Pro untuk Kartu Mog Terverifikasi Tanpa Batas & Stempel Persentil.",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
-    "photoHiddenLabel": "Foto Disembunyikan (Mode Privasi)"
+    "photoHiddenLabel": "Foto Disembunyikan (Mode Privasi)",
+    "verifiedSeal": "VERIFIED · FPR ENGINE",
+    "verifiedBadgeUi": "TERVERIFIKASI · MESIN FPR",
+    "topPercentPrefix": "Top"
   },
   "auth": {
     "modalTitle": "Simpan & Buka Rencana Looksmaxxing Anda",
@@ -204,7 +207,7 @@
     "verifyingPayment": "Memverifikasi pembayaran & mengaktifkan Pro…",
     "checkoutDescription": "Free PSL Ratings Pro + Panduan Looksmaxxing Pribadi",
     "proEngineTag": "MESIN PANDUAN LOOKSMAXXING & DIET PRIBADI",
-    "proBenefitsTag": "100 Scan/Hari · Kartu Bebas Watermark Aktif",
+    "proBenefitsTag": "100 Scan/Hari · Kartu Terverifikasi Aktif",
     "debloatPriorityLabel": "Prioritas utama anti-bengkak & estetika wajah",
     "runScanFirst": "Lakukan pemindaian wajah di atas terlebih dahulu untuk membuat rencana.",
     "quizOptions": {
@@ -238,14 +241,14 @@
       "zonesDesc": "Rincian Harmoni, Dimorfisme, Angularitas, area mata, rahang, dan kulit.",
       "guideTitle": "Panduan Looksmaxxing & Diet Pribadi",
       "guideDesc": "Perawatan diri, gaya, dan daftar Makanan Dianjurkan vs. Dihindari sesuai kuis Anda.",
-      "scansTitle": "100 Scan/Hari & Kartu Mog Bersih",
-      "scansDesc": "Pantau progres wajah setiap hari dengan kartu skor bebas watermark."
+      "scansTitle": "100 Scan/Hari & Kartu Terverifikasi",
+      "scansDesc": "Pantau progres wajah harian dengan Kartu Mog Terverifikasi Tanpa Batas & Stempel Persentil."
     },
     "plans": {
       "bestValue": "Paling Hemat",
       "featureScans": "{limit} scan/hari",
       "featureGuide": "Panduan Lengkap Looksmaxxing & Diet",
-      "featureCards": "Kartu Mog bebas watermark",
+      "featureCards": "Kartu Mog Terverifikasi Tanpa Batas & Stempel Persentil",
       "pro_1m": {
         "title": "Pro 1 Bulan",
         "duration": "Akses 30 hari"
