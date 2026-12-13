@@ -159,24 +159,24 @@ function UpgradeOfferContent({
             type="button"
             onClick={onCloseModal}
             aria-label={t("closeModal")}
-            className="absolute top-0 right-0 rounded-lg border border-white/10 bg-white/[0.03] p-2 text-zinc-400 transition-colors hover:border-white/25 hover:text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+            className="absolute top-0 right-0 rounded-lg border border-zinc-200 bg-zinc-100 p-2 text-zinc-600 transition-colors hover:border-zinc-300 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:border-white/25 dark:hover:text-zinc-100"
           >
             <X aria-hidden="true" className="h-4 w-4" />
           </button>
         ) : null}
 
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[11px] tracking-[0.14em] text-[#D4AF37] uppercase">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[11px] tracking-[0.14em] text-[#8B670B] uppercase dark:border-[#D4AF37]/30 dark:text-[#D4AF37]">
           <Crown aria-hidden="true" className="h-3.5 w-3.5" />
           <span>{t("stageTag")}</span>
         </div>
 
         <h2
           id={isModal ? "pro-upgrade-modal-title" : undefined}
-          className="mt-4 max-w-3xl text-2xl font-semibold tracking-tight text-zinc-50 text-balance sm:text-3xl"
+          className="mt-4 max-w-3xl text-2xl font-semibold tracking-tight text-zinc-950 text-balance sm:text-3xl dark:text-zinc-50"
         >
           {t("unlockTitle")}
         </h2>
-        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
           {t("unlockDesc")}
         </p>
       </div>
@@ -188,16 +188,16 @@ function UpgradeOfferContent({
           return (
             <div
               key={idx}
-              className="flex items-start gap-3.5 rounded-xl border border-white/10 bg-white/[0.02] p-4"
+              className="flex items-start gap-3.5 rounded-xl border border-zinc-200 bg-zinc-50/80 p-4 dark:border-white/10 dark:bg-white/[0.02]"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#D4AF37]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
                 <Icon aria-hidden="true" className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-zinc-100">
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   {row.title}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                   {row.desc}
                 </p>
               </div>
@@ -213,7 +213,6 @@ function UpgradeOfferContent({
         className="grid gap-3.5 md:grid-cols-3"
       >
         {PRO_PLAN_ORDER.map((planId) => {
-          const plan = PRO_PLANS[planId];
           const meta = planMeta[planId];
           const isSelected = selectedPlan === planId;
           const money = getPlanAmountForCurrency(planId, currency);
@@ -232,8 +231,8 @@ function UpgradeOfferContent({
               onClick={() => onSelectPlan(planId)}
               className={`relative flex flex-col justify-between rounded-xl border p-5 text-start transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
                 isSelected
-                  ? "border-[#D4AF37] bg-[#D4AF37]/[0.07] shadow-[0_0_28px_-12px_rgba(212,175,55,0.45)]"
-                  : "border-white/10 bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04]"
+                  ? "border-[#D4AF37] bg-[#D4AF37]/10 shadow-[0_0_28px_-12px_rgba(212,175,55,0.45)] dark:bg-[#D4AF37]/[0.07]"
+                  : "border-zinc-200 bg-zinc-50/70 hover:border-zinc-300 hover:bg-zinc-100/70 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/25 dark:hover:bg-white/[0.04]"
               }`}
             >
               {meta.badge ? (
@@ -244,14 +243,14 @@ function UpgradeOfferContent({
 
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-zinc-100">
+                  <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     {meta.title}
                   </span>
                   <span
                     className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
                       isSelected
                         ? "border-[#D4AF37] bg-[#D4AF37] text-[#0A0B0E]"
-                        : "border-white/25 bg-transparent"
+                        : "border-zinc-400 bg-transparent dark:border-white/25"
                     }`}
                   >
                     {isSelected ? (
@@ -261,21 +260,21 @@ function UpgradeOfferContent({
                 </div>
 
                 <div className="mt-3 flex items-baseline gap-2">
-                  <span className="font-mono text-2xl font-bold tracking-tight text-zinc-50 tabular-nums">
+                  <span className="font-mono text-2xl font-bold tracking-tight text-zinc-950 tabular-nums dark:text-zinc-50">
                     {money.displayPrice}
                   </span>
                 </div>
 
-                <p className="mt-1 font-mono text-[11px] text-[#D4AF37]">
+                <p className="mt-1 font-mono text-[11px] font-medium text-[#8B670B] dark:text-[#D4AF37]">
                   {meta.duration}
                 </p>
 
-                <ul className="mt-4 space-y-2 border-t border-white/10 pt-3.5 text-xs text-zinc-300">
+                <ul className="mt-4 space-y-2 border-t border-zinc-200 pt-3.5 text-xs text-zinc-700 dark:border-white/10 dark:text-zinc-300">
                   {features.map((feat, fIdx) => (
                     <li key={fIdx} className="flex items-start gap-2">
                       <Check
                         aria-hidden="true"
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF37]"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
                       />
                       <span>{feat}</span>
                     </li>
@@ -288,12 +287,12 @@ function UpgradeOfferContent({
       </div>
 
       {/* CTA & Trust Footer */}
-      <div className="space-y-4 border-t border-white/10 pt-6 text-center">
+      <div className="space-y-4 border-t border-zinc-200 pt-6 text-center dark:border-white/10">
         <button
           type="button"
           disabled={paying || verifying}
           onClick={onCheckout}
-          className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-[#D4AF37] px-8 text-sm font-semibold text-[#0A0B0E] transition-colors hover:bg-[#E5C158] disabled:opacity-60 sm:w-auto sm:min-w-[320px] focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+          className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-[#D4AF37] px-8 text-sm font-semibold text-[#0A0B0E] transition-colors hover:bg-[#E5C158] disabled:opacity-60 sm:w-auto sm:min-w-[320px] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
         >
           {verifying ? (
             <>
@@ -314,18 +313,20 @@ function UpgradeOfferContent({
         </button>
 
         {error ? (
-          <p className="text-xs text-red-400" aria-live="polite">
+          <p className="text-xs text-red-600 dark:text-red-400" aria-live="polite">
             {error}
           </p>
         ) : null}
 
         <div className="space-y-1.5 text-xs">
-          <p className="font-medium text-zinc-200">{t("oneTimeNote")}</p>
-          <p className="text-zinc-400">
+          <p className="font-medium text-zinc-800 dark:text-zinc-200">
+            {t("oneTimeNote")}
+          </p>
+          <p className="text-zinc-600 dark:text-zinc-400">
             {t("noRefundNote")}{" "}
             <Link
               href="/refund-policy"
-              className="font-medium text-[#D4AF37] underline underline-offset-4 transition-colors hover:text-[#E5C158]"
+              className="font-medium text-[#8B670B] underline underline-offset-4 transition-colors hover:text-[#6e5107] dark:text-[#D4AF37] dark:hover:text-[#E5C158]"
             >
               {t("refundLinkText")}
             </Link>
@@ -333,8 +334,8 @@ function UpgradeOfferContent({
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-400">
-            <Lock aria-hidden="true" className="h-3 w-3 text-[#D4AF37]" />
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-1 font-mono text-[11px] text-zinc-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-400">
+            <Lock aria-hidden="true" className="h-3 w-3 text-[#9E7812] dark:text-[#D4AF37]" />
             <span>{t("paymentBadges")}</span>
           </span>
         </div>
@@ -562,11 +563,11 @@ export function CoachingPanel({
   return (
     <section
       id="coaching"
-      className="scroll-mt-20 border-t border-white/10 py-14 sm:py-16"
+      className="scroll-mt-20 border-t border-zinc-200 py-14 sm:py-16 dark:border-white/10"
     >
       <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
         {!isPro ? (
-          <div className="rounded-2xl border border-white/10 bg-[#0A0B0E] p-6 shadow-2xl sm:p-10">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl sm:p-10 dark:border-white/10 dark:bg-[#0A0B0E] dark:shadow-2xl">
             <UpgradeOfferContent
               selectedPlan={selectedPlan}
               onSelectPlan={setSelectedPlan}
@@ -578,20 +579,22 @@ export function CoachingPanel({
             />
           </div>
         ) : (
-          <div className="rounded-2xl border border-white/10 bg-[#0A0B0E] p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#D4AF37]">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-[#0A0B0E]">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#8B670B] dark:text-[#D4AF37]">
               <span className="inline-flex items-center gap-2">
                 <Sparkles aria-hidden="true" className="h-4 w-4" />
                 <span>{t("proEngineTag")}</span>
               </span>
-              <span className="rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[11px]">
+              <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[11px]">
                 {t("proBenefitsTag")}
               </span>
             </div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-50">
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
               {t("quizTitle")}
             </h2>
-            <p className="mt-1 text-sm text-zinc-400">{t("quizSubtitle")}</p>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+              {t("quizSubtitle")}
+            </p>
 
             <form
               onSubmit={handleGenerateCoaching}
@@ -600,7 +603,7 @@ export function CoachingPanel({
               <div>
                 <label
                   htmlFor="quiz-water"
-                  className="mb-1.5 block text-xs font-medium text-zinc-300"
+                  className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                 >
                   {t("waterLabel")}
                 </label>
@@ -610,7 +613,7 @@ export function CoachingPanel({
                   onChange={(e) =>
                     setQuiz((q) => ({ ...q, waterIntake: e.target.value }))
                   }
-                  className="h-10 w-full rounded-lg border border-white/10 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                  className="h-10 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 text-sm text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100"
                 >
                   <option value="<1.5 L/day">{t("quizOptions.waterLow")}</option>
                   <option value="1.5–2.5 L/day">{t("quizOptions.waterMedium")}</option>
@@ -621,7 +624,7 @@ export function CoachingPanel({
               <div>
                 <label
                   htmlFor="quiz-sodium"
-                  className="mb-1.5 block text-xs font-medium text-zinc-300"
+                  className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                 >
                   {t("sodiumLabel")}
                 </label>
@@ -631,7 +634,7 @@ export function CoachingPanel({
                   onChange={(e) =>
                     setQuiz((q) => ({ ...q, sodiumLevel: e.target.value }))
                   }
-                  className="h-10 w-full rounded-lg border border-white/10 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                  className="h-10 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 text-sm text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100"
                 >
                   <option value="Low (whole foods)">{t("quizOptions.sodiumLow")}</option>
                   <option value="Moderate">{t("quizOptions.sodiumMedium")}</option>
@@ -644,7 +647,7 @@ export function CoachingPanel({
               <div>
                 <label
                   htmlFor="quiz-sleep"
-                  className="mb-1.5 block text-xs font-medium text-zinc-300"
+                  className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                 >
                   {t("sleepLabel")}
                 </label>
@@ -654,7 +657,7 @@ export function CoachingPanel({
                   onChange={(e) =>
                     setQuiz((q) => ({ ...q, sleepHours: e.target.value }))
                   }
-                  className="h-10 w-full rounded-lg border border-white/10 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                  className="h-10 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 text-sm text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100"
                 >
                   <option value="<6 hours">{t("quizOptions.sleepLow")}</option>
                   <option value="6–7 hours">{t("quizOptions.sleepMedium")}</option>
@@ -665,7 +668,7 @@ export function CoachingPanel({
               <div>
                 <label
                   htmlFor="quiz-priority"
-                  className="mb-1.5 block text-xs font-medium text-zinc-300"
+                  className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                 >
                   {t("debloatPriorityLabel")}
                 </label>
@@ -675,7 +678,7 @@ export function CoachingPanel({
                   onChange={(e) =>
                     setQuiz((q) => ({ ...q, debloatPriority: e.target.value }))
                   }
-                  className="h-10 w-full rounded-lg border border-white/10 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                  className="h-10 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 text-sm text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100"
                 >
                   <option value="Flush morning facial bloat & sharpen jawline">
                     {t("quizOptions.priorityJawline")}
@@ -696,7 +699,7 @@ export function CoachingPanel({
                 <button
                   type="submit"
                   disabled={generating || !currentScan}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-6 text-sm font-semibold text-[#0A0B0E] transition-colors hover:bg-[#E5C158] disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-6 text-sm font-semibold text-[#0A0B0E] transition-colors hover:bg-[#E5C158] disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                 >
                   {generating ? (
                     <>
@@ -711,65 +714,67 @@ export function CoachingPanel({
                   )}
                 </button>
                 {!currentScan ? (
-                  <p className="text-xs text-zinc-400">{t("runScanFirst")}</p>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                    {t("runScanFirst")}
+                  </p>
                 ) : null}
               </div>
             </form>
 
             {error ? (
-              <p className="mt-3 text-xs text-red-400" aria-live="polite">
+              <p className="mt-3 text-xs text-red-600 dark:text-red-400" aria-live="polite">
                 {error}
               </p>
             ) : null}
 
             {latestSavedReport ? (
-              <div className="mt-8 space-y-6 border-t border-white/10 pt-6">
-                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-                  <h3 className="font-mono text-xs font-semibold text-[#D4AF37] uppercase">
+              <div className="mt-8 space-y-6 border-t border-zinc-200 pt-6 dark:border-white/10">
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 dark:border-white/10 dark:bg-white/[0.02]">
+                  <h3 className="font-mono text-xs font-semibold text-[#8B670B] uppercase dark:text-[#D4AF37]">
                     {t("sections.summary")}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-200">
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
                     {latestSavedReport.summary}
                   </p>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">
-                  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-                    <h4 className="font-semibold text-zinc-100">
+                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 dark:border-white/10 dark:bg-white/[0.02]">
+                    <h4 className="font-semibold text-zinc-950 dark:text-zinc-100">
                       {t("sections.harmony")}
                     </h4>
-                    <ul className="mt-3 space-y-2 text-sm text-zinc-300">
+                    <ul className="mt-3 space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
                       {latestSavedReport.facialStructureAndHarmony.map((item, i) => (
                         <li key={i} className="flex gap-2">
-                          <span className="text-[#D4AF37]">•</span>
+                          <span className="text-[#9E7812] dark:text-[#D4AF37]">•</span>
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-                    <h4 className="font-semibold text-zinc-100">
+                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 dark:border-white/10 dark:bg-white/[0.02]">
+                    <h4 className="font-semibold text-zinc-950 dark:text-zinc-100">
                       {t("sections.haircut")}
                     </h4>
-                    <ul className="mt-3 space-y-2 text-sm text-zinc-300">
+                    <ul className="mt-3 space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
                       {latestSavedReport.haircutAndGrooming.map((item, i) => (
                         <li key={i} className="flex gap-2">
-                          <span className="text-[#D4AF37]">•</span>
+                          <span className="text-[#9E7812] dark:text-[#D4AF37]">•</span>
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-                    <h4 className="font-semibold text-zinc-100">
+                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 dark:border-white/10 dark:bg-white/[0.02]">
+                    <h4 className="font-semibold text-zinc-950 dark:text-zinc-100">
                       {t("sections.skincare")}
                     </h4>
-                    <ul className="mt-3 space-y-2 text-sm text-zinc-300">
+                    <ul className="mt-3 space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
                       {latestSavedReport.skincareProtocol.map((item, i) => (
                         <li key={i} className="flex gap-2">
-                          <span className="text-[#D4AF37]">•</span>
+                          <span className="text-[#9E7812] dark:text-[#D4AF37]">•</span>
                           <span>{item}</span>
                         </li>
                       ))}
@@ -778,33 +783,33 @@ export function CoachingPanel({
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">
-                  <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-5">
-                    <h4 className="font-semibold text-emerald-300">
+                  <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 dark:border-emerald-500/25 dark:bg-emerald-500/5">
+                    <h4 className="font-semibold text-emerald-800 dark:text-emerald-300">
                       {t("sections.eat")}
                     </h4>
-                    <ul className="mt-3 space-y-1.5 text-sm text-zinc-300">
+                    <ul className="mt-3 space-y-1.5 text-sm text-zinc-800 dark:text-zinc-300">
                       {latestSavedReport.dietAndDebloating.eat.map((item, i) => (
                         <li key={i}>+ {item}</li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-red-500/25 bg-red-500/5 p-5">
-                    <h4 className="font-semibold text-red-300">
+                  <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-5 dark:border-red-500/25 dark:bg-red-500/5">
+                    <h4 className="font-semibold text-red-800 dark:text-red-300">
                       {t("sections.avoid")}
                     </h4>
-                    <ul className="mt-3 space-y-1.5 text-sm text-zinc-300">
+                    <ul className="mt-3 space-y-1.5 text-sm text-zinc-800 dark:text-zinc-300">
                       {latestSavedReport.dietAndDebloating.avoid.map((item, i) => (
                         <li key={i}>− {item}</li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-                    <h4 className="font-semibold text-zinc-100">
+                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 dark:border-white/10 dark:bg-white/[0.02]">
+                    <h4 className="font-semibold text-zinc-950 dark:text-zinc-100">
                       {t("sections.habits")}
                     </h4>
-                    <ul className="mt-3 space-y-1.5 text-sm text-zinc-300">
+                    <ul className="mt-3 space-y-1.5 text-sm text-zinc-700 dark:text-zinc-300">
                       {latestSavedReport.dietAndDebloating.dailyHabits.map(
                         (item, i) => (
                           <li key={i}>• {item}</li>
@@ -814,19 +819,19 @@ export function CoachingPanel({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-                  <h4 className="font-semibold text-zinc-100">
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 dark:border-white/10 dark:bg-white/[0.02]">
+                  <h4 className="font-semibold text-zinc-950 dark:text-zinc-100">
                     {t("sections.checklist")}
                   </h4>
                   <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                     {latestSavedReport.thirtyDayChecklist.map((step, i) => (
                       <li
                         key={i}
-                        className="flex items-start gap-2 text-sm text-zinc-300"
+                        className="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300"
                       >
                         <CheckCircle2
                           aria-hidden="true"
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
                         />
                         <span>{step}</span>
                       </li>
@@ -839,12 +844,14 @@ export function CoachingPanel({
         )}
 
         {userEmail ? (
-          <div className="rounded-2xl border border-white/10 bg-[#0A0B0E] p-5 sm:p-6">
-            <h3 className="text-base font-semibold text-zinc-100">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-white/10 dark:bg-[#0A0B0E]">
+            <h3 className="text-base font-semibold text-zinc-950 dark:text-zinc-100">
               {t("historyTitle")}
             </h3>
             {savedScans.length === 0 ? (
-              <p className="mt-2 text-sm text-zinc-400">{t("noHistory")}</p>
+              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                {t("noHistory")}
+              </p>
             ) : (
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {savedScans.slice(0, 8).map((row) => {
@@ -854,17 +861,17 @@ export function CoachingPanel({
                   return (
                     <div
                       key={String(row.id)}
-                      className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5"
+                      className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-white/10 dark:bg-white/[0.02]"
                     >
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-mono text-xl font-bold text-[#D4AF37] tabular-nums">
+                        <span className="font-mono text-xl font-bold text-[#8B670B] tabular-nums dark:text-[#D4AF37]">
                           {tenVal} / 10 · {pctVal}%
                         </span>
                         <span className="font-mono text-[11px] text-zinc-500 uppercase">
                           {getTierLabel(classifyTier(rawPsl))}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-zinc-400">
+                      <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                         {new Intl.DateTimeFormat(locale, {
                           dateStyle: "medium",
                         }).format(new Date(String(row.created_at)))}
@@ -887,9 +894,9 @@ export function CoachingPanel({
           onClick={(e) => {
             if (e.target === e.currentTarget) onCloseUpgradeModal();
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overscroll-contain"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm overscroll-contain"
         >
-          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-white/10 bg-[#0A0B0E] p-6 shadow-2xl sm:p-8">
+          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl sm:p-8 dark:border-white/10 dark:bg-[#0A0B0E]">
             <UpgradeOfferContent
               selectedPlan={selectedPlan}
               onSelectPlan={setSelectedPlan}

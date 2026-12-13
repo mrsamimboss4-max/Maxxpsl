@@ -47,12 +47,24 @@ export async function GET() {
         .limit(10),
     ]);
 
+  const userMeta = (user.user_metadata || {}) as Record<string, unknown>;
+  const resolvedFullName =
+    proState.fullName ||
+    (typeof userMeta.full_name === "string" && userMeta.full_name.trim()) ||
+    (typeof userMeta.name === "string" && userMeta.name.trim()) ||
+    null;
+  const resolvedAvatarUrl =
+    (typeof userMeta.avatar_url === "string" && userMeta.avatar_url.trim()) ||
+    (typeof userMeta.picture === "string" && userMeta.picture.trim()) ||
+    null;
+
   return NextResponse.json({
     configured: true,
     user: {
       id: user.id,
       email: user.email,
-      fullName: proState.fullName,
+      fullName: resolvedFullName,
+      avatarUrl: resolvedAvatarUrl,
     },
     isPro: proState.isPro,
     proPlan: proState.proPlan,

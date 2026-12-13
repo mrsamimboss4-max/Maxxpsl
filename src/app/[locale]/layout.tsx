@@ -64,9 +64,18 @@ export default async function LocaleLayout({
     <html
       lang={typedLocale}
       dir={dir}
+      suppressHydrationWarning
       className={`dark ${geistSans.variable} ${geistMono.variable}`}
     >
-      <body className="min-h-screen bg-[#09090b] text-[#fafafa] selection:bg-[#f5c451]/30 selection:text-[#fafafa]">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var t=localStorage.getItem('freepsl_theme_v1');var r=document.documentElement;if(t==='light'){r.classList.remove('dark');r.classList.add('light');r.style.colorScheme='light';}else{r.classList.add('dark');r.classList.remove('light');r.style.colorScheme='dark';}}catch(e){}})();",
+          }}
+        />
+      </head>
+      <body className="min-h-screen bg-[#f8fafc] text-zinc-950 selection:bg-[#D4AF37]/30 selection:text-zinc-950 dark:bg-[#09090b] dark:text-[#fafafa] dark:selection:text-[#fafafa]">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#f5c451] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#09090b]"

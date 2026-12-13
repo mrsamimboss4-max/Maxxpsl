@@ -24,7 +24,9 @@
     "signIn": "Connexion",
     "signOut": "Déconnexion",
     "proBadge": "PRO ACTIF",
-    "languageLabel": "Langue"
+    "languageLabel": "Langue",
+    "switchToLight": "Passer en mode clair",
+    "switchToDark": "Passer en mode sombre"
   },
   "hero": {
     "eyebrow": "478 Repères 3D · IA Vision Hybride #1",
@@ -33,7 +35,8 @@
     "challengeBanner": "Mode défi : Battez {score} / 10 — Pensez-vous faire mieux ?",
     "privacyBadge": "Analyse IA éphémère — vos photos ne sont jamais stockées",
     "dailyLimits": "{scansRemaining} / {scanLimit} scans gratuits restants · {sharesRemaining} / {shareLimit} partages restants",
-    "proLimits": "100 scans/jour et cartes sans filigrane débloqués"
+    "proLimits": "100 scans/jour et cartes sans filigrane débloqués",
+    "authorityNote": "Score absolu FPR propulsé par notre moteur d'IA hybride, calibré strictement selon les critères de la communauté PSL."
   },
   "scanner": {
     "modeLabel": "Mode de calibration",
@@ -55,7 +58,8 @@
     "noFaceError": "Aucun visage net détecté — importez une photo de face.",
     "angledPoseTip": "Pose inclinée détectée — votre score n'est pas pénalisé, même si une photo bien de face offre l'analyse géométrique la plus précise.",
     "poseWarning": "Inclinaison détectée ({yaw}° lacet / {roll}° roulis). Un visage bien droit garantit la meilleure précision.",
-    "proLimitReached": "Vous avez atteint la limite de 100 scans Pro aujourd'hui. Le quota se réinitialise chaque jour."
+    "proLimitReached": "Vous avez atteint la limite de 100 scans Pro aujourd'hui. Le quota se réinitialise chaque jour.",
+    "disclaimer": "Ce score reflète uniquement la géométrie faciale selon les critères esthétiques PSL — il ne mesure ni votre valeur personnelle ni votre personnalité, et l'attractivité varie toujours selon les préférences de chacun."
   },
   "results": {
     "scoreLabel": "Note Faciale Calibrée",
@@ -98,7 +102,8 @@
       "femininity": "Structure féminine gracieuse, contours doux, équilibre des pommettes et finesse des traits.",
       "angularity": "Netteté de la structure osseuse, creux des joues et définition de la ligne mandibulaire.",
       "miscellaneous": "Finitions esthétiques incluant le regard, la netteté de peau, le contraste facial et l'encadrement capillaire."
-    }
+    },
+    "telemetryEyebrow": "SCORE CALIBRÉ FPR"
   },
   "tierList": {
     "title": "Tableau Visuel des Niveaux (Échelle 0–10 & Indice 0–100 %)",
@@ -290,6 +295,10 @@
       {
         "q": "L'Accès Pro se renouvelle-t-il automatiquement ou est-il remboursable ?",
         "a": "Aucun renouvellement automatique. L'accès numérique étant délivré instantanément, tout achat est définitif et non remboursable."
+      },
+      {
+        "q": "Un score PSL mesure-t-il ma valeur personnelle ou mon attractivité globale ?",
+        "a": "Non. Ce score reflète uniquement la géométrie faciale selon les critères esthétiques PSL — il ne mesure ni votre valeur personnelle ni votre personnalité, et l'attractivité varie toujours selon les préférences de chacun."
       }
     ]
   },
@@ -332,7 +341,8 @@
         "1. Usage Informatif : Les scores et conseils esthétiques ne constituent pas un avis médical.",
         "2. Éligibilité : Vous devez avoir au moins 18 ans pour créer un compte ou acheter l'Accès Pro.",
         "3. Quotas Quotidiens : 10 scans/jour et 2 partages en gratuit ; jusqu'à 100 scans/jour avec un pass Pro actif.",
-        "4. Politique de Non-Remboursement : Tous les achats Pro sont des paiements uniques fermes et non remboursables dès déblocage."
+        "4. Politique de Non-Remboursement : Tous les achats Pro sont des paiements uniques fermes et non remboursables dès déblocage.",
+        "Ce score reflète uniquement la géométrie faciale selon les critères esthétiques PSL — il ne mesure ni votre valeur personnelle ni votre personnalité, et l'attractivité varie toujours selon les préférences de chacun."
       ]
     },
     "contact": {

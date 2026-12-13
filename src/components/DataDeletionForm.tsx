@@ -41,7 +41,7 @@ export function DataDeletionForm() {
       <div
         role="status"
         aria-live="polite"
-        className="flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200"
+        className="flex items-start gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:border-emerald-500/30 dark:text-emerald-200"
       >
         <CheckCircle2 aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" />
         <p>{t("success")}</p>
@@ -54,7 +54,7 @@ export function DataDeletionForm() {
       <div>
         <label
           htmlFor="deletion-email"
-          className="mb-1.5 block text-xs font-medium text-zinc-300"
+          className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
         >
           {t("emailLabel")}
         </label>
@@ -68,14 +68,14 @@ export function DataDeletionForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder={t("emailPlaceholder")}
-          className="h-10 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus-visible:border-[#f5c451] focus-visible:ring-1 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+          className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-800 dark:bg-[#09090b] dark:text-zinc-100 dark:placeholder:text-zinc-500"
         />
       </div>
 
       <div>
         <label
           htmlFor="deletion-reason"
-          className="mb-1.5 block text-xs font-medium text-zinc-300"
+          className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
         >
           {t("reasonLabel")}
         </label>
@@ -87,7 +87,7 @@ export function DataDeletionForm() {
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder={t("reasonPlaceholder")}
-          className="w-full rounded-lg border border-zinc-800 bg-[#09090b] p-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus-visible:border-[#f5c451] focus-visible:ring-1 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+          className="w-full rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-800 dark:bg-[#09090b] dark:text-zinc-100 dark:placeholder:text-zinc-500"
         />
       </div>
 

@@ -24,7 +24,9 @@
     "signIn": "Iniciar sesión",
     "signOut": "Cerrar sesión",
     "proBadge": "PRO ACTIVO",
-    "languageLabel": "Idioma"
+    "languageLabel": "Idioma",
+    "switchToLight": "Cambiar a modo claro",
+    "switchToDark": "Cambiar a modo oscuro"
   },
   "hero": {
     "eyebrow": "478 Puntos 3D · IA de Visión Híbrida #1",
@@ -33,7 +35,8 @@
     "challengeBanner": "Modo reto: Supera {score} / 10 — ¿Crees que puedes superarlo?",
     "privacyBadge": "Análisis efímero con IA — tus fotos nunca se guardan",
     "dailyLimits": "{scansRemaining} / {scanLimit} escaneos hoy · {sharesRemaining} / {shareLimit} tarjetas hoy",
-    "proLimits": "100 escaneos/día y tarjetas sin marca de agua activas"
+    "proLimits": "100 escaneos/día y tarjetas sin marca de agua activas",
+    "authorityNote": "Puntuación absoluta FPR impulsada por nuestro motor de IA híbrido, calibrado estrictamente según las directrices de la comunidad PSL."
   },
   "scanner": {
     "modeLabel": "Modo de Calibración",
@@ -55,7 +58,8 @@
     "noFaceError": "No se detectó un rostro claro — sube una foto frontal.",
     "angledPoseTip": "Se detectó una pose inclinada — tu puntuación no se penaliza, aunque una foto frontal recta ofrece el desglose geométrico más claro.",
     "poseWarning": "Inclinación detectada ({yaw}° yaw / {roll}° roll). Una foto recta mejora la precisión.",
-    "proLimitReached": "Alcanzaste el límite de 100 escaneos Pro de hoy. Tu cuota se restablece diariamente."
+    "proLimitReached": "Alcanzaste el límite de 100 escaneos Pro de hoy. Tu cuota se restablece diariamente.",
+    "disclaimer": "Esta puntuación refleja únicamente la geometría facial bajo las directrices estéticas PSL; no mide tu valía personal ni tu personalidad, y el atractivo siempre varía según las preferencias personales."
   },
   "results": {
     "scoreLabel": "Puntuación Facial Calibrada",
@@ -98,7 +102,8 @@
       "femininity": "Estructura femenina armónica, contornos suaves, equilibrio de pómulos y delicadeza facial.",
       "angularity": "Nitidez de la estructura ósea, contorno de mejillas definidas y marcación mandibular.",
       "miscellaneous": "Detalles finales que abarcan la zona ocular, claridad de piel, contraste facial y marco del cabello."
-    }
+    },
+    "telemetryEyebrow": "PUNTUACIÓN CALIBRADA FPR"
   },
   "tierList": {
     "title": "Tabla Visual de Niveles (Escala 0–10 e Índice 0–100%)",
@@ -290,6 +295,10 @@
       {
         "q": "¿Hay renovaciones automáticas o reembolsos?",
         "a": "No hay suscripciones ni renovaciones automáticas. Todas las compras digitales son finales y no reembolsables tras activarse."
+      },
+      {
+        "q": "¿Una calificación PSL mide mi valía personal o atractivo general?",
+        "a": "No. Esta puntuación refleja únicamente la geometría facial bajo las directrices estéticas PSL; no mide tu valía personal ni tu personalidad, y el atractivo siempre varía según las preferencias personales."
       }
     ]
   },
@@ -332,7 +341,8 @@
         "1. Uso Informativo: Las calificaciones y guías son informativas y no constituyen consejo médico.",
         "2. Elegibilidad: Debes ser mayor de 18 años para crear cuenta o adquirir Pro.",
         "3. Cuotas Diarias: Usuarios gratuitos tienen 10 escaneos/día y 2 descargas; cuentas Pro tienen hasta 100 escaneos/día.",
-        "4. Compras Digitales y Política Sin Reembolso: Todos los pases Pro son pagos únicos de entrega instantánea y carácter no reembolsable."
+        "4. Compras Digitales y Política Sin Reembolso: Todos los pases Pro son pagos únicos de entrega instantánea y carácter no reembolsable.",
+        "Esta puntuación refleja únicamente la geometría facial bajo las directrices estéticas PSL; no mide tu valía personal ni tu personalidad, y el atractivo siempre varía según las preferencias personales."
       ]
     },
     "contact": {

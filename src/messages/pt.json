@@ -24,7 +24,9 @@
     "signIn": "Entrar",
     "signOut": "Sair",
     "proBadge": "PRO ATIVO",
-    "languageLabel": "Idioma"
+    "languageLabel": "Idioma",
+    "switchToLight": "Mudar para o modo claro",
+    "switchToDark": "Mudar para o modo escuro"
   },
   "hero": {
     "eyebrow": "478 Pontos 3D · IA de Visão Híbrida #1",
@@ -33,7 +35,8 @@
     "challengeBanner": "Modo desafio: Supere {score} / 10 — Acha que supera?",
     "privacyBadge": "Análise efêmera por IA — fotos nunca são armazenadas",
     "dailyLimits": "{scansRemaining} / {scanLimit} scans hoje · {sharesRemaining} / {shareLimit} cards hoje",
-    "proLimits": "100 escaneamentos/dia e cartões sem marca d'água desbloqueados"
+    "proLimits": "100 escaneamentos/dia e cartões sem marca d'água desbloqueados",
+    "authorityNote": "Pontuação absoluta FPR gerada por nosso motor de IA híbrido, calibrado estritamente pelas diretrizes da comunidade PSL."
   },
   "scanner": {
     "modeLabel": "Modo de Calibração",
@@ -55,7 +58,8 @@
     "noFaceError": "Nenhum rosto nítido detectado — envie uma foto frontal.",
     "angledPoseTip": "Pose inclinada detectada — sua nota não é penalizada, embora uma foto reta de frente ofereça a análise geométrica mais clara.",
     "poseWarning": "Inclinação detectada ({yaw}° yaw / {roll}° roll). Foto reta oferece maior precisão.",
-    "proLimitReached": "Você atingiu o limite diário de 100 escaneamentos Pro. Sua cota é redefinida diariamente."
+    "proLimitReached": "Você atingiu o limite diário de 100 escaneamentos Pro. Sua cota é redefinida diariamente.",
+    "disclaimer": "Esta pontuação reflete apenas a geometria facial sob as diretrizes estéticas PSL — não mede seu valor pessoal ou personalidade, e a atratividade sempre varia conforme a preferência pessoal."
   },
   "results": {
     "scoreLabel": "Nota Facial Calibrada",
@@ -98,7 +102,8 @@
       "femininity": "Estrutura feminina graciosa, contornos suaves, equilíbrio das maçãs do rosto e delicadeza facial.",
       "angularity": "Nitidez da estrutura óssea, contorno das bochechas e definição da linha da mandíbula.",
       "miscellaneous": "Acabamento estético que abrange área dos olhos, clareza da pele, contraste facial e moldura do cabelo."
-    }
+    },
+    "telemetryEyebrow": "PONTUAÇÃO CALIBRADA FPR"
   },
   "tierList": {
     "title": "Tabela Visual (Escala 0–10 e Índice 0–100%)",
@@ -290,6 +295,10 @@
       {
         "q": "Há assinatura automática ou reembolso?",
         "a": "Não há assinatura nem renovação automática. Como os recursos digitais liberam na hora, todas as compras são finais e não reembolsáveis."
+      },
+      {
+        "q": "Uma nota PSL mede meu valor pessoal ou atratividade geral?",
+        "a": "Não. Esta pontuação reflete apenas a geometria facial sob as diretrizes estéticas PSL — não mede seu valor pessoal ou personalidade, e a atratividade sempre varia conforme a preferência pessoal."
       }
     ]
   },
@@ -332,7 +341,8 @@
         "1. Finalidade Informativa: Avaliações e guias são educativos e não substituem orientação médica.",
         "2. Elegibilidade: É necessário ter 18 anos ou mais para criar conta ou comprar Pro.",
         "3. Cotas Diárias: Grátis com 10 escaneamentos/dia e 2 downloads; Pro com até 100 escaneamentos/dia.",
-        "4. Compra Única e Sem Reembolso: Passes Pro são finais e não reembolsáveis após ativação instantânea."
+        "4. Compra Única e Sem Reembolso: Passes Pro são finais e não reembolsáveis após ativação instantânea.",
+        "Esta pontuação reflete apenas a geometria facial sob as diretrizes estéticas PSL — não mede seu valor pessoal ou personalidade, e a atratividade sempre varia conforme a preferência pessoal."
       ]
     },
     "contact": {

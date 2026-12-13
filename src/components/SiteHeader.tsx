@@ -3,20 +3,36 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, ChevronDown, Crown, Globe, LogOut, User } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Crown,
+  Globe,
+  LogOut,
+  Moon,
+  Sun,
+  User,
+} from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { LOCALES, LOCALE_LABELS, type AppLocale } from "@/i18n/routing";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 interface SiteHeaderProps {
   userEmail?: string | null;
+  userName?: string | null;
+  userAvatarUrl?: string | null;
   isPro?: boolean;
   onOpenAuth?: () => void;
   onSignOut?: () => void;
 }
 
+const THEME_STORAGE_KEY = "freepsl_theme_v1";
+
 export function SiteHeader({
   userEmail,
-  isPro = false,
+  userName,
+  userAvatarUrl,
+  isPro,
   onOpenAuth,
   onSignOut,
 }: SiteHeaderProps) {
@@ -26,8 +42,69 @@ export function SiteHeader({
   const router = useRouter();
 
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [isDark, setIsDark] = useState(true);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [hydratedAccount, setHydratedAccount] = useState<{
+    email: string | null;
+    fullName: string | null;
+    avatarUrl: string | null;
+    isPro: boolean;
+  } | null>(null);
+
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    setIsDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  // Hydrate account info on non-home pages where parent does not pass props
+  useEffect(() => {
+    if (userEmail !== undefined) return;
+    let active = true;
+    fetch("/api/scans", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            user?: {
+              email?: string | null;
+              fullName?: string | null;
+              avatarUrl?: string | null;
+            } | null;
+            isPro?: boolean;
+          } | null
+        ) => {
+          if (!active || !data) return;
+          setHydratedAccount({
+            email: data.user?.email ?? null,
+            fullName: data.user?.fullName ?? null,
+            avatarUrl: data.user?.avatarUrl ?? null,
+            isPro: Boolean(data.isPro),
+          });
+        }
+      )
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [userEmail]);
+
+  const effectiveEmail =
+    userEmail !== undefined ? userEmail : (hydratedAccount?.email ?? null);
+  const effectiveName =
+    userName !== undefined ? userName : (hydratedAccount?.fullName ?? null);
+  const effectiveAvatar =
+    userAvatarUrl !== undefined
+      ? userAvatarUrl
+      : (hydratedAccount?.avatarUrl ?? null);
+  const effectivePro =
+    isPro !== undefined ? isPro : Boolean(hydratedAccount?.isPro);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [effectiveAvatar]);
 
   useEffect(() => {
     if (!langMenuOpen) return;
@@ -58,6 +135,29 @@ export function SiteHeader({
     };
   }, [langMenuOpen]);
 
+  const handleToggleTheme = () => {
+    const nextDark = !isDark;
+    setIsDark(nextDark);
+    const root = document.documentElement;
+    if (nextDark) {
+      root.classList.add("dark");
+      root.classList.remove("light");
+      root.style.colorScheme = "dark";
+    } else {
+      root.classList.remove("dark");
+      root.classList.add("light");
+      root.style.colorScheme = "light";
+    }
+    try {
+      window.localStorage.setItem(
+        THEME_STORAGE_KEY,
+        nextDark ? "dark" : "light"
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   const handleLocaleChange = (nextLocale: AppLocale) => {
     setLangMenuOpen(false);
     if (nextLocale !== locale) {
@@ -65,26 +165,47 @@ export function SiteHeader({
     }
   };
 
+  const handleEffectiveSignOut = async () => {
+    if (onSignOut) {
+      onSignOut();
+      return;
+    }
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    setHydratedAccount({
+      email: null,
+      fullName: null,
+      avatarUrl: null,
+      isPro: false,
+    });
+  };
+
   const currentMeta = LOCALE_LABELS[locale] ?? LOCALE_LABELS.en;
+  const displayName =
+    effectiveName?.trim() ||
+    (effectiveEmail ? effectiveEmail.split("@")[0] : null);
+  const avatarInitial = displayName ? displayName.charAt(0).toUpperCase() : "U";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-[#09090b]/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-white/85 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-[#09090b]/85">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2.5 px-4 sm:gap-3 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2.5 rounded-md focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+          className="flex items-center gap-2.5 rounded-md focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
         >
           <Image
             src="/logo.svg"
-            alt="Free PSL Ratings"
-            width={28}
-            height={28}
+            alt="FPR — Free PSL Ratings"
+            width={30}
+            height={30}
             priority
-            className="h-7 w-7 shrink-0"
+            className="h-7 w-7 shrink-0 sm:h-8 sm:w-8"
           />
           <span
             translate="no"
-            className="text-sm font-semibold tracking-tight text-zinc-50 sm:text-base"
+            className="text-sm font-semibold tracking-tight text-zinc-950 sm:text-base dark:text-zinc-50"
           >
             {t("brand")}
           </span>
@@ -92,36 +213,51 @@ export function SiteHeader({
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-5 text-sm text-zinc-400 md:flex"
+          className="hidden items-center gap-5 text-sm text-zinc-600 lg:flex dark:text-zinc-400"
         >
           <a
-            href="#scanner"
-            className="transition-colors hover:text-zinc-50 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+            href={pathname === "/" ? "#scanner" : `/${locale}#scanner`}
+            className="transition-colors hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:hover:text-zinc-50"
           >
             {t("scanner")}
           </a>
           <a
-            href="#tier-list"
-            className="transition-colors hover:text-zinc-50 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+            href={pathname === "/" ? "#tier-list" : `/${locale}#tier-list`}
+            className="transition-colors hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:hover:text-zinc-50"
           >
             {t("tierList")}
           </a>
           <a
-            href="#psl-scale"
-            className="transition-colors hover:text-zinc-50 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+            href={pathname === "/" ? "#psl-scale" : `/${locale}#psl-scale`}
+            className="transition-colors hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:hover:text-zinc-50"
           >
             {t("guide")}
           </a>
           <a
-            href="#faq"
-            className="transition-colors hover:text-zinc-50 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+            href={pathname === "/" ? "#faq" : `/${locale}#faq`}
+            className="transition-colors hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:hover:text-zinc-50"
           >
             {t("faq")}
           </a>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Custom dark-mode language dropdown (prevents white OS select popup on mobile) */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
+          {/* Theme Switcher */}
+          <button
+            type="button"
+            onClick={handleToggleTheme}
+            aria-label={isDark ? t("switchToLight") : t("switchToDark")}
+            title={isDark ? t("switchToLight") : t("switchToDark")}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-zinc-100 text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-200 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:hover:text-[#D4AF37]"
+          >
+            {isDark ? (
+              <Sun aria-hidden="true" className="h-4 w-4 text-[#D4AF37]" />
+            ) : (
+              <Moon aria-hidden="true" className="h-4 w-4 text-zinc-700" />
+            )}
+          </button>
+
+          {/* Custom Theme-Aware Language Dropdown */}
           <div ref={dropdownRef} className="relative">
             <button
               ref={triggerRef}
@@ -130,9 +266,12 @@ export function SiteHeader({
               aria-haspopup="listbox"
               aria-expanded={langMenuOpen}
               onClick={() => setLangMenuOpen((open) => !open)}
-              className="inline-flex h-9 items-center gap-2 rounded-md border border-zinc-800 bg-[#111113] px-2.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none sm:px-3"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-100 px-2.5 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:gap-2 sm:px-3 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-white"
             >
-              <Globe aria-hidden="true" className="h-3.5 w-3.5 text-[#f5c451]" />
+              <Globe
+                aria-hidden="true"
+                className="h-3.5 w-3.5 text-[#9E7812] dark:text-[#D4AF37]"
+              />
               <span translate="no" className="hidden sm:inline">
                 {currentMeta.native}
               </span>
@@ -141,7 +280,7 @@ export function SiteHeader({
               </span>
               <ChevronDown
                 aria-hidden="true"
-                className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-150 ${
+                className={`h-3.5 w-3.5 text-zinc-500 transition-transform duration-150 dark:text-zinc-400 ${
                   langMenuOpen ? "rotate-180" : ""
                 }`}
               />
@@ -151,7 +290,7 @@ export function SiteHeader({
               <div
                 role="listbox"
                 aria-label={t("languageLabel")}
-                className="absolute end-0 z-50 mt-2 max-h-80 w-52 overflow-y-auto overscroll-contain rounded-xl border border-zinc-800 bg-[#111113] p-1.5 shadow-2xl ring-1 ring-black/60"
+                className="absolute end-0 z-50 mt-2 max-h-80 w-52 overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 bg-white p-1.5 shadow-2xl ring-1 ring-black/10 dark:border-zinc-800 dark:bg-[#111113] dark:ring-black/60"
               >
                 {LOCALES.map((loc) => {
                   const meta = LOCALE_LABELS[loc];
@@ -163,16 +302,16 @@ export function SiteHeader({
                       role="option"
                       aria-selected={isSelected}
                       onClick={() => handleLocaleChange(loc)}
-                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none ${
+                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
                         isSelected
-                          ? "bg-[#f5c451]/15 font-semibold text-[#f5c451]"
-                          : "text-zinc-200 hover:bg-zinc-800/80 hover:text-white"
+                          ? "bg-[#D4AF37]/15 font-semibold text-[#8B670B] dark:text-[#D4AF37]"
+                          : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
                       }`}
                     >
-                      <span className="flex items-center gap-2 min-w-0">
+                      <span className="flex min-w-0 items-center gap-2">
                         <span
                           translate="no"
-                          className="w-6 shrink-0 font-mono text-[10px] text-zinc-500 uppercase"
+                          className="w-6 shrink-0 font-mono text-[10px] text-zinc-400 uppercase dark:text-zinc-500"
                         >
                           {meta.code}
                         </span>
@@ -183,7 +322,7 @@ export function SiteHeader({
                       {isSelected ? (
                         <Check
                           aria-hidden="true"
-                          className="h-3.5 w-3.5 shrink-0 text-[#f5c451]"
+                          className="h-3.5 w-3.5 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
                         />
                       ) : null}
                     </button>
@@ -193,34 +332,50 @@ export function SiteHeader({
             ) : null}
           </div>
 
-          {isPro ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#f5c451]/40 bg-[#f5c451]/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#f5c451]">
-              <Crown aria-hidden="true" className="h-3 w-3" />
-              {t("proBadge")}
-            </span>
-          ) : null}
+          {effectiveEmail ? (
+            <div className="flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100 py-1 ps-1.5 pe-2 shadow-xs dark:border-zinc-800 dark:bg-[#111113]">
+              {effectiveAvatar && !avatarFailed ? (
+                <img
+                  src={effectiveAvatar}
+                  alt={displayName || "Profile"}
+                  width={26}
+                  height={26}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarFailed(true)}
+                  className="h-6.5 w-6.5 shrink-0 rounded-full object-cover ring-1 ring-[#D4AF37]/50"
+                />
+              ) : (
+                <span className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full bg-[#D4AF37]/20 font-mono text-xs font-bold text-[#8B670B] ring-1 ring-[#D4AF37]/40 dark:text-[#D4AF37]">
+                  {avatarInitial}
+                </span>
+              )}
 
-          {userEmail ? (
-            <div className="flex items-center gap-2">
-              <span className="hidden max-w-[140px] truncate text-xs text-zinc-400 sm:inline">
-                {userEmail}
+              <span className="hidden max-w-[120px] truncate text-xs font-medium text-zinc-900 sm:inline dark:text-zinc-100">
+                {displayName}
               </span>
-              {onSignOut ? (
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-800 bg-[#111113] px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
-                >
-                  <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{t("signOut")}</span>
-                </button>
+
+              {effectivePro ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#D4AF37] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0A0B0E] uppercase">
+                  <Crown aria-hidden="true" className="h-2.5 w-2.5" />
+                  <span>PRO</span>
+                </span>
               ) : null}
+
+              <button
+                type="button"
+                onClick={handleEffectiveSignOut}
+                aria-label={t("signOut")}
+                title={t("signOut")}
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-200 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
+              >
+                <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
             </div>
           ) : onOpenAuth ? (
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-800 bg-[#111113] px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-100 px-3 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-white"
             >
               <User aria-hidden="true" className="h-3.5 w-3.5" />
               <span>{t("signIn")}</span>

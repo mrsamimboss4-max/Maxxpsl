@@ -186,6 +186,8 @@ export function PslScannerClient({
   );
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userName, setUserName] = useState<string | null>(null);
+  const [userAvatarUrl, setUserAvatarUrl] = useState<string | null>(null);
   const [isPro, setIsPro] = useState(false);
   const [savedScans, setSavedScans] = useState<Array<Record<string, unknown>>>([]);
   const [reports, setReports] = useState<Array<Record<string, unknown>>>([]);
@@ -249,7 +251,12 @@ export function PslScannerClient({
       const res = await fetch("/api/scans", { cache: "no-store" });
       if (!res.ok) return;
       const data = (await res.json()) as {
-        user: { id: string; email: string } | null;
+        user: {
+          id: string;
+          email: string;
+          fullName?: string | null;
+          avatarUrl?: string | null;
+        } | null;
         isPro: boolean;
         scans: Array<Record<string, unknown>>;
         reports: Array<Record<string, unknown>>;
@@ -257,6 +264,8 @@ export function PslScannerClient({
 
       setUserId(data.user?.id ?? null);
       setUserEmail(data.user?.email ?? null);
+      setUserName(data.user?.fullName ?? null);
+      setUserAvatarUrl(data.user?.avatarUrl ?? null);
       setIsPro(Boolean(data.isPro));
       setSavedScans(data.scans || []);
       setReports(data.reports || []);
@@ -457,6 +466,8 @@ export function PslScannerClient({
     }
     setUserId(null);
     setUserEmail(null);
+    setUserName(null);
+    setUserAvatarUrl(null);
     setIsPro(false);
     setSavedScans([]);
     setReports([]);
@@ -1022,9 +1033,11 @@ export function PslScannerClient({
     const sharesRemaining = Math.max(0, FREE_DAILY_SHARE_LIMIT - usage.sharesUsed);
 
     return (
-      <div className="flex min-h-screen flex-col bg-[#09090b] text-zinc-50">
+      <div className="flex min-h-screen flex-col bg-[#f8fafc] text-zinc-950 transition-colors dark:bg-[#09090b] dark:text-zinc-50">
         <SiteHeader
           userEmail={userEmail}
+          userName={userName}
+          userAvatarUrl={userAvatarUrl}
           isPro={isPro}
           onOpenAuth={() => {
             setPendingAction(null);
@@ -1042,7 +1055,7 @@ export function PslScannerClient({
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
               {challengeScore ? (
                 <div className="mb-6 flex items-center justify-center">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#f5c451]/40 bg-[#f5c451]/10 px-4 py-1.5 text-xs font-medium text-[#f5c451]">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-1.5 text-xs font-medium text-[#8B670B] dark:text-[#f5c451]">
                     <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
                     <span>{tHero("challengeBanner", { score: challengeScore })}</span>
                   </div>
@@ -1050,23 +1063,26 @@ export function PslScannerClient({
               ) : null}
 
               <div className="mx-auto max-w-3xl text-center">
-                <p className="font-mono text-xs tracking-wider text-[#f5c451] uppercase">
+                <p className="font-mono text-xs tracking-wider text-[#9E7812] uppercase dark:text-[#f5c451]">
                   {tHero("eyebrow")}
                 </p>
-                <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-50 text-balance sm:text-5xl">
+                <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-950 text-balance sm:text-5xl dark:text-zinc-50">
                   {tHero("title")}
                 </h1>
-                <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
+                <p className="mt-4 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
                   {tHero("subtitle")}
                 </p>
+                <p className="mt-2.5 text-xs font-medium text-zinc-700 sm:text-sm dark:text-zinc-300">
+                  {tHero("authorityNote")}
+                </p>
 
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs text-zinc-400">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-[#111113] px-3 py-1">
-                    <Shield aria-hidden="true" className="h-3.5 w-3.5 text-emerald-400" />
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs text-zinc-600 dark:text-zinc-400">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 shadow-2xs dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
+                    <Shield aria-hidden="true" className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                     {tHero("privacyBadge")}
                   </span>
                   {!isPro ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-[#111113] px-3 py-1 font-mono tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 font-mono tabular-nums shadow-2xs dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
                       {tHero("dailyLimits", {
                         scansRemaining,
                         scanLimit: FREE_DAILY_SCAN_LIMIT,
@@ -1075,7 +1091,7 @@ export function PslScannerClient({
                       })}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f5c451]/40 bg-[#f5c451]/10 px-3 py-1 font-mono text-[#f5c451]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[#8B670B] dark:text-[#f5c451]">
                       <Crown aria-hidden="true" className="h-3.5 w-3.5" />
                       {tHero("proLimits")}
                     </span>
@@ -1086,24 +1102,24 @@ export function PslScannerClient({
               {/* Scanner Console Card */}
               <div className="mt-10 grid gap-6 lg:grid-cols-[1.05fr_1fr]">
                 {/* Left: Upload / Camera / Wireframe Canvas */}
-                <div className="rounded-2xl border border-zinc-800 bg-[#111113] p-5 sm:p-6">
+                <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="font-mono text-xs text-zinc-400 uppercase">
+                    <span className="font-mono text-xs text-zinc-500 uppercase dark:text-zinc-400">
                       {tScan("modeLabel")}
                     </span>
                     <div
                       role="group"
                       aria-label={tScan("modeLabel")}
-                      className="inline-flex rounded-lg border border-zinc-800 bg-[#09090b] p-1"
+                      className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-[#09090b]"
                     >
                       {(["masculine", "feminine"] as const).map((mode) => (
                         <button
                           key={mode}
                           type="button"
                           onClick={() => setScaleMode(mode)}
-                          className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none ${scaleMode === mode
-                              ? "bg-[#f5c451] text-[#09090b]"
-                              : "text-zinc-400 hover:text-zinc-100"
+                          className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${scaleMode === mode
+                              ? "bg-[#D4AF37] text-[#09090b]"
+                              : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
                             }`}
                         >
                           {tScan(mode)}
@@ -1124,7 +1140,7 @@ export function PslScannerClient({
 
                     {cameraActive ? (
                       <div className="space-y-4">
-                        <div className="relative flex h-[340px] w-full items-center justify-center overflow-hidden rounded-xl border border-zinc-800 bg-black sm:h-[380px]">
+                        <div className="relative flex h-[340px] w-full items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-black sm:h-[380px] dark:border-zinc-800">
                           <video
                             ref={videoRef}
                             playsInline
@@ -1137,7 +1153,7 @@ export function PslScannerClient({
                           <button
                             type="button"
                             onClick={handleCaptureCamera}
-                            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#f5c451] px-5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#e5b842] focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#D4AF37] px-5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                           >
                             <Camera aria-hidden="true" className="h-4 w-4" />
                             <span>{tScan("capturePhoto")}</span>
@@ -1145,7 +1161,7 @@ export function PslScannerClient({
                           <button
                             type="button"
                             onClick={stopCamera}
-                            className="inline-flex h-10 items-center rounded-full border border-zinc-700 px-4 text-sm text-zinc-300 transition-colors hover:border-zinc-500 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                            className="inline-flex h-10 items-center rounded-full border border-zinc-300 px-4 text-sm text-zinc-700 transition-colors hover:border-zinc-500 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:text-zinc-300"
                           >
                             {tScan("cancelCamera")}
                           </button>
@@ -1162,10 +1178,10 @@ export function PslScannerClient({
                           onDragLeave={handleDragLeave}
                           onDrop={handleDrop}
                           aria-label={tScan("dropzoneTitle")}
-                          className={`relative flex h-[340px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed text-center transition-colors disabled:cursor-wait focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none sm:h-[380px] ${
+                          className={`relative flex h-[340px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed text-center transition-colors disabled:cursor-wait focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-[380px] ${
                             isDragging
-                              ? "border-[#f5c451] bg-[#f5c451]/10 ring-2 ring-[#f5c451]/40"
-                              : "border-zinc-700 bg-[#09090b] hover:border-zinc-500 hover:bg-zinc-900/60"
+                              ? "border-[#D4AF37] bg-[#D4AF37]/10 ring-2 ring-[#D4AF37]/40"
+                              : "border-zinc-300 bg-zinc-50 hover:border-zinc-400 hover:bg-zinc-100/80 dark:border-zinc-700 dark:bg-[#09090b] dark:hover:border-zinc-500 dark:hover:bg-zinc-900/60"
                           } ${verifiedFace?.previewUrl || scanResult?.photoDataUrl ? "p-2" : "p-4"}`}
                         >
                           {verifiedFace?.previewUrl || scanResult?.photoDataUrl ? (
@@ -1178,16 +1194,16 @@ export function PslScannerClient({
 
                           {!verifiedFace?.previewUrl && !scanResult?.photoDataUrl && !scanning && !scoring ? (
                             <div className="pointer-events-none max-w-xs space-y-3">
-                              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-zinc-800 bg-[#111113]">
+                              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111113]">
                                 <Upload
                                   aria-hidden="true"
-                                  className="h-5 w-5 text-[#f5c451]"
+                                  className="h-5 w-5 text-[#9E7812] dark:text-[#f5c451]"
                                 />
                               </div>
-                              <p className="text-sm font-medium text-zinc-100">
+                              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                                 {tScan("dropzoneTitle")}
                               </p>
-                              <p className="text-xs leading-relaxed text-zinc-400">
+                              <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                                 {tScan("dropzoneHint")}
                               </p>
                             </div>
@@ -1196,13 +1212,13 @@ export function PslScannerClient({
                           {scanning || scoring ? (
                             <div
                               aria-live="polite"
-                              className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#09090b]/85 backdrop-blur-xs"
+                              className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/85 backdrop-blur-xs dark:bg-[#09090b]/85"
                             >
                               <Loader2
                                 aria-hidden="true"
-                                className="h-7 w-7 animate-spin text-[#f5c451]"
+                                className="h-7 w-7 animate-spin text-[#9E7812] dark:text-[#f5c451]"
                               />
-                              <p className="font-mono text-xs text-zinc-200">
+                              <p className="font-mono text-xs text-zinc-800 dark:text-zinc-200">
                                 {statusMessage || tScan("analyzing")}
                               </p>
                             </div>
@@ -1212,7 +1228,7 @@ export function PslScannerClient({
                         {verifiedFace && !scanResult ? (
                           <div
                             aria-live="polite"
-                            className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300"
+                            className="flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-800 dark:border-emerald-500/30 dark:text-emerald-300"
                           >
                             <Check
                               aria-hidden="true"
@@ -1227,7 +1243,7 @@ export function PslScannerClient({
                             type="button"
                             disabled={!verifiedFace || scanning || scoring}
                             onClick={handleGetMyScore}
-                            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#f5c451] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#e5b842] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                           >
                             {scoring ? (
                               <Loader2
@@ -1244,7 +1260,7 @@ export function PslScannerClient({
                             type="button"
                             disabled={scanning || scoring}
                             onClick={() => fileInputRef.current?.click()}
-                            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#fafafa] px-5 text-sm font-medium text-[#09090b] transition-colors hover:bg-zinc-200 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                            className="inline-flex h-11 items-center gap-2 rounded-full bg-zinc-900 px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:bg-[#fafafa] dark:text-[#09090b] dark:hover:bg-zinc-200"
                           >
                             {verifiedFace || scanResult ? (
                               <RefreshCw aria-hidden="true" className="h-4 w-4" />
@@ -1262,7 +1278,7 @@ export function PslScannerClient({
                             type="button"
                             disabled={scanning || scoring}
                             onClick={handleStartCamera}
-                            className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-700 bg-[#18181b] px-5 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-500 hover:bg-zinc-800 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                            className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-300 bg-zinc-100 px-5 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-200 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
                           >
                             <Camera aria-hidden="true" className="h-4 w-4" />
                             <span>{tScan("useCamera")}</span>
@@ -1275,7 +1291,7 @@ export function PslScannerClient({
                       <div
                         role="alert"
                         aria-live="polite"
-                        className="mt-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300"
+                        className="mt-4 flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-700 dark:border-red-500/30 dark:text-red-300"
                       >
                         <AlertTriangle
                           aria-hidden="true"
@@ -1288,23 +1304,23 @@ export function PslScannerClient({
                 </div>
 
                 {/* Right: Calibrated PSL Readout & Telemetry */}
-                <div className="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-[#111113] p-5 sm:p-6">
+                <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
                   {!scanResult ? (
                     <div className="flex h-full flex-col justify-between space-y-6">
                       <div>
                         <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase">
-                          AI #1 TELEMETRY OUTPUT
+                          {tRes("telemetryEyebrow")}
                         </p>
                         <div className="mt-4 flex flex-wrap items-baseline gap-3">
                           <div className="flex items-baseline gap-1.5">
-                            <span className="font-mono text-5xl font-bold tracking-tight text-zinc-700 tabular-nums">
+                            <span className="font-mono text-5xl font-bold tracking-tight text-zinc-300 tabular-nums dark:text-zinc-700">
                               —.—
                             </span>
-                            <span className="font-mono text-lg text-zinc-600">
+                            <span className="font-mono text-lg text-zinc-400 dark:text-zinc-600">
                               {tRes("outOf")}
                             </span>
                           </div>
-                          <span className="rounded-lg border border-zinc-800/80 bg-[#09090b] px-2.5 py-1 font-mono text-sm font-semibold text-zinc-600 tabular-nums">
+                          <span className="rounded-lg border border-zinc-200 bg-zinc-100 px-2.5 py-1 font-mono text-sm font-semibold text-zinc-400 tabular-nums dark:border-zinc-800/80 dark:bg-[#09090b] dark:text-zinc-600">
                             —%
                           </span>
                         </div>
@@ -1321,12 +1337,12 @@ export function PslScannerClient({
                         ).map((key) => (
                           <div
                             key={key}
-                            className="rounded-xl border border-zinc-800/80 bg-[#09090b] p-3.5"
+                            className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-zinc-800/80 dark:bg-[#09090b]"
                           >
-                            <p className="text-xs text-zinc-400">
+                            <p className="text-xs text-zinc-600 dark:text-zinc-400">
                               {tRes(`categories.${key}`)}
                             </p>
-                            <p className="mt-1 font-mono text-lg font-semibold text-zinc-600 tabular-nums">
+                            <p className="mt-1 font-mono text-lg font-semibold text-zinc-400 tabular-nums dark:text-zinc-600">
                               —.— / 10 · —%
                             </p>
                           </div>
@@ -1334,17 +1350,17 @@ export function PslScannerClient({
                       </div>
 
                       {verifiedFace?.metrics.isAngledPose ? (
-                        <div className="flex items-start gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 p-3 text-xs text-sky-200">
+                        <div className="flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-900 dark:border-sky-500/25 dark:text-sky-200">
                           <Info
                             aria-hidden="true"
-                            className="mt-0.5 h-4 w-4 shrink-0 text-sky-300"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-300"
                           />
                           <span>{tScan("angledPoseTip")}</span>
                         </div>
                       ) : null}
 
-                      <div className="rounded-xl border border-zinc-800/80 bg-[#09090b] p-4 text-xs text-zinc-400">
-                        <p className="font-mono text-[11px] text-[#f5c451] uppercase">
+                      <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-xs text-zinc-600 dark:border-zinc-800/80 dark:bg-[#09090b] dark:text-zinc-400">
+                        <p className="font-mono text-[11px] text-[#8B670B] uppercase dark:text-[#f5c451]">
                           {tRes("percentileTeaserTitle")}
                         </p>
                         <p className="mt-1">{tRes("percentileLocked")}</p>
@@ -1354,12 +1370,12 @@ export function PslScannerClient({
                     <div className="space-y-5">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <p className="font-mono text-xs tracking-wider text-zinc-400 uppercase">
+                          <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
                             {tRes("scoreLabel")}
                           </p>
                           <div className="mt-1 flex flex-wrap items-baseline gap-3">
                             <div className="flex items-baseline gap-1.5">
-                              <span className="font-mono text-5xl font-bold tracking-tight text-zinc-50 tabular-nums">
+                              <span className="font-mono text-5xl font-bold tracking-tight text-zinc-950 tabular-nums dark:text-zinc-50">
                                 {(
                                   scanResult.tenScore ??
                                   pslToTenScale(scanResult.pslScore)
@@ -1369,7 +1385,7 @@ export function PslScannerClient({
                                 {tRes("outOf")}
                               </span>
                             </div>
-                            <span className="rounded-lg border border-[#f5c451]/40 bg-[#f5c451]/10 px-2.5 py-1 font-mono text-base font-bold text-[#f5c451] tabular-nums">
+                            <span className="rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-2.5 py-1 font-mono text-base font-bold text-[#8B670B] tabular-nums dark:border-[#f5c451]/40 dark:bg-[#f5c451]/10 dark:text-[#f5c451]">
                               {tenScaleToPercentIndex(
                                 scanResult.tenScore ??
                                   pslToTenScale(scanResult.pslScore)
@@ -1379,9 +1395,9 @@ export function PslScannerClient({
                           </div>
 
                           <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                            <span className="rounded-md border border-zinc-800 bg-[#09090b] px-2.5 py-1 font-mono text-[11px] text-zinc-400 tabular-nums">
+                            <span className="rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-1 font-mono text-[11px] text-zinc-600 tabular-nums dark:border-zinc-800 dark:bg-[#09090b] dark:text-zinc-400">
                               {tRes("pslEquivalentShort")}:{" "}
-                              <strong className="text-zinc-200">
+                              <strong className="text-zinc-900 dark:text-zinc-200">
                                 {getTierLabel(
                                   scanResult.tierKey,
                                   scanResult.scaleMode
@@ -1395,20 +1411,19 @@ export function PslScannerClient({
                         {activeTierMeta ? (
                           <div className="flex flex-col items-end gap-1.5">
                             <span
-                              className="rounded-full border px-3 py-1 font-mono text-xs font-semibold uppercase"
-                              style={{
-                                borderColor: activeTierMeta.accentHex,
-                                color: activeTierMeta.accentHex,
-                                backgroundColor: "rgba(245, 196, 81, 0.1)",
-                              }}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3 py-1 font-mono text-xs font-semibold text-[#8B670B] uppercase dark:text-[#f5c451]"
                             >
+                              <span
+                                className="h-2 w-2 rounded-full"
+                                style={{ backgroundColor: activeTierMeta.accentHex }}
+                              />
                               {getTierLabel(
                                 scanResult.tierKey,
                                 scanResult.scaleMode
                               )}
                             </span>
                             {scanResult.metrics.isAngledPose ? (
-                              <span className="font-mono text-[11px] text-sky-300">
+                              <span className="font-mono text-[11px] text-sky-700 dark:text-sky-300">
                                 {tRes("poseAdjustedBadge")}
                               </span>
                             ) : null}
@@ -1417,10 +1432,10 @@ export function PslScannerClient({
                       </div>
 
                       {scanResult.metrics.isAngledPose ? (
-                        <div className="flex items-start gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 p-3 text-xs text-sky-200">
+                        <div className="flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-900 dark:border-sky-500/25 dark:text-sky-200">
                           <Info
                             aria-hidden="true"
-                            className="mt-0.5 h-4 w-4 shrink-0 text-sky-300"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-300"
                           />
                           <span>{tScan("angledPoseTip")}</span>
                         </div>
@@ -1451,7 +1466,7 @@ export function PslScannerClient({
                           return (
                             <div
                               key={catKey}
-                              className="overflow-hidden rounded-xl border border-zinc-800 bg-[#09090b] transition-colors hover:border-zinc-700"
+                              className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-[#09090b] dark:hover:border-zinc-700"
                             >
                               <button
                                 type="button"
@@ -1459,27 +1474,27 @@ export function PslScannerClient({
                                 onClick={() =>
                                   setExpandedCategory(isExpanded ? null : catKey)
                                 }
-                                className="w-full p-3.5 text-start focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                                className="w-full p-3.5 text-start focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                               >
                                 <div className="flex items-center justify-between gap-3">
-                                  <span className="text-sm font-medium text-zinc-200">
+                                  <span className="text-sm font-medium text-zinc-900 dark:text-zinc-200">
                                     {tRes(`categories.${displayKey}`)}
                                   </span>
                                   <div className="flex items-center gap-2.5">
-                                    <span className="font-mono text-xs font-semibold text-[#f5c451] tabular-nums">
+                                    <span className="font-mono text-xs font-semibold text-[#8B670B] tabular-nums dark:text-[#f5c451]">
                                       {tenVal.toFixed(1)} / 10 · {pctVal}%
                                     </span>
                                     <ChevronDown
                                       aria-hidden="true"
-                                      className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-200 ${
-                                        isExpanded ? "rotate-180 text-[#f5c451]" : ""
+                                      className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 dark:text-zinc-400 ${
+                                        isExpanded ? "rotate-180 text-[#9E7812] dark:text-[#f5c451]" : ""
                                       }`}
                                     />
                                   </div>
                                 </div>
                                 <div
                                   dir="ltr"
-                                  className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-white/10"
+                                  className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-white/10"
                                 >
                                   <div
                                     className="h-full rounded-full transition-all duration-700 ease-out"
@@ -1492,7 +1507,7 @@ export function PslScannerClient({
                               </button>
 
                               {isExpanded ? (
-                                <div className="border-t border-zinc-800/80 bg-[#111113]/60 px-3.5 py-3 text-xs leading-relaxed text-zinc-300">
+                                <div className="border-t border-zinc-200 bg-white px-3.5 py-3 text-xs leading-relaxed text-zinc-700 dark:border-zinc-800/80 dark:bg-[#111113]/60 dark:text-zinc-300">
                                   {tRes(`categoryDescriptions.${displayKey}`)}
                                 </div>
                               ) : null}
@@ -1502,12 +1517,12 @@ export function PslScannerClient({
                       </div>
 
                       {/* Percentile Teaser (Locked when Free, Unlocked when Pro) */}
-                      <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-[#09090b] p-3.5">
+                      <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-zinc-800 dark:bg-[#09090b]">
                         <div>
-                          <p className="font-mono text-[11px] text-[#f5c451] uppercase">
+                          <p className="font-mono text-[11px] text-[#8B670B] uppercase dark:text-[#f5c451]">
                             {tRes("percentileTeaserTitle")}
                           </p>
-                          <p className="mt-0.5 text-sm font-medium text-zinc-100 tabular-nums">
+                          <p className="mt-0.5 text-sm font-medium text-zinc-900 tabular-nums dark:text-zinc-100">
                             {isPro
                               ? tRes("percentileUnlocked", {
                                 percentile: scanResult.percentile.toFixed(1),
@@ -1518,12 +1533,12 @@ export function PslScannerClient({
                         {isPro ? (
                           <Crown
                             aria-hidden="true"
-                            className="h-5 w-5 shrink-0 text-[#f5c451]"
+                            className="h-5 w-5 shrink-0 text-[#9E7812] dark:text-[#f5c451]"
                           />
                         ) : (
                           <Lock
                             aria-hidden="true"
-                            className="h-5 w-5 shrink-0 text-zinc-500"
+                            className="h-5 w-5 shrink-0 text-zinc-400 dark:text-zinc-500"
                           />
                         )}
                       </div>
@@ -1533,13 +1548,13 @@ export function PslScannerClient({
                         <button
                           type="button"
                           onClick={handleClickSave}
-                          className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-700 bg-[#18181b] px-5 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-500 hover:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                          className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-300 bg-zinc-100 px-5 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
                         >
                           {savedFlag ? (
                             <>
                               <Check
                                 aria-hidden="true"
-                                className="h-4 w-4 text-emerald-400"
+                                className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
                               />
                               <span>{tRes("savedBadge")}</span>
                             </>
@@ -1554,7 +1569,7 @@ export function PslScannerClient({
                         <button
                           type="button"
                           onClick={handleClickUnlock}
-                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#f5c451] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#e5b842] focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                         >
                           <Sparkles aria-hidden="true" className="h-4 w-4" />
                           <span>
@@ -1567,6 +1582,15 @@ export function PslScannerClient({
                     </div>
                   )}
                 </div>
+              </div>
+
+              {/* Respectful Aesthetic Disclaimer */}
+              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-zinc-200 bg-white/80 px-4 py-3 text-xs leading-relaxed text-zinc-600 dark:border-white/10 dark:bg-[#0A0B0E]/80 dark:text-zinc-400">
+                <Info
+                  aria-hidden="true"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
+                />
+                <p>{tScan("disclaimer")}</p>
               </div>
 
               {/* Viral Mog Me Share Card directly below result */}

@@ -24,7 +24,9 @@
     "signIn": "Masuk",
     "signOut": "Keluar",
     "proBadge": "PRO AKTIF",
-    "languageLabel": "Bahasa"
+    "languageLabel": "Bahasa",
+    "switchToLight": "Beralih ke mode terang",
+    "switchToDark": "Beralih ke mode gelap"
   },
   "hero": {
     "eyebrow": "478 Titik 3D · Hybrid Vision AI #1",
@@ -33,7 +35,8 @@
     "challengeBanner": "Mode tantangan: Kalahkan {score} / 10 — Merasa bisa unggul?",
     "privacyBadge": "Analisis AI sementara — foto tidak pernah disimpan",
     "dailyLimits": "Sisa hari ini: {scansRemaining} / {scanLimit} scan gratis · {sharesRemaining} / {shareLimit} kartu bagikan",
-    "proLimits": "100 scan/hari & kartu skor tanpa watermark terbuka"
+    "proLimits": "100 scan/hari & kartu skor tanpa watermark terbuka",
+    "authorityNote": "Skor absolut FPR ditenagai mesin AI hibrida kami, dikalibrasi secara ketat berdasarkan pedoman komunitas PSL."
   },
   "scanner": {
     "modeLabel": "Mode Kalibrasi",
@@ -55,7 +58,8 @@
     "noFaceError": "Wajah tidak terdeteksi jelas — unggah foto menghadap depan.",
     "angledPoseTip": "Pose miring terdeteksi — skor Anda tidak dikurangi, meskipun foto lurus menghadap depan memberikan rincian geometris yang paling jelas.",
     "poseWarning": "Kemiringan kepala terdeteksi ({yaw}° yaw / {roll}° roll). Foto tegak lurus memberi akurasi tertinggi.",
-    "proLimitReached": "Anda telah mencapai batas 100 scan Pro hari ini. Kuota harian akan direset otomatis."
+    "proLimitReached": "Anda telah mencapai batas 100 scan Pro hari ini. Kuota harian akan direset otomatis.",
+    "disclaimer": "Skor ini hanya mencerminkan geometri wajah menurut pedoman estetika PSL—bukan ukuran nilai pribadi atau kepribadian Anda, dan daya tarik selalu bergantung pada selera masing-masing."
   },
   "results": {
     "scoreLabel": "Skor Wajah Terkalibrasi",
@@ -98,7 +102,8 @@
       "femininity": "Struktur feminin yang anggun, kontur lembut, keseimbangan tulang pipi, dan kehalusan wajah.",
       "angularity": "Ketegasan struktur tulang, kontur pipi tirus, dan definisi garis rahang Anda.",
       "miscellaneous": "Sentuhan akhir estetika meliputi area mata, kejernihan kulit, kontras wajah, dan bingkai rambut."
-    }
+    },
+    "telemetryEyebrow": "SKOR TERKALIBRASI FPR"
   },
   "tierList": {
     "title": "Daftar Tier Visual (Skala 0–10 & Indeks 0–100%)",
@@ -290,6 +295,10 @@
       {
         "q": "Apakah ada langganan otomatis atau pengembalian dana?",
         "a": "Tidak ada perpanjangan otomatis. Karena akses digital aktif seketika, seluruh pembelian bersifat final dan non-refundable."
+      },
+      {
+        "q": "Apakah skor PSL mengukur nilai pribadi atau daya tarik saya secara keseluruhan?",
+        "a": "Tidak. Skor ini hanya mencerminkan geometri wajah menurut pedoman estetika PSL—bukan ukuran nilai pribadi atau kepribadian Anda, dan daya tarik selalu bergantung pada selera masing-masing."
       }
     ]
   },
@@ -332,7 +341,8 @@
         "1. Tujuan Informasi: Skor dan saran bersifat edukatif dan bukan nasihat medis.",
         "2. Kelayakan: Anda harus berusia minimal 18 tahun untuk membuat akun atau membeli Pro.",
         "3. Kuota Harian: Gratis 10 scan/hari & 2 unduhan; akun Pro hingga 100 scan/hari.",
-        "4. Pembelian Sekali Bayar & Tanpa Pengembalian: Semua paket Pro bersifat final dan tidak dapat direfund."
+        "4. Pembelian Sekali Bayar & Tanpa Pengembalian: Semua paket Pro bersifat final dan tidak dapat direfund.",
+        "Skor ini hanya mencerminkan geometri wajah menurut pedoman estetika PSL—bukan ukuran nilai pribadi atau kepribadian Anda, dan daya tarik selalu bergantung pada selera masing-masing."
       ]
     },
     "contact": {
