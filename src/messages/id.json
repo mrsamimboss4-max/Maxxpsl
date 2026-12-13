@@ -13,7 +13,9 @@
     "deletionTitle": "Permintaan Hapus Data — Free PSL Ratings",
     "deletionDescription": "Hapus permanen riwayat pemindaian PSL, panduan pribadi, dan data akun Anda.",
     "refundTitle": "Kebijakan Pengembalian Dana — Free PSL Ratings",
-    "refundDescription": "Kebijakan tegas tanpa pengembalian dana untuk laporan AI digital instan, panduan pribadi, dan paket Pro."
+    "refundDescription": "Kebijakan tegas tanpa pengembalian dana untuk laporan AI digital instan, panduan pribadi, dan paket Pro.",
+    "guideTitle": "Survei Pribadi PSL & Kesehatan — Free PSL Ratings",
+    "guideDescription": "Selesaikan survei 5 langkah untuk mendapatkan laporan tabel terstruktur sesuai panduan PSL."
   },
   "nav": {
     "brand": "Free PSL Ratings",
@@ -312,7 +314,9 @@
       "s4BOpt3": "Halal / Tanpa Babi",
       "s4BOpt4": "Bebas Susu",
       "step5Title": "Deskripsi Diri",
-      "step5Placeholder": "Ceritakan kebiasaan harian Anda saat ini (pola makan, perawatan, kulit) atau keluhan utama Anda…"
+      "step5Placeholder": "Ceritakan kebiasaan harian Anda saat ini (pola makan, perawatan, kulit) atau keluhan utama Anda…",
+      "otherLabel": "Lainnya (ketik sendiri)",
+      "otherPlaceholder": "Ketik jawaban spesifik Anda (maks. 150 karakter)…"
     },
     "doubts": {
       "heading": "Tanya Jawab Laporan (Termasuk 3 Pertanyaan)",
@@ -322,6 +326,27 @@
       "exhaustedNote": "Ketiga kuota pertanyaan untuk laporan ini telah terpakai.",
       "askCta": "Tanyakan",
       "errorFailed": "Gagal menjawab pertanyaan. Silakan coba lagi."
+    },
+    "banner": {
+      "title": "Survei Pribadi PSL & Kesehatan",
+      "subtitle": "Dapatkan panduan khusus dari mesin AI kami yang dikalibrasi pada panduan PSL.",
+      "takeSurveyCta": "Isi Survei",
+      "viewReportsLink": "Lihat Laporan Saya (sisa {remaining} / {total} hari ini)"
+    },
+    "guidePage": {
+      "backToScanner": "Kembali ke Pemindai PSL",
+      "signInHeading": "Masuk untuk Mengakses Survei & Laporan",
+      "signInDesc": "Masuk dengan Google atau OTP Email untuk mengisi 5 langkah survei kesehatan dan membuka laporan tabel Anda.",
+      "signInCta": "Masuk",
+      "proRequiredHeading": "Diperlukan FPR+ PRO untuk Survei & Laporan",
+      "proRequiredDesc": "Buka akses Pro di halaman utama untuk mengisi survei, melihat laporan tabel, dan tanya jawab.",
+      "proRequiredCta": "Lihat Paket Pro"
+    },
+    "table": {
+      "whatsGreat": "Sudah Bagus",
+      "whatsGood": "Perlu Ditingkatkan",
+      "whatToAvoid": "Yang Harus Dihindari",
+      "universalTip": "Tips Universal: Mewing adalah kuncinya"
     }
   },
   "seoGuide": {

@@ -13,7 +13,9 @@
     "deletionTitle": "Solicitar Eliminación de Datos — Free PSL Ratings",
     "deletionDescription": "Elimina permanentemente tu historial de escaneos PSL, guías personalizadas y datos de cuenta.",
     "refundTitle": "Política de Reembolso — Free PSL Ratings",
-    "refundDescription": "Política estricta sin reembolsos para informes digitales instantáneos, guías personalizadas y pases Pro."
+    "refundDescription": "Política estricta sin reembolsos para informes digitales instantáneos, guías personalizadas y pases Pro.",
+    "guideTitle": "Encuesta Personal PSL y Salud — Free PSL Ratings",
+    "guideDescription": "Completa tu encuesta de 5 pasos para recibir un informe estructurado en tabla calibrado con guías PSL."
   },
   "nav": {
     "brand": "Free PSL Ratings",
@@ -312,7 +314,9 @@
       "s4BOpt3": "Halal / Sin Cerdo",
       "s4BOpt4": "Sin Lácteos",
       "step5Title": "Autodescripción",
-      "step5Placeholder": "Describe lo que haces diariamente (dieta, arreglo, piel) o qué es lo que más te preocupa…"
+      "step5Placeholder": "Describe lo que haces diariamente (dieta, arreglo, piel) o qué es lo que más te preocupa…",
+      "otherLabel": "Otro (escribe el tuyo)",
+      "otherPlaceholder": "Escribe tu respuesta específica (máx. 150 car.)…"
     },
     "doubts": {
       "heading": "Dudas del Informe (3 Preguntas Incluidas)",
@@ -322,6 +326,27 @@
       "exhaustedNote": "Ya utilizaste las 3 dudas de seguimiento para este informe.",
       "askCta": "Enviar Duda",
       "errorFailed": "No se pudo responder tu duda. Inténtalo de nuevo."
+    },
+    "banner": {
+      "title": "Encuesta Personal PSL y Salud",
+      "subtitle": "Obtén orientación personalizada de nuestro motor de IA calibrado según las pautas PSL.",
+      "takeSurveyCta": "Hacer Encuesta",
+      "viewReportsLink": "Ver Mis Informes ({remaining} / {total} hoy)"
+    },
+    "guidePage": {
+      "backToScanner": "Volver al Escáner PSL",
+      "signInHeading": "Inicia Sesión para Acceder a tu Encuesta e Informes",
+      "signInDesc": "Inicia sesión con Google o Código OTP para completar la encuesta de 5 pasos y ver tu tabla personalizada.",
+      "signInCta": "Iniciar Sesión",
+      "proRequiredHeading": "Se Requiere FPR+ PRO para la Encuesta e Informes",
+      "proRequiredDesc": "Desbloquea un pase Pro en la página principal para acceder a la encuesta, tablas e historial.",
+      "proRequiredCta": "Ver Planes Pro"
+    },
+    "table": {
+      "whatsGreat": "Lo Mejor",
+      "whatsGood": "Qué Mejorar",
+      "whatToAvoid": "Qué Evitar",
+      "universalTip": "Consejo Universal: El Mewing es la clave"
     }
   },
   "seoGuide": {

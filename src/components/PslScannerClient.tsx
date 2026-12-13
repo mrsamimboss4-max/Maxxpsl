@@ -32,6 +32,10 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TierListSection } from "@/components/TierListSection";
 import {
+  rebuildScanFromDbRow,
+  saveActiveGuideScanSession,
+} from "@/lib/guide-session";
+import {
   PRO_DAILY_SCAN_LIMIT,
   isProProfileActive,
   type BillingCurrency,
@@ -41,7 +45,6 @@ import {
   FREE_DAILY_SCAN_LIMIT,
   FREE_DAILY_SHARE_LIMIT,
   calibratePslScores,
-  classifyTier,
   computeFacialMetrics,
   getScoreBarGradient,
   getTierLabel,
@@ -58,11 +61,9 @@ import {
   saveLocalDailyUsage,
 } from "@/lib/usage-limits";
 import type {
-  CoachingReport,
   DailyUsageState,
   FacialMetrics,
   PslScanResult,
-  PslTierKey,
   ScaleMode,
 } from "@/types/psl";
 
@@ -1063,65 +1064,8 @@ export function PslScannerClient({
 
   const handleSelectSavedScan = useCallback(
     (row: Record<string, unknown>) => {
-      const pslScore = Number(row.psl_score);
-      if (!Number.isFinite(pslScore)) return;
-
-      const harmonyPsl = Number(row.harmony_score) || pslScore;
-      const dimorphismPsl = Number(row.dimorphism_score) || pslScore;
-      const angularityPsl = Number(row.angularity_score) || pslScore;
-      const miscellaneousPsl = Number(row.misc_score) || pslScore;
-
-      const metricsRaw =
-        row.metrics_json && typeof row.metrics_json === "object"
-          ? (row.metrics_json as FacialMetrics & {
-              halos?: string[];
-              failos?: string[];
-              anatomicalSummary?: string;
-            })
-          : null;
-
-      const rebuilt: PslScanResult = {
-        id: String(row.id),
-        localId: String(row.guest_token || row.id),
-        createdAt: String(row.created_at || new Date().toISOString()),
-        scaleMode: row.scale_mode === "feminine" ? "feminine" : "masculine",
-        pslScore: Number(pslScore.toFixed(2)),
-        tenScore: pslToTenScale(pslScore),
-        percentile: Number(row.percentile) || 50,
-        tierKey: String(row.tier_key || classifyTier(pslScore)) as PslTierKey,
-        categories: {
-          harmony: pslToTenScale(harmonyPsl),
-          dimorphism: pslToTenScale(dimorphismPsl),
-          angularity: pslToTenScale(angularityPsl),
-          miscellaneous: pslToTenScale(miscellaneousPsl),
-        },
-        metrics: metricsRaw ?? {
-          facialWidthToHeightRatio: 1.85,
-          canthalTiltDeg: 3.5,
-          midfaceRatio: 1.0,
-          jawToCheekboneRatio: 0.78,
-          gonialAngleDeg: 122,
-          chinToPhiltrumRatio: 2.0,
-          symmetryIndex: 75,
-          thirdsBalance: 75,
-          skinEvenness: 74,
-          underEyeContrast: 72,
-          jawlineShadowDef: 70,
-          yawDeg: 0,
-          pitchDeg: 0,
-          rollDeg: 0,
-          poseWarning: false,
-          isAngledPose: false,
-        },
-        isUnlocked: isPro,
-        locale,
-        halos: Array.isArray(metricsRaw?.halos) ? metricsRaw.halos : undefined,
-        failos: Array.isArray(metricsRaw?.failos) ? metricsRaw.failos : undefined,
-        anatomicalSummary:
-          typeof metricsRaw?.anatomicalSummary === "string"
-            ? metricsRaw.anatomicalSummary
-            : undefined,
-      };
+      const rebuilt = rebuildScanFromDbRow(row, { isPro, locale });
+      if (!rebuilt) return;
 
       setVerifiedFace(null);
       setScanResult(rebuilt);
@@ -1129,12 +1073,19 @@ export function PslScannerClient({
       setSavedFlag(true);
       setScanError(null);
       setStatusMessage(null);
+      saveActiveGuideScanSession(rebuilt, String(row.id));
       document
         .getElementById("scanner")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
     },
     [isPro, locale]
   );
+
+  useEffect(() => {
+    if (scanResult) {
+      saveActiveGuideScanSession(scanResult, scanDbId);
+    }
+  }, [scanResult, scanDbId]);
 
   const handleClickSave = async () => {
     if (!scanResult) return;
@@ -1785,13 +1736,6 @@ export function PslScannerClient({
                 .getElementById("pro-plans")
                 ?.scrollIntoView({ behavior: "smooth" });
             }, 150);
-          }}
-          onReportCreated={(_report: CoachingReport, savedScanId?: string | null) => {
-            if (savedScanId) {
-              setScanDbId(savedScanId);
-              setSavedFlag(true);
-            }
-            refreshAccountState();
           }}
           onSelectSavedScan={handleSelectSavedScan}
         />

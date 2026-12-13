@@ -13,7 +13,9 @@
     "deletionTitle": "Request Data Deletion — Free PSL Ratings",
     "deletionDescription": "Permanently delete your saved PSL scan history, personalized guides, and account data.",
     "refundTitle": "Refund Policy — Free PSL Ratings",
-    "refundDescription": "Strict no-refund policy for instant digital AI facial reports, personalized guides, and Pro access passes on Free PSL Ratings."
+    "refundDescription": "Strict no-refund policy for instant digital AI facial reports, personalized guides, and Pro access passes on Free PSL Ratings.",
+    "guideTitle": "Personal PSL & Health Survey — Free PSL Ratings",
+    "guideDescription": "Complete your 5-step looksmaxxing & health survey to receive a structured table report and tailored action plan."
   },
   "nav": {
     "brand": "Free PSL Ratings",
@@ -312,7 +314,9 @@
       "s4BOpt3": "Halal / No-Pork",
       "s4BOpt4": "Dairy-Free",
       "step5Title": "Self-Description",
-      "step5Placeholder": "Describe what you currently do daily (diet, grooming, skin) or what bothers you most…"
+      "step5Placeholder": "Describe what you currently do daily (diet, grooming, skin) or what bothers you most…",
+      "otherLabel": "Other (type your own)",
+      "otherPlaceholder": "Type your specific answer (max 150 chars)…"
     },
     "doubts": {
       "heading": "Report Doubts (3 Questions Included)",
@@ -322,6 +326,27 @@
       "exhaustedNote": "All 3 follow-up doubts for this report have been used.",
       "askCta": "Ask Doubt",
       "errorFailed": "Could not answer follow-up doubt. Please retry."
+    },
+    "banner": {
+      "title": "Personal PSL & Health Survey",
+      "subtitle": "Get tailored guidance from our AI engine calibrated on PSL guidelines.",
+      "takeSurveyCta": "Take Survey",
+      "viewReportsLink": "View My Reports ({remaining} / {total} left today)"
+    },
+    "guidePage": {
+      "backToScanner": "Back to PSL Scanner",
+      "signInHeading": "Sign In to Access Your Personal Survey & Reports",
+      "signInDesc": "Sign in with Google or Email OTP to complete the 5-step health survey and open your personalized table reports.",
+      "signInCta": "Sign In",
+      "proRequiredHeading": "FPR+ PRO Required for Survey & Reports",
+      "proRequiredDesc": "Unlock a Pro pass on the home page to access the 5-step survey, structured table reports, and follow-up Q&A.",
+      "proRequiredCta": "View Pro Plans"
+    },
+    "table": {
+      "whatsGreat": "What's Great",
+      "whatsGood": "What's Good",
+      "whatToAvoid": "What to Avoid",
+      "universalTip": "Universal Tip: Mewing is the key"
     }
   },
   "seoGuide": {

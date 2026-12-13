@@ -13,7 +13,9 @@
     "deletionTitle": "请求删除数据 — Free PSL Ratings",
     "deletionDescription": "永久删除您保存的 PSL 扫描记录、专属指南及账户数据。",
     "refundTitle": "退款政策 — Free PSL Ratings",
-    "refundDescription": "Free PSL Ratings 关于即时数字 AI 面部分析报告、个性化指南及 Pro 通行证的不退款政策。"
+    "refundDescription": "Free PSL Ratings 关于即时数字 AI 面部分析报告、个性化指南及 Pro 通行证的不退款政策。",
+    "guideTitle": "个人 PSL 与健康问卷 — Free PSL Ratings",
+    "guideDescription": "完成 5 步外貌提升与健康调查表，获取按 PSL 标准定制的结构化表格报告与建议。"
   },
   "nav": {
     "brand": "Free PSL Ratings",
@@ -312,7 +314,9 @@
       "s4BOpt3": "清真 / 不含猪肉",
       "s4BOpt4": "无乳制品",
       "step5Title": "自我描述",
-      "step5Placeholder": "简述您当前的日常作息（饮食、护理、肤况）或最困扰您的外观问题…"
+      "step5Placeholder": "简述您当前的日常作息（饮食、护理、肤况）或最困扰您的外观问题…",
+      "otherLabel": "其他（自行输入）",
+      "otherPlaceholder": "请输入您的具体情况（最多150字）…"
     },
     "doubts": {
       "heading": "报告答疑（含 3 次提问）",
@@ -322,6 +326,27 @@
       "exhaustedNote": "本报告的 3 次追问额度已全部用完。",
       "askCta": "提交疑问",
       "errorFailed": "暂时无法回答您的疑问，请重试。"
+    },
+    "banner": {
+      "title": "个人 PSL 与健康问卷",
+      "subtitle": "由按 PSL 标准校准的 AI 引擎为您生成专属提升建议。",
+      "takeSurveyCta": "填写问卷",
+      "viewReportsLink": "查看我的报告（今日剩余 {remaining} / {total}）"
+    },
+    "guidePage": {
+      "backToScanner": "返回 PSL 扫描器",
+      "signInHeading": "登录以访问您的专属问卷与报告",
+      "signInDesc": "使用 Google 或邮箱验证码登录，填写 5 步健康问卷并查看个性化表格报告。",
+      "signInCta": "登录",
+      "proRequiredHeading": "需开通 FPR+ PRO 才能访问问卷与报告",
+      "proRequiredDesc": "前往首页解锁 Pro 会员，即可使用 5 步问卷、结构化表格报告及专属答疑。",
+      "proRequiredCta": "查看 Pro 套餐"
+    },
+    "table": {
+      "whatsGreat": "突出优势",
+      "whatsGood": "待进阶优化",
+      "whatToAvoid": "需要避免",
+      "universalTip": "通用法则：Mewing（正确舌位）是关键"
     }
   },
   "seoGuide": {

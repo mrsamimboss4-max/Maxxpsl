@@ -18,6 +18,7 @@ import type {
   DietQuizAnswers,
   HabitVsFaceAuditItem,
   PslScanResult,
+  ReportTableData,
   ZoneVisualFeedback,
 } from "@/types/psl";
 
@@ -192,19 +193,24 @@ export async function POST(request: Request) {
     selfDescription,
   };
 
-  const systemPrompt = `You are an elite facial aesthetics, grooming, skincare, gut health, and de-bloating analyst creating a crisp, structured Visual Looksmaxxing & Health Report (zero chat filler—scannable visual cards only).
+  const systemPrompt = `You are an elite facial aesthetics, dermatology-aware skincare, grooming, gut health, and de-bloating analyst creating a crisp, structured Visual Table Report (zero chat filler—scannable bullets only).
 
 Cross-analyze ALL inputs together:
 1. Scan Telemetry (detected Halos, Failos, anatomical summary, and 4 pillar scores).
-2. Attached facial portrait (if present) for eye/brow structure, jaw/neck sharpness, under-eye hollowness/darkness, skin clarity, facial puffiness, and hair framing.
-3. All 5 Paid Survey sections below, INCLUDING the user's own self-description.
+2. Attached facial portrait (if present) for visible face conditions: pimples/acne, skin texture, under-eye dark circles/hollows, cheek/jawline puffiness, brow density, and hair framing.
+3. All 5 Paid Survey sections below, INCLUDING any custom "Other" user-typed habits and the user's self-description.
 
 Critical Directives:
-- In "whatWasHoldingYouBack", output 3 to 4 concrete cross-analyzed connections linking THIS user's specific survey habits, grooming gaps, sleep/hydration issues, or gut triggers directly to their visible facial failos/softness, plus one crisp corrective action for each.
-- Strictly obey any dietary preference or restriction (e.g., Vegetarian, Halal/No-Pork, Dairy-Free) in "dietAndDebloating".
-- Keep every bullet crisp and actionable (6–16 words per item).
+- In "reportTable", organize your core recommendations into a sharp 3-column Table Report:
+  1. "whatsGreat": 4 to 6 strong facial halos, bone/eye strengths, and positive habits the user should maintain.
+  2. "whatsGood": 4 to 6 moderate features + high-ROI upgrade steps (acne/texture skincare actives, under-eye care, haircut/brow tweaks, posture/mewing consistency).
+  3. "whatToAvoid": 4 to 6 specific gut/diet triggers (dairy/gluten/sodium/sugar/late meals), grooming mistakes, and lifestyle bottlenecks holding back their face condition.
+- In "whatWasHoldingYouBack", output 3 to 4 concrete cross-analyzed connections linking THIS user's specific survey habits or gut triggers directly to their visible facial failos/puffiness/skin issues, plus one crisp fix.
+- Strictly obey any dietary preference or restriction (e.g., Vegetarian, Halal/No-Pork, Dairy-Free) across every food bullet.
+- Keep every bullet crisp and scannable (6–16 words per item).
 - Return ONLY valid raw JSON written entirely in ${targetLanguage}. Required keys:
   - summary (string, 1–2 concise sentences)
+  - reportTable: { whatsGreat: string[], whatsGood: string[], whatToAvoid: string[] }
   - whatWasHoldingYouBack (array of { habitTrigger, facialImpact, fixAction })
   - zones: { eyesAndBrows: { halos, fixes }, jawAndNeck: { halos, fixes }, skinAndUnderEyes: { halos, fixes }, hairAndGrooming: { halos, fixes } }
   - dietAndDebloating: { eat: string[], avoid: string[], dailyHabits: string[] }
@@ -215,6 +221,7 @@ Scan Telemetry & Anatomical Findings:
 - FPR Score: ${tenScore.toFixed(1)} / 10 (${tenScaleToPercentIndex(tenScore)}% Index · Top ${topPercent}%)
 - PSL Equivalent: ${body.scan.pslScore.toFixed(2)} / 8.00 (${body.scan.tierKey})
 - Pillar Ratings (0–10): Harmony ${body.scan.categories.harmony.toFixed(1)}, ${body.scan.scaleMode === "feminine" ? "Femininity" : "Masculinity"} ${body.scan.categories.dimorphism.toFixed(1)}, Angularity ${body.scan.categories.angularity.toFixed(1)}, Miscellaneous ${body.scan.categories.miscellaneous.toFixed(1)}
+- Visual Face Telemetry Signals: Skin Evenness ${body.scan.metrics.skinEvenness}/100, Under-Eye Freshness ${body.scan.metrics.underEyeContrast}/100, Jawline Definition ${body.scan.metrics.jawlineShadowDef}/100
 - Detected Halos: ${JSON.stringify(body.scan.halos ?? [])}
 - Detected Failos: ${JSON.stringify(body.scan.failos ?? [])}
 - Anatomical Summary: ${body.scan.anatomicalSummary || "N/A"}
@@ -239,6 +246,15 @@ Scan Telemetry & Anatomical Findings:
     type: Type.OBJECT,
     properties: {
       summary: { type: Type.STRING },
+      reportTable: {
+        type: Type.OBJECT,
+        properties: {
+          whatsGreat: { type: Type.ARRAY, items: { type: Type.STRING } },
+          whatsGood: { type: Type.ARRAY, items: { type: Type.STRING } },
+          whatToAvoid: { type: Type.ARRAY, items: { type: Type.STRING } },
+        },
+        required: ["whatsGreat", "whatsGood", "whatToAvoid"],
+      },
       whatWasHoldingYouBack: {
         type: Type.ARRAY,
         items: {
@@ -286,6 +302,7 @@ Scan Telemetry & Anatomical Findings:
     },
     required: [
       "summary",
+      "reportTable",
       "whatWasHoldingYouBack",
       "zones",
       "dietAndDebloating",
@@ -300,6 +317,11 @@ Scan Telemetry & Anatomical Findings:
 
   let parsed: {
     summary?: string;
+    reportTable?: {
+      whatsGreat?: unknown;
+      whatsGood?: unknown;
+      whatToAvoid?: unknown;
+    };
     whatWasHoldingYouBack?: unknown;
     zones?: {
       eyesAndBrows?: unknown;
@@ -385,9 +407,16 @@ Scan Telemetry & Anatomical Findings:
     }
   }
 
+  const normalizedTable: ReportTableData = {
+    whatsGreat: toStrArray(parsed.reportTable?.whatsGreat),
+    whatsGood: toStrArray(parsed.reportTable?.whatsGood),
+    whatToAvoid: toStrArray(parsed.reportTable?.whatToAvoid),
+  };
+
   const report: CoachingReport = {
     scanId: resolvedScanId || undefined,
     summary: typeof parsed.summary === "string" ? parsed.summary.trim() : "",
+    reportTable: normalizedTable,
     whatWasHoldingYouBack: normalizeAuditItems(parsed.whatWasHoldingYouBack),
     zones: {
       eyesAndBrows: normalizeZone(parsed.zones?.eyesAndBrows),

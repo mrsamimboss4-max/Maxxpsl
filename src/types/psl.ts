@@ -104,10 +104,17 @@ export interface ReportDoubtItem {
   createdAt: string;
 }
 
+export interface ReportTableData {
+  whatsGreat: string[];
+  whatsGood: string[];
+  whatToAvoid: string[];
+}
+
 export interface CoachingReport {
   id?: string;
   scanId?: string;
   summary: string;
+  reportTable?: ReportTableData;
   whatWasHoldingYouBack?: HabitVsFaceAuditItem[];
   zones?: {
     eyesAndBrows: ZoneVisualFeedback;

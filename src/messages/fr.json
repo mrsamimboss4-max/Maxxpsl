@@ -13,7 +13,9 @@
     "deletionTitle": "Demande de suppression de données — Free PSL Ratings",
     "deletionDescription": "Supprimez définitivement votre historique de scans PSL, vos guides personnalisés et votre compte.",
     "refundTitle": "Politique de Remboursement — Free PSL Ratings",
-    "refundDescription": "Politique stricte de non-remboursement pour les rapports numériques instantanés et pass Pro."
+    "refundDescription": "Politique stricte de non-remboursement pour les rapports numériques instantanés et pass Pro.",
+    "guideTitle": "Questionnaire Personnel PSL & Santé — Free PSL Ratings",
+    "guideDescription": "Complétez votre questionnaire en 5 étapes pour obtenir un rapport en tableau calibré selon les standards PSL."
   },
   "nav": {
     "brand": "Free PSL Ratings",
@@ -312,7 +314,9 @@
       "s4BOpt3": "Halal / Sans Porc",
       "s4BOpt4": "Sans Produits Laitiers",
       "step5Title": "Description Personnelle",
-      "step5Placeholder": "Décrivez votre routine quotidienne (alimentation, soins, peau) ou ce qui vous gêne le plus…"
+      "step5Placeholder": "Décrivez votre routine quotidienne (alimentation, soins, peau) ou ce qui vous gêne le plus…",
+      "otherLabel": "Autre (précisez)",
+      "otherPlaceholder": "Saisissez votre réponse précise (150 car. max)…"
     },
     "doubts": {
       "heading": "Questions sur le Rapport (3 Questions Incluses)",
@@ -322,6 +326,27 @@
       "exhaustedNote": "Les 3 questions complémentaires pour ce rapport ont été utilisées.",
       "askCta": "Poser la Question",
       "errorFailed": "Impossible de répondre pour le moment. Réessayez."
+    },
+    "banner": {
+      "title": "Questionnaire Personnel PSL & Santé",
+      "subtitle": "Recevez des conseils personnalisés par notre moteur d'IA calibré selon les critères PSL.",
+      "takeSurveyCta": "Répondre au Questionnaire",
+      "viewReportsLink": "Voir Mes Rapports ({remaining} / {total} restants)"
+    },
+    "guidePage": {
+      "backToScanner": "Retour au Scanner PSL",
+      "signInHeading": "Connectez-vous pour Accéder à Votre Questionnaire",
+      "signInDesc": "Connectez-vous avec Google ou OTP par e-mail pour remplir le questionnaire en 5 étapes et voir vos rapports.",
+      "signInCta": "Se Connecter",
+      "proRequiredHeading": "FPR+ PRO Requis pour le Questionnaire & Rapports",
+      "proRequiredDesc": "Débloquez un pass Pro sur la page d'accueil pour accéder au questionnaire, au tableau et aux questions.",
+      "proRequiredCta": "Voir les Offres Pro"
+    },
+    "table": {
+      "whatsGreat": "Points Forts",
+      "whatsGood": "Axes d'Amélioration",
+      "whatToAvoid": "À Éviter",
+      "universalTip": "Conseil Universel : Le Mewing est la clé"
     }
   },
   "seoGuide": {

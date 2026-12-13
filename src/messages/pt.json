@@ -13,7 +13,9 @@
     "deletionTitle": "Solicitar Exclusão de Dados — Free PSL Ratings",
     "deletionDescription": "Exclua permanentemente seu histórico de escaneamentos PSL, guias personalizados e dados da conta.",
     "refundTitle": "Política de Reembolso — Free PSL Ratings",
-    "refundDescription": "Política estrita sem reembolso para relatórios digitais instantâneos, guias personalizados e passes Pro."
+    "refundDescription": "Política estrita sem reembolso para relatórios digitais instantâneos, guias personalizados e passes Pro.",
+    "guideTitle": "Questionário Pessoal PSL e Saúde — Free PSL Ratings",
+    "guideDescription": "Conclua seu questionário em 5 etapas para receber um relatório em tabela calibrado nas diretrizes PSL."
   },
   "nav": {
     "brand": "Free PSL Ratings",
@@ -312,7 +314,9 @@
       "s4BOpt3": "Halal / Sem Porco",
       "s4BOpt4": "Sem Laticínios",
       "step5Title": "Autodescrição",
-      "step5Placeholder": "Descreva sua rotina diária atual (dieta, cuidados, pele) ou o que mais incomoda você…"
+      "step5Placeholder": "Descreva sua rotina diária atual (dieta, cuidados, pele) ou o que mais incomoda você…",
+      "otherLabel": "Outro (escreva o seu)",
+      "otherPlaceholder": "Digite sua resposta específica (máx. 150 car.)…"
     },
     "doubts": {
       "heading": "Dúvidas do Relatório (3 Perguntas Inclusas)",
@@ -322,6 +326,27 @@
       "exhaustedNote": "Todas as 3 dúvidas de acompanhamento deste relatório foram usadas.",
       "askCta": "Enviar Dúvida",
       "errorFailed": "Não foi possível responder agora. Tente novamente."
+    },
+    "banner": {
+      "title": "Questionário Pessoal PSL e Saúde",
+      "subtitle": "Receba orientações sob medida do nosso motor de IA calibrado pelas diretrizes PSL.",
+      "takeSurveyCta": "Responder Questionário",
+      "viewReportsLink": "Ver Meus Relatórios ({remaining} / {total} hoje)"
+    },
+    "guidePage": {
+      "backToScanner": "Voltar ao Scanner PSL",
+      "signInHeading": "Entre para Acessar Seu Questionário e Relatórios",
+      "signInDesc": "Entre com Google ou Código por E-mail para preencher as 5 etapas e abrir seu relatório em tabela.",
+      "signInCta": "Entrar",
+      "proRequiredHeading": "FPR+ PRO Necessário para Questionário e Relatórios",
+      "proRequiredDesc": "Desbloqueie um passe Pro na página inicial para acessar o questionário e relatórios em tabela.",
+      "proRequiredCta": "Ver Planos Pro"
+    },
+    "table": {
+      "whatsGreat": "O Que Está Ótimo",
+      "whatsGood": "O Que Melhorar",
+      "whatToAvoid": "O Que Evitar",
+      "universalTip": "Dica Universal: Mewing é a chave"
     }
   },
   "seoGuide": {
