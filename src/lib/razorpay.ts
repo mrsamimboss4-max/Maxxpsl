@@ -1,6 +1,14 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import Razorpay from "razorpay";
 import { NextResponse } from "next/server";
+import {
+  computeProExpiresAt,
+  getPlanAmountForCurrency,
+  isValidProPlanId,
+  PRO_PLANS,
+  type BillingCurrency,
+  type ProPlanId,
+} from "@/lib/plans";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -38,12 +46,34 @@ export function verifyRazorpayWebhookSignature(params: {
   return verifyHmacSha256Hex(params.rawBody, params.signature, params.secret);
 }
 
+function matchesExpectedPlanAmount(
+  planId: ProPlanId,
+  amount: number,
+  currency: string
+): boolean {
+  const plan = PRO_PLANS[planId];
+  const upper = currency.toUpperCase();
+  if (upper === "INR") return amount === plan.inrPaise;
+  if (upper === "USD") return amount === plan.usdCents;
+  return false;
+}
+
 export async function unlockUserPro(params: {
   userId?: string | null;
   orderId?: string | null;
   paymentId?: string | null;
+  planId?: ProPlanId;
+  paidAmount?: number;
+  paidCurrency?: string;
   rawPayload?: unknown;
-}): Promise<{ ok: boolean; error?: string; status?: number; userId?: string }> {
+}): Promise<{
+  ok: boolean;
+  error?: string;
+  status?: number;
+  userId?: string;
+  planId?: ProPlanId;
+  proExpiresAt?: string | null;
+}> {
   const admin = getSupabaseAdminClient();
   if (!admin) {
     return {
@@ -54,21 +84,98 @@ export async function unlockUserPro(params: {
   }
 
   let resolvedUserId = params.userId || null;
+  let resolvedPlanId: ProPlanId = params.planId || "pro_lifetime";
+  let existingOrderRow: {
+    user_id?: string;
+    amount?: number;
+    currency?: string;
+    plan_id?: string | null;
+    raw_payload?: Record<string, unknown> | null;
+    razorpay_payment_id?: string | null;
+  } | null = null;
 
-  if (!resolvedUserId && params.orderId) {
-    const { data: paymentRow } = await admin
+  if (params.orderId) {
+    const { data, error } = await admin
       .from("payments")
-      .select("user_id")
+      .select("user_id, amount, currency, plan_id, raw_payload, razorpay_payment_id")
       .eq("razorpay_order_id", params.orderId)
       .maybeSingle();
-    resolvedUserId = paymentRow?.user_id ?? null;
+
+    if (!error && data) {
+      existingOrderRow = data;
+    } else if (error) {
+      // Legacy fallback if plan_id column was not migrated yet
+      const { data: legacyData } = await admin
+        .from("payments")
+        .select("user_id, amount, currency, raw_payload, razorpay_payment_id")
+        .eq("razorpay_order_id", params.orderId)
+        .maybeSingle();
+      existingOrderRow = legacyData;
+    }
+
+    if (existingOrderRow) {
+      if (!resolvedUserId && existingOrderRow.user_id) {
+        resolvedUserId = existingOrderRow.user_id;
+      }
+
+      const storedPlan =
+        existingOrderRow.plan_id ??
+        (existingOrderRow.raw_payload?.notes as { planId?: unknown } | undefined)
+          ?.planId ??
+        existingOrderRow.raw_payload?.planId;
+
+      if (isValidProPlanId(storedPlan)) {
+        if (params.planId && params.planId !== storedPlan) {
+          return {
+            ok: false,
+            error: "Plan mismatch for this payment order.",
+            status: 400,
+          };
+        }
+        resolvedPlanId = storedPlan;
+      }
+
+      if (
+        typeof existingOrderRow.amount === "number" &&
+        typeof existingOrderRow.currency === "string" &&
+        !matchesExpectedPlanAmount(
+          resolvedPlanId,
+          existingOrderRow.amount,
+          existingOrderRow.currency
+        )
+      ) {
+        return {
+          ok: false,
+          error: "Order amount does not match plan pricing.",
+          status: 400,
+        };
+      }
+    }
+  }
+
+  if (
+    typeof params.paidAmount === "number" &&
+    typeof params.paidCurrency === "string" &&
+    !matchesExpectedPlanAmount(
+      resolvedPlanId,
+      params.paidAmount,
+      params.paidCurrency
+    )
+  ) {
+    return {
+      ok: false,
+      error: "Captured payment amount does not match selected plan.",
+      status: 400,
+    };
   }
 
   if (!resolvedUserId) {
     return { ok: false, error: "Unable to resolve userId", status: 400 };
   }
 
-  const now = new Date().toISOString();
+  const nowDate = new Date();
+  const now = nowDate.toISOString();
+  const proExpiresAt = computeProExpiresAt(resolvedPlanId, nowDate);
 
   // Ensure profile row exists without overwriting existing Pro state
   await admin
@@ -79,66 +186,103 @@ export async function unlockUserPro(params: {
     );
 
   if (params.orderId) {
-    const { data: existingPayment } = await admin
-      .from("payments")
-      .select("id, status, razorpay_payment_id")
-      .eq("razorpay_order_id", params.orderId)
-      .maybeSingle();
-
-    if (existingPayment) {
-      // Idempotent update: always preserve paid status and set paymentId if present
+    if (existingOrderRow) {
       await admin
         .from("payments")
         .update({
           razorpay_payment_id:
-            params.paymentId ?? existingPayment.razorpay_payment_id ?? null,
+            params.paymentId ?? existingOrderRow.razorpay_payment_id ?? null,
           status: "paid",
           ...(params.rawPayload !== undefined
-            ? { raw_payload: params.rawPayload }
+            ? {
+                raw_payload: {
+                  ...(typeof existingOrderRow.raw_payload === "object" &&
+                  existingOrderRow.raw_payload
+                    ? existingOrderRow.raw_payload
+                    : {}),
+                  ...(typeof params.rawPayload === "object" && params.rawPayload
+                    ? (params.rawPayload as Record<string, unknown>)
+                    : { webhook: params.rawPayload }),
+                  planId: resolvedPlanId,
+                  proExpiresAt,
+                },
+              }
             : {}),
           updated_at: now,
         })
         .eq("razorpay_order_id", params.orderId);
     } else {
-      const amount = Number(process.env.RAZORPAY_PLAN_AMOUNT_PAISE || 49900);
-      const currency = process.env.RAZORPAY_PLAN_CURRENCY || "INR";
-      await admin.from("payments").insert({
+      const fallbackCurrency: BillingCurrency =
+        params.paidCurrency?.toUpperCase() === "INR" ? "INR" : "USD";
+      const planMoney = getPlanAmountForCurrency(resolvedPlanId, fallbackCurrency);
+      const insertPayload: Record<string, unknown> = {
         user_id: resolvedUserId,
+        plan_id: resolvedPlanId,
         razorpay_order_id: params.orderId,
         razorpay_payment_id: params.paymentId ?? null,
-        amount,
-        currency,
+        amount: params.paidAmount ?? planMoney.amount,
+        currency: params.paidCurrency ?? planMoney.currency,
         status: "paid",
-        raw_payload: params.rawPayload ?? {},
+        raw_payload: params.rawPayload ?? { planId: resolvedPlanId, proExpiresAt },
         updated_at: now,
-      });
+      };
+      const { error: insertErr } = await admin
+        .from("payments")
+        .insert(insertPayload);
+      if (insertErr) {
+        delete insertPayload.plan_id;
+        await admin.from("payments").insert(insertPayload);
+      }
     }
   }
 
   const { data: existingProfile } = await admin
     .from("profiles")
-    .select("is_pro, pro_unlocked_at")
+    .select("pro_unlocked_at")
     .eq("id", resolvedUserId)
     .maybeSingle();
 
-  // Updating profiles.is_pro emits a Postgres Realtime event to the signed-in client
-  await admin
+  // Updating profiles emits a Postgres Realtime event to the signed-in client
+  const fullProfileUpdate = {
+    is_pro: true,
+    pro_plan: resolvedPlanId,
+    pro_expires_at: proExpiresAt,
+    pro_unlocked_at: existingProfile?.pro_unlocked_at || now,
+    ...(params.orderId ? { razorpay_order_id: params.orderId } : {}),
+    ...(params.paymentId ? { razorpay_payment_id: params.paymentId } : {}),
+    updated_at: now,
+  };
+
+  const { error: profileUpdateErr } = await admin
     .from("profiles")
-    .update({
-      is_pro: true,
-      pro_unlocked_at: existingProfile?.pro_unlocked_at || now,
-      ...(params.orderId ? { razorpay_order_id: params.orderId } : {}),
-      ...(params.paymentId ? { razorpay_payment_id: params.paymentId } : {}),
-      updated_at: now,
-    })
+    .update(fullProfileUpdate)
     .eq("id", resolvedUserId);
+
+  if (profileUpdateErr) {
+    // Graceful fallback if pro_plan / pro_expires_at columns have not been migrated yet
+    await admin
+      .from("profiles")
+      .update({
+        is_pro: true,
+        pro_unlocked_at: existingProfile?.pro_unlocked_at || now,
+        ...(params.orderId ? { razorpay_order_id: params.orderId } : {}),
+        ...(params.paymentId ? { razorpay_payment_id: params.paymentId } : {}),
+        updated_at: now,
+      })
+      .eq("id", resolvedUserId);
+  }
 
   await admin
     .from("scans")
     .update({ is_unlocked: true })
     .eq("user_id", resolvedUserId);
 
-  return { ok: true, userId: resolvedUserId };
+  return {
+    ok: true,
+    userId: resolvedUserId,
+    planId: resolvedPlanId,
+    proExpiresAt,
+  };
 }
 
 export async function handleCreateRazorpayOrder(request: Request) {
@@ -164,34 +308,87 @@ export async function handleCreateRazorpayOrder(request: Request) {
 
   if (!keyId || !keySecret) {
     return NextResponse.json(
-      { error: "Razorpay credentials are not configured on the server." },
+      { error: "Payment credentials are not configured on the server." },
       { status: 503 }
     );
   }
 
   const body = (await request.json().catch(() => ({}))) as {
+    plan_id?: unknown;
+    currency?: unknown;
     scanId?: string;
     locale?: string;
   };
 
-  const amount = Number(process.env.RAZORPAY_PLAN_AMOUNT_PAISE || 49900);
-  const currency = process.env.RAZORPAY_PLAN_CURRENCY || "INR";
+  const planId: ProPlanId =
+    body.plan_id === undefined
+      ? "pro_lifetime"
+      : isValidProPlanId(body.plan_id)
+        ? body.plan_id
+        : (null as unknown as ProPlanId);
+
+  if (!planId) {
+    return NextResponse.json(
+      { error: "Invalid plan_id selected." },
+      { status: 400 }
+    );
+  }
+
+  const countryHeader = request.headers.get("x-vercel-ip-country")?.toUpperCase();
+  const preferredCurrency: BillingCurrency =
+    process.env.RAZORPAY_FORCE_INR === "true"
+      ? "INR"
+      : body.currency === "INR" || body.currency === "USD"
+        ? body.currency
+        : countryHeader === "IN" || body.locale === "hi" || body.locale === "bn"
+          ? "INR"
+          : "USD";
 
   const razorpay = new Razorpay({
     key_id: keyId,
     key_secret: keySecret,
   });
 
-  const order = await razorpay.orders.create({
-    amount,
-    currency,
-    receipt: `psl_${user.id.slice(0, 8)}_${Date.now()}`,
-    notes: {
-      userId: user.id,
-      scanId: body.scanId || "",
-      locale: body.locale || "en",
-    },
-  });
+  let { amount, currency } = getPlanAmountForCurrency(planId, preferredCurrency);
+  let order: {
+    id: string;
+    amount: number | string;
+    currency: string;
+  };
+
+  try {
+    order = await razorpay.orders.create({
+      amount,
+      currency,
+      receipt: `psl_${user.id.slice(0, 8)}_${Date.now()}`,
+      notes: {
+        userId: user.id,
+        planId,
+        scanId: body.scanId || "",
+        locale: body.locale || "en",
+      },
+    });
+  } catch (err) {
+    // If international USD is disabled on the payment gateway account, safely fall back to exact server INR pricing
+    if (currency === "USD") {
+      const inr = getPlanAmountForCurrency(planId, "INR");
+      amount = inr.amount;
+      currency = inr.currency;
+      order = await razorpay.orders.create({
+        amount,
+        currency,
+        receipt: `psl_${user.id.slice(0, 8)}_${Date.now()}`,
+        notes: {
+          userId: user.id,
+          planId,
+          scanId: body.scanId || "",
+          locale: body.locale || "en",
+        },
+      });
+    } else {
+      throw err;
+    }
+  }
 
   const admin = getSupabaseAdminClient();
   if (admin) {
@@ -202,21 +399,29 @@ export async function handleCreateRazorpayOrder(request: Request) {
         { onConflict: "id", ignoreDuplicates: true }
       );
 
-    await admin.from("payments").insert({
+    const paymentRow: Record<string, unknown> = {
       user_id: user.id,
+      plan_id: planId,
       razorpay_order_id: order.id,
       amount,
       currency,
       status: "created",
       raw_payload: order,
-    });
+    };
+
+    const { error: insertErr } = await admin.from("payments").insert(paymentRow);
+    if (insertErr) {
+      delete paymentRow.plan_id;
+      await admin.from("payments").insert(paymentRow);
+    }
   }
 
   return NextResponse.json({
     orderId: order.id,
-    amount: order.amount,
+    amount: Number(order.amount),
     currency: order.currency,
     keyId,
+    planId,
   });
 }
 
@@ -238,9 +443,11 @@ export async function handleVerifyRazorpayPayment(request: Request) {
   }
 
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const keyId =
+    process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
   if (!keySecret) {
     return NextResponse.json(
-      { error: "RAZORPAY_KEY_SECRET is not configured on the server." },
+      { error: "Payment secret is not configured on the server." },
       { status: 503 }
     );
   }
@@ -249,6 +456,7 @@ export async function handleVerifyRazorpayPayment(request: Request) {
     razorpay_order_id?: string;
     razorpay_payment_id?: string;
     razorpay_signature?: string;
+    plan_id?: unknown;
   } | null;
 
   const orderId = body?.razorpay_order_id?.trim();
@@ -257,10 +465,18 @@ export async function handleVerifyRazorpayPayment(request: Request) {
 
   if (!orderId || !paymentId || !signature) {
     return NextResponse.json(
-      { error: "Missing Razorpay payment verification fields." },
+      { error: "Missing payment verification fields." },
       { status: 400 }
     );
   }
+
+  if (body?.plan_id !== undefined && !isValidProPlanId(body.plan_id)) {
+    return NextResponse.json({ error: "Invalid plan_id." }, { status: 400 });
+  }
+
+  const requestedPlanId = isValidProPlanId(body?.plan_id)
+    ? body.plan_id
+    : undefined;
 
   const valid = verifyRazorpayPaymentSignature({
     orderId,
@@ -286,7 +502,7 @@ export async function handleVerifyRazorpayPayment(request: Request) {
 
   const { data: existingOrder } = await admin
     .from("payments")
-    .select("user_id")
+    .select("user_id, amount, currency")
     .eq("razorpay_order_id", orderId)
     .maybeSingle();
 
@@ -297,10 +513,39 @@ export async function handleVerifyRazorpayPayment(request: Request) {
     );
   }
 
+  let verifiedAmount: number | undefined =
+    typeof existingOrder?.amount === "number" ? existingOrder.amount : undefined;
+  let verifiedCurrency: string | undefined =
+    typeof existingOrder?.currency === "string"
+      ? existingOrder.currency
+      : undefined;
+
+  if (keyId) {
+    try {
+      const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+      const fetchedOrder = (await razorpay.orders.fetch(orderId)) as {
+        amount?: number | string;
+        currency?: string;
+        notes?: { planId?: string };
+      };
+      if (typeof fetchedOrder.amount === "number" || typeof fetchedOrder.amount === "string") {
+        verifiedAmount = Number(fetchedOrder.amount);
+      }
+      if (typeof fetchedOrder.currency === "string") {
+        verifiedCurrency = fetchedOrder.currency;
+      }
+    } catch {
+      // Rely on stored order amount verified at creation
+    }
+  }
+
   const unlocked = await unlockUserPro({
     userId: user.id,
     orderId,
     paymentId,
+    planId: requestedPlanId,
+    paidAmount: verifiedAmount,
+    paidCurrency: verifiedCurrency,
     rawPayload: {
       verifiedVia: "checkout",
       razorpay_order_id: orderId,
@@ -319,6 +564,8 @@ export async function handleVerifyRazorpayPayment(request: Request) {
   return NextResponse.json({
     verified: true,
     isPro: true,
+    planId: unlocked.planId,
+    proExpiresAt: unlocked.proExpiresAt ?? null,
     orderId,
     paymentId,
   });
@@ -347,17 +594,23 @@ export async function handleRazorpayWebhook(request: Request) {
         entity?: {
           id?: string;
           order_id?: string;
+          amount?: number;
+          currency?: string;
           status?: string;
           notes?: {
             userId?: string;
+            planId?: string;
           };
         };
       };
       order?: {
         entity?: {
           id?: string;
+          amount?: number;
+          currency?: string;
           notes?: {
             userId?: string;
+            planId?: string;
           };
         };
       };
@@ -381,11 +634,22 @@ export async function handleRazorpayWebhook(request: Request) {
   const paymentId = paymentEntity?.id;
   const notesUserId =
     paymentEntity?.notes?.userId || orderEntity?.notes?.userId;
+  const rawPlanId =
+    paymentEntity?.notes?.planId || orderEntity?.notes?.planId;
+  const planId = isValidProPlanId(rawPlanId) ? rawPlanId : undefined;
+  const paidAmount =
+    typeof paymentEntity?.amount === "number"
+      ? paymentEntity.amount
+      : orderEntity?.amount;
+  const paidCurrency = paymentEntity?.currency || orderEntity?.currency;
 
   const unlocked = await unlockUserPro({
     userId: notesUserId,
     orderId,
     paymentId,
+    planId,
+    paidAmount,
+    paidCurrency,
     rawPayload: event,
   });
 
@@ -396,5 +660,10 @@ export async function handleRazorpayWebhook(request: Request) {
     );
   }
 
-  return NextResponse.json({ received: true, unlocked: true });
+  return NextResponse.json({
+    received: true,
+    unlocked: true,
+    planId: unlocked.planId,
+    proExpiresAt: unlocked.proExpiresAt ?? null,
+  });
 }

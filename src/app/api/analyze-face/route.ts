@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
+import { cookies } from "next/headers";
 import {
   createPartFromBase64,
   GoogleGenAI,
@@ -11,14 +12,19 @@ import {
   type Part,
 } from "@google/genai";
 import { NextResponse } from "next/server";
+import { PRO_DAILY_SCAN_LIMIT } from "@/lib/plans";
+import { getProfileProState } from "@/lib/profile-pro";
 import {
   calibratePslScores,
   classifyTierFromTen,
   computeWeightedTenScore,
+  FREE_DAILY_SCAN_LIMIT,
   getTierLabel,
   tenScaleToPercentIndex,
   tenScaleToPsl,
 } from "@/lib/psl-engine";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { TEMP_BYPASS_FREE_SCAN_LIMIT } from "@/lib/usage-limits";
 import type {
   FacialMetrics,
   PslCategoryScores,
@@ -58,6 +64,51 @@ interface CacheEntry {
 const CACHE_TTL_MS = 1000 * 60 * 60 * 24;
 const CACHE_MAX_ENTRIES = 500;
 const analysisCache = new Map<string, CacheEntry>();
+
+const PRO_QUOTA_COOKIE = "freepsl_pro_quota";
+const QUOTA_SECRET =
+  process.env.RAZORPAY_WEBHOOK_SECRET ||
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  "freepsl-local-quota-salt";
+const proUserDailyScans = new Map<string, { date: string; count: number }>();
+
+function signQuotaPayload(raw: string): string {
+  return createHmac("sha256", QUOTA_SECRET)
+    .update(raw)
+    .digest("hex")
+    .slice(0, 24);
+}
+
+function readSignedProQuota(
+  cookieVal: string | undefined,
+  userId: string,
+  today: string
+): number {
+  if (!cookieVal) return 0;
+  const [raw, sig] = cookieVal.split(".");
+  if (!raw || !sig || signQuotaPayload(raw) !== sig) return 0;
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(raw, "base64url").toString("utf8")
+    ) as { date?: string; userId?: string; count?: number };
+    if (parsed.date !== today || parsed.userId !== userId) return 0;
+    return Number(parsed.count) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function encodeSignedProQuota(
+  userId: string,
+  today: string,
+  count: number
+): string {
+  const raw = Buffer.from(
+    JSON.stringify({ date: today, userId, count }),
+    "utf8"
+  ).toString("base64url");
+  return `${raw}.${signQuotaPayload(raw)}`;
+}
 
 const TEN_RUBRIC_CRITERIA: string[] = [
   "0.0 / 10: Unrateable or heavily occluded image.",
@@ -533,6 +584,81 @@ export async function POST(request: Request) {
     );
   }
 
+  const today = new Date().toISOString().slice(0, 10);
+  let proQuotaCookieValue: string | null = null;
+
+  const supabase = await getSupabaseServerClient();
+  if (supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user) {
+      const proState = await getProfileProState(supabase, user.id);
+      if (proState.isPro) {
+        const cookieStore = await cookies();
+        const cookieCount = readSignedProQuota(
+          cookieStore.get(PRO_QUOTA_COOKIE)?.value,
+          user.id,
+          today
+        );
+        const memEntry = proUserDailyScans.get(user.id);
+        const memCount =
+          memEntry && memEntry.date === today ? memEntry.count : 0;
+        const currentProCount = Math.max(cookieCount, memCount);
+
+        if (currentProCount >= PRO_DAILY_SCAN_LIMIT) {
+          return NextResponse.json(
+            {
+              error: `Daily limit of ${PRO_DAILY_SCAN_LIMIT} scans reached for Pro accounts.`,
+              scansUsed: currentProCount,
+              scanLimit: PRO_DAILY_SCAN_LIMIT,
+            },
+            { status: 429 }
+          );
+        }
+
+        const nextCount = currentProCount + 1;
+        proUserDailyScans.set(user.id, { date: today, count: nextCount });
+        proQuotaCookieValue = encodeSignedProQuota(user.id, today, nextCount);
+      } else if (!TEMP_BYPASS_FREE_SCAN_LIMIT) {
+        // Free accounts follow FREE_DAILY_SCAN_LIMIT when TEMP_BYPASS_FREE_SCAN_LIMIT is false
+        const freeQuotaCount = proUserDailyScans.get(`free:${user.id}`);
+        const used =
+          freeQuotaCount && freeQuotaCount.date === today
+            ? freeQuotaCount.count
+            : 0;
+        if (used >= FREE_DAILY_SCAN_LIMIT) {
+          return NextResponse.json(
+            {
+              error: `Free daily limit of ${FREE_DAILY_SCAN_LIMIT} scans reached.`,
+              scansUsed: used,
+              scanLimit: FREE_DAILY_SCAN_LIMIT,
+            },
+            { status: 429 }
+          );
+        }
+        proUserDailyScans.set(`free:${user.id}`, {
+          date: today,
+          count: used + 1,
+        });
+      }
+    }
+  }
+
+  const withProQuotaCookie = (res: NextResponse) => {
+    if (proQuotaCookieValue) {
+      res.cookies.set(PRO_QUOTA_COOKIE, proQuotaCookieValue, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 60 * 60 * 24,
+      });
+    }
+    return res;
+  };
+
   const mode: ScaleMode = body.mode === "feminine" ? "feminine" : "masculine";
   const locale = body.locale || "en";
   const parsedImage = parseDataUrl(body.imageDataUrl);
@@ -545,7 +671,7 @@ export async function POST(request: Request) {
       mode,
       "mediapipe-fallback"
     );
-    return NextResponse.json({ ...payload, cached: false });
+    return withProQuotaCookie(NextResponse.json({ ...payload, cached: false }));
   }
 
   const cacheKey = createHash("sha256")
@@ -556,7 +682,7 @@ export async function POST(request: Request) {
 
   const cached = getCached(cacheKey);
   if (cached) {
-    return NextResponse.json({ ...cached, cached: true });
+    return withProQuotaCookie(NextResponse.json({ ...cached, cached: true }));
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
@@ -569,7 +695,9 @@ export async function POST(request: Request) {
         mode
       );
       setCached(cacheKey, flashResult);
-      return NextResponse.json({ ...flashResult, cached: false });
+      return withProQuotaCookie(
+        NextResponse.json({ ...flashResult, cached: false })
+      );
     } catch {
       try {
         const decisionResult = await scoreWithDecisionApiFallback(
@@ -579,7 +707,9 @@ export async function POST(request: Request) {
           mode
         );
         setCached(cacheKey, decisionResult);
-        return NextResponse.json({ ...decisionResult, cached: false });
+        return withProQuotaCookie(
+          NextResponse.json({ ...decisionResult, cached: false })
+        );
       } catch {
         // Proceed to MediaPipe fallback below
       }
@@ -593,5 +723,7 @@ export async function POST(request: Request) {
     "mediapipe-fallback"
   );
   setCached(cacheKey, fallbackResult);
-  return NextResponse.json({ ...fallbackResult, cached: false });
+  return withProQuotaCookie(
+    NextResponse.json({ ...fallbackResult, cached: false })
+  );
 }

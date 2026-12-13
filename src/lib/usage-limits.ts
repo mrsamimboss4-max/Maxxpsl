@@ -8,6 +8,7 @@ const STORAGE_KEY = "freepsl_daily_usage_v1";
 
 /**
  * Temporary testing toggle: set to `false` to restore the exact 10/day free scan limit.
+ * Note: Paid Pro accounts are always capped at 100 scans/day server-side in `/api/analyze-face`.
  */
 export const TEMP_BYPASS_FREE_SCAN_LIMIT = true;
 

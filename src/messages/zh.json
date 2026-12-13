@@ -1,17 +1,19 @@
 {
   "meta": {
     "homeTitle": "Free PSL Ratings — AI 面部评分与颜值提升分析（0–10 评分与 0–100% 指数）",
-    "homeDescription": "无需登录，浏览器本地运行 478 个 3D 面部关键点，获取基于真实正态分布的 0–10 面部评分、0–100% 指数及等级对照，还可解锁 AI #2 个性化指导。",
+    "homeDescription": "在浏览器中基于 478 个 3D 面部关键点即时获取客观 0–10 颜值评分、0–100% 指数及校准 PSL 等级对照，无需登录。解锁专属颜值提升与消肿饮食指南。",
     "aboutTitle": "关于我们 — Free PSL Ratings",
-    "aboutDescription": "了解 Free PSL Ratings 如何将零上传的浏览器端几何测算与个性化颜值提升指导相结合。",
+    "aboutDescription": "了解 Free PSL Ratings 如何将隐私优先的 478 点面部几何分析与个性化颜值提升指南相结合。",
     "privacyTitle": "隐私政策 — Free PSL Ratings",
-    "privacyDescription": "了解混合视觉 AI #1 如何进行临时分析且绝不存储照片，以及付费 AI #2 报告的数据处理方式。",
+    "privacyDescription": "了解 Free PSL Ratings 如何在不存储照片的情况下进行即时面部评估，并保护您的账户数据。",
     "termsTitle": "条款与条件 — Free PSL Ratings",
-    "termsDescription": "Free PSL Ratings 的服务条款、数字指导声明及付款政策。",
+    "termsDescription": "Free PSL Ratings 的服务条款、数字指南说明及账单政策。",
     "contactTitle": "联系我们 — Free PSL Ratings",
     "contactDescription": "如需账单支持、反馈或隐私咨询，请联系 Free PSL Ratings 团队。",
     "deletionTitle": "请求删除数据 — Free PSL Ratings",
-    "deletionDescription": "永久删除您保存的 PSL 扫描记录、指导报告及账号数据。"
+    "deletionDescription": "永久删除您保存的 PSL 扫描记录、专属指南及账户数据。",
+    "refundTitle": "退款政策 — Free PSL Ratings",
+    "refundDescription": "Free PSL Ratings 关于即时数字 AI 面部分析报告、个性化指南及 Pro 通行证的不退款政策。"
   },
   "nav": {
     "brand": "Free PSL Ratings",
@@ -31,7 +33,7 @@
     "challengeBanner": "挑战模式：超越 {score} / 10 — 觉得你能赢过对方吗？",
     "privacyBadge": "临时 AI 分析 — 照片绝不存储",
     "dailyLimits": "今日剩余免费扫描：{scansRemaining} / {scanLimit} · 剩余分享次数：{sharesRemaining} / {shareLimit}",
-    "proLimits": "已解锁无限次扫描与无水印评分卡"
+    "proLimits": "已解锁每日 100 次扫描与无水印评分卡"
   },
   "scanner": {
     "modeLabel": "校准模式",
@@ -49,10 +51,11 @@
     "scoringAi": "正在使用混合视觉 AI 评分…",
     "analyzing": "正在测绘 478 个 3D 关键点…",
     "modelLoading": "正在检测人脸...",
-    "limitReached": "今日 10 次免费浏览器扫描已用完。登录并解锁 Pro 即可无限次扫描。",
+    "limitReached": "今日 10 次免费浏览器扫描已达上限。登录并解锁 Pro 即可享受每日 100 次扫描。",
     "noFaceError": "未检测到清晰人脸 — 请上传正面清晰照片。",
     "angledPoseTip": "检测到侧脸或倾斜角度 — 您的评分不会因此扣分，但正面直视照片能提供最清晰的几何比例分析。",
-    "poseWarning": "检测到头部偏转（偏航 {yaw}° / 倾斜 {roll}°），正对镜头可获得最高精度。"
+    "poseWarning": "检测到头部偏转（偏航 {yaw}° / 倾斜 {roll}°），正对镜头可获得最高精度。",
+    "proLimitReached": "今日 100 次 Pro 扫描上限已用完，额度将于每日自动重置。"
   },
   "results": {
     "scoreLabel": "校准面部评分",
@@ -88,7 +91,7 @@
     "saveResult": "保存结果",
     "savedBadge": "已保存至账号",
     "unlockGuided": "解锁专属提升指导",
-    "proUnlockedAction": "生成 AI #2 指导方案",
+    "proUnlockedAction": "查看专属提升指南",
     "categoryDescriptions": {
       "harmony": "三庭比例、中庭紧凑度与左右对称性的整体协调平衡。",
       "masculinity": "眉弓立体度、下颌宽度与下巴前伸度等男性骨相特征强度。",
@@ -147,14 +150,14 @@
     "downloadPng": "下载 PNG 评分卡",
     "copyChallenge": "复制 \"Think you mog me?\" 挑战链接",
     "copied": "挑战链接已复制！",
-    "shareLimitReached": "免费次数已达上限（每日 2 次）。解锁 Pro 可享无限次无水印卡片。",
+    "shareLimitReached": "今日 2 次免费分享已用完。解锁 Pro 即可享受无限次无水印评分卡。",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
     "photoHiddenLabel": "照片已隐藏（隐私模式）"
   },
   "auth": {
     "modalTitle": "保存结果并解锁你的提升计划",
-    "modalSubtitle": "仅在需要保存记录或解锁 AI #2 指导时登录，当前扫描结果将自动绑定。",
+    "modalSubtitle": "仅在需要保存记录或解锁专属颜值提升指南时登录。您当前的扫描结果将自动绑定。",
     "continueGoogle": "使用 Google 继续",
     "orEmail": "或通过邮箱验证码登录",
     "emailLabel": "电子邮箱",
@@ -165,23 +168,21 @@
     "verifyOtp": "验证并继续",
     "otpSent": "请查收邮箱中的验证码。",
     "notConfigured": "服务器尚未配置 Supabase 环境变量。",
-    "close": "关闭"
+    "close": "关闭",
+    "secureEyebrow": "安全账户登录"
   },
   "coaching": {
-    "unlockTitle": "解锁 AI #2 个性化颜值提升引擎",
-    "unlockDesc": "通过 Razorpay 一次性解锁：无限次扫描与分享、无水印卡片、真实百分位排名，以及结合 478 点数据与消肿饮食问卷的 AI #2 定制方案。",
-    "payCta": "解锁专属指导",
-    "processing": "正在打开 Razorpay 结账…",
-    "quizTitle": "饮食与去水肿快速问卷",
-    "quizSubtitle": "将与您的照片及 478 点数据一同提交给 Gemini AI #2 分析。",
+    "unlockTitle": "解锁您的绝对评分与专属颜值提升指南",
+    "unlockDesc": "由校准 PSL 的 AI 引擎提供精准 478 点面部分析、精确百分位排名，以及量身定制的造型与消肿改善路线图。",
+    "payCta": "解锁 Pro 权限 — {price}",
+    "processing": "正在打开安全结账…",
+    "quizTitle": "快速饮食与消肿问卷",
+    "quizSubtitle": "结合您的照片与 478 点面部测量数据，生成专属改进方案。",
     "sleepLabel": "日均睡眠时长",
     "waterLabel": "每日饮水量",
     "sodiumLabel": "加工食品 / 高钠饮食频率",
-    "bodyFatLabel": "面部浮肿与体脂状态估算",
-    "goalLabel": "核心目标",
-    "skinLabel": "肤质类型",
     "generatePlan": "生成我的个性化方案",
-    "generating": "正在结合关键点与照片生成 AI #2 方案…",
+    "generating": "正在结合关键点与照片生成专属颜值提升指南…",
     "sections": {
       "summary": "综合评估",
       "harmony": "面部结构与和谐度",
@@ -194,11 +195,11 @@
     },
     "historyTitle": "实时保存的扫描历史",
     "noHistory": "暂无已保存的扫描记录。在上方完成扫描后点击保存结果。",
-    "stageTag": "AI #2 私人指导 · GEMINI-4-HYDROGEN + RAZORPAY",
-    "verifyingPayment": "正在验证付款并解锁专业版…",
-    "checkoutDescription": "AI #2 个性化颜值提升指导 + 无限次扫描",
-    "proEngineTag": "AI #2 个性化指导引擎",
-    "proBenefitsTag": "无限次扫描与分享已激活",
+    "stageTag": "完整权限 · 专属指南",
+    "verifyingPayment": "正在验证付款并激活 Pro…",
+    "checkoutDescription": "Free PSL Ratings Pro 通行证 + 专属颜值提升指南",
+    "proEngineTag": "专属颜值提升与饮食引擎",
+    "proBenefitsTag": "每日 100 次扫描 · 无水印分享卡已启用",
     "debloatPriorityLabel": "首要消肿与颜值提升目标",
     "runScanFirst": "请先在上方完成一次面部扫描，再生成专属指导方案。",
     "quizOptions": {
@@ -217,55 +218,90 @@
       "priorityGrooming": "优化发型、眉形与面部轮廓修饰"
     },
     "errors": {
-      "checkoutScript": "无法加载 Razorpay 结账脚本。",
-      "createOrder": "无法创建 Razorpay 订单。",
+      "checkoutScript": "无法加载安全结账组件。",
+      "createOrder": "无法创建支付订单。",
       "verifyFailed": "付款验证失败。如已扣款请联系客服。",
-      "paymentGeneric": "付款出现错误。",
-      "coachingFailed": "生成指导方案失败。"
-    }
+      "paymentGeneric": "支付出现错误。",
+      "coachingFailed": "生成专属指南失败。"
+    },
+    "closeModal": "关闭升级弹窗",
+    "plansLabel": "选择 Pro 通行方案",
+    "valueRows": {
+      "percentileTitle": "绝对评分与百分位排名",
+      "percentileDesc": "获取精准的 0–10 评分、PSL 等效等级及全球人群定位。",
+      "zonesTitle": "分区域 Halo 与 Failo 评估",
+      "zonesDesc": "深度解析面部协调度、性别特征、立体骨相、眼区、下颌线与肤质表现。",
+      "guideTitle": "专属颜值提升与饮食指南",
+      "guideDesc": "结合问卷定制发型胡须修饰、护肤方案以及「推荐饮食 vs 忌口」消肿食谱。",
+      "scansTitle": "每日 100 次扫描与无水印分享卡",
+      "scansDesc": "每日跟踪面部变化进展，随时下载无水印高清对比评分卡。"
+    },
+    "plans": {
+      "bestValue": "超值推荐",
+      "featureScans": "每日 {limit} 次扫描",
+      "featureGuide": "完整 AI 颜值提升与饮食指南",
+      "featureCards": "无水印 Mog 评分卡",
+      "pro_1m": {
+        "title": "1 个月 Pro",
+        "duration": "30 天使用权"
+      },
+      "pro_1y": {
+        "title": "1 年 Pro",
+        "duration": "365 天使用权"
+      },
+      "pro_lifetime": {
+        "title": "终身版 Pro",
+        "duration": "永久使用权"
+      }
+    },
+    "oneTimeNote": "一次性付款 · 无订阅、不自动续费",
+    "noRefundNote": "数字权限一经解锁即视为最终交易，所有购买均不可退款。",
+    "refundLinkText": "退款政策",
+    "paymentBadges": "UPI · 银行卡 · 网上银行"
   },
   "seoGuide": {
     "title": "关于 Free PSL Rating 工具与 PSL 评分标准",
     "paragraphs": [
-      "Free PSL Ratings（freepslrating.com）致力于提供客观、可复现的面部美学评估，没有强制登录门槛，不虚高打分，也不会在免费扫描时存储您的照片。传统打分网站常常对普通面孔给出虚高的 7 或 8 分，让人难以跟踪真实进步。我们的系统将每次分析严格校准至真实正态分布的 0–10 标尺与 0–100% 指数：大众基准面孔位于中阶普通人（MTN，4.4–5.5 / 10），8.5+ / 10 属于罕见的 Chad 级别，而 9.6–10.0 / 10 则是现实中几乎不存在的理论超模上限。",
-      "我们的两阶段 AI 架构将客观测量与个性化指导清晰分离。第一阶段（AI #1）100% 在您的浏览器本地运行，利用 MediaPipe Face Landmarker 提取 478 个 3D 面部坐标并结合 HTML Canvas 像素检测。由于免费扫描从不将自拍上传到远程服务器，您可以在零隐私泄露风险下即时获得四大维度分析：和谐度（对称性、三庭比例与中庭紧凑度）、性二态（fWHR 宽高比、眼角倾斜度与下巴人中比）、骨骼立体度（下颌颧骨比与下颌线阴影清晰度）以及综合项（皮肤均匀度与眼下对比度）。",
-      "了解自己在可视化等级表中的位置——从极低区间（< 3.1 / 10）与 LTN（3.1–4.3 / 10）到 MTN（4.4–5.5 / 10）、HTN（5.6–6.8 / 10）、Chadlite（6.9–8.4 / 10）、Chad（8.5–9.5 / 10）乃至理论天花板 True Adam（9.6–10.0 / 10）——核心价值在于找到高回报的改善方向。免费用户每日可享 10 次本地扫描与 2 次卡片下载。",
-      "当您准备好从单纯看分数转向具体行动路线时，通过 Razorpay 验证即可解锁第二阶段（AI #2）。AI #2 会同时读取 AI #1 的 478 点精确几何数据、您的照片以及涵盖睡眠、饮水、钠摄入和肤质的饮食消肿问卷，结合多模态视觉分析为您生成中文定制方案，包含面部和谐优化、适配脸型的发型建议、早晚护肤流程以及详细的抗浮肿饮食清单，并实时同步历史记录。"
+      "Free PSL Ratings (freepslrating.com) 旨在为您提供客观、可复现的面部美学评估，免费扫描无需登录，且绝不存储照片。普通评分应用往往给出虚高的 7/10 或 8/10，使人无法追踪消肿、护肤或造型的真实进步。我们的引擎严格采用正态分布 0–10 评分与 0–100% 指数：大众平均水平位于 MTN（4.4–5.5 / 10），8.5+ / 10 代表罕见 Chad 级别，9.6–10.0 / 10 为理论超模上限。",
+      "双阶段架构将客观测量与个性化建议分离：第一阶段由本地浏览器 478 点 3D 几何与即时视觉 AI 共同评估协调度、性别特征、骨相棱角及细节质感，照片处理后即刻销毁。",
+      "从低分区（< 3.1）、LTN（3.1–4.3）、MTN（4.4–5.5）、HTN（5.6–6.8）、Chadlite（6.9–8.4）、Chad（8.5–9.5）到理论 True Adam（9.6–10.0），了解自己的定位是为了找到最高效的改善方向。免费用户每日可享 10 次扫描与 2 次无登录评分卡下载。",
+      "解锁 Pro 通行证仅需一次性付款（无订阅续费），即可结合您的面部优势、短板与饮食问卷生成包含发型修饰、早晚护肤及「推荐饮食 vs 避开食物」的完整专属指南。"
     ]
   },
   "faq": {
     "title": "常见问题解答",
     "items": [
       {
-        "q": "免费面部扫描会保存我的照片吗？",
-        "a": "不会。AI #1 在浏览器本地计算 478 个 3D 关键点，并仅对压缩后的图像进行临时视觉 AI 评估，您的照片绝不会被存储。"
+        "q": "免费扫描期间会存储我的照片吗？",
+        "a": "不会。扫描在浏览器本地运行 478 点几何识别，并通过加密链路进行即时视觉评估，照片绝不会保存在服务器上。"
       },
       {
-        "q": "为什么这里的 0–10 评分比普通打分软件更严格？",
-        "a": "我们的 0–10 评分和 0–100% 指数严格映射真实正态分布，不迎合虚高打分：日常平均处于 MTN（4.4–5.5 / 10），HTN 为 5.6–6.8 / 10，Chadlite 始于 6.9 / 10，Chad 始于 8.5 / 10，而 9.6–10.0 / 10 则作为极高密度的理论超模上限保留。"
+        "q": "为什么这个 0–10 评分比普通软件更严格？",
+        "a": "我们遵循真实钟形分布而非虚高打分，普通人集中在 MTN（4.4–5.5 / 10），8.5+ 代表罕见出众骨相。"
       },
       {
-        "q": "点击解锁专属指导后会发生什么？",
-        "a": "您可以先通过 Google 或邮箱验证码登录以绑定当前扫描记录，随后通过 Razorpay 完成一次性升级。Webhook 确认付款后，将实时解锁无限次扫描、无水印评分卡、真实百分位与 AI #2 指导。"
+        "q": "解锁 Pro 权限后会发生什么？",
+        "a": "登录账户并一次性购买 1 个月、1 年或终身方案后，每日 100 次扫描、无水印分享卡、精确百分位排名及专属颜值提升饮食指南将实时解锁。"
       },
       {
-        "q": "我可以在 Mog Me 分享卡片上隐藏自己的照片吗？",
-        "a": "可以。每张可下载的 PNG 评分卡都提供“显示照片 / 隐藏照片”切换按钮，方便匿名或公开分享。"
+        "q": "我可以隐藏分享卡上的照片吗？",
+        "a": "可以。每张 Mog Me 评分卡都支持一键「显示/隐藏照片」开关。"
       },
       {
-        "q": "光线和拍摄角度会如何影响评分？",
-        "a": "严重广角畸变、强烈侧影或转头歪头（偏航 >12° 或倾斜 >9°）会影响比例测算。建议使用柔和正面光，并在平视距离保持正对镜头。"
+        "q": "Pro 通行证会自动续费或支持退款吗？",
+        "a": "不会自动续费，全部为一次性买断付款。由于数字分析权益在付款确认后立即交付，所有购买均不可退款。"
       }
     ]
   },
   "footer": {
-    "tagline": "校准 0–10 面部几何分析、0–100% 指数与颜值提升指导。",
+    "tagline": "校准 0–10 面部几何分析、0–100% 指数与专属颜值提升指南。",
     "about": "关于我们",
     "privacy": "隐私政策",
     "terms": "条款与条件",
     "contact": "联系我们",
     "deletion": "请求删除数据",
-    "copyright": "© {year} Free PSL Ratings (freepslrating.com)。仅供参考与个人形象提升指导。"
+    "copyright": "© {year} Free PSL Ratings (freepslrating.com)。仅供参考与个人形象提升指导。",
+    "refund": "退款政策"
   },
   "pages": {
     "backHome": "返回扫描仪",
@@ -273,43 +309,43 @@
       "heading": "关于 Free PSL Ratings",
       "lead": "以隐私优先的浏览器端 AI 提供客观正态分布面部美学测算。",
       "body": [
-        "Free PSL Ratings（freepslrating.com）旨在用透明且符合真实正态分布的 0–10 几何测算与等级评估取代主观猜测和虚高评分应用。",
-        "第一阶段（478 点 MediaPipe 3D 关键点 + Canvas 皮肤阴影检测）完全在您的设备上运行，无需账号即可在数秒内完成基准评估。",
-        "对于需要系统化改善建议的用户，可选的第二阶段 AI 指导会将精确比例数据与个性化发型、护肤和抗浮肿营养方案相结合。"
+        "Free PSL Ratings (freepslrating.com) 致力于用透明、无水分的正态分布 0–10 面部几何评估取代主观猜测。",
+        "结合浏览器端 478 点 3D 测量与即时视觉 AI，任何人都能在几秒内无需注册获得客观评估。",
+        "Pro 会员可获得每日 100 次扫描及量身定制的造型、护肤与消肿营养指南。"
       ]
     },
     "privacy": {
       "heading": "隐私政策",
       "lead": "最后更新：2026 年 12 月 — 严格区分临时 AI 扫描（不存储照片）与可选账号数据。",
       "body": [
-        "1. 临时混合 AI 扫描（绝不存储）：运行 AI #1 扫描时，478 点关键点测算在浏览器本地完成，压缩后的 512px 图像仅通过 HTTPS 临时用于评估分数，绝不会被保存或留存。",
-        "2. 可选账号与遥测保存：若您选择通过 Google 或邮箱验证码登录保存结果，我们仅在受行级安全策略（RLS）保护的 Supabase Postgres 中存储数值评分、比例与语言偏好。",
-        "3. 付费 AI #2 指导照片处理：解锁 AI #2 并提交照片和问卷后，照片仅通过 HTTPS 传输用于生成多模态报告，报告生成后不会永久保留原始照片。",
-        "4. 支付与统计：支付由 Razorpay 安全处理，我们不接触或保存您的银行卡/UPI 凭据；我们使用注重隐私的 Google Analytics 4 监测站点性能。",
-        "5. 您的权利：您随时可通过“请求删除数据”页面申请彻底删除账号、扫描记录与指导报告。"
+        "1. 即时扫描（绝不存储）：所有 478 点扫描图像仅用于即时计算评分，绝不落盘或保存至云端存储。",
+        "2. 可选账户记录：仅当您登录保存成绩时，数值评分与几何比率才会加密存放在受 RLS 保护的数据库中。",
+        "3. 专属指南图像处理：用于生成个性化指南的照片仅通过 HTTPS 传输计算，生成完毕后不会永久留存。",
+        "4. 安全支付：所有付款均通过符合 PCI 标准的加密网关（支持 UPI、银行卡及网银）处理。",
+        "5. 删除权利：您可随时在「请求删除数据」页面申请彻底删除账户与历史记录。"
       ]
     },
     "terms": {
       "heading": "条款与条件",
       "lead": "使用 Free PSL Ratings (freepslrating.com) 前请仔细阅读以下条款。",
       "body": [
-        "1. 仅供参考：面部评分、几何遥测及 AI #2 建议仅用于美学、造型与生活方式自我提升参考，不构成医疗、皮肤科或营养学诊断。",
-        "2. 使用资格：创建账号或购买 AI #2 指导须年满 18 周岁（或达到所在司法管辖区法定成年年龄），且仅可扫描本人或已获明确授权的照片。",
-        "3. 合理使用限制：免费浏览器扫描每日限 10 次，评分卡下载每日限 2 次。",
-        "4. 数字商品与退款：Razorpay 确认付款后立即解锁无限权益与 AI 算力；若因技术故障未能交付，请在 7 天内联系支持团队处理。"
+        "1. 仅供参考：本平台评分及饮食护肤建议仅用于美学与生活护理参考，不构成医疗诊断。",
+        "2. 使用资格：购买 Pro 或创建账户须年满 18 周岁，且仅可上传本人或获授权照片。",
+        "3. 每日额度：免费用户每日限 10 次扫描与 2 次卡片下载；Pro 用户每日享 100 次扫描及无限无水印卡片。",
+        "4. 一次性付款与不退款政策：1 个月、1 年及终身 Pro 均属一次性数字权益，一经激活即生效，依据《退款政策》一经购买概不退款。"
       ]
     },
     "contact": {
       "heading": "联系我们",
-      "lead": "需要 Razorpay 解锁支持、问题反馈或合作咨询？",
+      "lead": "需要 Pro 权限协助、问题反馈或商务联系？",
       "emailLabel": "支持邮箱",
       "emailValue": "support@freepslrating.com",
       "responseTime": "常规回复时间：24–48 个工作小时内。",
-      "note": "如需更快处理账单问题，请在邮件中附上您的登录邮箱及 Razorpay 付款 ID。"
+      "note": "如需快速处理账单问题，请附上您的登录邮箱和支付交易参考号。"
     },
     "deletion": {
       "heading": "请求删除数据",
-      "lead": "永久删除您保存的扫描记录、AI #2 指导报告及账号信息。",
+      "lead": "删除您保存的扫描记录、专属指南与账户资料。",
       "emailLabel": "账号邮箱",
       "emailPlaceholder": "you@example.com…",
       "reasonLabel": "原因（可选）",
@@ -326,6 +362,17 @@
       "serverTitle": "服务器意外错误",
       "serverDesc": "渲染页面时发生错误，请重试或返回扫描仪首页。",
       "retry": "重试"
+    },
+    "refund": {
+      "eyebrow": "不退款政策",
+      "heading": "退款政策",
+      "lead": "在 Free PSL Ratings (freepslrating.com) 解锁数字访问权限后，所有购买均为最终交易且不予退款。",
+      "body": [
+        "1. 即时数字交付：所有 Pro 通行证（1 个月、1 年、终身版）在支付验证后均立即开放服务器端 AI 计算、全球百分位数据、无水印评分卡及专属提升指南。",
+        "2. 严格不退款原则：由于数字分析服务与 AI 计算资源在付款确认后立即消耗并解锁，一经购买概不提供全额或部分退款。",
+        "3. 仅限一次性付款：本平台无任何隐藏订阅或自动扣费续约，仅按您选定的周期一次性收费。",
+        "4. 重复扣款或技术异常：如同一订单发生意外重复扣款或验证后未激活权限，请在 7 天内携带支付凭证联系 support@freepslrating.com 处理。"
+      ]
     }
   }
 }

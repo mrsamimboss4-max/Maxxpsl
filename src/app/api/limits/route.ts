@@ -5,6 +5,8 @@ import {
   FREE_DAILY_SCAN_LIMIT,
   FREE_DAILY_SHARE_LIMIT,
 } from "@/lib/psl-engine";
+import { PRO_DAILY_SCAN_LIMIT } from "@/lib/plans";
+import { getProfileProState } from "@/lib/profile-pro";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { TEMP_BYPASS_FREE_SCAN_LIMIT } from "@/lib/usage-limits";
 
@@ -76,11 +78,24 @@ export async function GET() {
   const ipState =
     ipEntry && ipEntry.date === today ? ipEntry : { date: today, scans: 0, shares: 0 };
 
+  const supabase = await getSupabaseServerClient();
+  let isPro = false;
+  if (supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      const proState = await getProfileProState(supabase, user.id);
+      isPro = proState.isPro;
+    }
+  }
+
   return NextResponse.json({
     date: today,
+    isPro,
     scansUsed: Math.max(cookieState.scans, ipState.scans),
     sharesUsed: Math.max(cookieState.shares, ipState.shares),
-    scanLimit: FREE_DAILY_SCAN_LIMIT,
+    scanLimit: isPro ? PRO_DAILY_SCAN_LIMIT : FREE_DAILY_SCAN_LIMIT,
     shareLimit: FREE_DAILY_SHARE_LIMIT,
   });
 }
@@ -110,18 +125,44 @@ export async function POST(request: Request) {
       data: { user },
     } = await supabase.auth.getUser();
     if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("is_pro")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (profile?.is_pro) {
-        return NextResponse.json({
+      const proState = await getProfileProState(supabase, user.id);
+      if (proState.isPro) {
+        if (action === "scan" && currentScans >= PRO_DAILY_SCAN_LIMIT) {
+          return NextResponse.json(
+            {
+              allowed: false,
+              isPro: true,
+              scansUsed: currentScans,
+              sharesUsed: currentShares,
+              scanLimit: PRO_DAILY_SCAN_LIMIT,
+            },
+            { status: 429 }
+          );
+        }
+
+        const proNextState: QuotaPayload = {
+          date: today,
+          scans: action === "scan" ? currentScans + 1 : currentScans,
+          shares: currentShares,
+        };
+        if (ip !== "unknown") {
+          ipDailyCounters.set(ip, proNextState);
+        }
+        const proRes = NextResponse.json({
           allowed: true,
           isPro: true,
-          scansUsed: currentScans,
-          sharesUsed: currentShares,
+          scansUsed: proNextState.scans,
+          sharesUsed: proNextState.shares,
+          scanLimit: PRO_DAILY_SCAN_LIMIT,
         });
+        proRes.cookies.set(COOKIE_NAME, encodeQuota(proNextState), {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+          maxAge: 60 * 60 * 24,
+        });
+        return proRes;
       }
     }
   }

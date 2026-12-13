@@ -7,6 +7,7 @@ const PUBLIC_PATHS = [
   { path: "/about", changeFrequency: "monthly" as const, priority: 0.7 },
   { path: "/privacy", changeFrequency: "monthly" as const, priority: 0.6 },
   { path: "/terms", changeFrequency: "monthly" as const, priority: 0.6 },
+  { path: "/refund-policy", changeFrequency: "monthly" as const, priority: 0.6 },
   { path: "/contact", changeFrequency: "monthly" as const, priority: 0.6 },
   { path: "/data-deletion", changeFrequency: "monthly" as const, priority: 0.5 },
 ];

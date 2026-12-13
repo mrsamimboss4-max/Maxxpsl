@@ -9,6 +9,8 @@ create table if not exists public.profiles (
   email text,
   full_name text,
   is_pro boolean not null default false,
+  pro_plan text,
+  pro_expires_at timestamptz,
   pro_unlocked_at timestamptz,
   razorpay_order_id text,
   razorpay_payment_id text,
@@ -120,6 +122,7 @@ create policy "Users can delete own coaching reports"
 create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
+  plan_id text not null default 'pro_lifetime',
   razorpay_order_id text unique not null,
   razorpay_payment_id text,
   amount integer not null,
@@ -152,3 +155,8 @@ alter table public.data_deletion_requests enable row level security;
 alter publication supabase_realtime add table public.profiles;
 alter publication supabase_realtime add table public.scans;
 alter publication supabase_realtime add table public.coaching_reports;
+
+-- Safe idempotent column additions for existing databases
+alter table public.profiles add column if not exists pro_plan text;
+alter table public.profiles add column if not exists pro_expires_at timestamptz;
+alter table public.payments add column if not exists plan_id text not null default 'pro_lifetime';

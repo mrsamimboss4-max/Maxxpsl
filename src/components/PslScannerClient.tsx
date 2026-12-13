@@ -31,6 +31,7 @@ import { MogShareCard } from "@/components/MogShareCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TierListSection } from "@/components/TierListSection";
+import { PRO_DAILY_SCAN_LIMIT } from "@/lib/plans";
 import {
   FREE_DAILY_SCAN_LIMIT,
   FREE_DAILY_SHARE_LIMIT,
@@ -177,6 +178,7 @@ export function PslScannerClient({
   const landmarkerRef = useRef<unknown>(null);
 
   const [authOpen, setAuthOpen] = useState(false);
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<"save" | "unlock" | null>(
     null
   );
@@ -277,6 +279,7 @@ export function PslScannerClient({
                   parsed.scan?.localId &&
                   row.guest_token === parsed.scan.localId
               );
+              let resolvedPro = Boolean(data.isPro);
               if (existingMatch?.id) {
                 setScanDbId(String(existingMatch.id));
                 setSavedFlag(true);
@@ -292,16 +295,21 @@ export function PslScannerClient({
                   };
                   setSavedScans(nextData.scans || []);
                   if (typeof nextData.isPro === "boolean") {
+                    resolvedPro = nextData.isPro;
                     setIsPro(nextData.isPro);
                   }
                 }
               }
               if (parsed.pendingAction === "unlock") {
-                setTimeout(() => {
-                  document
-                    .getElementById("coaching")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }, 250);
+                if (!resolvedPro) {
+                  setUpgradeModalOpen(true);
+                } else {
+                  setTimeout(() => {
+                    document
+                      .getElementById("coaching")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }, 250);
+                }
               }
             }
           } catch {
@@ -428,10 +436,14 @@ export function PslScannerClient({
     }
     await refreshAccountState();
     if (pendingAction === "unlock") {
-      document.getElementById("coaching")?.scrollIntoView({ behavior: "smooth" });
+      if (!isPro) {
+        setUpgradeModalOpen(true);
+      } else {
+        document.getElementById("coaching")?.scrollIntoView({ behavior: "smooth" });
+      }
     }
     setPendingAction(null);
-  }, [refreshAccountState, scanResult, savedFlag, persistScanToAccount, pendingAction]);
+  }, [refreshAccountState, scanResult, savedFlag, persistScanToAccount, pendingAction, isPro]);
 
   const handleSignOut = async () => {
     const supabase = getSupabaseBrowserClient();
@@ -657,6 +669,11 @@ export function PslScannerClient({
     if (!verifiedFace || scoring || scanning) return;
     setScanError(null);
 
+    if (isPro && usage.scansUsed >= PRO_DAILY_SCAN_LIMIT) {
+      setScanError(tScan("proLimitReached"));
+      return;
+    }
+
     if (!canPerformFreeScan(usage, isPro)) {
       setScanError(tScan("limitReached"));
       return;
@@ -676,6 +693,7 @@ export function PslScannerClient({
         verifiedFace.cleanDataUrl
       );
 
+      let quotaExceeded = false;
       try {
         const apiRes = await fetch("/api/analyze-face", {
           method: "POST",
@@ -687,7 +705,9 @@ export function PslScannerClient({
             locale,
           }),
         });
-        if (apiRes.ok) {
+        if (apiRes.status === 429) {
+          quotaExceeded = true;
+        } else if (apiRes.ok) {
           const vision = (await apiRes.json()) as {
             pslScore?: number;
             tenScore?: number;
@@ -727,7 +747,11 @@ export function PslScannerClient({
         // Keep recalibrated MediaPipe fallback result if offline
       }
 
-      if (!isPro && !TEMP_BYPASS_FREE_SCAN_LIMIT) {
+      if (quotaExceeded) {
+        throw new Error(isPro ? tScan("proLimitReached") : tScan("limitReached"));
+      }
+
+      if (isPro || !TEMP_BYPASS_FREE_SCAN_LIMIT) {
         const nextUsage: DailyUsageState = {
           date: usage.date,
           scansUsed: usage.scansUsed + 1,
@@ -978,6 +1002,10 @@ export function PslScannerClient({
         setPendingAction("unlock");
         persistPendingGuestToStorage(scanResult, "unlock");
         setAuthOpen(true);
+        return;
+      }
+      if (!isPro) {
+        setUpgradeModalOpen(true);
         return;
       }
       document.getElementById("coaching")?.scrollIntoView({ behavior: "smooth" });
@@ -1555,7 +1583,7 @@ export function PslScannerClient({
           {/* Visual PSL Tier List */}
           <TierListSection activeTierKey={scanResult?.tierKey} />
 
-          {/* Stage 2 Coaching & Saved History */}
+          {/* Personalized Guide & Saved History */}
           <CoachingPanel
             currentScan={scanResult}
             currentScanDbId={scanDbId}
@@ -1563,6 +1591,8 @@ export function PslScannerClient({
             isPro={isPro}
             savedScans={savedScans}
             reports={reports}
+            upgradeModalOpen={upgradeModalOpen}
+            onCloseUpgradeModal={() => setUpgradeModalOpen(false)}
             onRequireAuthForUnlock={() => {
               setPendingAction("unlock");
               persistPendingGuestToStorage(scanResult, "unlock");
@@ -1570,6 +1600,7 @@ export function PslScannerClient({
             }}
             onPaymentVerified={() => {
               setIsPro(true);
+              setUpgradeModalOpen(false);
               refreshAccountState();
             }}
             onReportCreated={(_report: CoachingReport, savedScanId?: string | null) => {

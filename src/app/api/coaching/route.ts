@@ -2,6 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getProfileProState } from "@/lib/profile-pro";
 import {
   pslToTenScale,
   tenScaleToPercentIndex,
@@ -60,15 +61,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_pro")
-    .eq("id", user.id)
-    .maybeSingle();
+  const proState = await getProfileProState(supabase, user.id);
 
-  if (!profile?.is_pro) {
+  if (!proState.isPro) {
     return NextResponse.json(
-      { error: "Pro coaching unlock required via Razorpay." },
+      { error: "Pro membership unlock required." },
       { status: 403 }
     );
   }

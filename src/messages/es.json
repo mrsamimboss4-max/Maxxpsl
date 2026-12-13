@@ -1,17 +1,19 @@
 {
   "meta": {
     "homeTitle": "Free PSL Ratings — Análisis Facial IA (Escala 0–10 e Índice 0–100%)",
-    "homeDescription": "Obtén tu puntuación facial 0–10 e índice 0–100% con equivalencias de nivel calibradas usando 478 puntos 3D en tu navegador y sin registro.",
+    "homeDescription": "Obtén una calificación facial 0–10 e índice 0–100% al instante y sin registro con 478 puntos 3D en tu navegador. Desbloquea tu guía personalizada de looksmaxxing y desinflamación.",
     "aboutTitle": "Sobre Nosotros — Free PSL Ratings",
-    "aboutDescription": "Descubre cómo Free PSL Ratings combina biometría local en navegador con coaching personalizado.",
+    "aboutDescription": "Descubre cómo Free PSL Ratings combina geometría facial de 478 puntos con privacidad total y guías personalizadas de mejora estética.",
     "privacyTitle": "Política de Privacidad — Free PSL Ratings",
-    "privacyDescription": "Conoce cómo el análisis efímero de IA nunca almacena tus fotos y cómo se procesan los reportes IA #2.",
+    "privacyDescription": "Conoce cómo Free PSL Ratings realiza análisis faciales efímeros sin almacenar fotos y protege los datos de tu cuenta.",
     "termsTitle": "Términos y Condiciones — Free PSL Ratings",
-    "termsDescription": "Condiciones de uso, avisos informativos y políticas de pago de Free PSL Ratings.",
+    "termsDescription": "Términos de servicio, avisos de guías digitales y políticas de pago para Free PSL Ratings.",
     "contactTitle": "Contacto — Free PSL Ratings",
     "contactDescription": "Comunícate con el equipo de Free PSL Ratings para soporte o consultas.",
     "deletionTitle": "Solicitar Eliminación de Datos — Free PSL Ratings",
-    "deletionDescription": "Elimina permanentemente tu historial de escaneos PSL y reportes."
+    "deletionDescription": "Elimina permanentemente tu historial de escaneos PSL, guías personalizadas y datos de cuenta.",
+    "refundTitle": "Política de Reembolso — Free PSL Ratings",
+    "refundDescription": "Política estricta sin reembolsos para informes digitales instantáneos, guías personalizadas y pases Pro."
   },
   "nav": {
     "brand": "Free PSL Ratings",
@@ -31,7 +33,7 @@
     "challengeBanner": "Modo reto: Supera {score} / 10 — ¿Crees que puedes superarlo?",
     "privacyBadge": "Análisis efímero con IA — tus fotos nunca se guardan",
     "dailyLimits": "{scansRemaining} / {scanLimit} escaneos hoy · {sharesRemaining} / {shareLimit} tarjetas hoy",
-    "proLimits": "Escaneos ilimitados y tarjetas sin marca de agua desbloqueadas"
+    "proLimits": "100 escaneos/día y tarjetas sin marca de agua activas"
   },
   "scanner": {
     "modeLabel": "Modo de Calibración",
@@ -49,10 +51,11 @@
     "scoringAi": "Evaluando con IA de Visión Híbrida…",
     "analyzing": "Mapeando 478 puntos 3D…",
     "modelLoading": "Detectando el rostro...",
-    "limitReached": "Alcanzaste los 10 escaneos gratuitos diarios. Desbloquea Pro para uso ilimitado.",
+    "limitReached": "Alcanzaste los 10 escaneos gratuitos de hoy. Inicia sesión y desbloquea Pro para 100 escaneos/día.",
     "noFaceError": "No se detectó un rostro claro — sube una foto frontal.",
     "angledPoseTip": "Se detectó una pose inclinada — tu puntuación no se penaliza, aunque una foto frontal recta ofrece el desglose geométrico más claro.",
-    "poseWarning": "Inclinación detectada ({yaw}° yaw / {roll}° roll). Una foto recta mejora la precisión."
+    "poseWarning": "Inclinación detectada ({yaw}° yaw / {roll}° roll). Una foto recta mejora la precisión.",
+    "proLimitReached": "Alcanzaste el límite de 100 escaneos Pro de hoy. Tu cuota se restablece diariamente."
   },
   "results": {
     "scoreLabel": "Puntuación Facial Calibrada",
@@ -88,7 +91,7 @@
     "saveResult": "Guardar Resultado",
     "savedBadge": "Guardado en Cuenta",
     "unlockGuided": "Desbloquear Guía Personal",
-    "proUnlockedAction": "Generar Plan IA #2",
+    "proUnlockedAction": "Ver Guía Personalizada",
     "categoryDescriptions": {
       "harmony": "Equilibrio entre los tercios faciales, proporciones del tercio medio y simetría bilateral.",
       "masculinity": "Fuerza de rasgos óseos masculinos como el arco superciliar, ancho mandibular y proyección del mentón.",
@@ -147,14 +150,14 @@
     "downloadPng": "Descargar Tarjeta PNG",
     "copyChallenge": "Copiar enlace \"Think you mog me?\"",
     "copied": "¡Enlace de reto copiado!",
-    "shareLimitReached": "Límite gratuito alcanzado (2/día). Desbloquea Pro para descargas ilimitadas sin marca de agua.",
+    "shareLimitReached": "Límite gratuito alcanzado (2 al día). Desbloquea Pro para tarjetas ilimitadas sin marca de agua.",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
     "photoHiddenLabel": "Foto Oculta (Modo Privacidad)"
   },
   "auth": {
     "modalTitle": "Guarda y Desbloquea tu Plan",
-    "modalSubtitle": "Inicia sesión solo cuando quieras guardar resultados o desbloquear IA #2. Tu escaneo actual se vincula automáticamente.",
+    "modalSubtitle": "Inicia sesión solo cuando quieras guardar resultados o desbloquear tu Guía Personalizada. Tu escaneo actual se vinculará automáticamente.",
     "continueGoogle": "Continuar con Google",
     "orEmail": "o entra con código OTP por correo",
     "emailLabel": "Correo Electrónico",
@@ -165,23 +168,21 @@
     "verifyOtp": "Verificar y Continuar",
     "otpSent": "Revisa tu bandeja de entrada para ver el código.",
     "notConfigured": "Faltan variables de entorno de Supabase en el servidor.",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "secureEyebrow": "INICIO DE SESIÓN SEGURO"
   },
   "coaching": {
-    "unlockTitle": "Desbloquea el Motor Personal IA #2",
-    "unlockDesc": "Pago único vía Razorpay: escaneos ilimitados, tarjetas sin marca de agua, percentil exacto y coaching con IA #2 basado en tus 478 puntos + Quiz de Dieta y Desinflamación.",
-    "payCta": "Desbloquear Coaching",
-    "processing": "Abriendo Razorpay…",
-    "quizTitle": "Quiz Rápido de Dieta y Desinflamación",
-    "quizSubtitle": "Combinado con tu foto y telemetría para Gemini IA #2.",
+    "unlockTitle": "Desbloquea Tu Calificación Absoluta y Guía Personal de Looksmaxxing",
+    "unlockDesc": "Análisis facial de precisión de 478 puntos, posición percentil exacta y un plan a medida de estética y desinflamación impulsado por nuestro motor AI calibrado en PSL.",
+    "payCta": "Desbloquear Acceso Pro — {price}",
+    "processing": "Abriendo pago seguro…",
+    "quizTitle": "Cuestionario Rápido de Dieta y Desinflamación",
+    "quizSubtitle": "Combinado con tu foto y telemetría de 478 puntos para generar tu guía personalizada.",
     "sleepLabel": "Horas de sueño promedio",
     "waterLabel": "Consumo diario de agua",
     "sodiumLabel": "Consumo de sodio / ultraprocesados",
-    "bodyFatLabel": "Nivel estimado de retención / grasa facial",
-    "goalLabel": "Objetivo principal",
-    "skinLabel": "Tipo de piel",
     "generatePlan": "Generar Mi Plan Personalizado",
-    "generating": "Analizando puntos 3D + foto con IA #2…",
+    "generating": "Generando tu guía personalizada de looksmaxxing y dieta…",
     "sections": {
       "summary": "Evaluación General",
       "harmony": "Estructura Facial y Armonía",
@@ -194,11 +195,11 @@
     },
     "historyTitle": "Escaneos Guardados en Tiempo Real",
     "noHistory": "Aún no tienes escaneos guardados.",
-    "stageTag": "COACHING IA #2 · GEMINI-4-HYDROGEN + RAZORPAY",
-    "verifyingPayment": "Verificando pago y desbloqueando Pro…",
-    "checkoutDescription": "Coaching Personalizado IA #2 + Escaneos Ilimitados",
-    "proEngineTag": "MOTOR DE COACHING PERSONAL IA #2",
-    "proBenefitsTag": "Escaneos y Compartidos Ilimitados Activos",
+    "stageTag": "ACCESO COMPLETO · GUÍA PERSONALIZADA",
+    "verifyingPayment": "Verificando pago y activando Pro…",
+    "checkoutDescription": "Free PSL Ratings Pro + Guía Personalizada de Looksmaxxing",
+    "proEngineTag": "MOTOR PERSONAL DE LOOKSMAXXING Y DIETA",
+    "proBenefitsTag": "100 Escaneos/Día · Tarjetas Limpias Activas",
     "debloatPriorityLabel": "Prioridad principal anti-retención y estética",
     "runScanFirst": "Realiza primero un escaneo facial arriba para generar tu plan.",
     "quizOptions": {
@@ -217,55 +218,90 @@
       "priorityGrooming": "Optimizar corte de pelo, cejas y marco facial"
     },
     "errors": {
-      "checkoutScript": "No se pudo cargar el script de Razorpay Checkout.",
-      "createOrder": "No se pudo crear la orden de Razorpay.",
+      "checkoutScript": "No se pudo cargar el script de pago seguro.",
+      "createOrder": "No se pudo crear la orden de pago.",
       "verifyFailed": "Error al verificar el pago. Contacta a soporte si hubo cargo.",
       "paymentGeneric": "Error de pago.",
-      "coachingFailed": "No se pudo generar el plan de coaching."
-    }
+      "coachingFailed": "No se pudo generar la guía personalizada."
+    },
+    "closeModal": "Cerrar ventana de mejora",
+    "plansLabel": "Seleccionar plan Pro",
+    "valueRows": {
+      "percentileTitle": "Calificación Absoluta y Percentil",
+      "percentileDesc": "Tu puntuación exacta 0–10, equivalente PSL y posición global.",
+      "zonesTitle": "Halos y Failos por Zona",
+      "zonesDesc": "Desglose detallado en Armonía, Dimorfismo, Angularidad, zona ocular, mandíbula y piel.",
+      "guideTitle": "Guía Personalizada de Looksmaxxing y Dieta",
+      "guideDesc": "Cuidado personal, estilismo y plan Qué Comer vs. Evitar según tu cuestionario.",
+      "scansTitle": "100 Escaneos/Día y Tarjetas Limpias",
+      "scansDesc": "Registra tu progreso facial diario con tarjetas compartibles sin marca de agua."
+    },
+    "plans": {
+      "bestValue": "Mejor Valor",
+      "featureScans": "{limit} escaneos/día",
+      "featureGuide": "Guía completa de Looksmaxxing y Dieta",
+      "featureCards": "Tarjetas Mog sin marca de agua",
+      "pro_1m": {
+        "title": "Pro 1 Mes",
+        "duration": "30 días de acceso"
+      },
+      "pro_1y": {
+        "title": "Pro 1 Año",
+        "duration": "365 días de acceso"
+      },
+      "pro_lifetime": {
+        "title": "Pro de Por Vida",
+        "duration": "Acceso permanente"
+      }
+    },
+    "oneTimeNote": "Pago único · Sin suscripción ni renovación automática",
+    "noRefundNote": "Todas las compras son finales y no reembolsables una vez desbloqueado el acceso digital.",
+    "refundLinkText": "Política de Reembolso",
+    "paymentBadges": "UPI · Tarjetas · Banca en Línea"
   },
   "seoGuide": {
     "title": "Sobre la Herramienta Free PSL Rating y la Escala PSL",
     "paragraphs": [
-      "Free PSL Ratings (freepslrating.com) nació para ofrecer una evaluación estética objetiva y reproducible, sin muros de registro ni puntuaciones infladas. Muchas apps regalan 7 u 8 puntos a cualquier rostro, impidiendo medir cambios reales. Nuestro motor calibra cada resultado sobre una campana estadística real en escala 0–10 e índice 0–100%, donde la media se ubica en MTN (4.4–5.5 / 10), más de 8.5 / 10 es élite Chad y 9.6–10.0 / 10 representa el techo teórico casi inexistente.",
-      "La arquitectura en dos etapas separa la medición de la asesoría. La Etapa 1 (IA #1) corre 100% en tu navegador usando MediaPipe Face Landmarker con 478 coordenadas 3D y análisis de píxeles en Canvas. Durante el escaneo gratuito tu foto nunca sale de tu dispositivo. Se evalúan cuatro pilares: Armonía (simetría y tercios faciales), Dimorfismo (fWHR, inclinación cantal y relación mentón-filtrum), Angularidad (proporción mandibular y definición de sombra) y Misceláneos (uniformidad cutánea y contraste bajo los ojos).",
-      "Conocer tu posición en la Tabla Visual —desde Rango Muy Bajo (< 3.1 / 10) y LTN (3.1–4.3 / 10) hasta MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite (6.9–8.4 / 10), Chad (8.5–9.5 / 10) y el techo teórico True Adam (9.6–10.0 / 10)— te permite enfocarte en mejoras prácticas. Los usuarios gratuitos disponen de 10 escaneos y 2 tarjetas descargables al día.",
-      "Al desbloquear la Etapa 2 (IA #2) mediante Razorpay, obtienes escaneos ilimitados, tarjetas sin marca de agua y un plan multimodal en tu idioma generado a partir de tu foto, tus métricas exactas de IA #1 y el Quiz de Dieta y Desinflamación, con historial sincronizado en tiempo real."
+      "Free PSL Ratings (freepslrating.com) te ofrece una evaluación facial honesta y reproducible en escala 0–10 e índice 0–100% sin muros de inicio de sesión ni almacenamiento de fotos. El promedio diario se ubica en MTN (4.4–5.5 / 10), 8.5+ marca Chad excepcional y 9.6–10.0 representa el techo teórico.",
+      "Nuestro sistema combina detección local de 478 puntos en el navegador con evaluación visual efímera en Armonía, Dimorfismo, Angularidad y Detalles generales.",
+      "Desde Muy Bajo (<3.1) hasta True Adam (9.6–10.0), conocer tu nivel ayuda a enfocar hábitos de desinflamación, piel y estilo. Los usuarios gratuitos obtienen 10 escaneos y 2 tarjetas descargables al día.",
+      "Con un pago único de Acceso Pro (sin suscripción), desbloqueas 100 escaneos/día, tarjetas sin marca de agua, percentil exacto y tu Guía Personalizada de Looksmaxxing y Dieta."
     ]
   },
   "faq": {
     "title": "Preguntas Frecuentes",
     "items": [
       {
-        "q": "¿Se almacenan mis fotos durante el escaneo gratuito?",
-        "a": "No. IA #1 calcula 478 puntos localmente en tu navegador y realiza una evaluación efímera de visión IA sin guardar jamás tu fotografía."
+        "q": "¿Se almacenan mis fotos en el escaneo gratuito?",
+        "a": "No. El análisis de 478 puntos se ejecuta en tu navegador y la evaluación visual es efímera sin guardar archivos."
       },
       {
-        "q": "¿Por qué esta escala 0–10 es más exigente que otras apps?",
-        "a": "Nuestra escala 0–10 sigue una campana estadística real sin notas infladas: el promedio se centra en MTN (4.4–5.5 / 10), HTN va de 5.6 a 6.8 / 10, Chadlite empieza en 6.9 / 10 y 9.6–10.0 / 10 es estrictamente el techo teórico de supermodelo."
+        "q": "¿Por qué esta escala 0–10 es más estricta?",
+        "a": "Seguimos una distribución estadística real centrada en 5.0 / 10 sin inflar puntuaciones."
       },
       {
-        "q": "¿Qué obtengo al desbloquear el coaching IA #2?",
-        "a": "Escaneos y descargas ilimitadas sin marca de agua, tu percentil exacto y un plan detallado de armonía, corte, skincare y dieta en tu idioma."
+        "q": "¿Qué ocurre al desbloquear el Acceso Pro?",
+        "a": "Inicias sesión, eliges tu pase de pago único (1 mes, 1 año o de por vida) y al confirmarse se activan 100 escaneos/día, tarjetas sin marca de agua, percentil exacto y tu guía personalizada."
       },
       {
         "q": "¿Puedo ocultar mi foto en la tarjeta Mog Me?",
-        "a": "Sí, puedes alternar Mostrar Foto / Ocultar Foto antes de descargar tu PNG."
+        "a": "Sí, cada tarjeta incluye un botón para mostrar u ocultar la foto antes de descargarla."
       },
       {
-        "q": "¿Cómo afecta la luz y el ángulo al resultado?",
-        "a": "Las sombras laterales fuertes o la cabeza inclinada distorsionan los ratios. Usa luz frontal uniforme a la altura de los ojos."
+        "q": "¿Hay renovaciones automáticas o reembolsos?",
+        "a": "No hay suscripciones ni renovaciones automáticas. Todas las compras digitales son finales y no reembolsables tras activarse."
       }
     ]
   },
   "footer": {
-    "tagline": "Geometría facial 0–10 calibrada, índice 0–100% y coaching looksmaxxing.",
+    "tagline": "Geometría facial calibrada 0–10, índice 0–100% y guías personalizadas de looksmaxxing.",
     "about": "Sobre Nosotros",
     "privacy": "Privacidad",
     "terms": "Términos",
     "contact": "Contacto",
     "deletion": "Eliminar Datos",
-    "copyright": "© {year} Free PSL Ratings (freepslrating.com). Solo para orientación estética e informativa."
+    "copyright": "© {year} Free PSL Ratings (freepslrating.com). Solo para orientación estética e informativa.",
+    "refund": "Política de Reembolso"
   },
   "pages": {
     "backHome": "Volver al Escáner PSL",
@@ -273,39 +309,43 @@
       "heading": "Sobre Free PSL Ratings",
       "lead": "Telemetría facial objetiva basada en privacidad local.",
       "body": [
-        "Free PSL Ratings reemplaza las estimaciones subjetivas con mediciones geométricas calibradas en 0–10 y niveles objetivos directamente en el navegador.",
-        "Tu foto gratuita nunca se sube a servidores; solo los usuarios que eligen IA #2 acceden a análisis multimodal en la nube."
+        "Free PSL Ratings (freepslrating.com) reemplaza opiniones subjetivas con geometría facial calibrada 0–10.",
+        "La combinación de 478 puntos locales y visión efímera permite evaluaciones objetivas al instante sin registro.",
+        "Los miembros Pro acceden a guías personalizadas de estética, cuidado de la piel y nutrición anti-retención."
       ]
     },
     "privacy": {
       "heading": "Política de Privacidad",
       "lead": "Análisis efímero con IA — nunca almacenamos tus fotografías.",
       "body": [
-        "1. Escaneo efímero (sin almacenamiento): las 478 coordenadas se calculan en tu navegador y la evaluación visual se realiza de forma efímera sin guardar la foto.",
-        "2. Cuenta opcional: si guardas resultados, almacenamos únicamente puntuaciones y proporciones numéricas en Supabase Postgres.",
-        "3. Reportes IA #2: al generar un plan pago, la imagen se envía por HTTPS únicamente para producir el reporte y no se almacena permanentemente."
+        "1. Escaneo Efímero (Nunca Almacenado): Las fotos se procesan al instante y nunca se guardan en disco ni almacenamiento en la nube.",
+        "2. Cuenta Opcional: Si guardas resultados, solo tus métricas numéricas se almacenan bajo protección RLS.",
+        "3. Fotos en Guías Pro: Las imágenes usadas para generar tu guía se envían por HTTPS solo para el cálculo y no se retienen.",
+        "4. Pagos Seguros: Procesados mediante pasarelas cifradas compatibles con UPI, tarjetas y banca en línea.",
+        "5. Derechos de Eliminación: Puedes solicitar el borrado total desde nuestra página de Eliminación de Datos."
       ]
     },
     "terms": {
       "heading": "Términos y Condiciones",
       "lead": "Condiciones generales de uso de freepslrating.com.",
       "body": [
-        "1. Fines informativos: no constituye consejo médico ni dermatológico.",
-        "2. Uso autorizado: debes ser mayor de 18 años y analizar únicamente fotos propias o autorizadas.",
-        "3. Compras digitales: la actualización vía Razorpay se activa al instante tras confirmar el webhook."
+        "1. Uso Informativo: Las calificaciones y guías son informativas y no constituyen consejo médico.",
+        "2. Elegibilidad: Debes ser mayor de 18 años para crear cuenta o adquirir Pro.",
+        "3. Cuotas Diarias: Usuarios gratuitos tienen 10 escaneos/día y 2 descargas; cuentas Pro tienen hasta 100 escaneos/día.",
+        "4. Compras Digitales y Política Sin Reembolso: Todos los pases Pro son pagos únicos de entrega instantánea y carácter no reembolsable."
       ]
     },
     "contact": {
       "heading": "Contacto",
-      "lead": "¿Dudas sobre tu compra o soporte técnico?",
+      "lead": "¿Necesitas ayuda con tu Acceso Pro, soporte o consultas?",
       "emailLabel": "Correo de soporte",
       "emailValue": "support@freepslrating.com",
       "responseTime": "Tiempo de respuesta habitual: 24–48 horas hábiles.",
-      "note": "Incluye tu correo de acceso y el ID de pago de Razorpay para agilizar la atención."
+      "note": "Incluye el correo de tu cuenta y el identificador de tu transacción para asistencia rápida."
     },
     "deletion": {
       "heading": "Solicitar Eliminación de Datos",
-      "lead": "Elimina tu historial de escaneos y reportes de coaching.",
+      "lead": "Elimina tu historial de escaneos, guías personalizadas y perfil.",
       "emailLabel": "Correo de tu cuenta",
       "emailPlaceholder": "tu@correo.com…",
       "reasonLabel": "Motivo opcional",
@@ -322,6 +362,17 @@
       "serverTitle": "Error del Servidor",
       "serverDesc": "Ocurrió un problema inesperado. Inténtalo de nuevo.",
       "retry": "Reintentar"
+    },
+    "refund": {
+      "eyebrow": "POLÍTICA SIN REEMBOLSOS",
+      "heading": "Política de Reembolso",
+      "lead": "Todas las compras en Free PSL Ratings (freepslrating.com) son finales y no reembolsables tras desbloquear el acceso digital.",
+      "body": [
+        "1. Entrega Digital Instantánea: Cada pase Pro (1 Mes, 1 Año y De Por Vida) habilita de inmediato el cómputo de IA, percentil exacto, tarjetas sin marca de agua y generación de guías personalizadas.",
+        "2. Regla Estricta Sin Reembolsos: Dado que los informes digitales y recursos de cómputo se entregan al instante, no se emiten reembolsos totales ni parciales una vez confirmado el pago.",
+        "3. Pago Único: No existen suscripciones ocultas ni cobros recurrentes.",
+        "4. Cargos Duplicados o Fallos Técnicos: Si ocurrió un cargo duplicado accidental o un error impidió la activación, escribe dentro de 7 días a support@freepslrating.com con tu comprobante."
+      ]
     }
   }
 }

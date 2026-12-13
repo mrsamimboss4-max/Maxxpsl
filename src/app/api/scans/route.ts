@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getProfileProState } from "@/lib/profile-pro";
 import { tenScaleToPsl } from "@/lib/psl-engine";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { PslScanResult } from "@/types/psl";
@@ -29,13 +30,9 @@ export async function GET() {
     });
   }
 
-  const [{ data: profile }, { data: scans }, { data: reports }] =
+  const [proState, { data: scans }, { data: reports }] =
     await Promise.all([
-      supabase
-        .from("profiles")
-        .select("id, email, full_name, is_pro, pro_unlocked_at")
-        .eq("id", user.id)
-        .maybeSingle(),
+      getProfileProState(supabase, user.id),
       supabase
         .from("scans")
         .select("*")
@@ -55,9 +52,11 @@ export async function GET() {
     user: {
       id: user.id,
       email: user.email,
-      fullName: profile?.full_name ?? null,
+      fullName: proState.fullName,
     },
-    isPro: Boolean(profile?.is_pro),
+    isPro: proState.isPro,
+    proPlan: proState.proPlan,
+    proExpiresAt: proState.proExpiresAt,
     scans: scans ?? [],
     reports: reports ?? [],
   });
@@ -85,13 +84,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid scan payload" }, { status: 400 });
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_pro")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  const isPro = Boolean(profile?.is_pro);
+  const proState = await getProfileProState(supabase, user.id);
+  const isPro = proState.isPro;
 
   if (scan.localId) {
     const { data: existing } = await supabase

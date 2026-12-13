@@ -1,17 +1,19 @@
 {
   "meta": {
     "homeTitle": "Free PSL Ratings — Tes Wajah AI & Panduan Looksmaxxing (Skala 0–10 & 0–100%)",
-    "homeDescription": "Dapatkan skor wajah 0–10 dan indeks 0–100% yang terkalibrasi dengan 478 titik 3D langsung di browser tanpa login, lengkap dengan ekuivalen tingkat PSL.",
+    "homeDescription": "Dapatkan skor wajah 0–10 dan indeks 0–100% instan tanpa login dengan 478 titik wajah 3D di browser. Buka panduan looksmaxxing & anti-bengkak pribadi Anda.",
     "aboutTitle": "Tentang Kami — Free PSL Ratings",
-    "aboutDescription": "Pelajari cara Free PSL Ratings menggabungkan geometri wajah lokal di browser dengan coaching looksmaxxing personal.",
+    "aboutDescription": "Pelajari cara Free PSL Ratings memadukan geometri wajah 478 titik yang menjaga privasi dengan panduan looksmaxxing personal.",
     "privacyTitle": "Kebijakan Privasi — Free PSL Ratings",
-    "privacyDescription": "Cara Hybrid Vision AI #1 menjalankan analisis sementara tanpa menyimpan foto Anda.",
+    "privacyDescription": "Pelajari cara Free PSL Ratings menjalankan analisis sementara tanpa menyimpan foto dan melindungi data akun.",
     "termsTitle": "Syarat & Ketentuan — Free PSL Ratings",
-    "termsDescription": "Ketentuan layanan, informasi penggunaan, dan kebijakan pembayaran Free PSL Ratings.",
+    "termsDescription": "Syarat layanan, ketentuan panduan digital, dan kebijakan pembayaran Free PSL Ratings.",
     "contactTitle": "Hubungi Kami — Free PSL Ratings",
     "contactDescription": "Hubungi tim Free PSL Ratings untuk bantuan pembayaran, masukan, atau privasi.",
     "deletionTitle": "Permintaan Hapus Data — Free PSL Ratings",
-    "deletionDescription": "Hapus riwayat scan PSL, laporan coaching, dan data akun Anda secara permanen."
+    "deletionDescription": "Hapus permanen riwayat pemindaian PSL, panduan pribadi, dan data akun Anda.",
+    "refundTitle": "Kebijakan Pengembalian Dana — Free PSL Ratings",
+    "refundDescription": "Kebijakan tegas tanpa pengembalian dana untuk laporan AI digital instan, panduan pribadi, dan paket Pro."
   },
   "nav": {
     "brand": "Free PSL Ratings",
@@ -31,7 +33,7 @@
     "challengeBanner": "Mode tantangan: Kalahkan {score} / 10 — Merasa bisa unggul?",
     "privacyBadge": "Analisis AI sementara — foto tidak pernah disimpan",
     "dailyLimits": "Sisa hari ini: {scansRemaining} / {scanLimit} scan gratis · {sharesRemaining} / {shareLimit} kartu bagikan",
-    "proLimits": "Pemindaian tanpa batas & kartu skor bebas watermark terbuka"
+    "proLimits": "100 scan/hari & kartu skor tanpa watermark terbuka"
   },
   "scanner": {
     "modeLabel": "Mode Kalibrasi",
@@ -49,10 +51,11 @@
     "scoringAi": "Menilai dengan Hybrid Vision AI…",
     "analyzing": "Memetakan 478 titik 3D…",
     "modelLoading": "Mendeteksi wajah...",
-    "limitReached": "Batas harian 10 scan gratis tercapai. Masuk & buka Pro untuk scan tanpa batas.",
+    "limitReached": "Anda telah mencapai batas 10 scan gratis hari ini. Masuk & buka Pro untuk 100 scan/hari.",
     "noFaceError": "Wajah tidak terdeteksi jelas — unggah foto menghadap depan.",
     "angledPoseTip": "Pose miring terdeteksi — skor Anda tidak dikurangi, meskipun foto lurus menghadap depan memberikan rincian geometris yang paling jelas.",
-    "poseWarning": "Kemiringan kepala terdeteksi ({yaw}° yaw / {roll}° roll). Foto tegak lurus memberi akurasi tertinggi."
+    "poseWarning": "Kemiringan kepala terdeteksi ({yaw}° yaw / {roll}° roll). Foto tegak lurus memberi akurasi tertinggi.",
+    "proLimitReached": "Anda telah mencapai batas 100 scan Pro hari ini. Kuota harian akan direset otomatis."
   },
   "results": {
     "scoreLabel": "Skor Wajah Terkalibrasi",
@@ -88,7 +91,7 @@
     "saveResult": "Simpan Hasil",
     "savedBadge": "Tersimpan di Akun",
     "unlockGuided": "Buka Panduan Personal",
-    "proUnlockedAction": "Buat Rencana AI #2",
+    "proUnlockedAction": "Lihat Panduan Pribadi",
     "categoryDescriptions": {
       "harmony": "Keseimbangan sepertiga wajah, proporsi midface, serta simetri kiri dan kanan.",
       "masculinity": "Kekuatan ciri tulang maskulin seperti tonjolan tulang alis, lebar rahang, dan proyeksi dagu.",
@@ -147,14 +150,14 @@
     "downloadPng": "Unduh Kartu PNG",
     "copyChallenge": "Salin tautan \"Think you mog me?\"",
     "copied": "Tautan tantangan disalin!",
-    "shareLimitReached": "Batas gratis tercapai (2/hari). Buka Pro untuk kartu tanpa batas dan bebas watermark.",
+    "shareLimitReached": "Batas gratis tercapai (2 bagikan/hari). Buka Pro untuk kartu skor bebas watermark tanpa batas.",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
     "photoHiddenLabel": "Foto Disembunyikan (Mode Privasi)"
   },
   "auth": {
     "modalTitle": "Simpan & Buka Rencana Looksmaxxing Anda",
-    "modalSubtitle": "Masuk hanya saat Anda siap menyimpan hasil atau membuka AI #2. Scan saat ini otomatis terhubung ke akun Anda.",
+    "modalSubtitle": "Masuk hanya saat ingin menyimpan hasil atau membuka Panduan Pribadi Anda. Hasil scan saat ini akan tertaut otomatis.",
     "continueGoogle": "Lanjutkan dengan Google",
     "orEmail": "atau masuk dengan kode OTP Email",
     "emailLabel": "Alamat Email",
@@ -165,23 +168,21 @@
     "verifyOtp": "Verifikasi & Lanjutkan",
     "otpSent": "Periksa kotak masuk email Anda untuk melihat kode.",
     "notConfigured": "Kunci lingkungan Supabase belum dikonfigurasi di server.",
-    "close": "Tutup"
+    "close": "Tutup",
+    "secureEyebrow": "MASUK AKUN AMAN"
   },
   "coaching": {
-    "unlockTitle": "Buka Mesin Coaching Personal AI #2",
-    "unlockDesc": "Upgrade satu kali via Razorpay: scan tanpa batas, kartu bebas watermark, persentil akurat, dan coaching AI #2 dari 478 titik Anda + Kuis Diet & De-Bloating.",
-    "payCta": "Buka Panduan Coaching",
-    "processing": "Membuka Razorpay Checkout…",
-    "quizTitle": "Kuis Cepat Diet & De-Bloating",
-    "quizSubtitle": "Dipadukan dengan foto dan telemetri Anda untuk analisis Gemini AI #2.",
+    "unlockTitle": "Buka Skor Absolut & Panduan Looksmaxxing Pribadi Anda",
+    "unlockDesc": "Analisis wajah presisi 478 titik, peringkat persentil akurat, serta peta jalan looksmaxxing & anti-bengkak khusus dari mesin AI terkalibrasi PSL kami.",
+    "payCta": "Buka Akses Pro — {price}",
+    "processing": "Membuka pembayaran aman…",
+    "quizTitle": "Kuis Singkat Diet & Anti-Bengkak",
+    "quizSubtitle": "Dipadukan dengan foto dan data 478 titik untuk membuat panduan pribadi Anda.",
     "sleepLabel": "Rata-rata tidur malam",
     "waterLabel": "Asupan air harian",
     "sodiumLabel": "Konsumsi natrium / makanan olahan",
-    "bodyFatLabel": "Perkiraan bengkak wajah / lemak tubuh",
-    "goalLabel": "Tujuan utama",
-    "skinLabel": "Profil kulit",
     "generatePlan": "Buat Rencana Personal Saya",
-    "generating": "Menganalisis titik wajah + foto dengan AI #2…",
+    "generating": "Menyusun panduan looksmaxxing & diet pribadi Anda…",
     "sections": {
       "summary": "Evaluasi Utama",
       "harmony": "Struktur Wajah & Harmoni",
@@ -194,11 +195,11 @@
     },
     "historyTitle": "Riwayat Scan Tersimpan Real-Time",
     "noHistory": "Belum ada scan yang disimpan.",
-    "stageTag": "COACHING AI #2 · GEMINI-4-HYDROGEN + RAZORPAY",
-    "verifyingPayment": "Memverifikasi pembayaran & membuka Pro…",
-    "checkoutDescription": "Coaching Looksmaxxing Personal AI #2 + Scan Tanpa Batas",
-    "proEngineTag": "MESIN COACHING PERSONAL AI #2",
-    "proBenefitsTag": "Scan & Bagikan Tanpa Batas Aktif",
+    "stageTag": "AKSES PENUH · PANDUAN PRIBADI",
+    "verifyingPayment": "Memverifikasi pembayaran & mengaktifkan Pro…",
+    "checkoutDescription": "Free PSL Ratings Pro + Panduan Looksmaxxing Pribadi",
+    "proEngineTag": "MESIN PANDUAN LOOKSMAXXING & DIET PRIBADI",
+    "proBenefitsTag": "100 Scan/Hari · Kartu Bebas Watermark Aktif",
     "debloatPriorityLabel": "Prioritas utama anti-bengkak & estetika wajah",
     "runScanFirst": "Lakukan pemindaian wajah di atas terlebih dahulu untuk membuat rencana.",
     "quizOptions": {
@@ -217,55 +218,90 @@
       "priorityGrooming": "Optimalkan potongan rambut, alis & bingkai wajah"
     },
     "errors": {
-      "checkoutScript": "Gagal memuat skrip Razorpay Checkout.",
-      "createOrder": "Tidak dapat membuat pesanan Razorpay.",
+      "checkoutScript": "Gagal memuat skrip pembayaran aman.",
+      "createOrder": "Tidak dapat membuat pesanan pembayaran.",
       "verifyFailed": "Verifikasi pembayaran gagal. Hubungi dukungan jika saldo terpotong.",
       "paymentGeneric": "Kesalahan pembayaran.",
-      "coachingFailed": "Gagal membuat rencana coaching."
-    }
+      "coachingFailed": "Gagal membuat panduan pribadi."
+    },
+    "closeModal": "Tutup dialog peningkatan",
+    "plansLabel": "Pilih paket akses Pro",
+    "valueRows": {
+      "percentileTitle": "Skor Absolut & Peringkat Persentil",
+      "percentileDesc": "Skor 0–10 tepat Anda, setara PSL, dan posisi global.",
+      "zonesTitle": "Halo & Failo Per Zona",
+      "zonesDesc": "Rincian Harmoni, Dimorfisme, Angularitas, area mata, rahang, dan kulit.",
+      "guideTitle": "Panduan Looksmaxxing & Diet Pribadi",
+      "guideDesc": "Perawatan diri, gaya, dan daftar Makanan Dianjurkan vs. Dihindari sesuai kuis Anda.",
+      "scansTitle": "100 Scan/Hari & Kartu Mog Bersih",
+      "scansDesc": "Pantau progres wajah setiap hari dengan kartu skor bebas watermark."
+    },
+    "plans": {
+      "bestValue": "Paling Hemat",
+      "featureScans": "{limit} scan/hari",
+      "featureGuide": "Panduan Lengkap Looksmaxxing & Diet",
+      "featureCards": "Kartu Mog bebas watermark",
+      "pro_1m": {
+        "title": "Pro 1 Bulan",
+        "duration": "Akses 30 hari"
+      },
+      "pro_1y": {
+        "title": "Pro 1 Tahun",
+        "duration": "Akses 365 hari"
+      },
+      "pro_lifetime": {
+        "title": "Pro Seumur Hidup",
+        "duration": "Akses permanen"
+      }
+    },
+    "oneTimeNote": "Pembayaran sekali bayar · Tanpa langganan atau perpanjangan otomatis",
+    "noRefundNote": "Semua pembelian bersifat final dan tidak dapat dikembalikan setelah akses digital terbuka.",
+    "refundLinkText": "Kebijakan Pengembalian",
+    "paymentBadges": "UPI · Kartu · Internet Banking"
   },
   "seoGuide": {
     "title": "Tentang Alat Free PSL Rating & Skala PSL",
     "paragraphs": [
-      "Free PSL Ratings (freepslrating.com) dirancang untuk memberikan penilaian estetika wajah yang objektif tanpa login wajib, tanpa skor berlebihan, dan tanpa penyimpanan foto. Sistem kami mengkalibrasi skor ke kurva normal skala 0–10 dan indeks 0–100%: mayoritas berada di tingkat MTN (4.4–5.5 dari 10), skor 8.5+ / 10 adalah elit langka Chad, dan 9.6–10.0 / 10 merupakan batas teoretis supermodel.",
-      "Arsitektur AI Dua Tahap memisahkan pengukuran dari coaching. Tahap 1 (AI #1) berjalan 100% di browser menggunakan MediaPipe Face Landmarker (478 titik 3D) dan analisis piksel Canvas pada Harmoni, Dimorfisme, Angularitas, dan kualitas kulit.",
-      "Mengetahui tier Anda — dari Very Low (< 3.1 / 10) dan LTN (3.1–4.3 / 10) hingga MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite (6.9–8.4 / 10), Chad (8.5–9.5 / 10), sampai batas teoretis True Adam (9.6–10.0 / 10) — membantu menentukan perbaikan berdampak tinggi. Pengguna gratis mendapat 10 scan dan 2 kartu PNG per hari.",
-      "Tahap 2 (AI #2) terbuka setelah pembayaran Razorpay, menggabungkan data 478 titik, foto, dan kuis de-bloating menjadi panduan terstruktur dalam bahasa Indonesia yang tersinkronisasi secara real-time."
+      "Free PSL Ratings (freepslrating.com) memberikan evaluasi estetika wajah yang jujur pada skala 0–10 dan indeks 0–100% tanpa dinding login atau penyimpanan foto. Rata-rata berada di MTN (4,4–5,5 / 10), Chad di 8,5+, dan batas teoretis di 9,6–10,0.",
+      "Arsitektur kami memadukan 478 titik lokal di browser dengan evaluasi visual sementara untuk menilai Harmoni, Dimorfisme, Angularitas, dan Kulit tanpa menyimpan gambar.",
+      "Dari Very Low (<3,1) hingga True Adam (9,6–10,0), mengetahui posisi Anda membantu menentukan fokus perbaikan. Pengguna gratis mendapat 10 scan dan 2 kartu per hari.",
+      "Dengan sekali bayar Akses Pro (tanpa langganan), Anda membuka 100 scan/hari, persentil akurat, dan Panduan Looksmaxxing & Diet Pribadi."
     ]
   },
   "faq": {
     "title": "Pertanyaan yang Sering Diajukan",
     "items": [
       {
-        "q": "Apakah foto saya disimpan saat melakukan scan wajah gratis?",
-        "a": "Tidak. AI #1 menghitung 478 titik secara lokal di browser dan melakukan evaluasi Vision AI sementara tanpa pernah menyimpan foto Anda."
+        "q": "Apakah foto saya disimpan saat scan gratis?",
+        "a": "Tidak. Pemetaan 478 titik berjalan lokal dan evaluasi AI bersifat sementara tanpa penyimpanan."
       },
       {
-        "q": "Mengapa skala 0–10 terkalibrasi ini lebih ketat dibanding aplikasi lain?",
-        "a": "Skala 0–10 kami mengikuti kurva normal tanpa inflasi nilai: rata-rata populasi berada di MTN (4.4–5.5 / 10), HTN di 5.6–6.8 / 10, Chadlite dimulai dari 6.9 / 10, dan 9.6–10.0 / 10 disediakan khusus sebagai batas teoretis kesempurnaan."
+        "q": "Mengapa skala 0–10 ini lebih ketat?",
+        "a": "Kami memakai kurva lonceng nyata berpusat di 5,0 / 10 tanpa inflasi skor."
       },
       {
-        "q": "Apa yang terbuka saat saya membeli panduan AI #2?",
-        "a": "Scan dan kartu tanpa batas bebas watermark, persentil akurat Anda, serta rencana personal untuk harmoni, gaya rambut, skincare, dan diet."
+        "q": "Apa yang terjadi setelah membuka Akses Pro?",
+        "a": "Setelah masuk dan memilih paket sekali bayar (1 bulan, 1 tahun, atau seumur hidup), 100 scan/hari, kartu bersih, persentil, dan panduan pribadi langsung aktif."
       },
       {
         "q": "Bisakah saya menyembunyikan foto di kartu Mog Me?",
-        "a": "Bisa. Gunakan tombol Tampilkan Foto / Sembunyikan Foto sebelum mengunduh kartu PNG."
+        "a": "Ya, gunakan tombol Tampilkan / Sembunyikan Foto kapan saja."
       },
       {
-        "q": "Bagaimana pencahayaan dan sudut kamera memengaruhi hasil?",
-        "a": "Gunakan cahaya depan yang lembut sejajar mata dan posisi kepala lurus untuk akurasi pengukuran terbaik."
+        "q": "Apakah ada langganan otomatis atau pengembalian dana?",
+        "a": "Tidak ada perpanjangan otomatis. Karena akses digital aktif seketika, seluruh pembelian bersifat final dan non-refundable."
       }
     ]
   },
   "footer": {
-    "tagline": "Geometri wajah 0–10 terkalibrasi, indeks 0–100% & coaching looksmaxxing.",
+    "tagline": "Geometri wajah terkalibrasi 0–10, indeks 0–100% & panduan looksmaxxing pribadi.",
     "about": "Tentang Kami",
     "privacy": "Kebijakan Privasi",
     "terms": "Syarat & Ketentuan",
     "contact": "Hubungi Kami",
     "deletion": "Hapus Data",
-    "copyright": "© {year} Free PSL Ratings (freepslrating.com). Hanya untuk panduan estetika dan informasi."
+    "copyright": "© {year} Free PSL Ratings (freepslrating.com). Hanya untuk panduan estetika dan informasi.",
+    "refund": "Kebijakan Pengembalian"
   },
   "pages": {
     "backHome": "Kembali ke Pemindai PSL",
@@ -273,40 +309,43 @@
       "heading": "Tentang Free PSL Ratings",
       "lead": "Telemetri estetika wajah objektif dengan privasi lokal di browser.",
       "body": [
-        "Free PSL Ratings menggantikan penilaian subjektif dengan pengukuran geometris 0–10 yang transparan.",
-        "Tahap 1 berjalan sepenuhnya di perangkat Anda, sedangkan Tahap 2 (opsional) menghadirkan rencana perawatan dan nutrisi dari AI #2."
+        "Free PSL Ratings menggantikan penilaian subjektif dengan geometri wajah terkalibrasi 0–10.",
+        "478 titik di browser dan visi AI sementara memberi hasil cepat tanpa mendaftar.",
+        "Panduan Pro memadukan proporsi wajah dengan kuis diet untuk langkah perawatan yang terarah."
       ]
     },
     "privacy": {
       "heading": "Kebijakan Privasi",
       "lead": "Pembaruan: Desember 2026 — Analisis AI sementara tanpa penyimpanan foto.",
       "body": [
-        "1. Scan Sementara (Tanpa Penyimpanan): 478 titik dihitung di browser dan frame terkompresi dievaluasi secara sementara tanpa pernah disimpan.",
-        "2. Akun Opsional: hanya skor numerik dan rasio yang disimpan di Supabase jika Anda masuk.",
-        "3. AI #2 Berbayar: gambar dikirim lewat HTTPS hanya untuk menghasilkan laporan dan tidak disimpan permanen.",
-        "4. Pembayaran & Analitik: pembayaran aman via Razorpay dan metrik situs via Google Analytics 4."
+        "1. Pemindaian Sementara: Foto tidak pernah disimpan di disk atau penyimpanan cloud.",
+        "2. Akun Opsional: Hanya skor numerik dan rasio yang disimpan dengan perlindungan RLS.",
+        "3. Foto Panduan Pro: Dikirim lewat HTTPS hanya untuk membuat laporan dan tidak disimpan.",
+        "4. Pembayaran Aman: Diproses via gateway terenkripsi berstandar PCI.",
+        "5. Hak Hapus: Ajukan penghapusan penuh kapan saja melalui halaman Permintaan Hapus Data."
       ]
     },
     "terms": {
       "heading": "Syarat & Ketentuan",
       "lead": "Harap baca ketentuan penggunaan freepslrating.com.",
       "body": [
-        "1. Tujuan Informasi: bukan merupakan nasihat medis atau dermatologis.",
-        "2. Kelayakan: pengguna harus berusia minimal 18 tahun dan hanya memindai foto pribadi atau yang berizin.",
-        "3. Pembelian Digital: fitur Pro aktif segera setelah konfirmasi webhook Razorpay."
+        "1. Tujuan Informasi: Skor dan saran bersifat edukatif dan bukan nasihat medis.",
+        "2. Kelayakan: Anda harus berusia minimal 18 tahun untuk membuat akun atau membeli Pro.",
+        "3. Kuota Harian: Gratis 10 scan/hari & 2 unduhan; akun Pro hingga 100 scan/hari.",
+        "4. Pembelian Sekali Bayar & Tanpa Pengembalian: Semua paket Pro bersifat final dan tidak dapat direfund."
       ]
     },
     "contact": {
       "heading": "Hubungi Kami",
-      "lead": "Butuh bantuan terkait Razorpay atau pertanyaan lainnya?",
+      "lead": "Butuh bantuan aktivasi Pro atau laporan kendala?",
       "emailLabel": "Email Dukungan",
       "emailValue": "support@freepslrating.com",
       "responseTime": "Waktu respons standar: 24–48 jam kerja.",
-      "note": "Sertakan email akun dan ID pembayaran Razorpay untuk penanganan lebih cepat."
+      "note": "Sertakan email akun dan ID transaksi pembayaran Anda untuk bantuan cepat."
     },
     "deletion": {
       "heading": "Permintaan Hapus Data",
-      "lead": "Hapus riwayat scan dan laporan coaching Anda secara permanen.",
+      "lead": "Hapus riwayat scan, panduan pribadi, dan profil Anda.",
       "emailLabel": "Email Akun",
       "emailPlaceholder": "anda@contoh.com…",
       "reasonLabel": "Alasan (opsional)",
@@ -323,6 +362,17 @@
       "serverTitle": "Kesalahan Server",
       "serverDesc": "Terjadi kesalahan tak terduga. Silakan coba lagi.",
       "retry": "Coba Lagi"
+    },
+    "refund": {
+      "eyebrow": "KEBIJAKAN TANPA PENGEMBALIAN DANA",
+      "heading": "Kebijakan Pengembalian Dana",
+      "lead": "Semua pembelian di Free PSL Ratings (freepslrating.com) bersifat final dan tidak dapat dikembalikan setelah akses digital terbuka.",
+      "body": [
+        "1. Pengiriman Digital Instan: Setiap paket Pro (1 Bulan, 1 Tahun, Seumur Hidup) langsung mengaktifkan komputasi AI, persentil akurat, kartu bersih, dan panduan pribadi.",
+        "2. Aturan Tegas Non-Refund: Karena layanan digital diberikan seketika, tidak ada pengembalian dana penuh maupun sebagian setelah pembayaran terverifikasi.",
+        "3. Hanya Pembayaran Sekali Bayar: Tidak ada langganan tersembunyi atau penagihan berulang.",
+        "4. Tagihan Ganda atau Kendala Teknis: Hubungi support@freepslrating.com dalam 7 hari dengan bukti transaksi jika terjadi tagihan ganda."
+      ]
     }
   }
 }

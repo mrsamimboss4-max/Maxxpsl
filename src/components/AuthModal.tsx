@@ -125,9 +125,9 @@ export function AuthModal({
           <X aria-hidden="true" className="h-4 w-4" />
         </button>
 
-        <div className="mb-5 flex items-center gap-2 font-mono text-xs text-[#f5c451]">
+        <div className="mb-5 flex items-center gap-2 font-mono text-xs text-[#D4AF37]">
           <ShieldCheck aria-hidden="true" className="h-4 w-4" />
-          <span>SUPABASE AUTH</span>
+          <span>{t("secureEyebrow")}</span>
         </div>
 
         <h2

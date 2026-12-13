@@ -49,6 +49,12 @@ export function SiteFooter() {
               {t("terms")}
             </Link>
             <Link
+              href="/refund-policy"
+              className="transition-colors hover:text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+            >
+              {t("refund")}
+            </Link>
+            <Link
               href="/contact"
               className="transition-colors hover:text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
             >

@@ -1,15 +1,30 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  Award,
+  Check,
   CheckCircle2,
   Crown,
   Loader2,
   Lock,
+  ScanFace,
+  ShieldCheck,
   Sparkles,
   Utensils,
+  X,
 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import {
+  detectClientCurrency,
+  getPlanAmountForCurrency,
+  PRO_DAILY_SCAN_LIMIT,
+  PRO_PLAN_ORDER,
+  PRO_PLANS,
+  type BillingCurrency,
+  type ProPlanId,
+} from "@/lib/plans";
 import {
   classifyTier,
   getTierLabel,
@@ -37,6 +52,8 @@ interface CoachingPanelProps {
   isPro: boolean;
   savedScans: Array<Record<string, unknown>>;
   reports: Array<Record<string, unknown>>;
+  upgradeModalOpen: boolean;
+  onCloseUpgradeModal: () => void;
   onRequireAuthForUnlock: () => void;
   onPaymentVerified: () => void;
   onReportCreated: (report: CoachingReport, savedScanId?: string | null) => void;
@@ -61,6 +78,273 @@ function loadRazorpayScript(): Promise<boolean> {
   });
 }
 
+interface UpgradeOfferContentProps {
+  selectedPlan: ProPlanId;
+  onSelectPlan: (plan: ProPlanId) => void;
+  currency: BillingCurrency;
+  paying: boolean;
+  verifying: boolean;
+  error: string | null;
+  onCheckout: () => void;
+  onCloseModal?: () => void;
+  isModal?: boolean;
+}
+
+function UpgradeOfferContent({
+  selectedPlan,
+  onSelectPlan,
+  currency,
+  paying,
+  verifying,
+  error,
+  onCheckout,
+  onCloseModal,
+  isModal = false,
+}: UpgradeOfferContentProps) {
+  const t = useTranslations("coaching");
+  const selectedPrice = getPlanAmountForCurrency(
+    selectedPlan,
+    currency
+  ).displayPrice;
+
+  const valueRows = [
+    {
+      icon: Award,
+      title: t("valueRows.percentileTitle"),
+      desc: t("valueRows.percentileDesc"),
+    },
+    {
+      icon: ScanFace,
+      title: t("valueRows.zonesTitle"),
+      desc: t("valueRows.zonesDesc"),
+    },
+    {
+      icon: Utensils,
+      title: t("valueRows.guideTitle"),
+      desc: t("valueRows.guideDesc"),
+    },
+    {
+      icon: ShieldCheck,
+      title: t("valueRows.scansTitle"),
+      desc: t("valueRows.scansDesc"),
+    },
+  ];
+
+  const planMeta: Record<
+    ProPlanId,
+    { title: string; duration: string; badge?: string }
+  > = {
+    pro_1m: {
+      title: t("plans.pro_1m.title"),
+      duration: t("plans.pro_1m.duration"),
+    },
+    pro_1y: {
+      title: t("plans.pro_1y.title"),
+      duration: t("plans.pro_1y.duration"),
+    },
+    pro_lifetime: {
+      title: t("plans.pro_lifetime.title"),
+      duration: t("plans.pro_lifetime.duration"),
+      badge: t("plans.bestValue"),
+    },
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="relative pr-8">
+        {isModal && onCloseModal ? (
+          <button
+            type="button"
+            onClick={onCloseModal}
+            aria-label={t("closeModal")}
+            className="absolute top-0 right-0 rounded-lg border border-white/10 bg-white/[0.03] p-2 text-zinc-400 transition-colors hover:border-white/25 hover:text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+          >
+            <X aria-hidden="true" className="h-4 w-4" />
+          </button>
+        ) : null}
+
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[11px] tracking-[0.14em] text-[#D4AF37] uppercase">
+          <Crown aria-hidden="true" className="h-3.5 w-3.5" />
+          <span>{t("stageTag")}</span>
+        </div>
+
+        <h2
+          id={isModal ? "pro-upgrade-modal-title" : undefined}
+          className="mt-4 max-w-3xl text-2xl font-semibold tracking-tight text-zinc-50 text-balance sm:text-3xl"
+        >
+          {t("unlockTitle")}
+        </h2>
+        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+          {t("unlockDesc")}
+        </p>
+      </div>
+
+      {/* 4 Value Rows */}
+      <div className="grid gap-3.5 sm:grid-cols-2">
+        {valueRows.map((row, idx) => {
+          const Icon = row.icon;
+          return (
+            <div
+              key={idx}
+              className="flex items-start gap-3.5 rounded-xl border border-white/10 bg-white/[0.02] p-4"
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#D4AF37]">
+                <Icon aria-hidden="true" className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-zinc-100">
+                  {row.title}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                  {row.desc}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* 3-Plan Selector */}
+      <div
+        role="radiogroup"
+        aria-label={t("plansLabel")}
+        className="grid gap-3.5 md:grid-cols-3"
+      >
+        {PRO_PLAN_ORDER.map((planId) => {
+          const plan = PRO_PLANS[planId];
+          const meta = planMeta[planId];
+          const isSelected = selectedPlan === planId;
+          const money = getPlanAmountForCurrency(planId, currency);
+          const features = [
+            t("plans.featureScans", { limit: PRO_DAILY_SCAN_LIMIT }),
+            t("plans.featureGuide"),
+            t("plans.featureCards"),
+          ];
+
+          return (
+            <button
+              key={planId}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              onClick={() => onSelectPlan(planId)}
+              className={`relative flex flex-col justify-between rounded-xl border p-5 text-start transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
+                isSelected
+                  ? "border-[#D4AF37] bg-[#D4AF37]/[0.07] shadow-[0_0_28px_-12px_rgba(212,175,55,0.45)]"
+                  : "border-white/10 bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04]"
+              }`}
+            >
+              {meta.badge ? (
+                <span className="absolute -top-2.5 right-4 rounded-full bg-[#D4AF37] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#0A0B0E] uppercase">
+                  {meta.badge}
+                </span>
+              ) : null}
+
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-zinc-100">
+                    {meta.title}
+                  </span>
+                  <span
+                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                      isSelected
+                        ? "border-[#D4AF37] bg-[#D4AF37] text-[#0A0B0E]"
+                        : "border-white/25 bg-transparent"
+                    }`}
+                  >
+                    {isSelected ? (
+                      <Check aria-hidden="true" className="h-3 w-3 stroke-[3]" />
+                    ) : null}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="font-mono text-2xl font-bold tracking-tight text-zinc-50 tabular-nums">
+                    {money.displayPrice}
+                  </span>
+                  <span className="text-xs text-zinc-400">
+                    {currency === "INR" ? `(${plan.usdDisplay})` : ""}
+                  </span>
+                </div>
+
+                <p className="mt-1 font-mono text-[11px] text-[#D4AF37]">
+                  {meta.duration}
+                </p>
+
+                <ul className="mt-4 space-y-2 border-t border-white/10 pt-3.5 text-xs text-zinc-300">
+                  {features.map((feat, fIdx) => (
+                    <li key={fIdx} className="flex items-start gap-2">
+                      <Check
+                        aria-hidden="true"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF37]"
+                      />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* CTA & Trust Footer */}
+      <div className="space-y-4 border-t border-white/10 pt-6 text-center">
+        <button
+          type="button"
+          disabled={paying || verifying}
+          onClick={onCheckout}
+          className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-[#D4AF37] px-8 text-sm font-semibold text-[#0A0B0E] transition-colors hover:bg-[#E5C158] disabled:opacity-60 sm:w-auto sm:min-w-[320px] focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+        >
+          {verifying ? (
+            <>
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              <span>{t("verifyingPayment")}</span>
+            </>
+          ) : paying ? (
+            <>
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              <span>{t("processing")}</span>
+            </>
+          ) : (
+            <>
+              <Crown aria-hidden="true" className="h-4 w-4" />
+              <span>{t("payCta", { price: selectedPrice })}</span>
+            </>
+          )}
+        </button>
+
+        {error ? (
+          <p className="text-xs text-red-400" aria-live="polite">
+            {error}
+          </p>
+        ) : null}
+
+        <div className="space-y-1.5 text-xs">
+          <p className="font-medium text-zinc-200">{t("oneTimeNote")}</p>
+          <p className="text-zinc-400">
+            {t("noRefundNote")}{" "}
+            <Link
+              href="/refund-policy"
+              className="font-medium text-[#D4AF37] underline underline-offset-4 transition-colors hover:text-[#E5C158]"
+            >
+              {t("refundLinkText")}
+            </Link>
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-400">
+            <Lock aria-hidden="true" className="h-3 w-3 text-[#D4AF37]" />
+            <span>{t("paymentBadges")}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function CoachingPanel({
   currentScan,
   currentScanDbId,
@@ -68,6 +352,8 @@ export function CoachingPanel({
   isPro,
   savedScans,
   reports,
+  upgradeModalOpen,
+  onCloseUpgradeModal,
   onRequireAuthForUnlock,
   onPaymentVerified,
   onReportCreated,
@@ -75,11 +361,28 @@ export function CoachingPanel({
   const t = useTranslations("coaching");
   const locale = useLocale();
 
+  const [selectedPlan, setSelectedPlan] = useState<ProPlanId>("pro_lifetime");
+  const [currency, setCurrency] = useState<BillingCurrency>(
+    locale === "hi" || locale === "bn" ? "INR" : "USD"
+  );
   const [paying, setPaying] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeReport, setActiveReport] = useState<CoachingReport | null>(null);
+
+  useEffect(() => {
+    setCurrency(detectClientCurrency(locale));
+  }, [locale]);
+
+  useEffect(() => {
+    if (!upgradeModalOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseUpgradeModal();
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [upgradeModalOpen, onCloseUpgradeModal]);
 
   const [quiz, setQuiz] = useState<DietQuizAnswers>({
     waterIntake: "1.5–2.5 L/day",
@@ -90,6 +393,7 @@ export function CoachingPanel({
 
   const handleCheckout = async () => {
     if (!userEmail) {
+      onCloseUpgradeModal();
       onRequireAuthForUnlock();
       return;
     }
@@ -108,6 +412,8 @@ export function CoachingPanel({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          plan_id: selectedPlan,
+          currency,
           scanId: currentScanDbId || "",
           locale,
         }),
@@ -118,6 +424,7 @@ export function CoachingPanel({
         amount?: number;
         currency?: string;
         keyId?: string;
+        planId?: ProPlanId;
         error?: string;
       };
 
@@ -126,6 +433,8 @@ export function CoachingPanel({
       if (!res.ok || !data.orderId || !checkoutKey) {
         throw new Error(data.error || t("errors.createOrder"));
       }
+
+      const activePlanId = data.planId || selectedPlan;
 
       const rzp = new window.Razorpay({
         key: checkoutKey,
@@ -138,7 +447,7 @@ export function CoachingPanel({
           email: userEmail,
         },
         theme: {
-          color: "#f5c451",
+          color: "#D4AF37",
         },
         handler: async (response: {
           razorpay_order_id?: string;
@@ -152,6 +461,7 @@ export function CoachingPanel({
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
+                plan_id: activePlanId,
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
@@ -167,6 +477,7 @@ export function CoachingPanel({
               throw new Error(verifyData.error || t("errors.verifyFailed"));
             }
 
+            onCloseUpgradeModal();
             onPaymentVerified();
           } catch (verifyErr) {
             setError(
@@ -242,63 +553,29 @@ export function CoachingPanel({
   return (
     <section
       id="coaching"
-      className="scroll-mt-20 border-t border-zinc-800/80 py-14 sm:py-16"
+      className="scroll-mt-20 border-t border-white/10 py-14 sm:py-16"
     >
       <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
         {!isPro ? (
-          <div className="rounded-2xl border border-[#f5c451]/40 bg-gradient-to-br from-[#f5c451]/12 via-[#111113] to-[#111113] p-6 sm:p-8">
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 font-mono text-xs text-[#f5c451]">
-                  <Lock aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>{t("stageTag")}</span>
-                </div>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-50 text-balance">
-                  {t("unlockTitle")}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-                  {t("unlockDesc")}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                disabled={paying || verifying}
-                onClick={handleCheckout}
-                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#f5c451] px-7 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#e5b842] disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
-              >
-                {verifying ? (
-                  <>
-                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                    <span>{t("verifyingPayment")}</span>
-                  </>
-                ) : paying ? (
-                  <>
-                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                    <span>{t("processing")}</span>
-                  </>
-                ) : (
-                  <>
-                    <Crown aria-hidden="true" className="h-4 w-4" />
-                    <span>{t("payCta")}</span>
-                  </>
-                )}
-              </button>
-            </div>
-            {error ? (
-              <p className="mt-3 text-xs text-red-400" aria-live="polite">
-                {error}
-              </p>
-            ) : null}
+          <div className="rounded-2xl border border-white/10 bg-[#0A0B0E] p-6 shadow-2xl sm:p-10">
+            <UpgradeOfferContent
+              selectedPlan={selectedPlan}
+              onSelectPlan={setSelectedPlan}
+              currency={currency}
+              paying={paying}
+              verifying={verifying}
+              error={error}
+              onCheckout={handleCheckout}
+            />
           </div>
         ) : (
-          <div className="rounded-2xl border border-[#f5c451]/40 bg-[#111113] p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#f5c451]">
+          <div className="rounded-2xl border border-white/10 bg-[#0A0B0E] p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#D4AF37]">
               <span className="inline-flex items-center gap-2">
                 <Sparkles aria-hidden="true" className="h-4 w-4" />
                 <span>{t("proEngineTag")}</span>
               </span>
-              <span className="rounded-full border border-[#f5c451]/35 bg-[#f5c451]/10 px-2.5 py-0.5 text-[11px]">
+              <span className="rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[11px]">
                 {t("proBenefitsTag")}
               </span>
             </div>
@@ -324,7 +601,7 @@ export function CoachingPanel({
                   onChange={(e) =>
                     setQuiz((q) => ({ ...q, waterIntake: e.target.value }))
                   }
-                  className="h-10 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                 >
                   <option value="<1.5 L/day">{t("quizOptions.waterLow")}</option>
                   <option value="1.5–2.5 L/day">{t("quizOptions.waterMedium")}</option>
@@ -345,7 +622,7 @@ export function CoachingPanel({
                   onChange={(e) =>
                     setQuiz((q) => ({ ...q, sodiumLevel: e.target.value }))
                   }
-                  className="h-10 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                 >
                   <option value="Low (whole foods)">{t("quizOptions.sodiumLow")}</option>
                   <option value="Moderate">{t("quizOptions.sodiumMedium")}</option>
@@ -368,7 +645,7 @@ export function CoachingPanel({
                   onChange={(e) =>
                     setQuiz((q) => ({ ...q, sleepHours: e.target.value }))
                   }
-                  className="h-10 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                 >
                   <option value="<6 hours">{t("quizOptions.sleepLow")}</option>
                   <option value="6–7 hours">{t("quizOptions.sleepMedium")}</option>
@@ -389,7 +666,7 @@ export function CoachingPanel({
                   onChange={(e) =>
                     setQuiz((q) => ({ ...q, debloatPriority: e.target.value }))
                   }
-                  className="h-10 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                 >
                   <option value="Flush morning facial bloat & sharpen jawline">
                     {t("quizOptions.priorityJawline")}
@@ -410,7 +687,7 @@ export function CoachingPanel({
                 <button
                   type="submit"
                   disabled={generating || !currentScan}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#f5c451] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#e5b842] disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-6 text-sm font-semibold text-[#0A0B0E] transition-colors hover:bg-[#E5C158] disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
                 >
                   {generating ? (
                     <>
@@ -437,9 +714,9 @@ export function CoachingPanel({
             ) : null}
 
             {latestSavedReport ? (
-              <div className="mt-8 space-y-6 border-t border-zinc-800 pt-6">
-                <div className="rounded-xl border border-zinc-800 bg-[#09090b] p-5">
-                  <h3 className="font-mono text-xs font-semibold text-[#f5c451] uppercase">
+              <div className="mt-8 space-y-6 border-t border-white/10 pt-6">
+                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
+                  <h3 className="font-mono text-xs font-semibold text-[#D4AF37] uppercase">
                     {t("sections.summary")}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-zinc-200">
@@ -448,42 +725,42 @@ export function CoachingPanel({
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">
-                  <div className="rounded-xl border border-zinc-800 bg-[#09090b] p-5">
+                  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
                     <h4 className="font-semibold text-zinc-100">
                       {t("sections.harmony")}
                     </h4>
                     <ul className="mt-3 space-y-2 text-sm text-zinc-300">
                       {latestSavedReport.facialStructureAndHarmony.map((item, i) => (
                         <li key={i} className="flex gap-2">
-                          <span className="text-[#f5c451]">•</span>
+                          <span className="text-[#D4AF37]">•</span>
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-zinc-800 bg-[#09090b] p-5">
+                  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
                     <h4 className="font-semibold text-zinc-100">
                       {t("sections.haircut")}
                     </h4>
                     <ul className="mt-3 space-y-2 text-sm text-zinc-300">
                       {latestSavedReport.haircutAndGrooming.map((item, i) => (
                         <li key={i} className="flex gap-2">
-                          <span className="text-[#f5c451]">•</span>
+                          <span className="text-[#D4AF37]">•</span>
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-zinc-800 bg-[#09090b] p-5">
+                  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
                     <h4 className="font-semibold text-zinc-100">
                       {t("sections.skincare")}
                     </h4>
                     <ul className="mt-3 space-y-2 text-sm text-zinc-300">
                       {latestSavedReport.skincareProtocol.map((item, i) => (
                         <li key={i} className="flex gap-2">
-                          <span className="text-[#f5c451]">•</span>
+                          <span className="text-[#D4AF37]">•</span>
                           <span>{item}</span>
                         </li>
                       ))}
@@ -514,7 +791,7 @@ export function CoachingPanel({
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-zinc-800 bg-[#09090b] p-5">
+                  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
                     <h4 className="font-semibold text-zinc-100">
                       {t("sections.habits")}
                     </h4>
@@ -528,7 +805,7 @@ export function CoachingPanel({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-zinc-800 bg-[#09090b] p-5">
+                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
                   <h4 className="font-semibold text-zinc-100">
                     {t("sections.checklist")}
                   </h4>
@@ -540,7 +817,7 @@ export function CoachingPanel({
                       >
                         <CheckCircle2
                           aria-hidden="true"
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#f5c451]"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF37]"
                         />
                         <span>{step}</span>
                       </li>
@@ -553,7 +830,7 @@ export function CoachingPanel({
         )}
 
         {userEmail ? (
-          <div className="rounded-2xl border border-zinc-800 bg-[#111113] p-5 sm:p-6">
+          <div className="rounded-2xl border border-white/10 bg-[#0A0B0E] p-5 sm:p-6">
             <h3 className="text-base font-semibold text-zinc-100">
               {t("historyTitle")}
             </h3>
@@ -568,10 +845,10 @@ export function CoachingPanel({
                   return (
                     <div
                       key={String(row.id)}
-                      className="rounded-xl border border-zinc-800 bg-[#09090b] p-3.5"
+                      className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5"
                     >
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-mono text-xl font-bold text-[#f5c451] tabular-nums">
+                        <span className="font-mono text-xl font-bold text-[#D4AF37] tabular-nums">
                           {tenVal} / 10 · {pctVal}%
                         </span>
                         <span className="font-mono text-[11px] text-zinc-500 uppercase">
@@ -591,6 +868,33 @@ export function CoachingPanel({
           </div>
         ) : null}
       </div>
+
+      {/* Institutional Checkout Modal */}
+      {upgradeModalOpen && !isPro ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pro-upgrade-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onCloseUpgradeModal();
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overscroll-contain"
+        >
+          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-white/10 bg-[#0A0B0E] p-6 shadow-2xl sm:p-8">
+            <UpgradeOfferContent
+              selectedPlan={selectedPlan}
+              onSelectPlan={setSelectedPlan}
+              currency={currency}
+              paying={paying}
+              verifying={verifying}
+              error={error}
+              onCheckout={handleCheckout}
+              onCloseModal={onCloseUpgradeModal}
+              isModal
+            />
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
