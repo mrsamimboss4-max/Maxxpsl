@@ -6,6 +6,7 @@ import {
   getPlanAmountForCurrency,
   isValidProPlanId,
   PRO_PLANS,
+  resolveServerBillingCurrency,
   type BillingCurrency,
   type ProPlanId,
 } from "@/lib/plans";
@@ -315,7 +316,7 @@ export async function handleCreateRazorpayOrder(request: Request) {
 
   const body = (await request.json().catch(() => ({}))) as {
     plan_id?: unknown;
-    currency?: unknown;
+    timeZone?: string;
     scanId?: string;
     locale?: string;
   };
@@ -334,61 +335,30 @@ export async function handleCreateRazorpayOrder(request: Request) {
     );
   }
 
-  const countryHeader = request.headers.get("x-vercel-ip-country")?.toUpperCase();
-  const preferredCurrency: BillingCurrency =
-    process.env.RAZORPAY_FORCE_INR === "true"
-      ? "INR"
-      : body.currency === "INR" || body.currency === "USD"
-        ? body.currency
-        : countryHeader === "IN" || body.locale === "hi" || body.locale === "bn"
-          ? "INR"
-          : "USD";
+  // Strictly resolve currency server-side from Vercel country header (IN -> INR, else USD),
+  // falling back to client timeZone only if x-vercel-ip-country header is missing
+  const resolvedCurrency = resolveServerBillingCurrency(
+    request.headers,
+    body.timeZone
+  );
+  const { amount, currency } = getPlanAmountForCurrency(planId, resolvedCurrency);
 
   const razorpay = new Razorpay({
     key_id: keyId,
     key_secret: keySecret,
   });
 
-  let { amount, currency } = getPlanAmountForCurrency(planId, preferredCurrency);
-  let order: {
-    id: string;
-    amount: number | string;
-    currency: string;
-  };
-
-  try {
-    order = await razorpay.orders.create({
-      amount,
-      currency,
-      receipt: `psl_${user.id.slice(0, 8)}_${Date.now()}`,
-      notes: {
-        userId: user.id,
-        planId,
-        scanId: body.scanId || "",
-        locale: body.locale || "en",
-      },
-    });
-  } catch (err) {
-    // If international USD is disabled on the payment gateway account, safely fall back to exact server INR pricing
-    if (currency === "USD") {
-      const inr = getPlanAmountForCurrency(planId, "INR");
-      amount = inr.amount;
-      currency = inr.currency;
-      order = await razorpay.orders.create({
-        amount,
-        currency,
-        receipt: `psl_${user.id.slice(0, 8)}_${Date.now()}`,
-        notes: {
-          userId: user.id,
-          planId,
-          scanId: body.scanId || "",
-          locale: body.locale || "en",
-        },
-      });
-    } else {
-      throw err;
-    }
-  }
+  const order = (await razorpay.orders.create({
+    amount,
+    currency,
+    receipt: `psl_${user.id.slice(0, 8)}_${Date.now()}`,
+    notes: {
+      userId: user.id,
+      planId,
+      scanId: body.scanId || "",
+      locale: body.locale || "en",
+    },
+  })) as { id: string; amount: number | string; currency: string };
 
   const admin = getSupabaseAdminClient();
   if (admin) {
@@ -457,6 +427,7 @@ export async function handleVerifyRazorpayPayment(request: Request) {
     razorpay_payment_id?: string;
     razorpay_signature?: string;
     plan_id?: unknown;
+    timeZone?: string;
   } | null;
 
   const orderId = body?.razorpay_order_id?.trim();
@@ -500,11 +471,30 @@ export async function handleVerifyRazorpayPayment(request: Request) {
     );
   }
 
-  const { data: existingOrder } = await admin
+  let existingOrder: {
+    user_id?: string;
+    amount?: number;
+    currency?: string;
+    plan_id?: string | null;
+    raw_payload?: Record<string, unknown> | null;
+  } | null = null;
+
+  const { data: fetchedRow, error: orderQueryErr } = await admin
     .from("payments")
-    .select("user_id, amount, currency")
+    .select("user_id, amount, currency, plan_id, raw_payload")
     .eq("razorpay_order_id", orderId)
     .maybeSingle();
+
+  if (!orderQueryErr && fetchedRow) {
+    existingOrder = fetchedRow;
+  } else if (orderQueryErr) {
+    const { data: legacyRow } = await admin
+      .from("payments")
+      .select("user_id, amount, currency, raw_payload")
+      .eq("razorpay_order_id", orderId)
+      .maybeSingle();
+    existingOrder = legacyRow;
+  }
 
   if (existingOrder?.user_id && existingOrder.user_id !== user.id) {
     return NextResponse.json(
@@ -512,6 +502,31 @@ export async function handleVerifyRazorpayPayment(request: Request) {
       { status: 403 }
     );
   }
+
+  const storedPlan =
+    existingOrder?.plan_id ??
+    (existingOrder?.raw_payload as { notes?: { planId?: unknown } } | null)
+      ?.notes?.planId;
+  const resolvedPlanId: ProPlanId = isValidProPlanId(storedPlan)
+    ? storedPlan
+    : requestedPlanId || "pro_lifetime";
+
+  if (requestedPlanId && requestedPlanId !== resolvedPlanId) {
+    return NextResponse.json(
+      { error: "Plan mismatch for this payment order." },
+      { status: 400 }
+    );
+  }
+
+  // Strictly verify currency and amount against backend pricing rules for the caller's region
+  const serverCurrency = resolveServerBillingCurrency(
+    request.headers,
+    body?.timeZone
+  );
+  const expectedPricing = getPlanAmountForCurrency(
+    resolvedPlanId,
+    serverCurrency
+  );
 
   let verifiedAmount: number | undefined =
     typeof existingOrder?.amount === "number" ? existingOrder.amount : undefined;
@@ -537,6 +552,16 @@ export async function handleVerifyRazorpayPayment(request: Request) {
     } catch {
       // Rely on stored order amount verified at creation
     }
+  }
+
+  if (
+    verifiedCurrency?.toUpperCase() !== expectedPricing.currency ||
+    verifiedAmount !== expectedPricing.amount
+  ) {
+    return NextResponse.json(
+      { error: "Payment currency or amount does not match server plan pricing." },
+      { status: 400 }
+    );
   }
 
   const unlocked = await unlockUserPro({

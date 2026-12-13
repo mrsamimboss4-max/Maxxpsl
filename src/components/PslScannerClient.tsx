@@ -31,7 +31,7 @@ import { MogShareCard } from "@/components/MogShareCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TierListSection } from "@/components/TierListSection";
-import { PRO_DAILY_SCAN_LIMIT } from "@/lib/plans";
+import { PRO_DAILY_SCAN_LIMIT, type BillingCurrency } from "@/lib/plans";
 import {
   FREE_DAILY_SCAN_LIMIT,
   FREE_DAILY_SHARE_LIMIT,
@@ -134,6 +134,7 @@ function computePrimaryFaceCrop(
 
 interface PslScannerClientProps {
   challengeScore?: string | null;
+  serverCurrency?: BillingCurrency | null;
   seoAndFaqSlot: React.ReactNode;
 }
 
@@ -144,6 +145,7 @@ const FACE_LANDMARKER_MODEL_URL =
 
 export function PslScannerClient({
   challengeScore,
+  serverCurrency = null,
   seoAndFaqSlot,
 }: PslScannerClientProps) {
   const tHero = useTranslations("hero");
@@ -1589,6 +1591,7 @@ export function PslScannerClient({
             currentScanDbId={scanDbId}
             userEmail={userEmail}
             isPro={isPro}
+            serverCurrency={serverCurrency}
             savedScans={savedScans}
             reports={reports}
             upgradeModalOpen={upgradeModalOpen}

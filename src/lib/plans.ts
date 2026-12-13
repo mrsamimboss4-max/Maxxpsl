@@ -88,20 +88,37 @@ export function isProProfileActive(
   return expiresMs > Date.now();
 }
 
-export function detectClientCurrency(locale?: string): BillingCurrency {
-  if (locale === "hi" || locale === "bn") return "INR";
+export function isIndiaTimeZone(timeZone?: string | null): boolean {
+  if (!timeZone) return false;
+  return timeZone === "Asia/Kolkata" || timeZone === "Asia/Calcutta";
+}
+
+export function detectFallbackTimezoneCurrency(): BillingCurrency {
   if (typeof window === "undefined") return "USD";
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") {
-      return "INR";
-    }
-    const lang = navigator.language || "";
-    if (lang.toUpperCase().endsWith("-IN")) {
+    if (isIndiaTimeZone(tz)) {
       return "INR";
     }
   } catch {
     // Ignore Intl lookup errors
   }
   return "USD";
+}
+
+export function resolveServerBillingCurrency(
+  requestHeaders: Pick<Headers, "get">,
+  fallbackTimeZone?: string | null
+): BillingCurrency {
+  if (process.env.RAZORPAY_FORCE_INR === "true") {
+    return "INR";
+  }
+
+  const country = requestHeaders.get("x-vercel-ip-country")?.trim().toUpperCase();
+  if (country) {
+    return country === "IN" ? "INR" : "USD";
+  }
+
+  // Fallback only when Vercel geo header is unavailable (e.g., local dev)
+  return isIndiaTimeZone(fallbackTimeZone) ? "INR" : "USD";
 }

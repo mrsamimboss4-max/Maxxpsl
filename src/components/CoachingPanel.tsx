@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
-  detectClientCurrency,
+  detectFallbackTimezoneCurrency,
   getPlanAmountForCurrency,
   PRO_DAILY_SCAN_LIMIT,
   PRO_PLAN_ORDER,
@@ -50,6 +50,7 @@ interface CoachingPanelProps {
   currentScanDbId: string | null;
   userEmail: string | null;
   isPro: boolean;
+  serverCurrency?: BillingCurrency | null;
   savedScans: Array<Record<string, unknown>>;
   reports: Array<Record<string, unknown>>;
   upgradeModalOpen: boolean;
@@ -263,9 +264,6 @@ function UpgradeOfferContent({
                   <span className="font-mono text-2xl font-bold tracking-tight text-zinc-50 tabular-nums">
                     {money.displayPrice}
                   </span>
-                  <span className="text-xs text-zinc-400">
-                    {currency === "INR" ? `(${plan.usdDisplay})` : ""}
-                  </span>
                 </div>
 
                 <p className="mt-1 font-mono text-[11px] text-[#D4AF37]">
@@ -350,6 +348,7 @@ export function CoachingPanel({
   currentScanDbId,
   userEmail,
   isPro,
+  serverCurrency = null,
   savedScans,
   reports,
   upgradeModalOpen,
@@ -363,7 +362,7 @@ export function CoachingPanel({
 
   const [selectedPlan, setSelectedPlan] = useState<ProPlanId>("pro_lifetime");
   const [currency, setCurrency] = useState<BillingCurrency>(
-    locale === "hi" || locale === "bn" ? "INR" : "USD"
+    serverCurrency ?? "USD"
   );
   const [paying, setPaying] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -372,8 +371,12 @@ export function CoachingPanel({
   const [activeReport, setActiveReport] = useState<CoachingReport | null>(null);
 
   useEffect(() => {
-    setCurrency(detectClientCurrency(locale));
-  }, [locale]);
+    if (serverCurrency) {
+      setCurrency(serverCurrency);
+      return;
+    }
+    setCurrency(detectFallbackTimezoneCurrency());
+  }, [serverCurrency]);
 
   useEffect(() => {
     if (!upgradeModalOpen) return;
@@ -408,12 +411,17 @@ export function CoachingPanel({
         throw new Error(t("errors.checkoutScript"));
       }
 
+      const timeZone =
+        typeof Intl !== "undefined"
+          ? Intl.DateTimeFormat().resolvedOptions().timeZone
+          : undefined;
+
       const res = await fetch("/api/razorpay/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           plan_id: selectedPlan,
-          currency,
+          timeZone,
           scanId: currentScanDbId || "",
           locale,
         }),
@@ -462,6 +470,7 @@ export function CoachingPanel({
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 plan_id: activePlanId,
+                timeZone,
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
