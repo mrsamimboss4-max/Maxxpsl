@@ -304,8 +304,8 @@ export function SiteHeader({
                       aria-selected={isSelected}
                       onClick={() => handleLocaleChange(loc)}
                       className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${isSelected
-                          ? "bg-[#D4AF37]/15 font-semibold text-[#8B670B] dark:text-[#D4AF37]"
-                          : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
+                        ? "bg-[#D4AF37]/15 font-semibold text-[#8B670B] dark:text-[#D4AF37]"
+                        : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
                         }`}
                     >
                       <span className="flex min-w-0 items-center gap-2">

@@ -7,7 +7,12 @@ import {
 } from "@/lib/psl-engine";
 import type { PslScanResult } from "@/types/psl";
 
-interface ScorecardLabels {
+export interface ScorecardAccount {
+  displayName: string;
+  avatarUrl?: string | null;
+}
+
+export interface ScorecardLabels {
   brandTitle: string;
   verifiedSeal: string;
   scoreSubtitle: string;
@@ -40,25 +45,87 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+function loadLocalOrDataImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = "anonymous";
+    if (!src.startsWith("data:") && !src.startsWith("/")) {
+      img.crossOrigin = "anonymous";
+    }
     img.onload = () => resolve(img);
     img.onerror = reject;
     img.src = src;
   });
 }
 
+async function loadCorsSafeAvatar(
+  url: string
+): Promise<{ img: HTMLImageElement; cleanup?: () => void } | null> {
+  if (!url) return null;
+
+  // Prefer fetch with CORS so tainted canvas errors are structurally impossible
+  if (!url.startsWith("data:")) {
+    try {
+      const res = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (res.ok) {
+        const blob = await res.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        try {
+          const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = reject;
+            el.src = objectUrl;
+          });
+          return { img, cleanup: () => URL.revokeObjectURL(objectUrl) };
+        } catch {
+          URL.revokeObjectURL(objectUrl);
+        }
+      }
+    } catch {
+      // Try anonymous Image element fallback below
+    }
+  }
+
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      if (!url.startsWith("data:") && !url.startsWith("/")) {
+        el.crossOrigin = "anonymous";
+      }
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = url;
+    });
+    return { img };
+  } catch {
+    return null;
+  }
+}
+
+function truncateTextWithEllipsis(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let truncated = text;
+  while (truncated.length > 1 && ctx.measureText(`${truncated}…`).width > maxWidth) {
+    truncated = truncated.slice(0, -1);
+  }
+  return `${truncated}…`;
+}
+
 export async function renderScorecardPng({
   scan,
   showPhoto,
   isPro,
+  account,
   labels,
 }: {
   scan: PslScanResult;
   showPhoto: boolean;
   isPro: boolean;
+  account?: ScorecardAccount;
   labels: ScorecardLabels;
 }): Promise<string> {
   const width = 1080;
@@ -94,7 +161,6 @@ export async function renderScorecardPng({
   drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 32);
   ctx.clip();
 
-  // Subtle diagonal metallic collector sheen
   const sheen = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
   sheen.addColorStop(0, "rgba(255, 255, 255, 0.04)");
   sheen.addColorStop(0.28, "rgba(212, 175, 55, 0.05)");
@@ -104,7 +170,6 @@ export async function renderScorecardPng({
   ctx.fillStyle = sheen;
   ctx.fillRect(cardX, cardY, cardW, cardH);
 
-  // Specular metallic diagonal sweep highlight
   ctx.fillStyle = "rgba(255, 255, 255, 0.024)";
   ctx.beginPath();
   ctx.moveTo(cardX + 340, cardY);
@@ -114,7 +179,7 @@ export async function renderScorecardPng({
   ctx.closePath();
   ctx.fill();
 
-  // Soft radial spotlight directly behind the hero score
+  // Soft radial spotlight behind the hero score
   const scoreSpot = ctx.createRadialGradient(730, 320, 20, 730, 320, 340);
   scoreSpot.addColorStop(0, "rgba(212, 175, 55, 0.20)");
   scoreSpot.addColorStop(0.45, "rgba(212, 175, 55, 0.06)");
@@ -145,6 +210,14 @@ export async function renderScorecardPng({
   ctx.strokeStyle = "rgba(255, 255, 255, 0.07)";
   ctx.stroke();
 
+  // Load official FPR logo once for header + hidden-photo medallion
+  let logoImg: HTMLImageElement | null = null;
+  try {
+    logoImg = await loadLocalOrDataImage("/logo.png");
+  } catch {
+    logoImg = null;
+  }
+
   // 3. Top Header: Official FPR emblem + Brand Name + Glowing VERIFIED seal + Tier Pill
   const emblemX = 88;
   const emblemY = 82;
@@ -156,8 +229,7 @@ export async function renderScorecardPng({
   ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
   ctx.stroke();
 
-  try {
-    const logoImg = await loadImage("/logo.png");
+  if (logoImg) {
     ctx.save();
     drawRoundedRect(ctx, emblemX + 3, emblemY + 3, emblemSize - 6, emblemSize - 6, 11);
     ctx.clip();
@@ -169,7 +241,7 @@ export async function renderScorecardPng({
       emblemSize - 6
     );
     ctx.restore();
-  } catch {
+  } else {
     ctx.fillStyle = "#fafafa";
     ctx.font = "700 20px ui-monospace, SFMono-Regular, monospace";
     ctx.fillText("FPR", emblemX + 10, emblemY + 36);
@@ -217,7 +289,6 @@ export async function renderScorecardPng({
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Crisp vector check seal inside pill
   const sealCx = verifiedPillX + 20;
   const sealCy = 110;
   ctx.beginPath();
@@ -237,7 +308,7 @@ export async function renderScorecardPng({
   ctx.fillStyle = "#d1fae5";
   ctx.fillText(verifiedText, verifiedPillX + 36, 116);
 
-  // 4. Left Photo Frame (respecting Show / Hide Photo)
+  // 4. Left Photo Frame OR Sleek FPR Verified Emblem Placeholder when Hidden
   const photoBoxX = 88;
   const photoBoxY = 178;
   const photoBoxW = 380;
@@ -248,33 +319,96 @@ export async function renderScorecardPng({
   ctx.fillStyle = "#07080B";
   ctx.fillRect(photoBoxX, photoBoxY, photoBoxW, photoBoxH);
 
+  let drewUserPhoto = false;
   if (showPhoto && scan.photoDataUrl) {
     try {
-      const img = await loadImage(scan.photoDataUrl);
+      const img = await loadLocalOrDataImage(scan.photoDataUrl);
       const scale = Math.max(photoBoxW / img.width, photoBoxH / img.height);
       const drawW = img.width * scale;
       const drawH = img.height * scale;
       const dx = photoBoxX + (photoBoxW - drawW) / 2;
       const dy = photoBoxY + (photoBoxH - drawH) / 2;
       ctx.drawImage(img, dx, dy, drawW, drawH);
+      drewUserPhoto = true;
     } catch {
-      ctx.fillStyle = "#18181b";
-      ctx.fillRect(photoBoxX, photoBoxY, photoBoxW, photoBoxH);
+      drewUserPhoto = false;
     }
-  } else {
-    ctx.strokeStyle = "#3f3f46";
-    ctx.lineWidth = 2;
+  }
+
+  if (!drewUserPhoto) {
+    // Sleek FPR Verified Emblem Placeholder (zero broken images)
+    const centerX = photoBoxX + photoBoxW / 2;
+    const centerY = photoBoxY + photoBoxH / 2 - 22;
+
+    const spot = ctx.createRadialGradient(centerX, centerY, 16, centerX, centerY, 180);
+    spot.addColorStop(0, "rgba(212, 175, 55, 0.16)");
+    spot.addColorStop(0.65, "rgba(212, 175, 55, 0.04)");
+    spot.addColorStop(1, "rgba(7, 8, 11, 0)");
+    ctx.fillStyle = spot;
+    ctx.fillRect(photoBoxX, photoBoxY, photoBoxW, photoBoxH);
+
+    // Subtle calibration rings
+    ctx.strokeStyle = "rgba(212, 175, 55, 0.18)";
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
-    ctx.arc(photoBoxX + photoBoxW / 2, photoBoxY + 170, 62, 0, Math.PI * 2);
+    ctx.arc(centerX, centerY, 120, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
     ctx.beginPath();
-    ctx.arc(photoBoxX + photoBoxW / 2, photoBoxY + 340, 108, Math.PI, 0);
+    ctx.arc(centerX, centerY, 94, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.fillStyle = "#a1a1aa";
-    ctx.font = "500 22px system-ui, -apple-system, sans-serif";
+    // Centered FPR emblem inside obsidian medallion
+    const medSize = 132;
+    drawRoundedRect(
+      ctx,
+      centerX - medSize / 2,
+      centerY - medSize / 2,
+      medSize,
+      medSize,
+      26
+    );
+    ctx.fillStyle = "#050608";
+    ctx.fill();
+    ctx.lineWidth = 1.75;
+    ctx.strokeStyle = "rgba(212, 175, 55, 0.48)";
+    ctx.stroke();
+
+    if (logoImg) {
+      ctx.save();
+      drawRoundedRect(
+        ctx,
+        centerX - medSize / 2 + 8,
+        centerY - medSize / 2 + 8,
+        medSize - 16,
+        medSize - 16,
+        20
+      );
+      ctx.clip();
+      ctx.drawImage(
+        logoImg,
+        centerX - medSize / 2 + 8,
+        centerY - medSize / 2 + 8,
+        medSize - 16,
+        medSize - 16
+      );
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#fafafa";
+      ctx.font = "700 40px ui-monospace, SFMono-Regular, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("FPR", centerX, centerY + 14);
+      ctx.textAlign = "left";
+    }
+
+    ctx.fillStyle = "#f5d372";
+    ctx.font = "700 17px ui-monospace, SFMono-Regular, monospace";
     ctx.textAlign = "center";
-    ctx.fillText(labels.photoHidden, photoBoxX + photoBoxW / 2, photoBoxY + 398);
+    ctx.fillText("FPR VERIFIED", centerX, centerY + 114);
+
+    ctx.fillStyle = "#a1a1aa";
+    ctx.font = "500 19px system-ui, -apple-system, sans-serif";
+    ctx.fillText(labels.photoHidden, centerX, centerY + 148);
     ctx.textAlign = "left";
   }
   ctx.restore();
@@ -307,7 +441,6 @@ export async function renderScorecardPng({
   ctx.font = "500 38px system-ui, -apple-system, sans-serif";
   ctx.fillText("/ 10", rightX + heroScoreWidth + 14, 354);
 
-  // % Index Pill
   const indexText = `${pctIndex}% ${labels.indexLabel}`;
   ctx.font = "700 21px ui-monospace, SFMono-Regular, monospace";
   const indexPillW = ctx.measureText(indexText).width + 32;
@@ -321,7 +454,6 @@ export async function renderScorecardPng({
   ctx.fillStyle = "#f5d372";
   ctx.fillText(indexText, rightX + 16, 407);
 
-  // For Pro users: Exact "Top X%" Percentile Stamp badge
   if (isPro) {
     const topText = `${labels.topPercentPrefix} ${topPercent}%`.toUpperCase();
     const topW = ctx.measureText(topText).width + 32;
@@ -339,7 +471,6 @@ export async function renderScorecardPng({
     ctx.fillText(topText, topX + 16, 407);
   }
 
-  // Single PSL Equivalent pill (no Stacy/Stacylite)
   ctx.font = "500 19px ui-monospace, SFMono-Regular, monospace";
   const equivText = `${labels.pslEquivalentPrefix}: ${tierLabel} (${scan.pslScore.toFixed(2)} / 8)`;
   const equivW = Math.min(width - 88 - rightX, ctx.measureText(equivText).width + 28);
@@ -352,7 +483,6 @@ export async function renderScorecardPng({
   ctx.fillStyle = "#d4d4d8";
   ctx.fillText(equivText, rightX + 14, 470);
 
-  // Subtle metallic divider separating hero block from 4-pillar bars
   const dividerGrad = ctx.createLinearGradient(88, 0, width - 88, 0);
   dividerGrad.addColorStop(0, "rgba(212, 175, 55, 0)");
   dividerGrad.addColorStop(0.2, "rgba(212, 175, 55, 0.35)");
@@ -365,7 +495,7 @@ export async function renderScorecardPng({
   ctx.lineTo(width - 88, 654);
   ctx.stroke();
 
-  // 6. Crisp 4-Pillar Gradient Progress Bars (0–10 + % Index)
+  // 6. Crisp 4-Pillar Gradient Progress Bars
   const cats = [
     { label: labels.harmony, value: scan.categories.harmony },
     { label: labels.dimorphism, value: scan.categories.dimorphism },
@@ -388,12 +518,10 @@ export async function renderScorecardPng({
     const valW = ctx.measureText(valStr).width;
     ctx.fillText(valStr, width - 88 - valW, barY);
 
-    // Track
     drawRoundedRect(ctx, 88, barY + 18, width - 176, 22, 11);
     ctx.fillStyle = "rgba(255, 255, 255, 0.09)";
     ctx.fill();
 
-    // Score-tiered gradient fill
     const fillW = Math.max(22, (catTen / 10) * (width - 176));
     const [gradStart, gradEnd] = getScoreBarGradient(catTen);
     drawRoundedRect(ctx, 88, barY + 18, fillW, 22, 11);
@@ -406,21 +534,106 @@ export async function renderScorecardPng({
     barY += 106;
   }
 
-  // 7. Luxury Footer Watermark Stamp (ALWAYS visible on all Free & Pro cards)
-  drawRoundedRect(ctx, 88, 1142, width - 176, 116, 22);
+  // 7. Luxury Footer Watermark Stamp (+ optional subtle signed-in Account Stamp)
+  const footerX = 88;
+  const footerY = 1142;
+  const footerW = width - 176;
+  const footerH = 116;
+
+  drawRoundedRect(ctx, footerX, footerY, footerW, footerH, 22);
   ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
   ctx.fill();
   ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
+  const maxLeftWidth = account?.displayName ? footerW - 310 : footerW - 72;
+
   ctx.fillStyle = "#f5d372";
-  ctx.font = "700 28px system-ui, -apple-system, sans-serif";
-  ctx.fillText(`${labels.challengePrompt} · ${labels.watermark}`, 124, 1192);
+  ctx.font = "700 26px system-ui, -apple-system, sans-serif";
+  const footerHeadline = truncateTextWithEllipsis(
+    ctx,
+    `${labels.challengePrompt} · ${labels.watermark}`,
+    maxLeftWidth
+  );
+  ctx.fillText(footerHeadline, footerX + 34, 1192);
 
   ctx.fillStyle = "#a1a1aa";
-  ctx.font = "500 21px ui-monospace, SFMono-Regular, monospace";
-  ctx.fillText(`https://freepslrating.com?mog=${tenScore.toFixed(1)}`, 124, 1230);
+  ctx.font = "500 20px ui-monospace, SFMono-Regular, monospace";
+  ctx.fillText(`https://freepslrating.com?mog=${tenScore.toFixed(1)}`, footerX + 34, 1229);
+
+  if (account?.displayName) {
+    const cleanName = account.displayName.trim();
+    ctx.font = "600 20px system-ui, -apple-system, sans-serif";
+    const clippedName = truncateTextWithEllipsis(ctx, cleanName, 170);
+    const nameW = ctx.measureText(clippedName).width;
+
+    const avatarRadius = 21;
+    const pillPadX = 16;
+    const pillW = pillPadX * 2 + avatarRadius * 2 + 12 + nameW;
+    const pillH = 58;
+    const pillX = footerX + footerW - pillW - 24;
+    const pillY = footerY + (footerH - pillH) / 2;
+
+    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 29);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    const cx = pillX + pillPadX + avatarRadius;
+    const cy = pillY + pillH / 2;
+
+    const loadedAvatar = account.avatarUrl
+      ? await loadCorsSafeAvatar(account.avatarUrl)
+      : null;
+
+    if (loadedAvatar) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, avatarRadius, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(
+        loadedAvatar.img,
+        cx - avatarRadius,
+        cy - avatarRadius,
+        avatarRadius * 2,
+        avatarRadius * 2
+      );
+      ctx.restore();
+      loadedAvatar.cleanup?.();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, avatarRadius, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.65)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    } else {
+      // Clean circular monogram fallback when CORS blocks external avatar or user signed in via Email OTP
+      const initial = (cleanName.charAt(0) || "U").toUpperCase();
+      ctx.beginPath();
+      ctx.arc(cx, cy, avatarRadius, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(212, 175, 55, 0.16)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.65)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#f5d372";
+      ctx.font = "700 20px ui-monospace, SFMono-Regular, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(initial, cx, cy + 1);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+    }
+
+    ctx.fillStyle = "#e4e4e7";
+    ctx.font = "600 20px system-ui, -apple-system, sans-serif";
+    ctx.fillText(clippedName, cx + avatarRadius + 12, cy + 7);
+  }
 
   return canvas.toDataURL("image/png");
 }

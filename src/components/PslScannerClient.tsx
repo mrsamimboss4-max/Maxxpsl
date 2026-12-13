@@ -1597,6 +1597,9 @@ export function PslScannerClient({
                 scan={scanResult}
                 isPro={isPro}
                 sharesUsed={usage.sharesUsed}
+                userEmail={userEmail}
+                userName={userName}
+                userAvatarUrl={userAvatarUrl}
                 onShareRecorded={handleShareRecorded}
                 onNeedUpgrade={handleClickUnlock}
               />

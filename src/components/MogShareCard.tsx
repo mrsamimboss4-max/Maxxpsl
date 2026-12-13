@@ -1,9 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Copy, Download, Eye, EyeOff, Sparkles } from "lucide-react";
-import { renderScorecardPng } from "@/lib/scorecard-canvas";
+import {
+  Check,
+  Copy,
+  Download,
+  Eye,
+  EyeOff,
+  Loader2,
+  Sparkles,
+} from "lucide-react";
+import {
+  renderScorecardPng,
+  type ScorecardAccount,
+} from "@/lib/scorecard-canvas";
 import { FREE_DAILY_SHARE_LIMIT, pslToTenScale } from "@/lib/psl-engine";
 import type { PslScanResult } from "@/types/psl";
 
@@ -11,6 +22,9 @@ interface MogShareCardProps {
   scan: PslScanResult;
   isPro: boolean;
   sharesUsed: number;
+  userEmail?: string | null;
+  userName?: string | null;
+  userAvatarUrl?: string | null;
   onShareRecorded: () => Promise<boolean>;
   onNeedUpgrade: () => void;
 }
@@ -19,6 +33,9 @@ export function MogShareCard({
   scan,
   isPro,
   sharesUsed,
+  userEmail,
+  userName,
+  userAvatarUrl,
   onShareRecorded,
   onNeedUpgrade,
 }: MogShareCardProps) {
@@ -31,48 +48,64 @@ export function MogShareCard({
   const [copied, setCopied] = useState(false);
   const [limitError, setLimitError] = useState(false);
   const [rendering, setRendering] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const renderSeqRef = useRef(0);
 
-  const scorecardLabels = {
-    brandTitle: "Free PSL Ratings",
-    verifiedSeal: t("verifiedSeal"),
-    scoreSubtitle: tResults("scoreLabel"),
-    indexLabel: tResults("indexLabel"),
-    pslEquivalentPrefix: tResults("pslEquivalentShort"),
-    topPercentPrefix: t("topPercentPrefix"),
-    harmony: tResults("categories.harmony"),
-    dimorphism: tResults(
-      scan.scaleMode === "feminine"
-        ? "categories.femininity"
-        : "categories.masculinity"
-    ),
-    angularity: tResults("categories.angularity"),
-    miscellaneous: tResults("categories.miscellaneous"),
-    challengePrompt: t("challengePrompt"),
-    photoHidden: t("photoHiddenLabel"),
-    watermark: t("watermarkText"),
-  };
+  const account: ScorecardAccount | undefined = useMemo(() => {
+    const display =
+      userName?.trim() || (userEmail ? userEmail.split("@")[0] : null);
+    if (!display) return undefined;
+    return {
+      displayName: display,
+      avatarUrl: userAvatarUrl ?? null,
+    };
+  }, [userEmail, userName, userAvatarUrl]);
+
+  const scorecardLabels = useMemo(
+    () => ({
+      brandTitle: "Free PSL Ratings",
+      verifiedSeal: t("verifiedSeal"),
+      scoreSubtitle: tResults("scoreLabel"),
+      indexLabel: tResults("indexLabel"),
+      pslEquivalentPrefix: tResults("pslEquivalentShort"),
+      topPercentPrefix: t("topPercentPrefix"),
+      harmony: tResults("categories.harmony"),
+      dimorphism: tResults(
+        scan.scaleMode === "feminine"
+          ? "categories.femininity"
+          : "categories.masculinity"
+      ),
+      angularity: tResults("categories.angularity"),
+      miscellaneous: tResults("categories.miscellaneous"),
+      challengePrompt: t("challengePrompt"),
+      photoHidden: t("photoHiddenLabel"),
+      watermark: t("watermarkText"),
+    }),
+    [scan.scaleMode, t, tResults]
+  );
 
   useEffect(() => {
-    let active = true;
+    const seq = ++renderSeqRef.current;
     setRendering(true);
 
     renderScorecardPng({
       scan,
       showPhoto,
       isPro,
+      account,
       labels: scorecardLabels,
     })
       .then((url) => {
-        if (active) setPreviewUrl(url);
+        if (renderSeqRef.current === seq) {
+          setPreviewUrl(url);
+        }
       })
       .finally(() => {
-        if (active) setRendering(false);
+        if (renderSeqRef.current === seq) {
+          setRendering(false);
+        }
       });
-
-    return () => {
-      active = false;
-    };
-  }, [scan, showPhoto, isPro, t, tResults]);
+  }, [scan, scan.photoDataUrl, showPhoto, isPro, account, scorecardLabels]);
 
   const handleDownload = async () => {
     setLimitError(false);
@@ -82,26 +115,31 @@ export function MogShareCard({
       return;
     }
 
-    const ok = await onShareRecorded();
-    if (!ok && !isPro) {
-      setLimitError(true);
-      return;
-    }
+    setDownloading(true);
+    try {
+      const ok = await onShareRecorded();
+      if (!ok && !isPro) {
+        setLimitError(true);
+        return;
+      }
 
-    const url =
-      previewUrl ||
-      (await renderScorecardPng({
+      // Always generate fresh PNG reflecting the exact current showPhoto & account state
+      const url = await renderScorecardPng({
         scan,
         showPhoto,
         isPro,
+        account,
         labels: scorecardLabels,
-      }));
+      });
 
-    const tenScore = scan.tenScore ?? pslToTenScale(scan.pslScore);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `face-scorecard-${tenScore.toFixed(1)}-10.png`;
-    a.click();
+      const tenScore = scan.tenScore ?? pslToTenScale(scan.pslScore);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `face-scorecard-${tenScore.toFixed(1)}-10.png`;
+      a.click();
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const handleCopyChallenge = async () => {
@@ -144,6 +182,7 @@ export function MogShareCard({
         <button
           type="button"
           onClick={() => setShowPhoto((prev) => !prev)}
+          aria-pressed={!showPhoto}
           className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-4 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:text-white"
         >
           {showPhoto ? (
@@ -161,7 +200,7 @@ export function MogShareCard({
       </div>
 
       <div className="mt-5 grid items-center gap-6 lg:grid-cols-[260px_1fr]">
-        <div className="mx-auto w-full max-w-[260px] overflow-hidden rounded-xl border border-zinc-200 bg-[#09090b] dark:border-zinc-800">
+        <div className="relative mx-auto w-full max-w-[260px] overflow-hidden rounded-xl border border-zinc-200 bg-[#09090b] dark:border-zinc-800">
           {previewUrl ? (
             <img
               src={previewUrl}
@@ -175,16 +214,26 @@ export function MogShareCard({
               {rendering ? "Rendering…" : "Preview"}
             </div>
           )}
+          {rendering && previewUrl ? (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
+              <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-[#D4AF37]" />
+            </div>
+          ) : null}
         </div>
 
         <div className="space-y-4">
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
+              disabled={downloading}
               onClick={handleDownload}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
             >
-              <Download aria-hidden="true" className="h-4 w-4" />
+              {downloading ? (
+                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download aria-hidden="true" className="h-4 w-4" />
+              )}
               <span>{t("downloadPng")}</span>
             </button>
 
@@ -195,7 +244,7 @@ export function MogShareCard({
             >
               {copied ? (
                 <>
-                  <Check aria-hidden="true" className="h-4 w-4 text-emerald-400" />
+                  <Check aria-hidden="true" className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                   <span>{t("copied")}</span>
                 </>
               ) : (
@@ -208,7 +257,7 @@ export function MogShareCard({
           </div>
 
           {limitError ? (
-            <p className="text-xs text-amber-400" aria-live="polite">
+            <p className="text-xs text-amber-600 dark:text-amber-400" aria-live="polite">
               {t("shareLimitReached")}
             </p>
           ) : null}
