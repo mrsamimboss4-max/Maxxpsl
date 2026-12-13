@@ -10,6 +10,8 @@ import { getProfileProState } from "@/lib/profile-pro";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { TEMP_BYPASS_FREE_SCAN_LIMIT } from "@/lib/usage-limits";
 
+export const dynamic = "force-dynamic";
+
 const COOKIE_NAME = "freepsl_quota";
 const SECRET =
   process.env.RAZORPAY_WEBHOOK_SECRET ||
@@ -80,6 +82,8 @@ export async function GET() {
 
   const supabase = await getSupabaseServerClient();
   let isPro = false;
+  let proPlan: string | null = null;
+  let proExpiresAt: string | null = null;
   if (supabase) {
     const {
       data: { user },
@@ -87,16 +91,20 @@ export async function GET() {
     if (user) {
       const proState = await getProfileProState(supabase, user.id);
       isPro = proState.isPro;
+      proPlan = proState.proPlan;
+      proExpiresAt = proState.proExpiresAt;
     }
   }
 
   return NextResponse.json({
     date: today,
     isPro,
+    proPlan,
+    proExpiresAt,
     scansUsed: Math.max(cookieState.scans, ipState.scans),
     sharesUsed: Math.max(cookieState.shares, ipState.shares),
     scanLimit: isPro ? PRO_DAILY_SCAN_LIMIT : FREE_DAILY_SCAN_LIMIT,
-    shareLimit: FREE_DAILY_SHARE_LIMIT,
+    shareLimit: isPro ? null : FREE_DAILY_SHARE_LIMIT,
   });
 }
 

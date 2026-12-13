@@ -33,6 +33,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { TierListSection } from "@/components/TierListSection";
 import {
   PRO_DAILY_SCAN_LIMIT,
+  isProProfileActive,
   type BillingCurrency,
   type ProPlanId,
 } from "@/lib/plans";
@@ -197,6 +198,7 @@ export function PslScannerClient({
   const [isPro, setIsPro] = useState(false);
   const [proPlan, setProPlan] = useState<string | null>(null);
   const [proExpiresAt, setProExpiresAt] = useState<string | null>(null);
+  const justUnlockedAtRef = useRef<number>(0);
   const [savedScans, setSavedScans] = useState<Array<Record<string, unknown>>>([]);
   const [reports, setReports] = useState<Array<Record<string, unknown>>>([]);
 
@@ -254,10 +256,12 @@ export function PslScannerClient({
     []
   );
 
-  const refreshAccountState = useCallback(async () => {
+  const refreshAccountState = useCallback(async (): Promise<{
+    isPro: boolean;
+  } | null> => {
     try {
       const res = await fetch("/api/scans", { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) return null;
       const data = (await res.json()) as {
         user: {
           id: string;
@@ -272,13 +276,25 @@ export function PslScannerClient({
         reports: Array<Record<string, unknown>>;
       };
 
+      const withinRecentUnlock =
+        justUnlockedAtRef.current > 0 &&
+        Date.now() - justUnlockedAtRef.current < 8000;
+      const effectiveIsPro = Boolean(data.isPro) || withinRecentUnlock;
+
       setUserId(data.user?.id ?? null);
       setUserEmail(data.user?.email ?? null);
       setUserName(data.user?.fullName ?? null);
       setUserAvatarUrl(data.user?.avatarUrl ?? null);
-      setIsPro(Boolean(data.isPro));
-      setProPlan(data.proPlan ?? null);
-      setProExpiresAt(data.proExpiresAt ?? null);
+      setIsPro(effectiveIsPro);
+      if (data.proPlan !== undefined && (data.proPlan || !withinRecentUnlock)) {
+        setProPlan(data.proPlan ?? null);
+      }
+      if (
+        data.proExpiresAt !== undefined &&
+        (data.proExpiresAt || !withinRecentUnlock)
+      ) {
+        setProExpiresAt(data.proExpiresAt ?? null);
+      }
       setSavedScans(data.scans || []);
       setReports(data.reports || []);
 
@@ -302,7 +318,7 @@ export function PslScannerClient({
                   parsed.scan?.localId &&
                   row.guest_token === parsed.scan.localId
               );
-              let resolvedPro = Boolean(data.isPro);
+              let resolvedPro = effectiveIsPro;
               if (existingMatch?.id) {
                 setScanDbId(String(existingMatch.id));
                 setSavedFlag(true);
@@ -315,11 +331,17 @@ export function PslScannerClient({
                   const nextData = (await refreshed.json()) as {
                     scans?: Array<Record<string, unknown>>;
                     isPro?: boolean;
+                    proPlan?: string | null;
+                    proExpiresAt?: string | null;
                   };
                   setSavedScans(nextData.scans || []);
                   if (typeof nextData.isPro === "boolean") {
-                    resolvedPro = nextData.isPro;
-                    setIsPro(nextData.isPro);
+                    resolvedPro = nextData.isPro || withinRecentUnlock;
+                    setIsPro(resolvedPro);
+                  }
+                  if (nextData.proPlan) setProPlan(nextData.proPlan);
+                  if (nextData.proExpiresAt !== undefined) {
+                    setProExpiresAt(nextData.proExpiresAt ?? null);
                   }
                 }
               }
@@ -329,7 +351,7 @@ export function PslScannerClient({
                 } else {
                   setTimeout(() => {
                     document
-                      .getElementById("coaching")
+                      .getElementById("pro-plans")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }, 250);
                 }
@@ -340,8 +362,9 @@ export function PslScannerClient({
           }
         }
       }
+      return { isPro: effectiveIsPro };
     } catch {
-      // Ignore transient network errors
+      return null;
     }
   }, [persistScanToAccount]);
 
@@ -395,7 +418,13 @@ export function PslScannerClient({
               }
             | undefined;
           if (typeof next?.is_pro === "boolean") {
-            setIsPro(next.is_pro);
+            const nextActive = isProProfileActive(next);
+            const withinRecentUnlock =
+              justUnlockedAtRef.current > 0 &&
+              Date.now() - justUnlockedAtRef.current < 8000;
+            if (nextActive || !withinRecentUnlock) {
+              setIsPro(nextActive);
+            }
           }
           if (typeof next?.pro_plan !== "undefined") {
             setProPlan(next.pro_plan ?? null);
@@ -469,12 +498,13 @@ export function PslScannerClient({
     if (scanResult && !savedFlag) {
       await persistScanToAccount(scanResult);
     }
-    await refreshAccountState();
+    const fresh = await refreshAccountState();
+    const resolvedIsPro = fresh?.isPro ?? isPro;
     if (pendingAction === "unlock") {
-      if (!isPro) {
+      if (!resolvedIsPro) {
         setUpgradeModalOpen(true);
       } else {
-        document.getElementById("coaching")?.scrollIntoView({ behavior: "smooth" });
+        document.getElementById("pro-plans")?.scrollIntoView({ behavior: "smooth" });
       }
     }
     setPendingAction(null);
@@ -488,6 +518,7 @@ export function PslScannerClient({
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(PENDING_GUEST_STORAGE_KEY);
     }
+    justUnlockedAtRef.current = 0;
     setUserId(null);
     setUserEmail(null);
     setUserName(null);
@@ -1734,6 +1765,7 @@ export function PslScannerClient({
             planId?: ProPlanId;
             proExpiresAt?: string | null;
           }) => {
+            justUnlockedAtRef.current = Date.now();
             setIsPro(true);
             if (info?.planId) setProPlan(info.planId);
             if (typeof info?.proExpiresAt !== "undefined") {
@@ -1741,6 +1773,11 @@ export function PslScannerClient({
             }
             setUpgradeModalOpen(false);
             refreshAccountState();
+            setTimeout(() => {
+              document
+                .getElementById("pro-plans")
+                ?.scrollIntoView({ behavior: "smooth" });
+            }, 150);
           }}
           onReportCreated={(_report: CoachingReport, savedScanId?: string | null) => {
             if (savedScanId) {

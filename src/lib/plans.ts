@@ -79,9 +79,17 @@ export function computeProExpiresAt(
 }
 
 export function isProProfileActive(
-  profile: { is_pro?: boolean | null; pro_expires_at?: string | null } | null | undefined
+  profile:
+    | {
+        is_pro?: boolean | null;
+        pro_plan?: string | null;
+        pro_expires_at?: string | null;
+      }
+    | null
+    | undefined
 ): boolean {
   if (!profile?.is_pro) return false;
+  if (profile.pro_plan === "pro_lifetime") return true;
   if (!profile.pro_expires_at) return true;
   const expiresMs = new Date(profile.pro_expires_at).getTime();
   if (!Number.isFinite(expiresMs)) return true;

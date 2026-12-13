@@ -722,12 +722,13 @@ export function CoachingPanel({
 
             const verifyData = (await verifyRes.json().catch(() => ({}))) as {
               verified?: boolean;
+              isPro?: boolean;
               planId?: ProPlanId;
               proExpiresAt?: string | null;
               error?: string;
             };
 
-            if (!verifyRes.ok || !verifyData.verified) {
+            if (!verifyRes.ok || (!verifyData.verified && !verifyData.isPro)) {
               throw new Error(verifyData.error || t("errors.verifyFailed"));
             }
 

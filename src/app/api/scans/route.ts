@@ -4,6 +4,8 @@ import { tenScaleToPsl } from "@/lib/psl-engine";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { PslScanResult } from "@/types/psl";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const supabase = await getSupabaseServerClient();
   if (!supabase) {
