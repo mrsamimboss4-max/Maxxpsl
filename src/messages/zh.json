@@ -363,15 +363,12 @@
         "partnership": "商务合作咨询",
         "feedback": "综合建议与反馈"
       },
-      "accountEmailLabel": "您的账户邮箱（可选）",
-      "accountEmailPlaceholder": "you@example.com",
-      "transactionIdLabel": "支付 / 交易 ID（可选）",
-      "transactionIdPlaceholder": "pay_... 或 order_...",
       "messageLabel": "留言内容（可选）",
       "messagePlaceholder": "请简述您的问题，以便我们更快协助解决…",
-      "openEmailApp": "在邮件应用中打开",
       "copyEmail": "复制邮箱",
-      "copiedEmail": "已复制！"
+      "copiedEmail": "已复制！",
+      "sendViaGmail": "通过 Gmail 发送",
+      "orDefaultMailApp": "或在默认邮件应用中打开"
     },
     "deletion": {
       "heading": "请求删除数据",

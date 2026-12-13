@@ -363,15 +363,12 @@
         "partnership": "Contato Comercial / Parcerias",
         "feedback": "Feedback Geral"
       },
-      "accountEmailLabel": "Seu E-mail da Conta (opcional)",
-      "accountEmailPlaceholder": "voce@exemplo.com",
-      "transactionIdLabel": "ID do Pagamento / Transação (opcional)",
-      "transactionIdPlaceholder": "pay_... ou order_...",
       "messageLabel": "Mensagem (opcional)",
       "messagePlaceholder": "Descreva sua dúvida ou problema para agilizar o atendimento…",
-      "openEmailApp": "Abrir no App de E-mail",
       "copyEmail": "Copiar E-mail",
-      "copiedEmail": "Copiado!"
+      "copiedEmail": "Copiado!",
+      "sendViaGmail": "Enviar via Gmail",
+      "orDefaultMailApp": "Ou abrir no app de e-mail padrão"
     },
     "deletion": {
       "heading": "Solicitar Exclusão de Dados",

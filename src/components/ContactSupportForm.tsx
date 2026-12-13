@@ -34,12 +34,11 @@ export function ContactSupportForm({
   const locale = useLocale();
 
   const [topic, setTopic] = useState<SupportTopicId>("billing");
-  const [accountEmail, setAccountEmail] = useState("");
-  const [transactionId, setTransactionId] = useState("");
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
 
-  // Auto-populate signed-in user's email if authenticated
+  // Silently read signed-in email if authenticated to pre-fill the message body
   useEffect(() => {
     let active = true;
     fetch("/api/scans", { cache: "no-store" })
@@ -48,7 +47,7 @@ export function ContactSupportForm({
         if (!active) return;
         const email = data?.user?.email?.trim();
         if (email) {
-          setAccountEmail((prev) => (prev.trim() ? prev : email));
+          setSignedInEmail(email);
         }
       })
       .catch(() => {});
@@ -70,28 +69,24 @@ export function ContactSupportForm({
 
   const selectedTopicLabel = topicLabels[topic];
 
-  const mailtoUrl = useMemo(() => {
+  const { gmailUrl, mailtoUrl } = useMemo(() => {
     const subject = `[FPR Support] ${selectedTopicLabel}`;
-    const lines = [
+    const bodyLines = [
       `Topic: ${selectedTopicLabel}`,
-      ...(accountEmail.trim()
-        ? [`Account Email: ${accountEmail.trim()}`]
-        : [`Account Email: (Not signed in / optional)`]),
-      ...(topic === "billing" && transactionId.trim()
-        ? [`Payment / Transaction ID: ${transactionId.trim()}`]
-        : topic === "billing"
-          ? [`Payment / Transaction ID: (Optional — paste if available)`]
-          : []),
+      ...(signedInEmail ? [`Account Email: ${signedInEmail}`] : []),
       `Language / Locale: ${locale}`,
       "",
       "Message:",
       message.trim() || "(Write your details here...)",
     ];
+    const encodedSubject = encodeURIComponent(subject);
+    const encodedBody = encodeURIComponent(bodyLines.join("\n"));
 
-    return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(lines.join("\n"))}`;
-  }, [selectedTopicLabel, accountEmail, topic, transactionId, locale, message]);
+    return {
+      gmailUrl: `https://mail.google.com/mail/?view=cm&fs=1&to=${SUPPORT_EMAIL}&su=${encodedSubject}&body=${encodedBody}`,
+      mailtoUrl: `mailto:${SUPPORT_EMAIL}?subject=${encodedSubject}&body=${encodedBody}`,
+    };
+  }, [selectedTopicLabel, signedInEmail, locale, message]);
 
   const fallbackMailto =
     "mailto:blackrose.devs@gmail.com?subject=%5BFPR%20Support%5D%20General%20Inquiry";
@@ -174,46 +169,7 @@ export function ContactSupportForm({
         </div>
       </div>
 
-      {/* Account Email & Optional Billing Transaction ID */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className={topic === "billing" ? "" : "sm:col-span-2"}>
-          <label
-            htmlFor="contact-account-email"
-            className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
-          >
-            {t("accountEmailLabel")}
-          </label>
-          <input
-            id="contact-account-email"
-            type="email"
-            value={accountEmail}
-            onChange={(e) => setAccountEmail(e.target.value)}
-            placeholder={t("accountEmailPlaceholder")}
-            className="h-10 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100 dark:placeholder:text-zinc-500"
-          />
-        </div>
-
-        {topic === "billing" ? (
-          <div>
-            <label
-              htmlFor="contact-txn-id"
-              className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
-            >
-              {t("transactionIdLabel")}
-            </label>
-            <input
-              id="contact-txn-id"
-              type="text"
-              value={transactionId}
-              onChange={(e) => setTransactionId(e.target.value)}
-              placeholder={t("transactionIdPlaceholder")}
-              className="h-10 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 font-mono text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100 dark:placeholder:text-zinc-500"
-            />
-          </div>
-        ) : null}
-      </div>
-
-      {/* Optional Message */}
+      {/* Message Box */}
       <div>
         <label
           htmlFor="contact-message"
@@ -231,15 +187,28 @@ export function ContactSupportForm({
         />
       </div>
 
-      {/* Primary Action: Open Pre-filled Email */}
-      <div className="flex flex-wrap items-center gap-3">
-        <a
-          href={mailtoUrl}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-6 text-sm font-semibold text-[#0A0B0E] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
-        >
-          <ExternalLink aria-hidden="true" className="h-4 w-4" />
-          <span>{t("openEmailApp")}</span>
-        </a>
+      {/* Primary Action: Pre-filled Gmail Compose + Secondary Default Mail App Link */}
+      <div className="space-y-3">
+        <div>
+          <a
+            href={gmailUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-6 text-sm font-semibold text-[#0A0B0E] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+          >
+            <ExternalLink aria-hidden="true" className="h-4 w-4" />
+            <span>{t("sendViaGmail")}</span>
+          </a>
+        </div>
+
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">
+          <a
+            href={mailtoUrl}
+            className="underline decoration-zinc-400 underline-offset-4 transition-colors hover:text-[#8B670B] dark:decoration-zinc-600 dark:hover:text-[#D4AF37]"
+          >
+            {t("orDefaultMailApp")}
+          </a>
+        </p>
       </div>
 
       <div className="space-y-1 border-t border-zinc-200 pt-4 text-xs dark:border-white/10">

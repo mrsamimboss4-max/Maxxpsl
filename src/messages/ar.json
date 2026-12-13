@@ -363,15 +363,12 @@
         "partnership": "استفسار أعمال / شراكة",
         "feedback": "ملاحظات عامة"
       },
-      "accountEmailLabel": "بريد الحساب الإلكتروني (اختياري)",
-      "accountEmailPlaceholder": "you@example.com",
-      "transactionIdLabel": "معرّف الدفع / المعاملة (اختياري)",
-      "transactionIdPlaceholder": "pay_... أو order_...",
       "messageLabel": "الرسالة (اختياري)",
       "messagePlaceholder": "اشرح استفسارك أو مشكلتك لنتمكن من مساعدتك بسرعة…",
-      "openEmailApp": "فتح في تطبيق البريد",
       "copyEmail": "نسخ البريد",
-      "copiedEmail": "تم النسخ!"
+      "copiedEmail": "تم النسخ!",
+      "sendViaGmail": "إرسال عبر Gmail",
+      "orDefaultMailApp": "أو الفتح في تطبيق البريد الافتراضي"
     },
     "deletion": {
       "heading": "طلب حذف البيانات",

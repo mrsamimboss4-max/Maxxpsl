@@ -363,15 +363,12 @@
         "partnership": "Деловые предложения / Партнёрство",
         "feedback": "Общий отзыв"
       },
-      "accountEmailLabel": "Email аккаунта (необязательно)",
-      "accountEmailPlaceholder": "you@example.com",
-      "transactionIdLabel": "ID платежа / транзакции (необязательно)",
-      "transactionIdPlaceholder": "pay_... или order_...",
       "messageLabel": "Сообщение (необязательно)",
       "messagePlaceholder": "Опишите ваш вопрос или проблему для быстрого решения…",
-      "openEmailApp": "Открыть в почтовом клиенте",
       "copyEmail": "Копировать Email",
-      "copiedEmail": "Скопировано!"
+      "copiedEmail": "Скопировано!",
+      "sendViaGmail": "Отправить через Gmail",
+      "orDefaultMailApp": "Или открыть в почтовом приложении по умолчанию"
     },
     "deletion": {
       "heading": "Запрос на удаление данных",

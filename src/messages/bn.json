@@ -363,15 +363,12 @@
         "partnership": "ব্যবসা / পার্টনারশিপ জিজ্ঞাসা",
         "feedback": "সাধারণ মতামত"
       },
-      "accountEmailLabel": "আপনার অ্যাকাউন্ট ইমেইল (ঐচ্ছিক)",
-      "accountEmailPlaceholder": "you@example.com",
-      "transactionIdLabel": "পেমেন্ট / ট্রানজ্যাকশন আইডি (ঐচ্ছিক)",
-      "transactionIdPlaceholder": "pay_... অথবা order_...",
       "messageLabel": "বার্তা (ঐচ্ছিক)",
       "messagePlaceholder": "দ্রুত সমাধানের জন্য আপনার প্রশ্ন বা সমস্যা লিখুন…",
-      "openEmailApp": "ইমেইল অ্যাপে খুলুন",
       "copyEmail": "ইমেইল কপি করুন",
-      "copiedEmail": "কপি হয়েছে!"
+      "copiedEmail": "কপি হয়েছে!",
+      "sendViaGmail": "Gmail দিয়ে পাঠান",
+      "orDefaultMailApp": "অথবা ডিফল্ট মেইল অ্যাপে খুলুন"
     },
     "deletion": {
       "heading": "ডেটা মুছে ফেলার অনুরোধ",

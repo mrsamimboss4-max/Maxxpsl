@@ -363,15 +363,12 @@
         "partnership": "Consulta de Negocios / Alianzas",
         "feedback": "Comentarios Generales"
       },
-      "accountEmailLabel": "Tu Correo de Cuenta (opcional)",
-      "accountEmailPlaceholder": "tu@ejemplo.com",
-      "transactionIdLabel": "ID de Pago / Transacción (opcional)",
-      "transactionIdPlaceholder": "pay_... o order_...",
       "messageLabel": "Mensaje (opcional)",
       "messagePlaceholder": "Describe tu duda o problema para resolverlo rápido…",
-      "openEmailApp": "Abrir en App de Correo",
       "copyEmail": "Copiar Correo",
-      "copiedEmail": "¡Copiado!"
+      "copiedEmail": "¡Copiado!",
+      "sendViaGmail": "Enviar por Gmail",
+      "orDefaultMailApp": "O abrir en tu app de correo predeterminada"
     },
     "deletion": {
       "heading": "Solicitar Eliminación de Datos",

@@ -363,15 +363,12 @@
         "partnership": "Kerja Sama Bisnis / Kemitraan",
         "feedback": "Masukan Umum"
       },
-      "accountEmailLabel": "Email Akun Anda (opsional)",
-      "accountEmailPlaceholder": "anda@contoh.com",
-      "transactionIdLabel": "ID Pembayaran / Transaksi (opsional)",
-      "transactionIdPlaceholder": "pay_... atau order_...",
       "messageLabel": "Pesan (opsional)",
       "messagePlaceholder": "Jelaskan pertanyaan atau kendala Anda agar cepat kami bantu…",
-      "openEmailApp": "Buka di Aplikasi Email",
       "copyEmail": "Salin Email",
-      "copiedEmail": "Disalin!"
+      "copiedEmail": "Disalin!",
+      "sendViaGmail": "Kirim via Gmail",
+      "orDefaultMailApp": "Atau buka di aplikasi email bawaan"
     },
     "deletion": {
       "heading": "Permintaan Hapus Data",

@@ -363,15 +363,12 @@
         "partnership": "बिज़नेस / पार्टनरशिप पूछताछ",
         "feedback": "सामान्य फीडबैक"
       },
-      "accountEmailLabel": "आपका अकाउंट ईमेल (वैकल्पिक)",
-      "accountEmailPlaceholder": "you@example.com",
-      "transactionIdLabel": "पेमेंट / ट्रांज़ैक्शन आईडी (वैकल्पिक)",
-      "transactionIdPlaceholder": "pay_... या order_...",
       "messageLabel": "संदेश (वैकल्पिक)",
       "messagePlaceholder": "अपना प्रश्न या समस्या लिखें ताकि हम जल्दी सहायता कर सकें…",
-      "openEmailApp": "ईमेल ऐप में खोलें",
       "copyEmail": "ईमेल कॉपी करें",
-      "copiedEmail": "कॉपी हो गया!"
+      "copiedEmail": "कॉपी हो गया!",
+      "sendViaGmail": "Gmail से भेजें",
+      "orDefaultMailApp": "या डिफ़ॉल्ट मेल ऐप में खोलें"
     },
     "deletion": {
       "heading": "डेटा हटाने का अनुरोध",

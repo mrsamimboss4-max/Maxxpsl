@@ -363,15 +363,12 @@
         "partnership": "Partenariat / Demande Professionnelle",
         "feedback": "Avis & Retours Généraux"
       },
-      "accountEmailLabel": "E-mail du Compte (optionnel)",
-      "accountEmailPlaceholder": "vous@exemple.com",
-      "transactionIdLabel": "ID de Paiement / Transaction (optionnel)",
-      "transactionIdPlaceholder": "pay_... ou order_...",
       "messageLabel": "Message (optionnel)",
       "messagePlaceholder": "Décrivez votre question ou souci pour une réponse rapide…",
-      "openEmailApp": "Ouvrir dans l'App E-mail",
       "copyEmail": "Copier l'E-mail",
-      "copiedEmail": "Copié !"
+      "copiedEmail": "Copié !",
+      "sendViaGmail": "Envoyer via Gmail",
+      "orDefaultMailApp": "Ou ouvrir dans l'application mail par défaut"
     },
     "deletion": {
       "heading": "Demande de Suppression de Données",
