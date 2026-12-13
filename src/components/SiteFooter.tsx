@@ -31,6 +31,14 @@ export function SiteFooter() {
             <p className="max-w-md text-xs text-zinc-600 dark:text-zinc-400">
               {t("tagline")}
             </p>
+            <p className="text-xs">
+              <a
+                href="mailto:blackrose.devs@gmail.com"
+                className="font-mono text-zinc-700 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-[#9E7812] dark:text-zinc-300 dark:decoration-zinc-700 dark:hover:text-[#D4AF37]"
+              >
+                blackrose.devs@gmail.com
+              </a>
+            </p>
           </div>
 
           <nav

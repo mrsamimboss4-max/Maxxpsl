@@ -563,7 +563,10 @@ export function CoachingPanel({
       id="coaching"
       className="scroll-mt-20 border-t border-zinc-200 py-14 sm:py-16 dark:border-white/10"
     >
-      <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
+      <div
+        id="pro-plans"
+        className="scroll-mt-24 mx-auto max-w-6xl space-y-8 px-4 sm:px-6"
+      >
         {!isPro ? (
           <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl sm:p-10 dark:border-white/10 dark:bg-[#0A0B0E] dark:shadow-2xl">
             <UpgradeOfferContent

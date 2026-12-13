@@ -244,6 +244,40 @@ export function SiteHeader({
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2.5">
+          {/* Quick-Upgrade / Unlocked Pro Guide Pill (FPR+) */}
+          {(() => {
+            const pillClass = effectivePro
+              ? "inline-flex h-8 sm:h-9 shrink-0 items-center gap-1 rounded-full border border-[#D4AF37] bg-[#D4AF37] px-2.5 sm:px-3 font-mono text-[11px] font-bold tracking-wide text-[#0A0B0E] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+              : "inline-flex h-8 sm:h-9 shrink-0 items-center gap-1 rounded-full border border-[#D4AF37]/55 bg-[#D4AF37]/10 px-2.5 sm:px-3 font-mono text-[11px] font-bold tracking-wide text-[#8B670B] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-[#D4AF37]/50 dark:text-[#D4AF37]";
+            const content = (
+              <>
+                <Crown aria-hidden="true" className="h-3 w-3 shrink-0" />
+                <span translate="no">FPR+</span>
+              </>
+            );
+            if (pathname === "/") {
+              return (
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById("pro-plans")
+                      ?.scrollIntoView({ behavior: "smooth" })
+                  }
+                  aria-label="FPR+"
+                  className={pillClass}
+                >
+                  {content}
+                </button>
+              );
+            }
+            return (
+              <a href={`/${locale}#pro-plans`} aria-label="FPR+" className={pillClass}>
+                {content}
+              </a>
+            );
+          })()}
+
           {/* Theme Switcher */}
           <button
             type="button"

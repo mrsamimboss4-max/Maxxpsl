@@ -37,9 +37,25 @@ export default async function RefundPolicyPage({
       heading={t("heading")}
       lead={t("lead")}
     >
-      {body.map((p, idx) => (
-        <p key={idx}>{p}</p>
-      ))}
+      {body.map((p, idx) => {
+        const email = "blackrose.devs@gmail.com";
+        if (!p.includes(email)) {
+          return <p key={idx}>{p}</p>;
+        }
+        const [before, after] = p.split(email);
+        return (
+          <p key={idx}>
+            {before}
+            <a
+              href={`mailto:${email}`}
+              className="font-mono font-medium text-[#8B670B] underline underline-offset-4 hover:text-[#6e5107] dark:text-[#D4AF37] dark:hover:text-[#E5C158]"
+            >
+              {email}
+            </a>
+            {after}
+          </p>
+        );
+      })}
     </LegalPageShell>
   );
 }
