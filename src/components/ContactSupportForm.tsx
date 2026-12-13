@@ -12,11 +12,11 @@ type SupportTopicId =
   | "feedback";
 
 const TOPIC_IDS: SupportTopicId[] = [
+  "feedback",
   "billing",
   "bug",
   "deletion",
   "partnership",
-  "feedback",
 ];
 
 const SUPPORT_EMAIL = "blackrose.devs@gmail.com";
@@ -33,7 +33,7 @@ export function ContactSupportForm({
   const t = useTranslations("pages.contact");
   const locale = useLocale();
 
-  const [topic, setTopic] = useState<SupportTopicId>("billing");
+  const [topic, setTopic] = useState<SupportTopicId>("feedback");
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);

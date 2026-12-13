@@ -193,7 +193,7 @@ export function SiteHeader({
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2.5 px-4 sm:gap-3 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2.5 rounded-md focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+          className="flex shrink-0 items-center gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:gap-2.5"
         >
           <span className="inline-flex shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#0B0C10] p-1 shadow-xs">
             <Image
@@ -207,7 +207,13 @@ export function SiteHeader({
           </span>
           <span
             translate="no"
-            className="text-sm font-semibold tracking-tight text-zinc-950 sm:text-base dark:text-zinc-50"
+            className="font-mono text-sm font-bold tracking-tight whitespace-nowrap text-zinc-950 sm:hidden dark:text-zinc-50"
+          >
+            FPR
+          </span>
+          <span
+            translate="no"
+            className="hidden whitespace-nowrap text-sm font-semibold tracking-tight text-zinc-950 sm:inline sm:text-base dark:text-zinc-50"
           >
             {t("brand")}
           </span>
