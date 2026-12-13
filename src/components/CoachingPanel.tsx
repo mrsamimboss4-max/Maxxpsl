@@ -38,7 +38,8 @@ interface CoachingPanelProps {
   savedScans: Array<Record<string, unknown>>;
   reports: Array<Record<string, unknown>>;
   onRequireAuthForUnlock: () => void;
-  onReportCreated: (report: CoachingReport) => void;
+  onPaymentVerified: () => void;
+  onReportCreated: (report: CoachingReport, savedScanId?: string | null) => void;
 }
 
 function loadRazorpayScript(): Promise<boolean> {
@@ -68,23 +69,23 @@ export function CoachingPanel({
   savedScans,
   reports,
   onRequireAuthForUnlock,
+  onPaymentVerified,
   onReportCreated,
 }: CoachingPanelProps) {
   const t = useTranslations("coaching");
   const locale = useLocale();
 
   const [paying, setPaying] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeReport, setActiveReport] = useState<CoachingReport | null>(null);
 
   const [quiz, setQuiz] = useState<DietQuizAnswers>({
-    sleepHours: "6–7 hours",
     waterIntake: "1.5–2.5 L/day",
     sodiumLevel: "Moderate",
-    bodyFatEstimate: "Slightly bloated / 16–20%",
-    primaryGoal: "Reduce facial bloat & sharpen jawline",
-    skinType: "Combination",
+    sleepHours: "6–7 hours",
+    debloatPriority: "Flush morning facial bloat & sharpen jawline",
   });
 
   const handleCheckout = async () => {
@@ -94,15 +95,16 @@ export function CoachingPanel({
     }
 
     setPaying(true);
+    setVerifying(false);
     setError(null);
 
     try {
       const loaded = await loadRazorpayScript();
       if (!loaded || !window.Razorpay) {
-        throw new Error("Could not load Razorpay Checkout script.");
+        throw new Error(t("errors.checkoutScript"));
       }
 
-      const res = await fetch("/api/payments/create-order", {
+      const res = await fetch("/api/razorpay/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -119,16 +121,18 @@ export function CoachingPanel({
         error?: string;
       };
 
-      if (!res.ok || !data.orderId || !data.keyId) {
-        throw new Error(data.error || "Unable to create Razorpay order.");
+      const checkoutKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || data.keyId;
+
+      if (!res.ok || !data.orderId || !checkoutKey) {
+        throw new Error(data.error || t("errors.createOrder"));
       }
 
       const rzp = new window.Razorpay({
-        key: data.keyId,
+        key: checkoutKey,
         amount: data.amount,
         currency: data.currency,
         name: "Free PSL Ratings",
-        description: "AI #2 Personal Looksmaxxing Coaching + Unlimited Scans",
+        description: t("checkoutDescription"),
         order_id: data.orderId,
         prefill: {
           email: userEmail,
@@ -136,19 +140,58 @@ export function CoachingPanel({
         theme: {
           color: "#f5c451",
         },
-        handler: () => {
-          // Webhook unlocks profiles.is_pro -> Supabase Realtime updates isPro live
-          setPaying(false);
+        handler: async (response: {
+          razorpay_order_id?: string;
+          razorpay_payment_id?: string;
+          razorpay_signature?: string;
+        }) => {
+          setVerifying(true);
+          setError(null);
+          try {
+            const verifyRes = await fetch("/api/razorpay/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+
+            const verifyData = (await verifyRes.json().catch(() => ({}))) as {
+              verified?: boolean;
+              error?: string;
+            };
+
+            if (!verifyRes.ok || !verifyData.verified) {
+              throw new Error(verifyData.error || t("errors.verifyFailed"));
+            }
+
+            onPaymentVerified();
+          } catch (verifyErr) {
+            setError(
+              verifyErr instanceof Error
+                ? verifyErr.message
+                : t("errors.verifyFailed")
+            );
+          } finally {
+            setVerifying(false);
+            setPaying(false);
+          }
         },
         modal: {
-          ondismiss: () => setPaying(false),
+          ondismiss: () => {
+            setPaying(false);
+            setVerifying(false);
+          },
         },
       });
 
       rzp.open();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Payment error.");
+      setError(err instanceof Error ? err.message : t("errors.paymentGeneric"));
       setPaying(false);
+      setVerifying(false);
     }
   };
 
@@ -174,17 +217,18 @@ export function CoachingPanel({
 
       const data = (await res.json()) as {
         report?: CoachingReport;
+        scanDbId?: string | null;
         error?: string;
       };
 
       if (!res.ok || !data.report) {
-        throw new Error(data.error || "Failed to generate coaching plan.");
+        throw new Error(data.error || t("errors.coachingFailed"));
       }
 
       setActiveReport(data.report);
-      onReportCreated(data.report);
+      onReportCreated(data.report, data.scanDbId ?? currentScanDbId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Coaching error.");
+      setError(err instanceof Error ? err.message : t("errors.coachingFailed"));
     } finally {
       setGenerating(false);
     }
@@ -207,7 +251,7 @@ export function CoachingPanel({
               <div className="max-w-2xl">
                 <div className="inline-flex items-center gap-2 font-mono text-xs text-[#f5c451]">
                   <Lock aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>STAGE 2 · GEMINI-4-HYDROGEN + RAZORPAY</span>
+                  <span>{t("stageTag")}</span>
                 </div>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-50 text-balance">
                   {t("unlockTitle")}
@@ -219,11 +263,16 @@ export function CoachingPanel({
 
               <button
                 type="button"
-                disabled={paying}
+                disabled={paying || verifying}
                 onClick={handleCheckout}
                 className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#f5c451] px-7 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#e5b842] disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
               >
-                {paying ? (
+                {verifying ? (
+                  <>
+                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                    <span>{t("verifyingPayment")}</span>
+                  </>
+                ) : paying ? (
                   <>
                     <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
                     <span>{t("processing")}</span>
@@ -244,9 +293,14 @@ export function CoachingPanel({
           </div>
         ) : (
           <div className="rounded-2xl border border-[#f5c451]/40 bg-[#111113] p-6 sm:p-8">
-            <div className="flex items-center gap-2 font-mono text-xs text-[#f5c451]">
-              <Sparkles aria-hidden="true" className="h-4 w-4" />
-              <span>AI #2 PERSONAL COACHING ENGINE</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#f5c451]">
+              <span className="inline-flex items-center gap-2">
+                <Sparkles aria-hidden="true" className="h-4 w-4" />
+                <span>{t("proEngineTag")}</span>
+              </span>
+              <span className="rounded-full border border-[#f5c451]/35 bg-[#f5c451]/10 px-2.5 py-0.5 text-[11px]">
+                {t("proBenefitsTag")}
+              </span>
             </div>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-50">
               {t("quizTitle")}
@@ -255,29 +309,8 @@ export function CoachingPanel({
 
             <form
               onSubmit={handleGenerateCoaching}
-              className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              className="mt-6 grid gap-4 sm:grid-cols-2"
             >
-              <div>
-                <label
-                  htmlFor="quiz-sleep"
-                  className="mb-1.5 block text-xs font-medium text-zinc-300"
-                >
-                  {t("sleepLabel")}
-                </label>
-                <select
-                  id="quiz-sleep"
-                  value={quiz.sleepHours}
-                  onChange={(e) =>
-                    setQuiz((q) => ({ ...q, sleepHours: e.target.value }))
-                  }
-                  className="h-10 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
-                >
-                  <option value="<6 hours">&lt;6 hours</option>
-                  <option value="6–7 hours">6–7 hours</option>
-                  <option value="7.5–9 hours">7.5–9 hours</option>
-                </select>
-              </div>
-
               <div>
                 <label
                   htmlFor="quiz-water"
@@ -293,9 +326,9 @@ export function CoachingPanel({
                   }
                   className="h-10 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
                 >
-                  <option value="<1.5 L/day">&lt;1.5 L/day</option>
-                  <option value="1.5–2.5 L/day">1.5–2.5 L/day</option>
-                  <option value="3+ L/day">3+ L/day</option>
+                  <option value="<1.5 L/day">{t("quizOptions.waterLow")}</option>
+                  <option value="1.5–2.5 L/day">{t("quizOptions.waterMedium")}</option>
+                  <option value="3+ L/day">{t("quizOptions.waterHigh")}</option>
                 </select>
               </div>
 
@@ -314,88 +347,66 @@ export function CoachingPanel({
                   }
                   className="h-10 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
                 >
-                  <option value="Low (whole foods)">Low (whole foods)</option>
-                  <option value="Moderate">Moderate</option>
+                  <option value="Low (whole foods)">{t("quizOptions.sodiumLow")}</option>
+                  <option value="Moderate">{t("quizOptions.sodiumMedium")}</option>
                   <option value="High (takeout / salty snacks)">
-                    High (takeout / salty snacks)
+                    {t("quizOptions.sodiumHigh")}
                   </option>
                 </select>
               </div>
 
               <div>
                 <label
-                  htmlFor="quiz-bf"
+                  htmlFor="quiz-sleep"
                   className="mb-1.5 block text-xs font-medium text-zinc-300"
                 >
-                  {t("bodyFatLabel")}
+                  {t("sleepLabel")}
                 </label>
                 <select
-                  id="quiz-bf"
-                  value={quiz.bodyFatEstimate}
+                  id="quiz-sleep"
+                  value={quiz.sleepHours}
                   onChange={(e) =>
-                    setQuiz((q) => ({ ...q, bodyFatEstimate: e.target.value }))
+                    setQuiz((q) => ({ ...q, sleepHours: e.target.value }))
                   }
                   className="h-10 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
                 >
-                  <option value="Lean / <13%">Lean / &lt;13%</option>
-                  <option value="Slightly bloated / 16–20%">
-                    Slightly bloated / 16–20%
-                  </option>
-                  <option value="Higher fullness / 21%+">
-                    Higher fullness / 21%+
-                  </option>
+                  <option value="<6 hours">{t("quizOptions.sleepLow")}</option>
+                  <option value="6–7 hours">{t("quizOptions.sleepMedium")}</option>
+                  <option value="7.5–9 hours">{t("quizOptions.sleepHigh")}</option>
                 </select>
               </div>
 
               <div>
                 <label
-                  htmlFor="quiz-goal"
+                  htmlFor="quiz-priority"
                   className="mb-1.5 block text-xs font-medium text-zinc-300"
                 >
-                  {t("goalLabel")}
+                  {t("debloatPriorityLabel")}
                 </label>
                 <select
-                  id="quiz-goal"
-                  value={quiz.primaryGoal}
+                  id="quiz-priority"
+                  value={quiz.debloatPriority}
                   onChange={(e) =>
-                    setQuiz((q) => ({ ...q, primaryGoal: e.target.value }))
+                    setQuiz((q) => ({ ...q, debloatPriority: e.target.value }))
                   }
                   className="h-10 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
                 >
-                  <option value="Reduce facial bloat & sharpen jawline">
-                    Reduce facial bloat &amp; sharpen jawline
+                  <option value="Flush morning facial bloat & sharpen jawline">
+                    {t("quizOptions.priorityJawline")}
                   </option>
-                  <option value="Clear skin & fix under-eye circles">
-                    Clear skin &amp; fix under-eye circles
+                  <option value="Reduce under-eye puffiness & dark circles">
+                    {t("quizOptions.priorityEyes")}
+                  </option>
+                  <option value="Clear skin & lean definition">
+                    {t("quizOptions.prioritySkin")}
                   </option>
                   <option value="Optimize haircut, brows & facial framing">
-                    Optimize haircut, brows &amp; facial framing
+                    {t("quizOptions.priorityGrooming")}
                   </option>
                 </select>
               </div>
 
-              <div>
-                <label
-                  htmlFor="quiz-skin"
-                  className="mb-1.5 block text-xs font-medium text-zinc-300"
-                >
-                  {t("skinLabel")}
-                </label>
-                <select
-                  id="quiz-skin"
-                  value={quiz.skinType}
-                  onChange={(e) =>
-                    setQuiz((q) => ({ ...q, skinType: e.target.value }))
-                  }
-                  className="h-10 w-full rounded-lg border border-zinc-800 bg-[#09090b] px-3 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#f5c451] focus-visible:outline-none"
-                >
-                  <option value="Oily / Acne-prone">Oily / Acne-prone</option>
-                  <option value="Combination">Combination</option>
-                  <option value="Dry / Sensitive">Dry / Sensitive</option>
-                </select>
-              </div>
-
-              <div className="sm:col-span-2 lg:col-span-3">
+              <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
                   disabled={generating || !currentScan}
@@ -413,6 +424,9 @@ export function CoachingPanel({
                     </>
                   )}
                 </button>
+                {!currentScan ? (
+                  <p className="text-xs text-zinc-400">{t("runScanFirst")}</p>
+                ) : null}
               </div>
             </form>
 

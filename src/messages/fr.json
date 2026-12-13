@@ -30,7 +30,8 @@
     "subtitle": "Sans inscription. Analyse IA éphémère — vos photos ne sont jamais stockées. Notation réaliste en courbe de Gauss sur 0–10 et indice 0–100 % avec équivalent PSL calibré.",
     "challengeBanner": "Mode défi : Battez {score} / 10 — Pensez-vous faire mieux ?",
     "privacyBadge": "Analyse IA éphémère — vos photos ne sont jamais stockées",
-    "dailyLimits": "{scansRemaining} / {scanLimit} scans gratuits restants · {sharesRemaining} / {shareLimit} partages restants"
+    "dailyLimits": "{scansRemaining} / {scanLimit} scans gratuits restants · {sharesRemaining} / {shareLimit} partages restants",
+    "proLimits": "Scans illimités et cartes sans filigrane débloquées"
   },
   "scanner": {
     "modeLabel": "Mode de calibration",
@@ -192,7 +193,36 @@
       "checklist": "Plan d'Action sur 30 Jours"
     },
     "historyTitle": "Historique Synchronisé en Temps Réel",
-    "noHistory": "Aucun scan enregistré pour le moment."
+    "noHistory": "Aucun scan enregistré pour le moment.",
+    "stageTag": "COACHING IA #2 · GEMINI-4-HYDROGEN + RAZORPAY",
+    "verifyingPayment": "Vérification du paiement et activation Pro…",
+    "checkoutDescription": "Coaching Personnel IA #2 + Scans Illimités",
+    "proEngineTag": "MOTEUR DE COACHING PERSONNEL IA #2",
+    "proBenefitsTag": "Scans & Partages Illimités Actifs",
+    "debloatPriorityLabel": "Priorité principale anti-rétention & esthétique",
+    "runScanFirst": "Effectuez d'abord un scan facial ci-dessus pour générer un plan.",
+    "quizOptions": {
+      "waterLow": "< 1,5 L / jour",
+      "waterMedium": "1,5 – 2,5 L / jour",
+      "waterHigh": "3+ L / jour",
+      "sodiumLow": "Faible (aliments bruts)",
+      "sodiumMedium": "Modéré (équilibré)",
+      "sodiumHigh": "Élevé (plats préparés / snacks salés)",
+      "sleepLow": "< 6 heures",
+      "sleepMedium": "6 – 7 heures",
+      "sleepHigh": "7,5 – 9 heures",
+      "priorityJawline": "Réduire le gonflement facial et affiner la mâchoire",
+      "priorityEyes": "Atténuer poches et cernes sous les yeux",
+      "prioritySkin": "Peau nette et définition affinée",
+      "priorityGrooming": "Optimiser coupe, sourcils et encadrement facial"
+    },
+    "errors": {
+      "checkoutScript": "Impossible de charger le script Razorpay Checkout.",
+      "createOrder": "Impossible de créer la commande Razorpay.",
+      "verifyFailed": "Échec de la vérification du paiement. Contactez le support si débité.",
+      "paymentGeneric": "Erreur de paiement.",
+      "coachingFailed": "Échec de la génération du plan de coaching."
+    }
   },
   "seoGuide": {
     "title": "À propos de l'outil Free PSL Rating et de l'échelle PSL",

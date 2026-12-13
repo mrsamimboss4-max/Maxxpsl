@@ -186,6 +186,60 @@ export function PslScannerClient({
   const [savedScans, setSavedScans] = useState<Array<Record<string, unknown>>>([]);
   const [reports, setReports] = useState<Array<Record<string, unknown>>>([]);
 
+  const PENDING_GUEST_STORAGE_KEY = "freepsl_pending_guest_auth_v1";
+
+  const persistPendingGuestToStorage = useCallback(
+    (scan: PslScanResult | null, action: "save" | "unlock" | null) => {
+      if (typeof window === "undefined" || !scan) return;
+      const payload = {
+        scan,
+        pendingAction: action,
+        savedAt: Date.now(),
+      };
+      try {
+        window.localStorage.setItem(
+          PENDING_GUEST_STORAGE_KEY,
+          JSON.stringify(payload)
+        );
+      } catch {
+        // Retry without photoDataUrl if browser storage quota is tight
+        try {
+          window.localStorage.setItem(
+            PENDING_GUEST_STORAGE_KEY,
+            JSON.stringify({
+              scan: { ...scan, photoDataUrl: undefined },
+              pendingAction: action,
+              savedAt: Date.now(),
+            })
+          );
+        } catch {
+          // Ignore storage unavailability
+        }
+      }
+    },
+    []
+  );
+
+  const persistScanToAccount = useCallback(
+    async (scan: PslScanResult) => {
+      const res = await fetch("/api/scans", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(scan),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          scan?: { id?: string };
+          isPro?: boolean;
+        };
+        if (data.scan?.id) setScanDbId(data.scan.id);
+        if (typeof data.isPro === "boolean") setIsPro(data.isPro);
+        setSavedFlag(true);
+      }
+    },
+    []
+  );
+
   const refreshAccountState = useCallback(async () => {
     try {
       const res = await fetch("/api/scans", { cache: "no-store" });
@@ -202,10 +256,63 @@ export function PslScannerClient({
       setIsPro(Boolean(data.isPro));
       setSavedScans(data.scans || []);
       setReports(data.reports || []);
+
+      if (data.user?.id && typeof window !== "undefined") {
+        const rawPending = window.localStorage.getItem(PENDING_GUEST_STORAGE_KEY);
+        if (rawPending) {
+          window.localStorage.removeItem(PENDING_GUEST_STORAGE_KEY);
+          try {
+            const parsed = JSON.parse(rawPending) as {
+              scan?: PslScanResult;
+              pendingAction?: "save" | "unlock" | null;
+              savedAt?: number;
+            };
+            const isFresh =
+              typeof parsed.savedAt === "number" &&
+              Date.now() - parsed.savedAt < 30 * 60 * 1000;
+            if (isFresh && parsed.scan && typeof parsed.scan.pslScore === "number") {
+              setScanResult((prev) => prev || parsed.scan || null);
+              const existingMatch = (data.scans || []).find(
+                (row) =>
+                  parsed.scan?.localId &&
+                  row.guest_token === parsed.scan.localId
+              );
+              if (existingMatch?.id) {
+                setScanDbId(String(existingMatch.id));
+                setSavedFlag(true);
+              } else {
+                await persistScanToAccount(parsed.scan);
+                const refreshed = await fetch("/api/scans", {
+                  cache: "no-store",
+                }).catch(() => null);
+                if (refreshed && refreshed.ok) {
+                  const nextData = (await refreshed.json()) as {
+                    scans?: Array<Record<string, unknown>>;
+                    isPro?: boolean;
+                  };
+                  setSavedScans(nextData.scans || []);
+                  if (typeof nextData.isPro === "boolean") {
+                    setIsPro(nextData.isPro);
+                  }
+                }
+              }
+              if (parsed.pendingAction === "unlock") {
+                setTimeout(() => {
+                  document
+                    .getElementById("coaching")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }, 250);
+              }
+            }
+          } catch {
+            // Ignore corrupted storage entry
+          }
+        }
+      }
     } catch {
       // Ignore transient network errors
     }
-  }, []);
+  }, [persistScanToAccount]);
 
   // Sync quota from localStorage + server cookie/IP + account state on mount
   useEffect(() => {
@@ -312,32 +419,14 @@ export function PslScannerClient({
     };
   }, [stopCamera]);
 
-  const persistScanToAccount = useCallback(
-    async (scan: PslScanResult) => {
-      const res = await fetch("/api/scans", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(scan),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as {
-          scan?: { id?: string };
-          isPro?: boolean;
-        };
-        if (data.scan?.id) setScanDbId(data.scan.id);
-        if (typeof data.isPro === "boolean") setIsPro(data.isPro);
-        setSavedFlag(true);
-        refreshAccountState();
-      }
-    },
-    [refreshAccountState]
-  );
-
   const handleAuthComplete = useCallback(async () => {
-    await refreshAccountState();
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(PENDING_GUEST_STORAGE_KEY);
+    }
     if (scanResult && !savedFlag) {
       await persistScanToAccount(scanResult);
     }
+    await refreshAccountState();
     if (pendingAction === "unlock") {
       document.getElementById("coaching")?.scrollIntoView({ behavior: "smooth" });
     }
@@ -348,6 +437,9 @@ export function PslScannerClient({
     const supabase = getSupabaseBrowserClient();
     if (supabase) {
       await supabase.auth.signOut();
+    }
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(PENDING_GUEST_STORAGE_KEY);
     }
     setUserId(null);
     setUserEmail(null);
@@ -873,15 +965,18 @@ export function PslScannerClient({
       if (!scanResult) return;
       if (!userEmail) {
         setPendingAction("save");
+        persistPendingGuestToStorage(scanResult, "save");
         setAuthOpen(true);
         return;
       }
       await persistScanToAccount(scanResult);
+      await refreshAccountState();
     };
 
     const handleClickUnlock = () => {
       if (!userEmail) {
         setPendingAction("unlock");
+        persistPendingGuestToStorage(scanResult, "unlock");
         setAuthOpen(true);
         return;
       }
@@ -949,7 +1044,12 @@ export function PslScannerClient({
                         shareLimit: FREE_DAILY_SHARE_LIMIT,
                       })}
                     </span>
-                  ) : null}
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f5c451]/40 bg-[#f5c451]/10 px-3 py-1 font-mono text-[#f5c451]">
+                      <Crown aria-hidden="true" className="h-3.5 w-3.5" />
+                      {tHero("proLimits")}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -1036,17 +1136,17 @@ export function PslScannerClient({
                             isDragging
                               ? "border-[#f5c451] bg-[#f5c451]/10 ring-2 ring-[#f5c451]/40"
                               : "border-zinc-700 bg-[#09090b] hover:border-zinc-500 hover:bg-zinc-900/60"
-                          } ${verifiedFace?.previewUrl ? "p-2" : "p-4"}`}
+                          } ${verifiedFace?.previewUrl || scanResult?.photoDataUrl ? "p-2" : "p-4"}`}
                         >
-                          {verifiedFace?.previewUrl ? (
+                          {verifiedFace?.previewUrl || scanResult?.photoDataUrl ? (
                             <img
-                              src={verifiedFace.previewUrl}
+                              src={verifiedFace?.previewUrl || scanResult?.photoDataUrl}
                               alt="Focused face scan preview with 478 landmarks"
                               className="pointer-events-none h-full w-full rounded-lg object-contain"
                             />
                           ) : null}
 
-                          {!verifiedFace?.previewUrl && !scanning && !scoring ? (
+                          {!verifiedFace?.previewUrl && !scanResult?.photoDataUrl && !scanning && !scoring ? (
                             <div className="pointer-events-none max-w-xs space-y-3">
                               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-zinc-800 bg-[#111113]">
                                 <Upload
@@ -1465,9 +1565,18 @@ export function PslScannerClient({
             reports={reports}
             onRequireAuthForUnlock={() => {
               setPendingAction("unlock");
+              persistPendingGuestToStorage(scanResult, "unlock");
               setAuthOpen(true);
             }}
-            onReportCreated={(_report: CoachingReport) => {
+            onPaymentVerified={() => {
+              setIsPro(true);
+              refreshAccountState();
+            }}
+            onReportCreated={(_report: CoachingReport, savedScanId?: string | null) => {
+              if (savedScanId) {
+                setScanDbId(savedScanId);
+                setSavedFlag(true);
+              }
               refreshAccountState();
             }}
           />
@@ -1482,6 +1591,9 @@ export function PslScannerClient({
           open={authOpen}
           onClose={() => setAuthOpen(false)}
           onAuthenticated={handleAuthComplete}
+          onBeforeOAuthRedirect={() =>
+            persistPendingGuestToStorage(scanResult, pendingAction)
+          }
         />
       </div>
     );

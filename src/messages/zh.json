@@ -30,7 +30,8 @@
     "subtitle": "无需登录，临时 AI 分析绝不存储照片。基于真实正态分布提供 0–10 分数、0–100% 指数及校准等级对照，涵盖和谐度、性二态、骨骼立体度与肤质定义。",
     "challengeBanner": "挑战模式：超越 {score} / 10 — 觉得你能赢过对方吗？",
     "privacyBadge": "临时 AI 分析 — 照片绝不存储",
-    "dailyLimits": "今日剩余免费扫描：{scansRemaining} / {scanLimit} · 剩余分享次数：{sharesRemaining} / {shareLimit}"
+    "dailyLimits": "今日剩余免费扫描：{scansRemaining} / {scanLimit} · 剩余分享次数：{sharesRemaining} / {shareLimit}",
+    "proLimits": "已解锁无限次扫描与无水印评分卡"
   },
   "scanner": {
     "modeLabel": "校准模式",
@@ -192,7 +193,36 @@
       "checklist": "30 天执行清单"
     },
     "historyTitle": "实时保存的扫描历史",
-    "noHistory": "暂无已保存的扫描记录。在上方完成扫描后点击保存结果。"
+    "noHistory": "暂无已保存的扫描记录。在上方完成扫描后点击保存结果。",
+    "stageTag": "AI #2 私人指导 · GEMINI-4-HYDROGEN + RAZORPAY",
+    "verifyingPayment": "正在验证付款并解锁专业版…",
+    "checkoutDescription": "AI #2 个性化颜值提升指导 + 无限次扫描",
+    "proEngineTag": "AI #2 个性化指导引擎",
+    "proBenefitsTag": "无限次扫描与分享已激活",
+    "debloatPriorityLabel": "首要消肿与颜值提升目标",
+    "runScanFirst": "请先在上方完成一次面部扫描，再生成专属指导方案。",
+    "quizOptions": {
+      "waterLow": "每天少于 1.5 升",
+      "waterMedium": "每天 1.5 – 2.5 升",
+      "waterHigh": "每天 3 升以上",
+      "sodiumLow": "低钠（以天然食物为主）",
+      "sodiumMedium": "中等（饮食均衡）",
+      "sodiumHigh": "高钠（常吃外卖 / 咸味零食）",
+      "sleepLow": "少于 6 小时",
+      "sleepMedium": "6 – 7 小时",
+      "sleepHigh": "7.5 – 9 小时",
+      "priorityJawline": "消除面部水肿并凸显下颌线",
+      "priorityEyes": "改善眼下浮肿与黑眼圈",
+      "prioritySkin": "改善肤质并提升面部紧致度",
+      "priorityGrooming": "优化发型、眉形与面部轮廓修饰"
+    },
+    "errors": {
+      "checkoutScript": "无法加载 Razorpay 结账脚本。",
+      "createOrder": "无法创建 Razorpay 订单。",
+      "verifyFailed": "付款验证失败。如已扣款请联系客服。",
+      "paymentGeneric": "付款出现错误。",
+      "coachingFailed": "生成指导方案失败。"
+    }
   },
   "seoGuide": {
     "title": "关于 Free PSL Rating 工具与 PSL 评分标准",

@@ -93,6 +93,18 @@ export async function POST(request: Request) {
 
   const isPro = Boolean(profile?.is_pro);
 
+  if (scan.localId) {
+    const { data: existing } = await supabase
+      .from("scans")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("guest_token", scan.localId)
+      .maybeSingle();
+    if (existing) {
+      return NextResponse.json({ scan: existing, isPro, deduplicated: true });
+    }
+  }
+
   const toDbPsl = (score10: number) =>
     Math.min(8, Math.max(1, tenScaleToPsl(score10)));
 
@@ -110,7 +122,14 @@ export async function POST(request: Request) {
       dimorphism_score: toDbPsl(scan.categories.dimorphism),
       angularity_score: toDbPsl(scan.categories.angularity),
       misc_score: toDbPsl(scan.categories.miscellaneous),
-      metrics_json: scan.metrics,
+      metrics_json: {
+        ...scan.metrics,
+        ...(scan.halos ? { halos: scan.halos } : {}),
+        ...(scan.failos ? { failos: scan.failos } : {}),
+        ...(scan.anatomicalSummary
+          ? { anatomicalSummary: scan.anatomicalSummary }
+          : {}),
+      },
       is_unlocked: isPro,
     })
     .select("*")

@@ -70,9 +70,10 @@ export interface DietQuizAnswers {
   sleepHours: string;
   waterIntake: string;
   sodiumLevel: string;
-  bodyFatEstimate: string;
-  primaryGoal: string;
-  skinType: string;
+  debloatPriority: string;
+  bodyFatEstimate?: string;
+  primaryGoal?: string;
+  skinType?: string;
 }
 
 export interface CoachingReport {

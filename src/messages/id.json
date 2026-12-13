@@ -30,7 +30,8 @@
     "subtitle": "Tanpa login. Analisis AI sementara — foto Anda tidak pernah disimpan. Skor kurva normal realistis skala 0–10 dan indeks 0–100% dengan ekuivalen tingkat PSL terkalibrasi.",
     "challengeBanner": "Mode tantangan: Kalahkan {score} / 10 — Merasa bisa unggul?",
     "privacyBadge": "Analisis AI sementara — foto tidak pernah disimpan",
-    "dailyLimits": "Sisa hari ini: {scansRemaining} / {scanLimit} scan gratis · {sharesRemaining} / {shareLimit} kartu bagikan"
+    "dailyLimits": "Sisa hari ini: {scansRemaining} / {scanLimit} scan gratis · {sharesRemaining} / {shareLimit} kartu bagikan",
+    "proLimits": "Pemindaian tanpa batas & kartu skor bebas watermark terbuka"
   },
   "scanner": {
     "modeLabel": "Mode Kalibrasi",
@@ -192,7 +193,36 @@
       "checklist": "Daftar Aksi 30 Hari"
     },
     "historyTitle": "Riwayat Scan Tersimpan Real-Time",
-    "noHistory": "Belum ada scan yang disimpan."
+    "noHistory": "Belum ada scan yang disimpan.",
+    "stageTag": "COACHING AI #2 · GEMINI-4-HYDROGEN + RAZORPAY",
+    "verifyingPayment": "Memverifikasi pembayaran & membuka Pro…",
+    "checkoutDescription": "Coaching Looksmaxxing Personal AI #2 + Scan Tanpa Batas",
+    "proEngineTag": "MESIN COACHING PERSONAL AI #2",
+    "proBenefitsTag": "Scan & Bagikan Tanpa Batas Aktif",
+    "debloatPriorityLabel": "Prioritas utama anti-bengkak & estetika wajah",
+    "runScanFirst": "Lakukan pemindaian wajah di atas terlebih dahulu untuk membuat rencana.",
+    "quizOptions": {
+      "waterLow": "< 1,5 L / hari",
+      "waterMedium": "1,5 – 2,5 L / hari",
+      "waterHigh": "3+ L / hari",
+      "sodiumLow": "Rendah (makanan utuh)",
+      "sodiumMedium": "Sedang (seimbang)",
+      "sodiumHigh": "Tinggi (makanan cepat saji / camilan asin)",
+      "sleepLow": "< 6 jam",
+      "sleepMedium": "6 – 7 jam",
+      "sleepHigh": "7,5 – 9 jam",
+      "priorityJawline": "Kurangi retensi air wajah & pertajam rahang",
+      "priorityEyes": "Kurangi kantung mata & lingkaran hitam",
+      "prioritySkin": "Kulit bersih & definisi wajah lebih ramping",
+      "priorityGrooming": "Optimalkan potongan rambut, alis & bingkai wajah"
+    },
+    "errors": {
+      "checkoutScript": "Gagal memuat skrip Razorpay Checkout.",
+      "createOrder": "Tidak dapat membuat pesanan Razorpay.",
+      "verifyFailed": "Verifikasi pembayaran gagal. Hubungi dukungan jika saldo terpotong.",
+      "paymentGeneric": "Kesalahan pembayaran.",
+      "coachingFailed": "Gagal membuat rencana coaching."
+    }
   },
   "seoGuide": {
     "title": "Tentang Alat Free PSL Rating & Skala PSL",

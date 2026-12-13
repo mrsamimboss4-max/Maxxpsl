@@ -30,7 +30,8 @@
     "subtitle": "Zero login. Ephemeral AI analysis—your photos are never stored. Real bell-curve scoring on a 0–10 scale and 0–100% index across Harmony, Dimorphism, Angularity, and Skin/Definition—with calibrated PSL tier equivalents.",
     "challengeBanner": "Challenge mode: Beat {score} / 10 — Think you mog them?",
     "privacyBadge": "Ephemeral AI analysis — photos are never stored",
-    "dailyLimits": "{scansRemaining} / {scanLimit} free scans left today · {sharesRemaining} / {shareLimit} free shares left"
+    "dailyLimits": "{scansRemaining} / {scanLimit} free scans left today · {sharesRemaining} / {shareLimit} free shares left",
+    "proLimits": "Unlimited scans & watermark-free scorecards unlocked"
   },
   "scanner": {
     "modeLabel": "Calibration Mode",
@@ -192,7 +193,36 @@
       "checklist": "30-Day Execution Checklist"
     },
     "historyTitle": "Saved Scans & Real-Time History",
-    "noHistory": "No saved scans yet. Run a scan above and click Save Result."
+    "noHistory": "No saved scans yet. Run a scan above and click Save Result.",
+    "stageTag": "AI #2 COACHING · GEMINI-4-HYDROGEN + RAZORPAY",
+    "verifyingPayment": "Verifying payment & unlocking Pro…",
+    "checkoutDescription": "AI #2 Personal Looksmaxxing Coaching + Unlimited Scans",
+    "proEngineTag": "AI #2 PERSONAL COACHING ENGINE",
+    "proBenefitsTag": "Unlimited Scans & Shares Active",
+    "debloatPriorityLabel": "Primary de-bloating & aesthetics priority",
+    "runScanFirst": "Run a face scan above first to generate a coaching plan for it.",
+    "quizOptions": {
+      "waterLow": "< 1.5 L / day",
+      "waterMedium": "1.5 – 2.5 L / day",
+      "waterHigh": "3+ L / day",
+      "sodiumLow": "Low (mostly whole foods)",
+      "sodiumMedium": "Moderate (balanced)",
+      "sodiumHigh": "High (takeout / salty snacks)",
+      "sleepLow": "< 6 hours",
+      "sleepMedium": "6 – 7 hours",
+      "sleepHigh": "7.5 – 9 hours",
+      "priorityJawline": "Flush facial bloat & sharpen jawline",
+      "priorityEyes": "Reduce under-eye puffiness & circles",
+      "prioritySkin": "Clear skin & lean definition",
+      "priorityGrooming": "Optimize haircut, brows & facial framing"
+    },
+    "errors": {
+      "checkoutScript": "Could not load Razorpay Checkout script.",
+      "createOrder": "Unable to create Razorpay order.",
+      "verifyFailed": "Payment verification failed. Contact support if charged.",
+      "paymentGeneric": "Payment error.",
+      "coachingFailed": "Failed to generate coaching plan."
+    }
   },
   "seoGuide": {
     "title": "About the Free PSL Rating Tool & PSL Scale",

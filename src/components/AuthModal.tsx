@@ -12,9 +12,15 @@ interface AuthModalProps {
   open: boolean;
   onClose: () => void;
   onAuthenticated: () => void;
+  onBeforeOAuthRedirect?: () => void;
 }
 
-export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
+export function AuthModal({
+  open,
+  onClose,
+  onAuthenticated,
+  onBeforeOAuthRedirect,
+}: AuthModalProps) {
   const t = useTranslations("auth");
   const locale = useLocale();
 
@@ -36,6 +42,8 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
     }
     setLoading(true);
     setError(null);
+
+    onBeforeOAuthRedirect?.();
 
     const redirectTo = `${window.location.origin}/api/auth/callback?next=/${locale}`;
     const { error: oauthErr } = await supabase.auth.signInWithOAuth({

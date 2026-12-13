@@ -30,7 +30,8 @@
     "subtitle": "Без входа. Эфемерный AI-анализ — ваши фото никогда не сохраняются. Честное нормальное распределение по шкале 0–10 и индексу 0–100% с калиброванными уровнями PSL.",
     "challengeBanner": "Режим вызова: Побейте {score} / 10 — сможете лучше?",
     "privacyBadge": "Эфемерный AI-анализ — фото никогда не сохраняются",
-    "dailyLimits": "Осталось на сегодня: {scansRemaining} / {scanLimit} сканов · {sharesRemaining} / {shareLimit} карточек"
+    "dailyLimits": "Осталось на сегодня: {scansRemaining} / {scanLimit} сканов · {sharesRemaining} / {shareLimit} карточек",
+    "proLimits": "Безлимитные сканы и карточки без водяных знаков разблокированы"
   },
   "scanner": {
     "modeLabel": "Режим калибровки",
@@ -192,7 +193,36 @@
       "checklist": "Чек-лист на 30 дней"
     },
     "historyTitle": "История сканов в реальном времени",
-    "noHistory": "Сохраненных сканов пока нет."
+    "noHistory": "Сохраненных сканов пока нет.",
+    "stageTag": "AI #2 КОУЧИНГ · GEMINI-4-HYDROGEN + RAZORPAY",
+    "verifyingPayment": "Проверка оплаты и активация Pro…",
+    "checkoutDescription": "Персональный коучинг AI #2 + Безлимитные сканы",
+    "proEngineTag": "ДВИЖОК ПЕРСОНАЛЬНОГО КОУЧИНГА AI #2",
+    "proBenefitsTag": "Безлимитные сканы и карточки активны",
+    "debloatPriorityLabel": "Главный приоритет по снятию отёчности и эстетике",
+    "runScanFirst": "Сначала выполните скан лица выше, чтобы создать персональный план.",
+    "quizOptions": {
+      "waterLow": "< 1,5 л / день",
+      "waterMedium": "1,5 – 2,5 л / день",
+      "waterHigh": "3+ л / день",
+      "sodiumLow": "Низкий (цельные продукты)",
+      "sodiumMedium": "Умеренный (сбалансированный)",
+      "sodiumHigh": "Высокий (фастфуд / солёные снеки)",
+      "sleepLow": "< 6 часов",
+      "sleepMedium": "6 – 7 часов",
+      "sleepHigh": "7,5 – 9 часов",
+      "priorityJawline": "Снять отёчность лица и подчеркнуть линию челюсти",
+      "priorityEyes": "Уменьшить отёки и тёмные круги под глазами",
+      "prioritySkin": "Чистая кожа и выраженный рельеф",
+      "priorityGrooming": "Подобрать стрижку, брови и обрамление лица"
+    },
+    "errors": {
+      "checkoutScript": "Не удалось загрузить скрипт Razorpay Checkout.",
+      "createOrder": "Не удалось создать заказ Razorpay.",
+      "verifyFailed": "Ошибка проверки платежа. Обратитесь в поддержку, если средства списаны.",
+      "paymentGeneric": "Ошибка оплаты.",
+      "coachingFailed": "Не удалось сгенерировать план коучинга."
+    }
   },
   "seoGuide": {
     "title": "Об инструменте Free PSL Rating и шкале PSL",

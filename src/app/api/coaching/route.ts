@@ -2,7 +2,11 @@ import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
-import { pslToTenScale, tenScaleToPercentIndex } from "@/lib/psl-engine";
+import {
+  pslToTenScale,
+  tenScaleToPercentIndex,
+  tenScaleToPsl,
+} from "@/lib/psl-engine";
 import type {
   CoachingReport,
   DietQuizAnswers,
@@ -13,10 +17,15 @@ const MODEL_ID = "gemini-4-hydrogen";
 
 const LANGUAGE_NAMES: Record<string, string> = {
   en: "English",
+  zh: "Simplified Chinese",
   hi: "Hindi",
   es: "Spanish",
-  pt: "Portuguese",
+  fr: "French",
   ar: "Arabic",
+  bn: "Bengali",
+  pt: "Portuguese",
+  ru: "Russian",
+  id: "Indonesian",
 };
 
 function extractBase64Image(dataUrl?: string): {
@@ -110,13 +119,18 @@ Respond ONLY in valid JSON (no markdown fences) written entirely in ${targetLang
   "thirtyDayChecklist": ["5 concrete weekly/daily milestones for the next 30 days"]
 }
 
-AI #1 Telemetry:
+AI #1 Telemetry & Deep Observations:
 - Scale Mode: ${body.scan.scaleMode}
 - Primary Display Rating: ${(body.scan.tenScore ?? pslToTenScale(body.scan.pslScore)).toFixed(1)} / 10 (${tenScaleToPercentIndex(body.scan.tenScore ?? pslToTenScale(body.scan.pslScore))}% Index)
-- Internal PSL Equivalent: ${body.scan.pslScore.toFixed(2)} / 8.00 (${body.scan.tierKey}, top ${(100 - body.scan.percentile).toFixed(1)}%)
-- Categories (0–10 / %): Harmony ${body.scan.categories.harmony.toFixed(1)} (${tenScaleToPercentIndex(body.scan.categories.harmony)}%), Dimorphism ${body.scan.categories.dimorphism.toFixed(1)} (${tenScaleToPercentIndex(body.scan.categories.dimorphism)}%), Angularity ${body.scan.categories.angularity.toFixed(1)} (${tenScaleToPercentIndex(body.scan.categories.angularity)}%), Misc ${body.scan.categories.miscellaneous.toFixed(1)} (${tenScaleToPercentIndex(body.scan.categories.miscellaneous)}%)
-- Metrics: ${JSON.stringify(body.scan.metrics)}
-- Quiz Answers: ${JSON.stringify(body.quiz)}`;
+- PSL Equivalent: ${body.scan.pslScore.toFixed(2)} / 8.00 (${body.scan.tierKey}, ${body.scan.percentile.toFixed(1)}th percentile)
+- Categories (0–10 / %): Harmony ${body.scan.categories.harmony.toFixed(1)} (${tenScaleToPercentIndex(body.scan.categories.harmony)}%), ${body.scan.scaleMode === "feminine" ? "Femininity" : "Masculinity"} ${body.scan.categories.dimorphism.toFixed(1)} (${tenScaleToPercentIndex(body.scan.categories.dimorphism)}%), Angularity ${body.scan.categories.angularity.toFixed(1)} (${tenScaleToPercentIndex(body.scan.categories.angularity)}%), Miscellaneous ${body.scan.categories.miscellaneous.toFixed(1)} (${tenScaleToPercentIndex(body.scan.categories.miscellaneous)}%)
+- Identified Halos: ${JSON.stringify(body.scan.halos ?? [])}
+- Identified Failos: ${JSON.stringify(body.scan.failos ?? [])}
+- Anatomical Summary: ${body.scan.anatomicalSummary || "N/A"}
+- Geometric Metrics: ${JSON.stringify(body.scan.metrics)}
+- Diet & De-Bloating Quiz Answers: ${JSON.stringify(body.quiz)}
+
+Address the user's specific Halos, Failos, and category bottlenecks directly in every section, tailoring the Diet & De-Bloating "What to Eat" vs. "What to Avoid" plan strictly to their quiz answers.`;
 
   const ai = new GoogleGenAI({ apiKey: geminiKey });
 
@@ -136,7 +150,10 @@ AI #1 Telemetry:
     },
   });
 
-  const rawText = result.text || "{}";
+  const rawText = (result.text || "{}")
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/```$/i, "")
+    .trim();
   let parsed: Omit<CoachingReport, "modelUsed" | "createdAt">;
   try {
     parsed = JSON.parse(rawText);
@@ -147,8 +164,61 @@ AI #1 Telemetry:
     );
   }
 
+  let resolvedScanId = body.scanDbId || null;
+  const admin = getSupabaseAdminClient();
+
+  if (admin && !resolvedScanId) {
+    const toDbPsl = (score10: number) =>
+      Math.min(8, Math.max(1, tenScaleToPsl(score10)));
+
+    if (body.scan.localId) {
+      const { data: existingScan } = await admin
+        .from("scans")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("guest_token", body.scan.localId)
+        .maybeSingle();
+      if (existingScan?.id) {
+        resolvedScanId = existingScan.id;
+      }
+    }
+
+    if (!resolvedScanId) {
+      const { data: insertedScan } = await admin
+        .from("scans")
+        .insert({
+          user_id: user.id,
+          guest_token: body.scan.localId ?? null,
+          locale: body.scan.locale || body.locale || "en",
+          scale_mode: body.scan.scaleMode || "masculine",
+          psl_score: Math.min(8, Math.max(1, body.scan.pslScore)),
+          tier_key: body.scan.tierKey,
+          percentile: body.scan.percentile,
+          harmony_score: toDbPsl(body.scan.categories.harmony),
+          dimorphism_score: toDbPsl(body.scan.categories.dimorphism),
+          angularity_score: toDbPsl(body.scan.categories.angularity),
+          misc_score: toDbPsl(body.scan.categories.miscellaneous),
+          metrics_json: {
+            ...body.scan.metrics,
+            ...(body.scan.halos ? { halos: body.scan.halos } : {}),
+            ...(body.scan.failos ? { failos: body.scan.failos } : {}),
+            ...(body.scan.anatomicalSummary
+              ? { anatomicalSummary: body.scan.anatomicalSummary }
+              : {}),
+          },
+          is_unlocked: true,
+        })
+        .select("id")
+        .single();
+
+      if (insertedScan?.id) {
+        resolvedScanId = insertedScan.id;
+      }
+    }
+  }
+
   const report: CoachingReport = {
-    scanId: body.scanDbId,
+    scanId: resolvedScanId || undefined,
     summary: parsed.summary || "",
     facialStructureAndHarmony: parsed.facialStructureAndHarmony || [],
     haircutAndGrooming: parsed.haircutAndGrooming || [],
@@ -163,12 +233,11 @@ AI #1 Telemetry:
     createdAt: new Date().toISOString(),
   };
 
-  const admin = getSupabaseAdminClient();
-  if (admin && body.scanDbId) {
+  if (admin && resolvedScanId) {
     const { data: savedRow } = await admin
       .from("coaching_reports")
       .insert({
-        scan_id: body.scanDbId,
+        scan_id: resolvedScanId,
         user_id: user.id,
         locale: body.locale || "en",
         quiz_answers: body.quiz,
@@ -182,5 +251,5 @@ AI #1 Telemetry:
     }
   }
 
-  return NextResponse.json({ report });
+  return NextResponse.json({ report, scanDbId: resolvedScanId });
 }

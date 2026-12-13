@@ -30,7 +30,8 @@
     "subtitle": "بدون تسجيل دخول. تحليل لحظي بالذكاء الاصطناعي — لا يتم تخزين صورك أبداً. تقييم واقعي بمقياس 0–10 ومؤشر 0–100% مع ما يعادله في مستويات PSL.",
     "challengeBanner": "وضع التحدي: تغلب على نتيجة {score} / 10 — هل يمكنك التفوق؟",
     "privacyBadge": "تحليل AI لحظي — الصور لا تُخزَّن أبداً",
-    "dailyLimits": "المتبقي اليوم: {scansRemaining}/{scanLimit} فحوصات · {sharesRemaining}/{shareLimit} بطاقات مشاركة"
+    "dailyLimits": "المتبقي اليوم: {scansRemaining}/{scanLimit} فحوصات · {sharesRemaining}/{shareLimit} بطاقات مشاركة",
+    "proLimits": "تم فتح الفحوصات غير المحدودة وبطاقات النتائج بدون علامة مائية"
   },
   "scanner": {
     "modeLabel": "وضع المعايرة",
@@ -192,7 +193,36 @@
       "checklist": "خطة تنفيذ 30 يوماً"
     },
     "historyTitle": "سجل الفحوصات المحفوظة مباشرة",
-    "noHistory": "لا توجد فحوصات محفوظة بعد."
+    "noHistory": "لا توجد فحوصات محفوظة بعد.",
+    "stageTag": "تدريب الذكاء الاصطناعي #2 · GEMINI-4-HYDROGEN + RAZORPAY",
+    "verifyingPayment": "جارٍ التحقق من الدفع وتفعيل Pro…",
+    "checkoutDescription": "تدريب الذكاء الاصطناعي #2 الشخصي + فحوصات غير محدودة",
+    "proEngineTag": "محرك التدريب الشخصي AI #2",
+    "proBenefitsTag": "الفحوصات والمشاركات غير المحدودة مفعّلة",
+    "debloatPriorityLabel": "الأولوية الأساسية لإزالة الانتفاخ وتحسين المظهر",
+    "runScanFirst": "أجرِ فحصاً للوجه أعلاه أولاً لإنشاء خطة التدريب الخاصة بك.",
+    "quizOptions": {
+      "waterLow": "أقل من 1.5 لتر / يوم",
+      "waterMedium": "1.5 – 2.5 لتر / يوم",
+      "waterHigh": "3+ لتر / يوم",
+      "sodiumLow": "منخفض (أطعمة طبيعية غالباً)",
+      "sodiumMedium": "معتدل (متوازن)",
+      "sodiumHigh": "مرتفع (وجبات سريعة / وجبات مالحة)",
+      "sleepLow": "أقل من 6 ساعات",
+      "sleepMedium": "6 – 7 ساعات",
+      "sleepHigh": "7.5 – 9 ساعات",
+      "priorityJawline": "تقليل انتفاخ الوجه وإبراز خط الفك",
+      "priorityEyes": "تقليل الانتفاخ والهالات تحت العين",
+      "prioritySkin": "صفاء البشرة وتحديد الملامح",
+      "priorityGrooming": "تحسين قصة الشعر والحواجب وتناسق الإطار"
+    },
+    "errors": {
+      "checkoutScript": "تعذّر تحميل أداة الدفع Razorpay Checkout.",
+      "createOrder": "تعذّر إنشاء طلب Razorpay.",
+      "verifyFailed": "فشل التحقق من الدفع. تواصل مع الدعم إذا تم الخصم.",
+      "paymentGeneric": "خطأ في الدفع.",
+      "coachingFailed": "فشل إنشاء خطة التدريب."
+    }
   },
   "seoGuide": {
     "title": "حول أداة Free PSL Rating ومقياس PSL",

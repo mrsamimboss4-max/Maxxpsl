@@ -30,7 +30,8 @@
     "subtitle": "बिना लॉगिन। अस्थायी AI विश्लेषण — आपकी फोटो कभी स्टोर नहीं होती। 0–10 स्केल, 0–100% इंडेक्स और कैलिब्रेटेड टियर समकक्ष के साथ वास्तविक बेल-कर्व स्कोर।",
     "challengeBanner": "चैलेंज मोड: {score} / 10 को हराएं — क्या आप बेहतर स्कोर कर सकते हैं?",
     "privacyBadge": "अस्थायी AI विश्लेषण — फोटो कभी स्टोर नहीं होती",
-    "dailyLimits": "आज के शेष फ्री स्कैन: {scansRemaining}/{scanLimit} · शेष शेयर: {sharesRemaining}/{shareLimit}"
+    "dailyLimits": "आज के शेष फ्री स्कैन: {scansRemaining}/{scanLimit} · शेष शेयर: {sharesRemaining}/{shareLimit}",
+    "proLimits": "असीमित स्कैन और बिना वॉटरमार्क स्कोरकार्ड अनलॉक"
   },
   "scanner": {
     "modeLabel": "कैलिब्रेशन मोड",
@@ -192,7 +193,36 @@
       "checklist": "30-दिन की चेकलिस्ट"
     },
     "historyTitle": "सेव किए गए स्कैन और रियल-टाइम इतिहास",
-    "noHistory": "अभी कोई सेव किया गया स्कैन नहीं है।"
+    "noHistory": "अभी कोई सेव किया गया स्कैन नहीं है।",
+    "stageTag": "AI #2 कोचिंग · GEMINI-4-HYDROGEN + RAZORPAY",
+    "verifyingPayment": "भुगतान सत्यापित हो रहा है और Pro अनलॉक हो रहा है…",
+    "checkoutDescription": "AI #2 पर्सनल लुक्समैक्सिंग कोचिंग + असीमित स्कैन",
+    "proEngineTag": "AI #2 पर्सनल कोचिंग इंजन",
+    "proBenefitsTag": "असीमित स्कैन और शेयर सक्रिय",
+    "debloatPriorityLabel": "प्रमुख डी-ब्लोटिंग और एस्थेटिक्स लक्ष्य",
+    "runScanFirst": "कोचिंग प्लान बनाने के लिए पहले ऊपर एक फेस स्कैन करें।",
+    "quizOptions": {
+      "waterLow": "< 1.5 लीटर / दिन",
+      "waterMedium": "1.5 – 2.5 लीटर / दिन",
+      "waterHigh": "3+ लीटर / दिन",
+      "sodiumLow": "कम (ज्यादातर प्राकृतिक भोजन)",
+      "sodiumMedium": "मध्यम (संतुलित)",
+      "sodiumHigh": "अधिक (बाहरी खाना / नमकीन स्नैक्स)",
+      "sleepLow": "< 6 घंटे",
+      "sleepMedium": "6 – 7 घंटे",
+      "sleepHigh": "7.5 – 9 घंटे",
+      "priorityJawline": "चेहरे की सूजन कम करें और जॉलाइन शार्प करें",
+      "priorityEyes": "आंखों के नीचे की सूजन और डार्क सर्कल कम करें",
+      "prioritySkin": "साफ त्वचा और लीन डेफिनिशन",
+      "priorityGrooming": "हेयरकट, आईब्रो और फेशियल फ्रेमिंग बेहतर करें"
+    },
+    "errors": {
+      "checkoutScript": "Razorpay चेकआउट स्क्रिप्ट लोड नहीं हो सकी।",
+      "createOrder": "Razorpay ऑर्डर बनाने में समस्या आई।",
+      "verifyFailed": "भुगतान सत्यापन विफल रहा। यदि पैसे कटे हैं तो सपोर्ट से संपर्क करें।",
+      "paymentGeneric": "भुगतान त्रुटि।",
+      "coachingFailed": "कोचिंग प्लान बनाने में विफल।"
+    }
   },
   "seoGuide": {
     "title": "Free PSL Rating टूल और PSL स्केल के बारे में",

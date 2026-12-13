@@ -5,6 +5,7 @@ import {
   FREE_DAILY_SCAN_LIMIT,
   FREE_DAILY_SHARE_LIMIT,
 } from "@/lib/psl-engine";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { TEMP_BYPASS_FREE_SCAN_LIMIT } from "@/lib/usage-limits";
 
 const COOKIE_NAME = "freepsl_quota";
@@ -102,6 +103,28 @@ export async function POST(request: Request) {
 
   const currentScans = Math.max(cookieState.scans, ipState.scans);
   const currentShares = Math.max(cookieState.shares, ipState.shares);
+
+  const supabase = await getSupabaseServerClient();
+  if (supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("is_pro")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (profile?.is_pro) {
+        return NextResponse.json({
+          allowed: true,
+          isPro: true,
+          scansUsed: currentScans,
+          sharesUsed: currentShares,
+        });
+      }
+    }
+  }
 
     if (
       !TEMP_BYPASS_FREE_SCAN_LIMIT &&

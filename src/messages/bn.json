@@ -30,7 +30,8 @@
     "subtitle": "কোনো লগইন নেই। তাৎক্ষণিক অস্থায়ী AI বিশ্লেষণ — আপনার ছবি কখনোই সংরক্ষণ করা হয় না। Harmony, Dimorphism, Angularity এবং ত্বকের মানের ওপর বাস্তব ০–১০ স্কোর ও ০–১০০% ইনডেক্স।",
     "challengeBanner": "চ্যালেঞ্জ মোড: {score} / 10 স্কোর ছাড়িয়ে যান — আপনি কি পারবেন?",
     "privacyBadge": "তাৎক্ষণিক AI বিশ্লেষণ — ছবি কখনোই সংরক্ষণ করা হয় না",
-    "dailyLimits": "আজ বাকি ফ্রি স্ক্যান: {scansRemaining} / {scanLimit} · বাকি শেয়ার: {sharesRemaining} / {shareLimit}"
+    "dailyLimits": "আজ বাকি ফ্রি স্ক্যান: {scansRemaining} / {scanLimit} · বাকি শেয়ার: {sharesRemaining} / {shareLimit}",
+    "proLimits": "আনলিমিটেড স্ক্যান ও ওয়াটারমার্ক-মুক্ত স্কোরকার্ড আনলকড"
   },
   "scanner": {
     "modeLabel": "ক্যালিব্রেশন মোড",
@@ -192,7 +193,36 @@
       "checklist": "৩০-দিনের কর্মপরিকল্পনা"
     },
     "historyTitle": "সেভ করা স্ক্যান ও রিয়েল-টাইম ইতিহাস",
-    "noHistory": "এখনও কোনো স্ক্যান সেভ করা হয়নি।"
+    "noHistory": "এখনও কোনো স্ক্যান সেভ করা হয়নি।",
+    "stageTag": "AI #2 কোচিং · GEMINI-4-HYDROGEN + RAZORPAY",
+    "verifyingPayment": "পেমেন্ট যাচাই ও Pro আনলক করা হচ্ছে…",
+    "checkoutDescription": "AI #2 পার্সোনাল লুকসম্যাক্সিং কোচিং + আনলিমিটেড স্ক্যান",
+    "proEngineTag": "AI #2 পার্সোনাল কোচিং ইঞ্জিন",
+    "proBenefitsTag": "আনলিমিটেড স্ক্যান ও শেয়ার সক্রিয়",
+    "debloatPriorityLabel": "মূল ডি-ব্লোটিং ও নান্দনিক লক্ষ্য",
+    "runScanFirst": "কোচিং প্ল্যান তৈরি করতে প্রথমে উপরে একটি ফেস স্ক্যান করুন।",
+    "quizOptions": {
+      "waterLow": "< ১.৫ লিটার / দিন",
+      "waterMedium": "১.৫ – ২.৫ লিটার / দিন",
+      "waterHigh": "৩+ লিটার / দিন",
+      "sodiumLow": "কম (প্রাকৃতিক খাবার)",
+      "sodiumMedium": "মাঝারি (সুষম)",
+      "sodiumHigh": "বেশি (বাইরের খাবার / নোনতা স্ন্যাকস)",
+      "sleepLow": "< ৬ ঘণ্টা",
+      "sleepMedium": "৬ – ৭ ঘণ্টা",
+      "sleepHigh": "৭.৫ – ৯ ঘণ্টা",
+      "priorityJawline": "মুখের ফোলাভাব কমানো ও জ-লাইন শার্প করা",
+      "priorityEyes": "চোখের নিচের ফোলাভাব ও কালো দাগ কমানো",
+      "prioritySkin": "পরিষ্কার ত্বক ও লিন ডেফিনিশন",
+      "priorityGrooming": "হেয়ারকাট, ভ্রু ও ফেশিয়াল ফ্রেমিং উন্নত করা"
+    },
+    "errors": {
+      "checkoutScript": "Razorpay চেকআউট স্ক্রিপ্ট লোড করা যায়নি।",
+      "createOrder": "Razorpay অর্ডার তৈরি করা যায়নি।",
+      "verifyFailed": "পেমেন্ট যাচাই ব্যর্থ হয়েছে। টাকা কাটা হলে সাপোর্টে যোগাযোগ করুন।",
+      "paymentGeneric": "পেমেন্ট ত্রুটি।",
+      "coachingFailed": "কোচিং প্ল্যান তৈরি করা যায়নি।"
+    }
   },
   "seoGuide": {
     "title": "Free PSL Rating টুল এবং PSL স্কেল সম্পর্কে",
