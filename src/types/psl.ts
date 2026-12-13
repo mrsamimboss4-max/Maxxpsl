@@ -67,12 +67,16 @@ export interface PslScanResult {
 }
 
 export interface DietQuizAnswers {
-  groomingRoutine: string;
-  gutAndBloating: string;
-  sleepAndHydration: string;
-  bodyCompositionAndTraining: string;
+  gutAndDiet?: string;
+  sleepBreathingStress?: string;
+  hydrationAndSubstances?: string;
+  dailyRoutineAndTraining?: string;
   selfDescription: string;
   // Legacy optional fields retained for compatibility with older saved rows
+  groomingRoutine?: string;
+  gutAndBloating?: string;
+  sleepAndHydration?: string;
+  bodyCompositionAndTraining?: string;
   skinAndInflammation?: string;
   bodyCompositionAndJaw?: string;
   dietAndRestrictions?: string;

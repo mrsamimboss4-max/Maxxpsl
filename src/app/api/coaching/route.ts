@@ -133,18 +133,25 @@ export async function POST(request: Request) {
     );
   }
 
-  const groomingRoutine = body.quiz.groomingRoutine?.trim() || "";
-  const gutAndBloating = body.quiz.gutAndBloating?.trim() || "";
-  const sleepAndHydration = body.quiz.sleepAndHydration?.trim() || "";
-  const bodyCompositionAndTraining =
-    body.quiz.bodyCompositionAndTraining?.trim() || "";
+  const gutAndDiet =
+    (body.quiz.gutAndDiet || body.quiz.gutAndBloating || "").trim();
+  const sleepBreathingStress =
+    (body.quiz.sleepBreathingStress || body.quiz.sleepAndHydration || "").trim();
+  const hydrationAndSubstances =
+    (body.quiz.hydrationAndSubstances || body.quiz.groomingRoutine || "").trim();
+  const dailyRoutineAndTraining =
+    (
+      body.quiz.dailyRoutineAndTraining ||
+      body.quiz.bodyCompositionAndTraining ||
+      ""
+    ).trim();
   const selfDescription = (body.quiz.selfDescription || "").trim().slice(0, 300);
 
   if (
-    !groomingRoutine ||
-    !gutAndBloating ||
-    !sleepAndHydration ||
-    !bodyCompositionAndTraining ||
+    !gutAndDiet ||
+    !sleepBreathingStress ||
+    !hydrationAndSubstances ||
+    !dailyRoutineAndTraining ||
     selfDescription.length < 3
   ) {
     return NextResponse.json(
@@ -186,37 +193,39 @@ export async function POST(request: Request) {
   const topPercent = Math.max(0.1, 100 - body.scan.percentile).toFixed(1);
 
   const sanitizedQuiz: DietQuizAnswers = {
-    groomingRoutine,
-    gutAndBloating,
-    sleepAndHydration,
-    bodyCompositionAndTraining,
+    gutAndDiet,
+    sleepBreathingStress,
+    hydrationAndSubstances,
+    dailyRoutineAndTraining,
     selfDescription,
   };
 
-  const systemPrompt = `You are an elite facial aesthetics, dermatology-aware skincare, grooming, gut health, and de-bloating analyst creating a crisp, structured Visual Table Report (zero chat filler—scannable bullets only).
+  const systemPrompt = `You are an encouraging, sharp facial aesthetics, gut health, sleep/posture, and grooming analyst creating a crisp, structured Visual Table Report (zero chat filler—scannable bullets only).
 
-Cross-analyze ALL inputs together:
-1. Scan Telemetry (detected Halos, Failos, anatomical summary, and 4 pillar scores).
-2. Attached facial portrait (if present) for visible face conditions: pimples/acne, skin texture, under-eye dark circles/hollows, cheek/jawline puffiness, brow density, and hair framing.
-3. All 5 Paid Survey sections below, INCLUDING any custom "Other" user-typed habits and the user's self-description.
+Tone & Core Mission:
+- Write in a **positive, constructive, motivating tone**—never harsh or fatalistic. Celebrate genuine bone/feature strengths first, then frame improvements as unlocked potential!
+- The user ONLY answered questions about **hidden daily habits, gut/diet triggers, breathing, sleep, hydration, and routines** because you ALREADY see their face from the scan telemetry and attached portrait.
+- **CONNECT THE DOTS explicitly** between visible facial scan findings (any puffiness, under-eye circles, acne/breakouts, uneven skin texture, facial softness, ` +
+    "`halos[]`, `failos[]`, `anatomicalSummary`" +
+    `) and the hidden daily habits below—explaining the exact biological/lifestyle root cause and how shifting that habit sharpens their look!
 
 Critical Directives:
-- In "reportTable", organize your core recommendations into a sharp 3-column Table Report:
-  1. "whatsGreat": 4 to 6 strong facial halos, bone/eye strengths, and positive habits the user should maintain.
-  2. "whatsGood": 4 to 6 moderate features + high-ROI upgrade steps (acne/texture skincare actives, under-eye care, haircut/brow tweaks, posture/mewing consistency).
-  3. "whatToAvoid": 4 to 6 specific gut/diet triggers (dairy/gluten/sodium/sugar/late meals), grooming mistakes, and lifestyle bottlenecks holding back their face condition.
-- In "whatWasHoldingYouBack", output 3 to 4 concrete cross-analyzed connections linking THIS user's specific survey habits or gut triggers directly to their visible facial failos/puffiness/skin issues, plus one crisp fix.
+- In "reportTable", organize your core findings into a sharp 3-column Table Report:
+  1. "whatsGreat": 4 to 6 strong facial halos visible on the scan + positive hidden habits already working in their favor.
+  2. "whatsGood": 4 to 6 visible areas with strong upgrade upside—explicitly connecting each hidden-habit root cause (e.g., salty late dinners, mouth breathing, dirty pillowcase, sugar spikes, forward neck posture) to its actionable fix!
+  3. "whatToAvoid": 4 to 6 specific hidden gut/diet triggers, substance habits (excess caffeine/alcohol/vaping/sugar), and lifestyle bottlenecks holding back their facial aesthetics.
+- In "whatWasHoldingYouBack", output 3 to 4 concrete root-cause cards linking one specific hidden survey habit directly to its visible facial impact, plus one motivating fix.
 - Strictly obey any dietary preference or restriction (e.g., Vegetarian, Halal/No-Pork, Dairy-Free) across every food bullet.
-- Keep every bullet crisp and scannable (6–16 words per item).
+- Keep every bullet crisp and scannable (8–18 words per item).
 - Return ONLY valid raw JSON written entirely in ${targetLanguage}. Required keys:
-  - summary (string, 1–2 concise sentences)
+  - summary (string, 1–2 encouraging executive sentences connecting their top hidden habit levers to their visible potential)
   - reportTable: { whatsGreat: string[], whatsGood: string[], whatToAvoid: string[] }
   - whatWasHoldingYouBack (array of { habitTrigger, facialImpact, fixAction })
   - zones: { eyesAndBrows: { halos, fixes }, jawAndNeck: { halos, fixes }, skinAndUnderEyes: { halos, fixes }, hairAndGrooming: { halos, fixes } }
   - dietAndDebloating: { eat: string[], avoid: string[], dailyHabits: string[] }
   - routine: { morning: string[], night: string[] }
 
-Scan Telemetry & Anatomical Findings:
+Scan Telemetry & Visible Face Findings:
 - Calibration Mode: ${body.scan.scaleMode}
 - FPR Score: ${tenScore.toFixed(1)} / 10 (${tenScaleToPercentIndex(tenScore)}% Index · Top ${topPercent}%)
 - PSL Equivalent: ${body.scan.pslScore.toFixed(2)} / 8.00 (${body.scan.tierKey})
@@ -226,12 +235,12 @@ Scan Telemetry & Anatomical Findings:
 - Detected Failos: ${JSON.stringify(body.scan.failos ?? [])}
 - Anatomical Summary: ${body.scan.anatomicalSummary || "N/A"}
 
-5-Section Interactive Survey:
-1. Grooming & Daily Routine: ${groomingRoutine}
-2. Gut & Bloating System: ${gutAndBloating}
-3. Sleep, Hydration & Morning Puffiness: ${sleepAndHydration}
-4. Body Composition & Training: ${bodyCompositionAndTraining}
-5. Self-Description from User: "${selfDescription}"`;
+5-Section Hidden Habits & Lifestyle Triggers Survey:
+1. Gut, Diet & Bloat Triggers: ${gutAndDiet}
+2. Sleep, Breathing & Stress: ${sleepBreathingStress}
+3. Hydration & Substances: ${hydrationAndSubstances}
+4. Hidden Daily Routine & Training: ${dailyRoutineAndTraining}
+5. Hidden Habits Self-Note from User: "${selfDescription}"`;
 
   const zoneSchema = {
     type: Type.OBJECT,

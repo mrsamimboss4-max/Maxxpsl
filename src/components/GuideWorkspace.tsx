@@ -18,7 +18,6 @@ import {
   Loader2,
   Lock,
   Moon,
-  Scissors,
   Send,
   Sparkles,
   Sun,
@@ -202,24 +201,26 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
   const [askingDoubt, setAskingDoubt] = useState(false);
   const [doubtError, setDoubtError] = useState<string | null>(null);
 
-  // 5-Section Interactive Survey state (zero pre-selected defaults; every question supports "Other")
+  // 5-Section Hidden Habits & Lifestyle Triggers Survey (zero pre-selected defaults, "Other" on every question)
   const [surveyState, setSurveyState] = useState({
-    groomingA: "",
-    groomingAOther: "",
-    groomingB: "",
-    groomingBOther: "",
-    gutA: "",
-    gutAOther: "",
-    gutB: "",
-    gutBOther: "",
-    sleepA: "",
-    sleepAOther: "",
-    sleepB: "",
-    sleepBOther: "",
-    bodyA: "",
-    bodyAOther: "",
-    bodyB: "",
-    bodyBOther: "",
+    gutDietA: "",
+    gutDietAOther: "",
+    gutDietB: "",
+    gutDietBOther: "",
+    gutDietC: "",
+    gutDietCOther: "",
+    sleepBreathA: "",
+    sleepBreathAOther: "",
+    sleepBreathB: "",
+    sleepBreathBOther: "",
+    hydrationA: "",
+    hydrationAOther: "",
+    hydrationB: "",
+    hydrationBOther: "",
+    routineA: "",
+    routineAOther: "",
+    routineB: "",
+    routineBOther: "",
     selfDescription: "",
   });
 
@@ -351,17 +352,18 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
   };
 
   const step1Done =
-    isGroupComplete(surveyState.groomingA, surveyState.groomingAOther) &&
-    isGroupComplete(surveyState.groomingB, surveyState.groomingBOther);
+    isGroupComplete(surveyState.gutDietA, surveyState.gutDietAOther) &&
+    isGroupComplete(surveyState.gutDietB, surveyState.gutDietBOther) &&
+    isGroupComplete(surveyState.gutDietC, surveyState.gutDietCOther);
   const step2Done =
-    isGroupComplete(surveyState.gutA, surveyState.gutAOther) &&
-    isGroupComplete(surveyState.gutB, surveyState.gutBOther);
+    isGroupComplete(surveyState.sleepBreathA, surveyState.sleepBreathAOther) &&
+    isGroupComplete(surveyState.sleepBreathB, surveyState.sleepBreathBOther);
   const step3Done =
-    isGroupComplete(surveyState.sleepA, surveyState.sleepAOther) &&
-    isGroupComplete(surveyState.sleepB, surveyState.sleepBOther);
+    isGroupComplete(surveyState.hydrationA, surveyState.hydrationAOther) &&
+    isGroupComplete(surveyState.hydrationB, surveyState.hydrationBOther);
   const step4Done =
-    isGroupComplete(surveyState.bodyA, surveyState.bodyAOther) &&
-    isGroupComplete(surveyState.bodyB, surveyState.bodyBOther);
+    isGroupComplete(surveyState.routineA, surveyState.routineAOther) &&
+    isGroupComplete(surveyState.routineB, surveyState.routineBOther);
   const step5Done = surveyState.selfDescription.trim().length >= 3;
 
   const completedSurveySteps =
@@ -408,30 +410,36 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
     setDoubtError(null);
 
     const quizPayload: DietQuizAnswers = {
-      groomingRoutine: `${resolveGroupAnswer(
-        surveyState.groomingA,
-        surveyState.groomingAOther
+      gutAndDiet: `${resolveGroupAnswer(
+        surveyState.gutDietA,
+        surveyState.gutDietAOther
       )} · ${resolveGroupAnswer(
-        surveyState.groomingB,
-        surveyState.groomingBOther
-      )}`,
-      gutAndBloating: `${resolveGroupAnswer(
-        surveyState.gutA,
-        surveyState.gutAOther
-      )} · ${resolveGroupAnswer(surveyState.gutB, surveyState.gutBOther)}`,
-      sleepAndHydration: `${resolveGroupAnswer(
-        surveyState.sleepA,
-        surveyState.sleepAOther
-      )} · ${resolveGroupAnswer(
-        surveyState.sleepB,
-        surveyState.sleepBOther
-      )}`,
-      bodyCompositionAndTraining: `${resolveGroupAnswer(
-        surveyState.bodyA,
-        surveyState.bodyAOther
+        surveyState.gutDietB,
+        surveyState.gutDietBOther
       )} · Diet: ${resolveGroupAnswer(
-        surveyState.bodyB,
-        surveyState.bodyBOther
+        surveyState.gutDietC,
+        surveyState.gutDietCOther
+      )}`,
+      sleepBreathingStress: `${resolveGroupAnswer(
+        surveyState.sleepBreathA,
+        surveyState.sleepBreathAOther
+      )} · ${resolveGroupAnswer(
+        surveyState.sleepBreathB,
+        surveyState.sleepBreathBOther
+      )}`,
+      hydrationAndSubstances: `${resolveGroupAnswer(
+        surveyState.hydrationA,
+        surveyState.hydrationAOther
+      )} · ${resolveGroupAnswer(
+        surveyState.hydrationB,
+        surveyState.hydrationBOther
+      )}`,
+      dailyRoutineAndTraining: `${resolveGroupAnswer(
+        surveyState.routineA,
+        surveyState.routineAOther
+      )} · ${resolveGroupAnswer(
+        surveyState.routineB,
+        surveyState.routineBOther
       )}`,
       selfDescription: surveyState.selfDescription.trim().slice(0, 300),
     };
@@ -779,7 +787,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-2">
-                  {/* 01. Grooming & Daily Routine */}
+                  {/* 01. Gut, Diet & Bloat Triggers */}
                   <div
                     className={`rounded-xl border p-4 transition-colors ${
                       step1Done
@@ -790,7 +798,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                         <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
-                          <Scissors aria-hidden="true" className="h-3.5 w-3.5" />
+                          <Utensils aria-hidden="true" className="h-3.5 w-3.5" />
                         </span>
                         <span>{t("survey.step1Title")}</span>
                       </span>
@@ -805,28 +813,30 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                     <div className="mt-3 space-y-3">
                       <SurveyOptionGroup
                         label={t("survey.s1SubA")}
-                        value={surveyState.groomingA}
-                        otherText={surveyState.groomingAOther}
+                        value={surveyState.gutDietA}
+                        otherText={surveyState.gutDietAOther}
                         onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, groomingA: v }))
+                          setSurveyState((s) => ({ ...s, gutDietA: v }))
                         }
                         onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, groomingAOther: txt }))
+                          setSurveyState((s) => ({ ...s, gutDietAOther: txt }))
                         }
                         otherLabel={t("survey.otherLabel")}
                         otherPlaceholder={t("survey.otherPlaceholder")}
                         options={[
                           {
-                            value: "No skincare actives · irregular haircuts",
+                            value:
+                              "Frequent salty, processed/fast food, sweets & meals within 2h of sleep",
                             label: t("survey.s1AOpt1"),
                           },
                           {
-                            value: "Basic cleanser & SPF · monthly haircut",
+                            value:
+                              "Occasional takeout or sugary snacks · late dinner 2–3 nights/week",
                             label: t("survey.s1AOpt2"),
                           },
                           {
                             value:
-                              "Full skincare actives (retinoid/SPF) · sharp cut every 2–3 weeks",
+                              "Home-cooked whole foods · low refined sugar · finishes dinner 3+ hours before sleep",
                             label: t("survey.s1AOpt3"),
                           },
                         ]}
@@ -834,38 +844,62 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
 
                       <SurveyOptionGroup
                         label={t("survey.s1SubB")}
-                        value={surveyState.groomingB}
-                        otherText={surveyState.groomingBOther}
+                        value={surveyState.gutDietB}
+                        otherText={surveyState.gutDietBOther}
                         onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, groomingB: v }))
+                          setSurveyState((s) => ({ ...s, gutDietB: v }))
                         }
                         onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, groomingBOther: txt }))
+                          setSurveyState((s) => ({ ...s, gutDietBOther: txt }))
                         }
                         otherLabel={t("survey.otherLabel")}
                         otherPlaceholder={t("survey.otherPlaceholder")}
                         options={[
                           {
                             value:
-                              "Untrimmed brows/stubble · occasional mouth breathing/forward posture",
+                              "Frequent post-meal stomach bloating, acidity/reflux or irregular digestion",
                             label: t("survey.s1BOpt1"),
                           },
                           {
                             value:
-                              "Clean shave or trimmed beard · mostly nasal breathing",
+                              "Mild digestive heaviness after dairy, spicy food or heavy wheat meals",
                             label: t("survey.s1BOpt2"),
                           },
                           {
                             value:
-                              "Groomed brows & sculpted jawline trim · strict nasal posture",
+                              "Smooth daily digestion & regularity · minimal food sensitivities",
                             label: t("survey.s1BOpt3"),
                           },
+                        ]}
+                      />
+
+                      <SurveyOptionGroup
+                        label={t("survey.s1SubC")}
+                        columns={2}
+                        value={surveyState.gutDietC}
+                        otherText={surveyState.gutDietCOther}
+                        onSelect={(v) =>
+                          setSurveyState((s) => ({ ...s, gutDietC: v }))
+                        }
+                        onChangeOther={(txt) =>
+                          setSurveyState((s) => ({ ...s, gutDietCOther: txt }))
+                        }
+                        otherLabel={t("survey.otherLabel")}
+                        otherPlaceholder={t("survey.otherPlaceholder")}
+                        options={[
+                          { value: "Standard", label: t("survey.s1COpt1") },
+                          { value: "Vegetarian", label: t("survey.s1COpt2") },
+                          {
+                            value: "Halal / No-Pork",
+                            label: t("survey.s1COpt3"),
+                          },
+                          { value: "Dairy-Free", label: t("survey.s1COpt4") },
                         ]}
                       />
                     </div>
                   </div>
 
-                  {/* 02. Gut & Bloating System */}
+                  {/* 02. Sleep, Breathing & Stress */}
                   <div
                     className={`rounded-xl border p-4 transition-colors ${
                       step2Done
@@ -876,7 +910,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                         <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
-                          <Utensils aria-hidden="true" className="h-3.5 w-3.5" />
+                          <Moon aria-hidden="true" className="h-3.5 w-3.5" />
                         </span>
                         <span>{t("survey.step2Title")}</span>
                       </span>
@@ -891,28 +925,33 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                     <div className="mt-3 space-y-3">
                       <SurveyOptionGroup
                         label={t("survey.s2SubA")}
-                        value={surveyState.gutA}
-                        otherText={surveyState.gutAOther}
+                        value={surveyState.sleepBreathA}
+                        otherText={surveyState.sleepBreathAOther}
                         onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, gutA: v }))
+                          setSurveyState((s) => ({ ...s, sleepBreathA: v }))
                         }
                         onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, gutAOther: txt }))
+                          setSurveyState((s) => ({
+                            ...s,
+                            sleepBreathAOther: txt,
+                          }))
                         }
                         otherLabel={t("survey.otherLabel")}
                         otherPlaceholder={t("survey.otherPlaceholder")}
                         options={[
                           {
-                            value: "Frequent post-meal bloating · irregular digestion",
+                            value:
+                              "Under 6h sleep or very irregular bedtime/wake schedule",
                             label: t("survey.s2AOpt1"),
                           },
                           {
                             value:
-                              "Occasional bloating after heavy carbs or restaurant food",
+                              "6–7h sleep with shifting bedtimes across the week",
                             label: t("survey.s2AOpt2"),
                           },
                           {
-                            value: "Smooth digestion & regularity · rare post-meal bloat",
+                            value:
+                              "Consistent 7.5–9h sleep on a steady schedule",
                             label: t("survey.s2AOpt3"),
                           },
                         ]}
@@ -920,29 +959,33 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
 
                       <SurveyOptionGroup
                         label={t("survey.s2SubB")}
-                        value={surveyState.gutB}
-                        otherText={surveyState.gutBOther}
+                        value={surveyState.sleepBreathB}
+                        otherText={surveyState.sleepBreathBOther}
                         onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, gutB: v }))
+                          setSurveyState((s) => ({ ...s, sleepBreathB: v }))
                         }
                         onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, gutBOther: txt }))
+                          setSurveyState((s) => ({
+                            ...s,
+                            sleepBreathBOther: txt,
+                          }))
                         }
                         otherLabel={t("survey.otherLabel")}
                         otherPlaceholder={t("survey.otherPlaceholder")}
                         options={[
                           {
                             value:
-                              "Dairy/gluten/spicy triggers · frequent late-night eating",
+                              "Frequent mouth breathing during sleep, jaw clenching/grinding or high daily stress",
                             label: t("survey.s2BOpt1"),
                           },
                           {
-                            value: "Moderate spicy/salty intake · occasional late dinner",
+                            value:
+                              "Occasional nighttime mouth breathing or moderate work/study stress",
                             label: t("survey.s2BOpt2"),
                           },
                           {
                             value:
-                              "Low food triggers · finishes eating 3+ hours before sleep",
+                              "Strict nasal breathing day & night · relaxed jaw & managed stress",
                             label: t("survey.s2BOpt3"),
                           },
                         ]}
@@ -950,7 +993,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                     </div>
                   </div>
 
-                  {/* 03. Sleep, Hydration & Morning Puffiness */}
+                  {/* 03. Hydration & Substances */}
                   <div
                     className={`rounded-xl border p-4 transition-colors ${
                       step3Done
@@ -976,27 +1019,33 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                     <div className="mt-3 space-y-3">
                       <SurveyOptionGroup
                         label={t("survey.s3SubA")}
-                        value={surveyState.sleepA}
-                        otherText={surveyState.sleepAOther}
+                        value={surveyState.hydrationA}
+                        otherText={surveyState.hydrationAOther}
                         onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, sleepA: v }))
+                          setSurveyState((s) => ({ ...s, hydrationA: v }))
                         }
                         onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, sleepAOther: txt }))
+                          setSurveyState((s) => ({
+                            ...s,
+                            hydrationAOther: txt,
+                          }))
                         }
                         otherLabel={t("survey.otherLabel")}
                         otherPlaceholder={t("survey.otherPlaceholder")}
                         options={[
                           {
-                            value: "<6h sleep · <1.5L water/day",
+                            value:
+                              "<1.5L plain water daily · frequent soda, sweet tea or sugary drinks",
                             label: t("survey.s3AOpt1"),
                           },
                           {
-                            value: "6–7h sleep · 1.5–2.5L water/day",
+                            value:
+                              "1.5–2.5L water daily · occasional sweet beverages or juices",
                             label: t("survey.s3AOpt2"),
                           },
                           {
-                            value: "7.5–9h sleep · 3L+ water/day",
+                            value:
+                              "3L+ plain water daily · zero or rare sugary drinks",
                             label: t("survey.s3AOpt3"),
                           },
                         ]}
@@ -1004,30 +1053,33 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
 
                       <SurveyOptionGroup
                         label={t("survey.s3SubB")}
-                        value={surveyState.sleepB}
-                        otherText={surveyState.sleepBOther}
+                        value={surveyState.hydrationB}
+                        otherText={surveyState.hydrationBOther}
                         onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, sleepB: v }))
+                          setSurveyState((s) => ({ ...s, hydrationB: v }))
                         }
                         onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, sleepBOther: txt }))
+                          setSurveyState((s) => ({
+                            ...s,
+                            hydrationBOther: txt,
+                          }))
                         }
                         otherLabel={t("survey.otherLabel")}
                         otherPlaceholder={t("survey.otherPlaceholder")}
                         options={[
                           {
                             value:
-                              "Noticeable morning under-eye/cheek puffiness · frequent caffeine/sugar/alcohol",
+                              "Heavy caffeine (3+ cups/energy drinks) or regular alcohol / smoking / vaping",
                             label: t("survey.s3BOpt1"),
                           },
                           {
                             value:
-                              "Mild morning puffiness · moderate coffee or sugar",
+                              "Moderate caffeine (1–2 cups) · occasional social alcohol · no smoking/vaping",
                             label: t("survey.s3BOpt2"),
                           },
                           {
                             value:
-                              "Minimal morning puffiness · low sugar & rare/no alcohol",
+                              "Low/zero caffeine · zero alcohol · zero smoking or vaping",
                             label: t("survey.s3BOpt3"),
                           },
                         ]}
@@ -1035,7 +1087,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                     </div>
                   </div>
 
-                  {/* 04. Body Composition & Training */}
+                  {/* 04. Hidden Daily Routine & Training */}
                   <div
                     className={`rounded-xl border p-4 transition-colors ${
                       step4Done
@@ -1061,29 +1113,30 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                     <div className="mt-3 space-y-3">
                       <SurveyOptionGroup
                         label={t("survey.s4SubA")}
-                        value={surveyState.bodyA}
-                        otherText={surveyState.bodyAOther}
+                        value={surveyState.routineA}
+                        otherText={surveyState.routineAOther}
                         onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, bodyA: v }))
+                          setSurveyState((s) => ({ ...s, routineA: v }))
                         }
                         onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, bodyAOther: txt }))
+                          setSurveyState((s) => ({ ...s, routineAOther: txt }))
                         }
                         otherLabel={t("survey.otherLabel")}
                         otherPlaceholder={t("survey.otherPlaceholder")}
                         options={[
                           {
-                            value: "Higher cheek/jaw fullness · 0–1 workouts/week",
+                            value:
+                              "Water or soap only (no SPF) · infrequent pillowcase changes & frequent face-touching",
                             label: t("survey.s4AOpt1"),
                           },
                           {
                             value:
-                              "Moderate fullness · 2–3 workouts + cardio/week",
+                              "Basic face cleanser + moisturizer (no daily SPF) · weekly pillowcase wash",
                             label: t("survey.s4AOpt2"),
                           },
                           {
                             value:
-                              "Lean build · 4+ training/cardio sessions/week",
+                              "Gentle cleanser + moisturizer + daily SPF · clean pillowcases & zero face-touching",
                             label: t("survey.s4AOpt3"),
                           },
                         ]}
@@ -1091,25 +1144,32 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
 
                       <SurveyOptionGroup
                         label={t("survey.s4SubB")}
-                        columns={2}
-                        value={surveyState.bodyB}
-                        otherText={surveyState.bodyBOther}
+                        value={surveyState.routineB}
+                        otherText={surveyState.routineBOther}
                         onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, bodyB: v }))
+                          setSurveyState((s) => ({ ...s, routineB: v }))
                         }
                         onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, bodyBOther: txt }))
+                          setSurveyState((s) => ({ ...s, routineBOther: txt }))
                         }
                         otherLabel={t("survey.otherLabel")}
                         otherPlaceholder={t("survey.otherPlaceholder")}
                         options={[
-                          { value: "Standard", label: t("survey.s4BOpt1") },
-                          { value: "Vegetarian", label: t("survey.s4BOpt2") },
                           {
-                            value: "Halal / No-Pork",
+                            value:
+                              "0–1 workouts/week · long daily desk/phone sitting with forward head/neck posture",
+                            label: t("survey.s4BOpt1"),
+                          },
+                          {
+                            value:
+                              "2–3 workouts or cardio sessions/week · moderate desk/screen sitting",
+                            label: t("survey.s4BOpt2"),
+                          },
+                          {
+                            value:
+                              "4+ strength/cardio sessions/week · upright chin-tuck posture breaks",
                             label: t("survey.s4BOpt3"),
                           },
-                          { value: "Dairy-Free", label: t("survey.s4BOpt4") },
                         ]}
                       />
                     </div>
