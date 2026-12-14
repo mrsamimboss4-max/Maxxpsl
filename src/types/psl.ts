@@ -108,41 +108,40 @@ export interface ReportDoubtItem {
   createdAt: string;
 }
 
-export interface ReportTableData {
-  whatsGreat: string[];
-  whatsGood: string[];
-  whatToAvoid: string[];
+export interface FaceSnapshotAssessment {
+  score10: number;
+  psl: number;
+  tier: string;
+  tierKey: PslTierKey;
+  harmony: number;
+  dimorphism: number;
+  angularity: number;
+  misc: number;
+  halos: string[];
+  failos: string[];
 }
 
-export interface CoachingReport {
+export interface ComparisonAuditBreakdown {
+  whatImproved: string[];
+  whatLacksOrRegressed: string[];
+  exactFixesNextTier: string[];
+}
+
+export interface PastPresentComparisonReport {
   id?: string;
   scanId?: string;
+  mode: ScaleMode;
   summary: string;
-  reportTable?: ReportTableData;
-  whatWasHoldingYouBack?: HabitVsFaceAuditItem[];
-  zones?: {
-    eyesAndBrows: ZoneVisualFeedback;
-    jawAndNeck: ZoneVisualFeedback;
-    skinAndUnderEyes: ZoneVisualFeedback;
-    hairAndGrooming: ZoneVisualFeedback;
-  };
-  routine?: {
-    morning: string[];
-    night: string[];
-  };
-  facialStructureAndHarmony?: string[];
-  haircutAndGrooming?: string[];
-  skincareProtocol?: string[];
-  dietAndDebloating: {
-    eat: string[];
-    avoid: string[];
-    dailyHabits: string[];
-  };
-  thirtyDayChecklist?: string[];
+  past: FaceSnapshotAssessment;
+  present: FaceSnapshotAssessment;
+  progressionPercent: number;
+  comparisonAudit: ComparisonAuditBreakdown;
   doubts?: ReportDoubtItem[];
   modelUsed: string;
   createdAt: string;
 }
+
+export type CoachingReport = PastPresentComparisonReport;
 
 export interface DailyUsageState {
   date: string;

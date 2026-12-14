@@ -16,11 +16,9 @@ import {
   Sparkles,
   TrendingDown,
   TrendingUp,
-  Utensils,
   X,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { saveActiveGuideScanSession } from "@/lib/guide-session";
 import {
   detectFallbackTimezoneCurrency,
   getPlanAmountForCurrency,
@@ -129,7 +127,7 @@ function UpgradeOfferContent({
       desc: t("valueRows.zonesDesc"),
     },
     {
-      icon: Utensils,
+      icon: TrendingUp,
       title: t("valueRows.guideTitle"),
       desc: t("valueRows.guideDesc"),
     },
@@ -421,9 +419,7 @@ export function CoachingPanel({
           ? t("plans.pro_lifetime.title")
           : "FPR+ PRO";
 
-  const guideHref = currentScanDbId
-    ? `/guide?scanId=${encodeURIComponent(currentScanDbId)}`
-    : "/guide";
+  const guideHref = "/guide";
 
   const handleCheckout = async () => {
     if (!userEmail) {
@@ -615,22 +611,16 @@ export function CoachingPanel({
               <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center lg:shrink-0">
                 <Link
                   href={guideHref}
-                  onClick={() =>
-                    saveActiveGuideScanSession(currentScan, currentScanDbId)
-                  }
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-6 text-sm font-semibold text-[#0A0B0E] shadow-xs transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                 >
                   <Sparkles aria-hidden="true" className="h-4 w-4" />
-                  <span>{t("banner.takeSurveyCta")}</span>
+                  <span>{t("banner.compareCta")}</span>
                   <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </Link>
 
                 {reportsUsedToday > 0 ? (
                   <Link
                     href={guideHref}
-                    onClick={() =>
-                      saveActiveGuideScanSession(currentScan, currentScanDbId)
-                    }
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-xs font-semibold text-zinc-800 transition-colors hover:border-[#D4AF37]/60 hover:text-zinc-950 dark:border-white/15 dark:bg-white/[0.03] dark:text-zinc-200 dark:hover:border-[#D4AF37]/50 dark:hover:text-white"
                   >
                     <FileText

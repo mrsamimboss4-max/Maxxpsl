@@ -1,42 +1,64 @@
-import { Type, type GenerateContentConfig, type Part } from "@google/genai";
+import {
+  createPartFromBase64,
+  GoogleGenAI,
+  PartMediaResolutionLevel,
+  ThinkingLevel,
+  Type,
+  type GenerateContentConfig,
+  type Part,
+} from "@google/genai";
 import { NextResponse } from "next/server";
 import {
   GUIDE_LANGUAGE_NAMES,
   MAX_DAILY_PRO_REPORTS,
-  generateGuideJsonWithFallback,
+  extractJsonObject,
 } from "@/lib/guide-ai";
 import { getProfileProState } from "@/lib/profile-pro";
 import {
-  pslToTenScale,
-  tenScaleToPercentIndex,
+  classifyTierFromTen,
+  computePercentileFromTen,
+  computeWeightedTenScore,
+  getTierLabel,
   tenScaleToPsl,
 } from "@/lib/psl-engine";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type {
-  CoachingReport,
-  DietQuizAnswers,
-  HabitVsFaceAuditItem,
-  PslScanResult,
-  ReportTableData,
-  ZoneVisualFeedback,
+  FaceSnapshotAssessment,
+  FacialMetrics,
+  PastPresentComparisonReport,
+  PslCategoryScores,
+  ScaleMode,
 } from "@/types/psl";
 
 export const dynamic = "force-dynamic";
 
-function extractBase64Image(dataUrl?: string): {
-  mimeType: string;
+const COMPARISON_PRIMARY_MODEL = "gemini-3.1-flash-lite";
+const COMPARISON_FALLBACK_MODEL = "gemini-3.5-flash-lite";
+
+function parseBase64Image(dataUrl?: string): {
+  mimeType: "image/jpeg" | "image/webp" | "image/png";
   data: string;
 } | null {
   if (!dataUrl || !dataUrl.startsWith("data:image/")) return null;
-  const [header, base64] = dataUrl.split(",");
-  if (!header || !base64) return null;
-  const mimeMatch = header.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64$/);
-  if (!mimeMatch) return null;
-  return {
-    mimeType: mimeMatch[1],
-    data: base64,
-  };
+  const commaIdx = dataUrl.indexOf(",");
+  if (commaIdx === -1) return null;
+  const header = dataUrl.slice(0, commaIdx);
+  const data = dataUrl.slice(commaIdx + 1);
+  if (!header.includes(";base64") || !data) return null;
+  const mimeType: "image/jpeg" | "image/webp" | "image/png" = header.includes(
+    "image/webp"
+  )
+    ? "image/webp"
+    : header.includes("image/png")
+      ? "image/png"
+      : "image/jpeg";
+  return { mimeType, data };
+}
+
+function clampTen(val: number): number {
+  if (!Number.isFinite(val)) return 5.0;
+  return Math.round(Math.min(10, Math.max(0, val)) * 10) / 10;
 }
 
 function toStrArray(val: unknown): string[] {
@@ -50,38 +72,58 @@ function toStrArray(val: unknown): string[] {
     : [];
 }
 
-function normalizeZone(raw: unknown): ZoneVisualFeedback {
-  const obj = (raw && typeof raw === "object" ? raw : {}) as {
-    halos?: unknown;
-    fixes?: unknown;
-  };
-  return {
-    halos: toStrArray(obj.halos),
-    fixes: toStrArray(obj.fixes),
-  };
+function formatSnapshotMetrics(
+  label: string,
+  metrics?: FacialMetrics,
+  mode: ScaleMode = "masculine"
+): string {
+  if (!metrics) return `${label}: No geometric notes.`;
+  return `${label} Telemetry (${mode} · ${
+    metrics.isAngledPose
+      ? `ANGLED POSE yaw=${metrics.yawDeg}°, roll=${metrics.rollDeg}° — do NOT penalize`
+      : "straight-on"
+  }): ${
+    metrics.isAngledPose
+      ? ""
+      : `fWHR=${metrics.facialWidthToHeightRatio}, symmetry=${metrics.symmetryIndex}%, `
+  }canthalTilt=${metrics.canthalTiltDeg}°, midfaceRatio=${metrics.midfaceRatio}, skinEvenness=${metrics.skinEvenness}/100, underEyeFreshness=${metrics.underEyeContrast}/100`;
 }
 
-function normalizeAuditItems(raw: unknown): HabitVsFaceAuditItem[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .map((item) => {
-      if (!item || typeof item !== "object") return null;
-      const obj = item as {
-        habitTrigger?: unknown;
-        facialImpact?: unknown;
-        fixAction?: unknown;
-      };
-      const habitTrigger =
-        typeof obj.habitTrigger === "string" ? obj.habitTrigger.trim() : "";
-      const facialImpact =
-        typeof obj.facialImpact === "string" ? obj.facialImpact.trim() : "";
-      const fixAction =
-        typeof obj.fixAction === "string" ? obj.fixAction.trim() : "";
-      if (!habitTrigger && !facialImpact && !fixAction) return null;
-      return { habitTrigger, facialImpact, fixAction };
-    })
-    .filter((x): x is HabitVsFaceAuditItem => x !== null)
-    .slice(0, 4);
+function buildSnapshotAssessment(
+  raw: {
+    harmony?: number;
+    dimorphism?: number;
+    angularity?: number;
+    misc?: number;
+    halos?: unknown;
+    failos?: unknown;
+  } | undefined,
+  mode: ScaleMode
+): FaceSnapshotAssessment {
+  const categories: PslCategoryScores = {
+    harmony: clampTen(Number(raw?.harmony ?? 5.0)),
+    dimorphism: clampTen(Number(raw?.dimorphism ?? 5.0)),
+    angularity: clampTen(Number(raw?.angularity ?? 5.0)),
+    miscellaneous: clampTen(Number(raw?.misc ?? 5.0)),
+  };
+
+  const score10 = computeWeightedTenScore(categories);
+  const psl = Number(tenScaleToPsl(score10).toFixed(2));
+  const tierKey = classifyTierFromTen(score10);
+  const tier = getTierLabel(tierKey, mode);
+
+  return {
+    score10,
+    psl,
+    tier,
+    tierKey,
+    harmony: categories.harmony,
+    dimorphism: categories.dimorphism,
+    angularity: categories.angularity,
+    misc: categories.miscellaneous,
+    halos: toStrArray(raw?.halos),
+    failos: toStrArray(raw?.failos),
+  };
 }
 
 export async function POST(request: Request) {
@@ -102,7 +144,6 @@ export async function POST(request: Request) {
   }
 
   const proState = await getProfileProState(supabase, user.id);
-
   if (!proState.isPro) {
     return NextResponse.json(
       { error: "Pro membership unlock required." },
@@ -119,43 +160,21 @@ export async function POST(request: Request) {
   }
 
   const body = (await request.json().catch(() => null)) as {
-    scan?: PslScanResult;
-    scanDbId?: string;
-    quiz?: DietQuizAnswers;
+    pastImageDataUrl?: string;
+    presentImageDataUrl?: string;
+    pastMetrics?: FacialMetrics;
+    presentMetrics?: FacialMetrics;
+    mode?: ScaleMode;
     locale?: string;
-    photoDataUrl?: string;
+    scanDbId?: string | null;
   } | null;
 
-  if (!body?.scan || !body?.quiz) {
-    return NextResponse.json(
-      { error: "Missing scan telemetry or health survey answers." },
-      { status: 400 }
-    );
-  }
+  const pastImg = parseBase64Image(body?.pastImageDataUrl);
+  const presentImg = parseBase64Image(body?.presentImageDataUrl);
 
-  const gutAndDiet =
-    (body.quiz.gutAndDiet || body.quiz.gutAndBloating || "").trim();
-  const sleepBreathingStress =
-    (body.quiz.sleepBreathingStress || body.quiz.sleepAndHydration || "").trim();
-  const hydrationAndSubstances =
-    (body.quiz.hydrationAndSubstances || body.quiz.groomingRoutine || "").trim();
-  const dailyRoutineAndTraining =
-    (
-      body.quiz.dailyRoutineAndTraining ||
-      body.quiz.bodyCompositionAndTraining ||
-      ""
-    ).trim();
-  const selfDescription = (body.quiz.selfDescription || "").trim().slice(0, 300);
-
-  if (
-    !gutAndDiet ||
-    !sleepBreathingStress ||
-    !hydrationAndSubstances ||
-    !dailyRoutineAndTraining ||
-    selfDescription.length < 3
-  ) {
+  if (!pastImg || !presentImg) {
     return NextResponse.json(
-      { error: "Please complete all 5 survey sections before generating your report." },
+      { error: "Both Past Self and Present Self face photos are required." },
       { status: 400 }
     );
   }
@@ -163,23 +182,23 @@ export async function POST(request: Request) {
   const admin = getSupabaseAdminClient();
   const dbReader = admin ?? supabase;
 
-  // Enforce strict 3 personal reports/day limit per paid user (UTC day)
+  // Enforce strict 3 comparisons/day cap per Pro user (00:00 UTC reset)
   const utcDayStart = `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`;
-  const { count: todayReportCount, error: countErr } = await dbReader
+  const { count: todayCount, error: countErr } = await dbReader
     .from("coaching_reports")
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id)
     .gte("created_at", utcDayStart);
 
   if (countErr) {
-    console.error("[coaching] Daily report count lookup error:", countErr.message);
+    console.error("[coaching] Daily comparison count error:", countErr.message);
   }
 
-  const reportsUsedToday = typeof todayReportCount === "number" ? todayReportCount : 0;
+  const reportsUsedToday = typeof todayCount === "number" ? todayCount : 0;
   if (reportsUsedToday >= MAX_DAILY_PRO_REPORTS) {
     return NextResponse.json(
       {
-        error: `Daily limit of ${MAX_DAILY_PRO_REPORTS} personalized reports reached for today. Your quota resets tomorrow.`,
+        error: `Daily limit of ${MAX_DAILY_PRO_REPORTS} Past vs. Present comparisons reached today. Resets at 00:00 UTC.`,
         reportsUsedToday,
         reportDailyLimit: MAX_DAILY_PRO_REPORTS,
       },
@@ -187,260 +206,249 @@ export async function POST(request: Request) {
     );
   }
 
-  const targetLanguage = GUIDE_LANGUAGE_NAMES[body.locale || "en"] || "English";
-  const imageData = extractBase64Image(body.photoDataUrl || body.scan.photoDataUrl);
-  const tenScore = body.scan.tenScore ?? pslToTenScale(body.scan.pslScore);
-  const topPercent = Math.max(0.1, 100 - body.scan.percentile).toFixed(1);
+  const mode: ScaleMode = body?.mode === "feminine" ? "feminine" : "masculine";
+  const locale = body?.locale || "en";
+  const targetLanguage = GUIDE_LANGUAGE_NAMES[locale] || "English";
 
-  const sanitizedQuiz: DietQuizAnswers = {
-    gutAndDiet,
-    sleepBreathingStress,
-    hydrationAndSubstances,
-    dailyRoutineAndTraining,
-    selfDescription,
-  };
+  const prompt = `Act as an elite, strictly calibrated human PSL facial aesthetics evaluator ("Smart Human Eye") performing a **Side-by-Side Past vs. Present Transformation Audit** on TWO portraits of the same person:
+- IMAGE 1 = **PAST SELF**
+- IMAGE 2 = **PRESENT SELF**
 
-  const systemPrompt = `You are an encouraging, sharp facial aesthetics, gut health, sleep/posture, and grooming analyst creating a crisp, structured Visual Table Report (zero chat filler—scannable bullets only).
+Evaluate BOTH portraits with the EXACT SAME strict PSL 0.0–10.0 bell-curve rubric so their scores can be compared directly on identical standards:
 
-Tone & Core Mission:
-- Write in a **positive, constructive, motivating tone**—never harsh or fatalistic. Celebrate genuine bone/feature strengths first, then frame improvements as unlocked potential!
-- The user ONLY answered questions about **hidden daily habits, gut/diet triggers, breathing, sleep, hydration, and routines** because you ALREADY see their face from the scan telemetry and attached portrait.
-- **CONNECT THE DOTS explicitly** between visible facial scan findings (any puffiness, under-eye circles, acne/breakouts, uneven skin texture, facial softness, ` +
-    "`halos[]`, `failos[]`, `anatomicalSummary`" +
-    `) and the hidden daily habits below—explaining the exact biological/lifestyle root cause and how shifting that habit sharpens their look!
+STEP 1 — IDENTICAL STRICT PSL 0.0–10.0 CALIBRATION FOR BOTH PAST AND PRESENT:
+- Score each of the 4 pillars ("harmony", "dimorphism", "angularity", "misc") on 0.0–10.0 (1 decimal) for **past** AND **present**.
+- Overall 0–10 is computed cleanly as: 0.35*harmony + 0.25*dimorphism + 0.25*angularity + 0.15*misc.
+- Do NOT penalize angled poses, slight filters, or plain backgrounds—judge pure facial aesthetics, bone definition, facial leanness/bloat, eye area, skin clarity, and hair/grooming presentation.
+- ${
+    mode === "masculine"
+      ? "MASCULINITY GATE: Evaluate bigonial jaw width, vertical ramus, chin breadth, and brow ridge strictly. High-appeal prettyboys without heavy bone mass stay in Chadlite (6.9–8.4 / 10); reserve Chad (8.5–9.5 / 10) for elite bone mass across every pillar."
+      : "FEMININITY GATE: Evaluate feminine neoteny, soft-bone harmony, zygomatic balance, eye framing, and lower-third delicacy."
+  }
+- Tier cutoffs: <3.1 Very Low Range · 3.1–4.3 LTN · 4.4–5.5 MTN (5.0 avg) · 5.6–6.8 HTN · 6.9–8.4 Chadlite · 8.5–9.5 Chad · 9.6–10.0 True Adam ceiling.
 
-Critical Directives:
-- In "reportTable", organize your core findings into a sharp 3-column Table Report:
-  1. "whatsGreat": 4 to 6 strong facial halos visible on the scan + positive hidden habits already working in their favor.
-  2. "whatsGood": 4 to 6 visible areas with strong upgrade upside—explicitly connecting each hidden-habit root cause (e.g., salty late dinners, mouth breathing, dirty pillowcase, sugar spikes, forward neck posture) to its actionable fix!
-  3. "whatToAvoid": 4 to 6 specific hidden gut/diet triggers, substance habits (excess caffeine/alcohol/vaping/sugar), and lifestyle bottlenecks holding back their facial aesthetics.
-- In "whatWasHoldingYouBack", output 3 to 4 concrete root-cause cards linking one specific hidden survey habit directly to its visible facial impact, plus one motivating fix.
-- Strictly obey any dietary preference or restriction (e.g., Vegetarian, Halal/No-Pork, Dairy-Free) across every food bullet.
-- Keep every bullet crisp and scannable (8–18 words per item).
-- Return ONLY valid raw JSON written entirely in ${targetLanguage}. Required keys:
-  - summary (string, 1–2 encouraging executive sentences connecting their top hidden habit levers to their visible potential)
-  - reportTable: { whatsGreat: string[], whatsGood: string[], whatToAvoid: string[] }
-  - whatWasHoldingYouBack (array of { habitTrigger, facialImpact, fixAction })
-  - zones: { eyesAndBrows: { halos, fixes }, jawAndNeck: { halos, fixes }, skinAndUnderEyes: { halos, fixes }, hairAndGrooming: { halos, fixes } }
-  - dietAndDebloating: { eat: string[], avoid: string[], dailyHabits: string[] }
-  - routine: { morning: string[], night: string[] }
+STEP 2 — GENUINE, BLUNT, CONSTRUCTIVE SIDE-BY-SIDE AUDIT:
+Compare IMAGE 1 (Past) directly against IMAGE 2 (Present) with zero sycophancy or filler. Note real visual deltas (facial bloat/water retention vs hollow cheeks, gonial jawline sharpness, skin acne/texture clarity, under-eye fatigue/dark circles, eyebrow/hair framing, facial leanness, posture/camera framing):
+- "summary": 2 sharp sentences summarizing the real transformation delta and what stands out most between Past and Present.
+- "comparisonAudit":
+  - "whatImproved": 3–5 concrete things visibly better in Present vs. Past (or if nothing improved, clearly note what held steady).
+  - "whatLacksOrRegressed": 3–5 blunt, honest areas where Present still lacks or regressed compared to Past (e.g., jawline softness/bloat, skin congestion, under-eye hollows/fatigue, unoptimized haircut/brows).
+  - "exactFixesNextTier": 3–5 concrete, high-ROI actionable steps to elevate Present Self to the next PSL tier.
 
-Scan Telemetry & Visible Face Findings:
-- Calibration Mode: ${body.scan.scaleMode}
-- FPR Score: ${tenScore.toFixed(1)} / 10 (${tenScaleToPercentIndex(tenScore)}% Index · Top ${topPercent}%)
-- PSL Equivalent: ${body.scan.pslScore.toFixed(2)} / 8.00 (${body.scan.tierKey})
-- Pillar Ratings (0–10): Harmony ${body.scan.categories.harmony.toFixed(1)}, ${body.scan.scaleMode === "feminine" ? "Femininity" : "Masculinity"} ${body.scan.categories.dimorphism.toFixed(1)}, Angularity ${body.scan.categories.angularity.toFixed(1)}, Miscellaneous ${body.scan.categories.miscellaneous.toFixed(1)}
-- Visual Face Telemetry Signals: Skin Evenness ${body.scan.metrics.skinEvenness}/100, Under-Eye Freshness ${body.scan.metrics.underEyeContrast}/100, Jawline Definition ${body.scan.metrics.jawlineShadowDef}/100
-- Detected Halos: ${JSON.stringify(body.scan.halos ?? [])}
-- Detected Failos: ${JSON.stringify(body.scan.failos ?? [])}
-- Anatomical Summary: ${body.scan.anatomicalSummary || "N/A"}
+Write ALL text fields ("summary", "halos", "failos", "whatImproved", "whatLacksOrRegressed", "exactFixesNextTier") strictly in ${targetLanguage}.
 
-5-Section Hidden Habits & Lifestyle Triggers Survey:
-1. Gut, Diet & Bloat Triggers: ${gutAndDiet}
-2. Sleep, Breathing & Stress: ${sleepBreathingStress}
-3. Hydration & Substances: ${hydrationAndSubstances}
-4. Hidden Daily Routine & Training: ${dailyRoutineAndTraining}
-5. Hidden Habits Self-Note from User: "${selfDescription}"`;
+${formatSnapshotMetrics("IMAGE 1 (Past)", body?.pastMetrics, mode)}
+${formatSnapshotMetrics("IMAGE 2 (Present)", body?.presentMetrics, mode)}`;
 
-  const zoneSchema = {
+  const snapshotSchema = {
     type: Type.OBJECT,
     properties: {
       halos: { type: Type.ARRAY, items: { type: Type.STRING } },
-      fixes: { type: Type.ARRAY, items: { type: Type.STRING } },
+      failos: { type: Type.ARRAY, items: { type: Type.STRING } },
+      harmony: { type: Type.NUMBER },
+      dimorphism: { type: Type.NUMBER },
+      angularity: { type: Type.NUMBER },
+      misc: { type: Type.NUMBER },
     },
-    required: ["halos", "fixes"],
+    required: ["halos", "failos", "harmony", "dimorphism", "angularity", "misc"],
   };
 
   const schema: GenerateContentConfig["responseSchema"] = {
     type: Type.OBJECT,
     properties: {
       summary: { type: Type.STRING },
-      reportTable: {
+      past: snapshotSchema,
+      present: snapshotSchema,
+      comparisonAudit: {
         type: Type.OBJECT,
         properties: {
-          whatsGreat: { type: Type.ARRAY, items: { type: Type.STRING } },
-          whatsGood: { type: Type.ARRAY, items: { type: Type.STRING } },
-          whatToAvoid: { type: Type.ARRAY, items: { type: Type.STRING } },
+          whatImproved: { type: Type.ARRAY, items: { type: Type.STRING } },
+          whatLacksOrRegressed: { type: Type.ARRAY, items: { type: Type.STRING } },
+          exactFixesNextTier: { type: Type.ARRAY, items: { type: Type.STRING } },
         },
-        required: ["whatsGreat", "whatsGood", "whatToAvoid"],
-      },
-      whatWasHoldingYouBack: {
-        type: Type.ARRAY,
-        items: {
-          type: Type.OBJECT,
-          properties: {
-            habitTrigger: { type: Type.STRING },
-            facialImpact: { type: Type.STRING },
-            fixAction: { type: Type.STRING },
-          },
-          required: ["habitTrigger", "facialImpact", "fixAction"],
-        },
-      },
-      zones: {
-        type: Type.OBJECT,
-        properties: {
-          eyesAndBrows: zoneSchema,
-          jawAndNeck: zoneSchema,
-          skinAndUnderEyes: zoneSchema,
-          hairAndGrooming: zoneSchema,
-        },
-        required: [
-          "eyesAndBrows",
-          "jawAndNeck",
-          "skinAndUnderEyes",
-          "hairAndGrooming",
-        ],
-      },
-      dietAndDebloating: {
-        type: Type.OBJECT,
-        properties: {
-          eat: { type: Type.ARRAY, items: { type: Type.STRING } },
-          avoid: { type: Type.ARRAY, items: { type: Type.STRING } },
-          dailyHabits: { type: Type.ARRAY, items: { type: Type.STRING } },
-        },
-        required: ["eat", "avoid", "dailyHabits"],
-      },
-      routine: {
-        type: Type.OBJECT,
-        properties: {
-          morning: { type: Type.ARRAY, items: { type: Type.STRING } },
-          night: { type: Type.ARRAY, items: { type: Type.STRING } },
-        },
-        required: ["morning", "night"],
+        required: ["whatImproved", "whatLacksOrRegressed", "exactFixesNextTier"],
       },
     },
-    required: [
-      "summary",
-      "reportTable",
-      "whatWasHoldingYouBack",
-      "zones",
-      "dietAndDebloating",
-      "routine",
-    ],
+    required: ["summary", "past", "present", "comparisonAudit"],
   };
 
-  const parts: Part[] = [{ text: systemPrompt }];
-  if (imageData) {
-    parts.push({ inlineData: imageData });
+  const baseConfig: GenerateContentConfig = {
+    responseMimeType: "application/json",
+    responseSchema: schema,
+    temperature: 0.25,
+  };
+
+  const highResPast = createPartFromBase64(
+    pastImg.data,
+    pastImg.mimeType,
+    PartMediaResolutionLevel.MEDIA_RESOLUTION_HIGH
+  );
+  const highResPresent = createPartFromBase64(
+    presentImg.data,
+    presentImg.mimeType,
+    PartMediaResolutionLevel.MEDIA_RESOLUTION_HIGH
+  );
+  const plainPast: Part = { inlineData: { mimeType: pastImg.mimeType, data: pastImg.data } };
+  const plainPresent: Part = {
+    inlineData: { mimeType: presentImg.mimeType, data: presentImg.data },
+  };
+
+  const client = new GoogleGenAI({ apiKey: geminiKey });
+
+  const attempts: Array<{ model: string; parts: Part[]; config: GenerateContentConfig }> = [
+    {
+      model: COMPARISON_PRIMARY_MODEL,
+      parts: [{ text: prompt }, highResPast, highResPresent],
+      config: {
+        ...baseConfig,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
+      },
+    },
+    {
+      model: COMPARISON_PRIMARY_MODEL,
+      parts: [{ text: prompt }, plainPast, plainPresent],
+      config: {
+        ...baseConfig,
+        thinkingConfig: { thinkingBudget: 1024 },
+      },
+    },
+    {
+      model: COMPARISON_PRIMARY_MODEL,
+      parts: [{ text: prompt }, plainPast, plainPresent],
+      config: baseConfig,
+    },
+    {
+      model: COMPARISON_FALLBACK_MODEL,
+      parts: [{ text: prompt }, plainPast, plainPresent],
+      config: baseConfig,
+    },
+  ];
+
+  let rawText = "";
+  let modelUsed = COMPARISON_PRIMARY_MODEL;
+  let lastError: unknown;
+
+  for (let i = 0; i < attempts.length; i++) {
+    const attempt = attempts[i];
+    try {
+      const result = await client.models.generateContent({
+        model: attempt.model,
+        contents: [{ role: "user", parts: attempt.parts }],
+        config: attempt.config,
+      });
+      rawText = result.text || "";
+      modelUsed = attempt.model;
+      lastError = undefined;
+      break;
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isRateLimit = /429|RESOURCE_EXHAUSTED|quota|rate limit|TPM|RPM|503|unavailable/i.test(
+        msg
+      );
+      if (isRateLimit && attempt.model === COMPARISON_PRIMARY_MODEL) {
+        // Jump straight to gemini-3.5-flash-lite 429 fallback
+        i = attempts.length - 2;
+      }
+    }
+  }
+
+  if (lastError) {
+    const msg =
+      lastError instanceof Error
+        ? lastError.message
+        : "Comparison engine unavailable. Please retry.";
+    return NextResponse.json({ error: msg }, { status: 502 });
   }
 
   let parsed: {
     summary?: string;
-    reportTable?: {
-      whatsGreat?: unknown;
-      whatsGood?: unknown;
-      whatToAvoid?: unknown;
+    past?: {
+      harmony?: number;
+      dimorphism?: number;
+      angularity?: number;
+      misc?: number;
+      halos?: unknown;
+      failos?: unknown;
     };
-    whatWasHoldingYouBack?: unknown;
-    zones?: {
-      eyesAndBrows?: unknown;
-      jawAndNeck?: unknown;
-      skinAndUnderEyes?: unknown;
-      hairAndGrooming?: unknown;
+    present?: {
+      harmony?: number;
+      dimorphism?: number;
+      angularity?: number;
+      misc?: number;
+      halos?: unknown;
+      failos?: unknown;
     };
-    dietAndDebloating?: {
-      eat?: unknown;
-      avoid?: unknown;
-      dailyHabits?: unknown;
-    };
-    routine?: {
-      morning?: unknown;
-      night?: unknown;
+    comparisonAudit?: {
+      whatImproved?: unknown;
+      whatLacksOrRegressed?: unknown;
+      exactFixesNextTier?: unknown;
     };
   };
-  let modelUsed = "";
 
   try {
-    const generated = await generateGuideJsonWithFallback<typeof parsed>({
-      geminiKey,
-      parts,
-      schema,
-      temperature: 0.35,
-    });
-    parsed = generated.data;
-    modelUsed = generated.modelUsed;
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Visual guide engine failed. Please retry.";
-    return NextResponse.json({ error: msg }, { status: 502 });
+    parsed = JSON.parse(extractJsonObject(rawText || "{}"));
+  } catch {
+    return NextResponse.json(
+      { error: "Comparison engine returned malformed JSON. Please retry." },
+      { status: 502 }
+    );
   }
 
-  let resolvedScanId = body.scanDbId || null;
+  const past = buildSnapshotAssessment(parsed.past, mode);
+  const present = buildSnapshotAssessment(parsed.present, mode);
+  const progressionPercent =
+    Math.round(
+      ((present.score10 - past.score10) / Math.max(0.1, past.score10)) * 1000
+    ) / 10;
+
+  let resolvedScanId = body?.scanDbId || null;
 
   if (admin && !resolvedScanId) {
-    const toDbPsl = (score10: number) =>
-      Math.min(8, Math.max(1, tenScaleToPsl(score10)));
+    const presentPercentile = computePercentileFromTen(present.score10);
+    const { data: insertedScan } = await admin
+      .from("scans")
+      .insert({
+        user_id: user.id,
+        locale,
+        scale_mode: mode,
+        psl_score: Math.min(8, Math.max(1, present.psl)),
+        tier_key: present.tierKey,
+        percentile: presentPercentile,
+        harmony_score: Math.min(8, Math.max(1, tenScaleToPsl(present.harmony))),
+        dimorphism_score: Math.min(8, Math.max(1, tenScaleToPsl(present.dimorphism))),
+        angularity_score: Math.min(8, Math.max(1, tenScaleToPsl(present.angularity))),
+        misc_score: Math.min(8, Math.max(1, tenScaleToPsl(present.misc))),
+        metrics_json: {
+          ...(body?.presentMetrics || {}),
+          halos: present.halos,
+          failos: present.failos,
+        },
+        is_unlocked: true,
+      })
+      .select("id")
+      .single();
 
-    if (body.scan.localId) {
-      const { data: existingScan } = await admin
-        .from("scans")
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("guest_token", body.scan.localId)
-        .maybeSingle();
-      if (existingScan?.id) {
-        resolvedScanId = existingScan.id;
-      }
-    }
-
-    if (!resolvedScanId) {
-      const { data: insertedScan } = await admin
-        .from("scans")
-        .insert({
-          user_id: user.id,
-          guest_token: body.scan.localId ?? null,
-          locale: body.scan.locale || body.locale || "en",
-          scale_mode: body.scan.scaleMode || "masculine",
-          psl_score: Math.min(8, Math.max(1, body.scan.pslScore)),
-          tier_key: body.scan.tierKey,
-          percentile: body.scan.percentile,
-          harmony_score: toDbPsl(body.scan.categories.harmony),
-          dimorphism_score: toDbPsl(body.scan.categories.dimorphism),
-          angularity_score: toDbPsl(body.scan.categories.angularity),
-          misc_score: toDbPsl(body.scan.categories.miscellaneous),
-          metrics_json: {
-            ...body.scan.metrics,
-            ...(body.scan.halos ? { halos: body.scan.halos } : {}),
-            ...(body.scan.failos ? { failos: body.scan.failos } : {}),
-            ...(body.scan.anatomicalSummary
-              ? { anatomicalSummary: body.scan.anatomicalSummary }
-              : {}),
-          },
-          is_unlocked: true,
-        })
-        .select("id")
-        .single();
-
-      if (insertedScan?.id) {
-        resolvedScanId = insertedScan.id;
-      }
+    if (insertedScan?.id) {
+      resolvedScanId = insertedScan.id;
     }
   }
 
-  const normalizedTable: ReportTableData = {
-    whatsGreat: toStrArray(parsed.reportTable?.whatsGreat),
-    whatsGood: toStrArray(parsed.reportTable?.whatsGood),
-    whatToAvoid: toStrArray(parsed.reportTable?.whatToAvoid),
-  };
-
-  const report: CoachingReport = {
+  const report: PastPresentComparisonReport = {
     scanId: resolvedScanId || undefined,
+    mode,
     summary: typeof parsed.summary === "string" ? parsed.summary.trim() : "",
-    reportTable: normalizedTable,
-    whatWasHoldingYouBack: normalizeAuditItems(parsed.whatWasHoldingYouBack),
-    zones: {
-      eyesAndBrows: normalizeZone(parsed.zones?.eyesAndBrows),
-      jawAndNeck: normalizeZone(parsed.zones?.jawAndNeck),
-      skinAndUnderEyes: normalizeZone(parsed.zones?.skinAndUnderEyes),
-      hairAndGrooming: normalizeZone(parsed.zones?.hairAndGrooming),
-    },
-    dietAndDebloating: {
-      eat: toStrArray(parsed.dietAndDebloating?.eat),
-      avoid: toStrArray(parsed.dietAndDebloating?.avoid),
-      dailyHabits: toStrArray(parsed.dietAndDebloating?.dailyHabits),
-    },
-    routine: {
-      morning: toStrArray(parsed.routine?.morning),
-      night: toStrArray(parsed.routine?.night),
+    past,
+    present,
+    progressionPercent,
+    comparisonAudit: {
+      whatImproved: toStrArray(parsed.comparisonAudit?.whatImproved),
+      whatLacksOrRegressed: toStrArray(
+        parsed.comparisonAudit?.whatLacksOrRegressed
+      ),
+      exactFixesNextTier: toStrArray(
+        parsed.comparisonAudit?.exactFixesNextTier
+      ),
     },
     doubts: [],
     modelUsed,
@@ -451,8 +459,8 @@ Scan Telemetry & Visible Face Findings:
     const insertPayload: Record<string, unknown> = {
       scan_id: resolvedScanId,
       user_id: user.id,
-      locale: body.locale || "en",
-      quiz_answers: sanitizedQuiz,
+      locale,
+      quiz_answers: { type: "past_vs_present_v1", mode },
       report_json: report,
       doubts: [],
       model_used: modelUsed,
@@ -467,17 +475,16 @@ Scan Telemetry & Visible Face Findings:
     if (!saveErr && savedRow?.id) {
       report.id = savedRow.id;
     } else if (saveErr) {
-      // Fallback if doubts column has not been migrated in live DB yet
       delete insertPayload.doubts;
-      const { data: legacySavedRow, error: legacySaveErr } = await admin
+      const { data: legacySavedRow, error: legacyErr } = await admin
         .from("coaching_reports")
         .insert(insertPayload)
         .select("id")
         .single();
-      if (!legacySaveErr && legacySavedRow?.id) {
+      if (!legacyErr && legacySavedRow?.id) {
         report.id = legacySavedRow.id;
-      } else if (legacySaveErr) {
-        console.error("[coaching] Failed saving report row:", legacySaveErr.message);
+      } else if (legacyErr) {
+        console.error("[coaching] Failed saving comparison report:", legacyErr.message);
       }
     }
   }

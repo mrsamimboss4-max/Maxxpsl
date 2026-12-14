@@ -198,6 +198,10 @@ function normalCdf(z: number): number {
   return z > 0 ? 1 - prob : prob;
 }
 
+export function computePercentileFromTen(score10: number): number {
+  return round2(clamp(normalCdf((score10 - 5.0) / 1.25) * 100, 1.0, 99.9));
+}
+
 export function classifyTier(score: number): PslTierKey {
   if (score >= 7.61) return "true_adam";
   if (score >= 6.8) return "chad";
@@ -591,9 +595,7 @@ export function calibratePslScores(
   const pslScore = tenScaleToPsl(tenScore);
   const tierKey = classifyTierFromTen(tenScore);
   // Bell-curve percentile centered at MTN midpoint 5.0 / 10 (4.00 PSL), SD 1.25 / 10
-  const percentile = round2(
-    clamp(normalCdf((tenScore - 5.0) / 1.25) * 100, 1.0, 99.9)
-  );
+  const percentile = computePercentileFromTen(tenScore);
 
   return {
     id: crypto.randomUUID(),

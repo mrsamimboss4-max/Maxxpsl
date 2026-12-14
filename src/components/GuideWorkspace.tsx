@@ -1,170 +1,275 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+  type FormEvent,
+} from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  Ban,
-  Check,
   CheckCircle2,
   Crown,
-  Droplets,
-  Dumbbell,
-  FileText,
+  GitCompare,
   HelpCircle,
   History,
+  ImagePlus,
   Loader2,
   Lock,
-  Moon,
+  RefreshCw,
   Send,
   Sparkles,
-  Sun,
   TrendingDown,
   TrendingUp,
-  Utensils,
 } from "lucide-react";
 import { AuthModal } from "@/components/AuthModal";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Link } from "@/i18n/navigation";
 import {
-  readActiveGuideScanSession,
-  rebuildScanFromDbRow,
-} from "@/lib/guide-session";
-import {
-  classifyTier,
-  getTierLabel,
-  pslToPercentIndex,
-  pslToTenScale,
-} from "@/lib/psl-engine";
+  verifyAndCropFaceFromFile,
+  type VerifiedFacePayload,
+} from "@/lib/face-verify";
+import { readActiveGuideScanSession } from "@/lib/guide-session";
+import { classifyTierFromTen, getTierLabel } from "@/lib/psl-engine";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type {
-  CoachingReport,
-  DietQuizAnswers,
-  PslScanResult,
+  PastPresentComparisonReport,
   ReportDoubtItem,
-  ReportTableData,
+  ScaleMode,
 } from "@/types/psl";
 
-const MAX_DAILY_PRO_REPORTS = 3;
+const MAX_DAILY_PRO_COMPARISONS = 3;
 const MAX_DOUBTS_PER_REPORT = 3;
-const OTHER_VALUE = "__other__";
 
 interface GuideWorkspaceProps {
   initialScanId?: string | null;
 }
 
-interface OptionChoice {
-  value: string;
-  label: string;
+function asComparisonReport(
+  row: Record<string, unknown>
+): PastPresentComparisonReport | null {
+  const raw = row.report_json as Partial<PastPresentComparisonReport> | null;
+  if (!raw || !raw.past || !raw.present || !raw.comparisonAudit) {
+    return null;
+  }
+
+  const rowDoubts = Array.isArray(row.doubts)
+    ? (row.doubts as ReportDoubtItem[])
+    : Array.isArray(raw.doubts)
+      ? raw.doubts
+      : [];
+
+  return {
+    id: raw.id || (row.id ? String(row.id) : undefined),
+    scanId: raw.scanId || (row.scan_id ? String(row.scan_id) : undefined),
+    mode: raw.mode === "feminine" ? "feminine" : "masculine",
+    summary: String(raw.summary || ""),
+    past: raw.past,
+    present: raw.present,
+    progressionPercent:
+      typeof raw.progressionPercent === "number" ? raw.progressionPercent : 0,
+    comparisonAudit: {
+      whatImproved: Array.isArray(raw.comparisonAudit.whatImproved)
+        ? raw.comparisonAudit.whatImproved
+        : [],
+      whatLacksOrRegressed: Array.isArray(
+        raw.comparisonAudit.whatLacksOrRegressed
+      )
+        ? raw.comparisonAudit.whatLacksOrRegressed
+        : [],
+      exactFixesNextTier: Array.isArray(raw.comparisonAudit.exactFixesNextTier)
+        ? raw.comparisonAudit.exactFixesNextTier
+        : [],
+    },
+    doubts: rowDoubts,
+    modelUsed: String(raw.modelUsed || "gemini-3.1-flash-lite"),
+    createdAt:
+      raw.createdAt ||
+      (typeof row.created_at === "string"
+        ? row.created_at
+        : new Date().toISOString()),
+  };
 }
 
-function SurveyOptionGroup({
-  label,
-  options,
-  value,
-  otherText,
-  onSelect,
-  onChangeOther,
-  otherLabel,
-  otherPlaceholder,
-  columns = 1,
-}: {
-  label: string;
-  options: OptionChoice[];
-  value: string;
-  otherText: string;
-  onSelect: (val: string) => void;
-  onChangeOther: (txt: string) => void;
-  otherLabel: string;
-  otherPlaceholder: string;
-  columns?: 1 | 2;
-}) {
-  const isOther = value === OTHER_VALUE;
+interface PhotoSlotUploaderProps {
+  badge: string;
+  title: string;
+  hint: string;
+  chooseLabel: string;
+  replaceLabel: string;
+  verifiedLabel: string;
+  loadingLabel: string;
+  face: VerifiedFacePayload | null;
+  busy: boolean;
+  dragOver: boolean;
+  error: string | null;
+  accent: "past" | "present";
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  onSelectFile: (file: File) => void;
+  onDragState: (over: boolean) => void;
+}
+
+function PhotoSlotUploader({
+  badge,
+  title,
+  hint,
+  chooseLabel,
+  replaceLabel,
+  verifiedLabel,
+  loadingLabel,
+  face,
+  busy,
+  dragOver,
+  error,
+  accent,
+  inputRef,
+  onSelectFile,
+  onDragState,
+}: PhotoSlotUploaderProps) {
+  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onDragState(false);
+    if (busy) return;
+    const droppedFile = e.dataTransfer?.files?.[0];
+    if (droppedFile && droppedFile.type.startsWith("image/")) {
+      onSelectFile(droppedFile);
+    }
+  };
+
+  const borderClasses = dragOver
+    ? "border-[#D4AF37] bg-[#D4AF37]/10 ring-2 ring-[#D4AF37]/40"
+    : face
+      ? accent === "present"
+        ? "border-emerald-500/50 bg-zinc-50 dark:border-emerald-500/40 dark:bg-[#09090b]"
+        : "border-[#D4AF37]/50 bg-zinc-50 dark:border-[#D4AF37]/40 dark:bg-[#09090b]"
+      : "border-dashed border-zinc-300 bg-zinc-50/70 hover:border-[#D4AF37]/60 dark:border-white/15 dark:bg-white/[0.02] dark:hover:border-[#D4AF37]/50";
 
   return (
-    <div>
-      <p className="text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
-        {label}
-      </p>
-      <div
-        className={`mt-1.5 grid gap-1.5 ${
-          columns === 2 ? "grid-cols-2" : "grid-cols-1"
-        }`}
-      >
-        {options.map((opt) => {
-          const active = value === opt.value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onSelect(opt.value)}
-              className={`rounded-lg border px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
-                active
-                  ? "border-[#D4AF37] bg-[#D4AF37]/15 font-medium text-zinc-950 dark:text-zinc-50"
-                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-300 dark:hover:border-white/25"
-              }`}
-            >
-              {opt.label}
-            </button>
-          );
-        })}
-
-        <button
-          type="button"
-          aria-pressed={isOther}
-          onClick={() => onSelect(OTHER_VALUE)}
-          className={`rounded-lg border px-3 py-2 text-start text-xs transition-colors focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
-            columns === 2 ? "col-span-2" : ""
-          } ${
-            isOther
-              ? "border-[#D4AF37] bg-[#D4AF37]/15 font-medium text-zinc-950 dark:text-zinc-50"
-              : "border-dashed border-zinc-300 bg-white/80 text-zinc-700 hover:border-zinc-400 dark:border-white/15 dark:bg-[#09090b] dark:text-zinc-300 dark:hover:border-white/30"
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase ${
+            accent === "present"
+              ? "border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              : "border border-zinc-300 bg-zinc-100 text-zinc-700 dark:border-white/15 dark:bg-white/[0.06] dark:text-zinc-200"
           }`}
         >
-          {otherLabel}
-        </button>
+          {badge}
+        </span>
+
+        {face ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:border-[#D4AF37]/60 hover:text-zinc-950 disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:text-white"
+          >
+            <RefreshCw aria-hidden="true" className="h-3 w-3" />
+            <span>{replaceLabel}</span>
+          </button>
+        ) : null}
       </div>
 
-      {isOther ? (
-        <div className="mt-2">
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              maxLength={150}
-              value={otherText}
-              onChange={(e) => onChangeOther(e.target.value.slice(0, 150))}
-              placeholder={otherPlaceholder}
-              className="h-9 flex-1 rounded-lg border border-[#D4AF37]/50 bg-white px-3 text-xs text-zinc-950 placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:bg-[#09090b] dark:text-zinc-100 dark:placeholder:text-zinc-500"
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => {
+          if (!busy) inputRef.current?.click();
+        }}
+        onKeyDown={(e) => {
+          if ((e.key === "Enter" || e.key === " ") && !busy) {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          onDragState(true);
+        }}
+        onDragLeave={() => onDragState(false)}
+        onDrop={handleDrop}
+        className={`relative flex h-[270px] w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-[300px] ${borderClasses}`}
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) onSelectFile(file);
+            e.currentTarget.value = "";
+          }}
+        />
+
+        {face ? (
+          <>
+            <img
+              src={face.previewUrl}
+              alt={title}
+              className="h-full w-full object-contain"
             />
-            <span className="font-mono text-[10px] text-zinc-500 tabular-nums">
-              {otherText.length}/150
+            <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-center">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-black/75 px-3 py-1 font-mono text-[11px] font-medium text-emerald-300 backdrop-blur-sm">
+                <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>{verifiedLabel}</span>
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="pointer-events-none flex max-w-xs flex-col items-center px-5 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-200 bg-white text-[#9E7812] shadow-2xs dark:border-white/10 dark:bg-white/[0.05] dark:text-[#F6D365]">
+              <ImagePlus aria-hidden="true" className="h-5 w-5" />
+            </span>
+            <p className="mt-3 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              {title}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+              {hint}
+            </p>
+            <span className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-900 shadow-2xs dark:border-white/15 dark:bg-white/[0.06] dark:text-zinc-100">
+              {chooseLabel}
             </span>
           </div>
+        )}
+
+        {busy ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/80 backdrop-blur-xs dark:bg-[#09090b]/85">
+            <Loader2
+              aria-hidden="true"
+              className="h-6 w-6 animate-spin text-[#D4AF37]"
+            />
+            <span className="font-mono text-xs font-medium text-zinc-800 dark:text-zinc-200">
+              {loadingLabel}
+            </span>
+          </div>
+        ) : null}
+      </div>
+
+      {error ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300"
+        >
+          <AlertTriangle aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>{error}</span>
         </div>
       ) : null}
     </div>
   );
 }
 
-function isGroupComplete(val: string, otherText: string): boolean {
-  if (!val) return false;
-  if (val === OTHER_VALUE) return otherText.trim().length >= 2;
-  return true;
-}
-
-function resolveGroupAnswer(val: string, otherText: string): string {
-  if (val === OTHER_VALUE) {
-    return `Other: ${otherText.trim().slice(0, 150)}`;
-  }
-  return val;
-}
-
 export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
   const t = useTranslations("coaching");
+  const tScanner = useTranslations("scanner");
   const tRes = useTranslations("results");
   const locale = useLocale();
 
@@ -178,51 +283,44 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
   const [proPlan, setProPlan] = useState<string | null>(null);
   const [proExpiresAt, setProExpiresAt] = useState<string | null>(null);
 
-  const [savedScans, setSavedScans] = useState<Array<Record<string, unknown>>>([]);
   const [reports, setReports] = useState<Array<Record<string, unknown>>>([]);
   const [reportsUsedTodayServer, setReportsUsedTodayServer] = useState(0);
   const [reportsUsedTodayOverride, setReportsUsedTodayOverride] = useState<
     number | null
   >(null);
 
-  const [currentScan, setCurrentScan] = useState<PslScanResult | null>(null);
-  const [currentScanDbId, setCurrentScanDbId] = useState<string | null>(
-    initialScanId
-  );
+  const [mode, setMode] = useState<ScaleMode>("masculine");
+  const landmarkerRef = useRef<unknown>(null);
 
-  const [generating, setGenerating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [activeReport, setActiveReport] = useState<CoachingReport | null>(null);
-  const [checkedRoutine, setCheckedRoutine] = useState<Record<string, boolean>>(
-    {}
+  const pastInputRef = useRef<HTMLInputElement | null>(null);
+  const presentInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [pastFace, setPastFace] = useState<VerifiedFacePayload | null>(null);
+  const [pastBusy, setPastBusy] = useState(false);
+  const [pastStage, setPastStage] = useState<
+    "idle" | "loadingModel" | "analyzing"
+  >("idle");
+  const [pastError, setPastError] = useState<string | null>(null);
+  const [pastDragOver, setPastDragOver] = useState(false);
+
+  const [presentFace, setPresentFace] = useState<VerifiedFacePayload | null>(
+    null
   );
+  const [presentBusy, setPresentBusy] = useState(false);
+  const [presentStage, setPresentStage] = useState<
+    "idle" | "loadingModel" | "analyzing"
+  >("idle");
+  const [presentError, setPresentError] = useState<string | null>(null);
+  const [presentDragOver, setPresentDragOver] = useState(false);
+
+  const [comparing, setComparing] = useState(false);
+  const [compareError, setCompareError] = useState<string | null>(null);
+  const [activeReport, setActiveReport] =
+    useState<PastPresentComparisonReport | null>(null);
 
   const [doubtQuestion, setDoubtQuestion] = useState("");
   const [askingDoubt, setAskingDoubt] = useState(false);
   const [doubtError, setDoubtError] = useState<string | null>(null);
-
-  // 5-Section Hidden Habits & Lifestyle Triggers Survey (zero pre-selected defaults, "Other" on every question)
-  const [surveyState, setSurveyState] = useState({
-    gutDietA: "",
-    gutDietAOther: "",
-    gutDietB: "",
-    gutDietBOther: "",
-    gutDietC: "",
-    gutDietCOther: "",
-    sleepBreathA: "",
-    sleepBreathAOther: "",
-    sleepBreathB: "",
-    sleepBreathBOther: "",
-    hydrationA: "",
-    hydrationAOther: "",
-    hydrationB: "",
-    hydrationBOther: "",
-    routineA: "",
-    routineAOther: "",
-    routineB: "",
-    routineBOther: "",
-    selfDescription: "",
-  });
 
   const refreshAccountState = useCallback(async () => {
     try {
@@ -238,7 +336,6 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
         isPro: boolean;
         proPlan?: string | null;
         proExpiresAt?: string | null;
-        scans: Array<Record<string, unknown>>;
         reports: Array<Record<string, unknown>>;
         reportsUsedToday?: number;
       };
@@ -250,63 +347,21 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
       setIsPro(Boolean(data.isPro));
       setProPlan(data.proPlan ?? null);
       setProExpiresAt(data.proExpiresAt ?? null);
-      setSavedScans(data.scans || []);
       setReports(data.reports || []);
       if (typeof data.reportsUsedToday === "number") {
         setReportsUsedTodayServer(data.reportsUsedToday);
-      }
-
-      const sessionStored = readActiveGuideScanSession();
-      const targetDbId = initialScanId || sessionStored?.scanDbId || null;
-
-      if (targetDbId && Array.isArray(data.scans)) {
-        const hit = data.scans.find((s) => String(s.id) === targetDbId);
-        if (hit) {
-          const rebuilt = rebuildScanFromDbRow(hit, {
-            isPro: Boolean(data.isPro),
-            locale,
-          });
-          if (rebuilt) {
-            if (
-              sessionStored?.scan?.photoDataUrl &&
-              (sessionStored.scanDbId === targetDbId ||
-                sessionStored.scan.localId === rebuilt.localId)
-            ) {
-              rebuilt.photoDataUrl = sessionStored.scan.photoDataUrl;
-            }
-            setCurrentScan((prev) => prev || rebuilt);
-            setCurrentScanDbId((prev) => prev || String(hit.id));
-            return;
-          }
-        }
-      }
-
-      if (sessionStored?.scan) {
-        setCurrentScan((prev) => prev || sessionStored.scan);
-        setCurrentScanDbId((prev) => prev || sessionStored.scanDbId);
-      } else if (Array.isArray(data.scans) && data.scans.length > 0) {
-        const latestRow = data.scans[0];
-        const rebuilt = rebuildScanFromDbRow(latestRow, {
-          isPro: Boolean(data.isPro),
-          locale,
-        });
-        if (rebuilt) {
-          setCurrentScan((prev) => prev || rebuilt);
-          setCurrentScanDbId((prev) => prev || String(latestRow.id));
-        }
       }
     } catch {
       // Ignore transient network errors
     } finally {
       setLoading(false);
     }
-  }, [initialScanId, locale]);
+  }, []);
 
   useEffect(() => {
     const sessionStored = readActiveGuideScanSession();
-    if (sessionStored?.scan && !initialScanId) {
-      setCurrentScan(sessionStored.scan);
-      setCurrentScanDbId(sessionStored.scanDbId);
+    if (sessionStored?.scan?.scaleMode) {
+      setMode(sessionStored.scan.scaleMode);
     }
     refreshAccountState();
   }, [refreshAccountState, initialScanId]);
@@ -346,35 +401,11 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
     setIsPro(false);
     setProPlan(null);
     setProExpiresAt(null);
-    setSavedScans([]);
     setReports([]);
     setActiveReport(null);
   };
 
-  const step1Done =
-    isGroupComplete(surveyState.gutDietA, surveyState.gutDietAOther) &&
-    isGroupComplete(surveyState.gutDietB, surveyState.gutDietBOther) &&
-    isGroupComplete(surveyState.gutDietC, surveyState.gutDietCOther);
-  const step2Done =
-    isGroupComplete(surveyState.sleepBreathA, surveyState.sleepBreathAOther) &&
-    isGroupComplete(surveyState.sleepBreathB, surveyState.sleepBreathBOther);
-  const step3Done =
-    isGroupComplete(surveyState.hydrationA, surveyState.hydrationAOther) &&
-    isGroupComplete(surveyState.hydrationB, surveyState.hydrationBOther);
-  const step4Done =
-    isGroupComplete(surveyState.routineA, surveyState.routineAOther) &&
-    isGroupComplete(surveyState.routineB, surveyState.routineBOther);
-  const step5Done = surveyState.selfDescription.trim().length >= 3;
-
-  const completedSurveySteps =
-    (step1Done ? 1 : 0) +
-    (step2Done ? 1 : 0) +
-    (step3Done ? 1 : 0) +
-    (step4Done ? 1 : 0) +
-    (step5Done ? 1 : 0);
-  const isSurveyComplete = completedSurveySteps === 5;
-
-  const reportsUsedToday = useMemo(() => {
+  const comparisonsUsedToday = useMemo(() => {
     const utcDayPrefix = new Date().toISOString().slice(0, 10);
     const localCount = reports.filter((r) => {
       const created = typeof r.created_at === "string" ? r.created_at : "";
@@ -387,9 +418,9 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
     );
   }, [reports, reportsUsedTodayServer, reportsUsedTodayOverride]);
 
-  const reportsRemainingToday = Math.max(
+  const comparisonsRemainingToday = Math.max(
     0,
-    MAX_DAILY_PRO_REPORTS - reportsUsedToday
+    MAX_DAILY_PRO_COMPARISONS - comparisonsUsedToday
   );
 
   const activePlanTitle =
@@ -401,65 +432,70 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
           ? t("plans.pro_lifetime.title")
           : "FPR+ PRO";
 
-  const handleGenerateGuide = async (e: FormEvent) => {
+  const processSlotFile = useCallback(
+    async (slot: "past" | "present", file: File) => {
+      const setBusy = slot === "past" ? setPastBusy : setPresentBusy;
+      const setStage = slot === "past" ? setPastStage : setPresentStage;
+      const setSlotError = slot === "past" ? setPastError : setPresentError;
+      const setFace = slot === "past" ? setPastFace : setPresentFace;
+
+      setBusy(true);
+      setStage("loadingModel");
+      setSlotError(null);
+      setCompareError(null);
+
+      try {
+        const verified = await verifyAndCropFaceFromFile({
+          file,
+          landmarkerRef,
+          noFaceMessage: tScanner("noFaceError"),
+          onStage: (stage) => setStage(stage),
+        });
+        setFace(verified);
+      } catch (err) {
+        setFace(null);
+        setSlotError(
+          err instanceof Error ? err.message : tScanner("noFaceError")
+        );
+      } finally {
+        setBusy(false);
+        setStage("idle");
+      }
+    },
+    [tScanner]
+  );
+
+  const handleCompareSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!currentScan || !isSurveyComplete || reportsRemainingToday <= 0) return;
+    if (
+      !pastFace ||
+      !presentFace ||
+      comparing ||
+      comparisonsRemainingToday <= 0
+    ) {
+      return;
+    }
 
-    setGenerating(true);
-    setError(null);
+    setComparing(true);
+    setCompareError(null);
     setDoubtError(null);
-
-    const quizPayload: DietQuizAnswers = {
-      gutAndDiet: `${resolveGroupAnswer(
-        surveyState.gutDietA,
-        surveyState.gutDietAOther
-      )} · ${resolveGroupAnswer(
-        surveyState.gutDietB,
-        surveyState.gutDietBOther
-      )} · Diet: ${resolveGroupAnswer(
-        surveyState.gutDietC,
-        surveyState.gutDietCOther
-      )}`,
-      sleepBreathingStress: `${resolveGroupAnswer(
-        surveyState.sleepBreathA,
-        surveyState.sleepBreathAOther
-      )} · ${resolveGroupAnswer(
-        surveyState.sleepBreathB,
-        surveyState.sleepBreathBOther
-      )}`,
-      hydrationAndSubstances: `${resolveGroupAnswer(
-        surveyState.hydrationA,
-        surveyState.hydrationAOther
-      )} · ${resolveGroupAnswer(
-        surveyState.hydrationB,
-        surveyState.hydrationBOther
-      )}`,
-      dailyRoutineAndTraining: `${resolveGroupAnswer(
-        surveyState.routineA,
-        surveyState.routineAOther
-      )} · ${resolveGroupAnswer(
-        surveyState.routineB,
-        surveyState.routineBOther
-      )}`,
-      selfDescription: surveyState.selfDescription.trim().slice(0, 300),
-    };
 
     try {
       const res = await fetch("/api/coaching", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          scan: currentScan,
-          scanDbId: currentScanDbId,
-          quiz: quizPayload,
+          pastImageDataUrl: pastFace.apiDataUrl,
+          presentImageDataUrl: presentFace.apiDataUrl,
+          pastMetrics: pastFace.metrics,
+          presentMetrics: presentFace.metrics,
+          mode,
           locale,
-          photoDataUrl: currentScan.photoDataUrl,
         }),
       });
 
       const data = (await res.json()) as {
-        report?: CoachingReport;
-        scanDbId?: string | null;
+        report?: PastPresentComparisonReport;
         reportsUsedToday?: number;
         error?: string;
       };
@@ -472,105 +508,45 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
         throw new Error(data.error || t("errors.coachingFailed"));
       }
 
-      if (data.scanDbId) {
-        setCurrentScanDbId(data.scanDbId);
-      }
       setActiveReport(data.report);
-      setCheckedRoutine({});
       setDoubtQuestion("");
       refreshAccountState();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("errors.coachingFailed"));
+      setCompareError(
+        err instanceof Error ? err.message : t("errors.coachingFailed")
+      );
     } finally {
-      setGenerating(false);
+      setComparing(false);
     }
   };
 
-  const matchedReportRow = useMemo(() => {
-    if (currentScanDbId) {
-      const hit = reports.find((r) => String(r.scan_id) === currentScanDbId);
-      if (hit?.report_json) return hit;
-    }
-    return reports[0] || null;
-  }, [reports, currentScanDbId]);
+  const savedComparisons = useMemo(
+    () =>
+      reports
+        .map((row) => asComparisonReport(row))
+        .filter((r): r is PastPresentComparisonReport => Boolean(r)),
+    [reports]
+  );
 
-  const matchedScanReport = useMemo(() => {
-    if (!matchedReportRow?.report_json) return null;
-    const rawJson = matchedReportRow.report_json as CoachingReport;
-    const rowDoubts = Array.isArray(matchedReportRow.doubts)
-      ? (matchedReportRow.doubts as ReportDoubtItem[])
-      : rawJson.doubts || [];
-    return {
-      ...rawJson,
-      id:
-        rawJson.id ||
-        (matchedReportRow.id ? String(matchedReportRow.id) : undefined),
-      scanId:
-        rawJson.scanId ||
-        (matchedReportRow.scan_id ? String(matchedReportRow.scan_id) : undefined),
-      doubts: rowDoubts,
-    };
-  }, [matchedReportRow]);
-
-  const latestSavedReport = useMemo(() => {
+  const displayedReport = useMemo(() => {
     if (activeReport) {
-      const syncedRow = activeReport.id
-        ? reports.find((r) => String(r.id) === String(activeReport.id))
-        : matchedReportRow;
-      if (syncedRow) {
-        const syncedDoubts = Array.isArray(syncedRow.doubts)
-          ? (syncedRow.doubts as ReportDoubtItem[])
-          : (syncedRow.report_json as CoachingReport | undefined)?.doubts;
-        if (
-          Array.isArray(syncedDoubts) &&
-          syncedDoubts.length > (activeReport.doubts?.length ?? 0)
-        ) {
-          return { ...activeReport, doubts: syncedDoubts };
+      if (activeReport.id) {
+        const synced = savedComparisons.find((r) => r.id === activeReport.id);
+        if (synced && (synced.doubts?.length ?? 0) > (activeReport.doubts?.length ?? 0)) {
+          return { ...activeReport, doubts: synced.doubts };
         }
       }
       return activeReport;
     }
-    return matchedScanReport;
-  }, [activeReport, matchedScanReport, matchedReportRow, reports]);
-
-  const normalizedTable = useMemo<ReportTableData | null>(() => {
-    if (!latestSavedReport) return null;
-    if (
-      latestSavedReport.reportTable &&
-      (latestSavedReport.reportTable.whatsGreat.length > 0 ||
-        latestSavedReport.reportTable.whatsGood.length > 0 ||
-        latestSavedReport.reportTable.whatToAvoid.length > 0)
-    ) {
-      return latestSavedReport.reportTable;
-    }
-    // Synthesize 3-column table gracefully for legacy saved reports
-    const zones = latestSavedReport.zones;
-    const great = [
-      ...(zones?.eyesAndBrows.halos || []),
-      ...(zones?.jawAndNeck.halos || []),
-      ...(zones?.skinAndUnderEyes.halos || []),
-      ...(zones?.hairAndGrooming.halos || []),
-    ].slice(0, 6);
-    const good = [
-      ...(zones?.eyesAndBrows.fixes || []),
-      ...(zones?.jawAndNeck.fixes || []),
-      ...(zones?.skinAndUnderEyes.fixes || []),
-      ...(zones?.hairAndGrooming.fixes || []),
-    ].slice(0, 6);
-    const avoid = [...(latestSavedReport.dietAndDebloating?.avoid || [])].slice(
-      0,
-      6
-    );
-    return { whatsGreat: great, whatsGood: good, whatToAvoid: avoid };
-  }, [latestSavedReport]);
+    return savedComparisons[0] || null;
+  }, [activeReport, savedComparisons]);
 
   const activeDoubts = useMemo(
     () =>
-      Array.isArray(latestSavedReport?.doubts)
-        ? latestSavedReport.doubts
-        : [],
-    [latestSavedReport]
+      Array.isArray(displayedReport?.doubts) ? displayedReport.doubts : [],
+    [displayedReport]
   );
+
   const doubtsRemaining = Math.max(
     0,
     MAX_DOUBTS_PER_REPORT - activeDoubts.length
@@ -578,7 +554,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
 
   const handleAskDoubt = async (e: FormEvent) => {
     e.preventDefault();
-    const reportId = latestSavedReport?.id;
+    const reportId = displayedReport?.id;
     const trimmed = doubtQuestion.trim();
     if (
       !reportId ||
@@ -609,14 +585,14 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
       };
 
       if (!res.ok || !Array.isArray(data.doubts)) {
-        if (Array.isArray(data.doubts) && latestSavedReport) {
-          setActiveReport({ ...latestSavedReport, doubts: data.doubts });
+        if (Array.isArray(data.doubts) && displayedReport) {
+          setActiveReport({ ...displayedReport, doubts: data.doubts });
         }
         throw new Error(data.error || t("doubts.errorFailed"));
       }
 
-      if (latestSavedReport) {
-        setActiveReport({ ...latestSavedReport, doubts: data.doubts });
+      if (displayedReport) {
+        setActiveReport({ ...displayedReport, doubts: data.doubts });
         refreshAccountState();
       }
       setDoubtQuestion("");
@@ -629,10 +605,46 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
     }
   };
 
-  const reportScanIds = useMemo(
-    () => new Set(reports.map((r) => String(r.scan_id))),
-    [reports]
-  );
+  const chartMetrics = useMemo(() => {
+    if (!displayedReport) return [];
+    const dimLabel =
+      displayedReport.mode === "feminine"
+        ? tRes("categories.femininity")
+        : tRes("categories.masculinity");
+
+    return [
+      {
+        key: "overall",
+        label: t("compare.overallLabel"),
+        pastVal: displayedReport.past.score10,
+        presentVal: displayedReport.present.score10,
+      },
+      {
+        key: "harmony",
+        label: tRes("categories.harmony"),
+        pastVal: displayedReport.past.harmony,
+        presentVal: displayedReport.present.harmony,
+      },
+      {
+        key: "dimorphism",
+        label: dimLabel,
+        pastVal: displayedReport.past.dimorphism,
+        presentVal: displayedReport.present.dimorphism,
+      },
+      {
+        key: "angularity",
+        label: tRes("categories.angularity"),
+        pastVal: displayedReport.past.angularity,
+        presentVal: displayedReport.present.angularity,
+      },
+      {
+        key: "misc",
+        label: tRes("categories.miscellaneous"),
+        pastVal: displayedReport.past.misc,
+        presentVal: displayedReport.present.misc,
+      },
+    ];
+  }, [displayedReport, t, tRes]);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f8fafc] text-zinc-950 transition-colors dark:bg-[#09090b] dark:text-zinc-50">
@@ -656,24 +668,10 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
             <span>{t("guidePage.backToScanner")}</span>
           </Link>
 
-          {currentScan ? (
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-1.5 font-mono text-xs text-[#8B670B] dark:text-[#F6D365]">
-              <span>
-                {(
-                  currentScan.tenScore ?? pslToTenScale(currentScan.pslScore)
-                ).toFixed(1)}{" "}
-                / 10
-              </span>
-              <span>·</span>
-              <span>
-                {getTierLabel(currentScan.tierKey, currentScan.scaleMode)}
-              </span>
-              <span>·</span>
-              <span>
-                Top {Math.max(0.1, 100 - currentScan.percentile).toFixed(1)}%
-              </span>
-            </div>
-          ) : null}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#8B670B] dark:text-[#F6D365]">
+            <GitCompare aria-hidden="true" className="h-3.5 w-3.5" />
+            <span>{t("compare.eyebrow")}</span>
+          </span>
         </div>
 
         {loading ? (
@@ -726,9 +724,9 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
           </div>
         ) : (
           <>
-            {/* Dedicated Pro Survey Workspace */}
+            {/* Past vs Present Dual-Photo Uploader & Comparison Engine */}
             <section className="space-y-7 rounded-2xl border border-[#D4AF37]/30 bg-white p-6 shadow-sm sm:p-8 dark:border-[#D4AF37]/30 dark:bg-[#0A0B0E]">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-5 dark:border-white/10">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 pb-5 dark:border-white/10">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-3 py-1 font-mono text-[11px] font-bold text-[#0A0B0E] uppercase shadow-2xs">
@@ -747,485 +745,129 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                   <h1 className="mt-3 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
                     {t("quizTitle")}
                   </h1>
-                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                  <p className="mt-1 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
                     {t("quizSubtitle")}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-col items-start gap-2.5 sm:items-end">
                   <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#8B670B] dark:text-[#D4AF37]">
                     {t("reportsQuotaBadge", {
-                      remaining: reportsRemainingToday,
-                      total: MAX_DAILY_PRO_REPORTS,
+                      remaining: comparisonsRemainingToday,
+                      total: MAX_DAILY_PRO_COMPARISONS,
                     })}
                   </span>
+
+                  {/* Calibration Mode Toggle */}
+                  <div
+                    role="group"
+                    aria-label={tScanner("modeLabel")}
+                    className="inline-flex rounded-xl border border-zinc-200 bg-zinc-100 p-1 dark:border-white/10 dark:bg-white/[0.04]"
+                  >
+                    {(["masculine", "feminine"] as const).map((m) => {
+                      const active = mode === m;
+                      return (
+                        <button
+                          key={m}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setMode(m)}
+                          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
+                            active
+                              ? "bg-[#D4AF37] text-[#0A0B0E] shadow-2xs"
+                              : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                          }`}
+                        >
+                          {tScanner(m)}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
-              {/* 5-Section Interactive Survey with "Other" input on every question */}
-              <form onSubmit={handleGenerateGuide} className="space-y-5">
-                <div className="rounded-xl border border-zinc-200 bg-zinc-50/80 p-4 dark:border-white/10 dark:bg-white/[0.02]">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-mono font-semibold tracking-wider text-[#8B670B] uppercase dark:text-[#D4AF37]">
-                      {t("survey.progressLabel", {
-                        completed: completedSurveySteps,
-                        total: 5,
-                      })}
-                    </span>
-                    <span className="text-zinc-600 dark:text-zinc-400">
-                      {isSurveyComplete
-                        ? t("survey.readyUnlock")
-                        : t("survey.completeAllHint")}
-                    </span>
-                  </div>
-                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] transition-all duration-300"
-                      style={{ width: `${(completedSurveySteps / 5) * 100}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid gap-4 lg:grid-cols-2">
-                  {/* 01. Gut, Diet & Bloat Triggers */}
-                  <div
-                    className={`rounded-xl border p-4 transition-colors ${
-                      step1Done
-                        ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.04] dark:border-[#D4AF37]/40"
-                        : "border-zinc-200 bg-zinc-50/70 dark:border-white/10 dark:bg-white/[0.02]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
-                          <Utensils aria-hidden="true" className="h-3.5 w-3.5" />
-                        </span>
-                        <span>{t("survey.step1Title")}</span>
-                      </span>
-                      <span className="font-mono text-[10px] text-zinc-500">
-                        {step1Done ? "✓ 01" : "01"}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-                      {t("survey.step1Desc")}
-                    </p>
-
-                    <div className="mt-3 space-y-3">
-                      <SurveyOptionGroup
-                        label={t("survey.s1SubA")}
-                        value={surveyState.gutDietA}
-                        otherText={surveyState.gutDietAOther}
-                        onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, gutDietA: v }))
-                        }
-                        onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, gutDietAOther: txt }))
-                        }
-                        otherLabel={t("survey.otherLabel")}
-                        otherPlaceholder={t("survey.otherPlaceholder")}
-                        options={[
-                          {
-                            value:
-                              "Frequent salty, processed/fast food, sweets & meals within 2h of sleep",
-                            label: t("survey.s1AOpt1"),
-                          },
-                          {
-                            value:
-                              "Occasional takeout or sugary snacks · late dinner 2–3 nights/week",
-                            label: t("survey.s1AOpt2"),
-                          },
-                          {
-                            value:
-                              "Home-cooked whole foods · low refined sugar · finishes dinner 3+ hours before sleep",
-                            label: t("survey.s1AOpt3"),
-                          },
-                        ]}
-                      />
-
-                      <SurveyOptionGroup
-                        label={t("survey.s1SubB")}
-                        value={surveyState.gutDietB}
-                        otherText={surveyState.gutDietBOther}
-                        onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, gutDietB: v }))
-                        }
-                        onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, gutDietBOther: txt }))
-                        }
-                        otherLabel={t("survey.otherLabel")}
-                        otherPlaceholder={t("survey.otherPlaceholder")}
-                        options={[
-                          {
-                            value:
-                              "Frequent post-meal stomach bloating, acidity/reflux or irregular digestion",
-                            label: t("survey.s1BOpt1"),
-                          },
-                          {
-                            value:
-                              "Mild digestive heaviness after dairy, spicy food or heavy wheat meals",
-                            label: t("survey.s1BOpt2"),
-                          },
-                          {
-                            value:
-                              "Smooth daily digestion & regularity · minimal food sensitivities",
-                            label: t("survey.s1BOpt3"),
-                          },
-                        ]}
-                      />
-
-                      <SurveyOptionGroup
-                        label={t("survey.s1SubC")}
-                        columns={2}
-                        value={surveyState.gutDietC}
-                        otherText={surveyState.gutDietCOther}
-                        onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, gutDietC: v }))
-                        }
-                        onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, gutDietCOther: txt }))
-                        }
-                        otherLabel={t("survey.otherLabel")}
-                        otherPlaceholder={t("survey.otherPlaceholder")}
-                        options={[
-                          { value: "Standard", label: t("survey.s1COpt1") },
-                          { value: "Vegetarian", label: t("survey.s1COpt2") },
-                          {
-                            value: "Halal / No-Pork",
-                            label: t("survey.s1COpt3"),
-                          },
-                          { value: "Dairy-Free", label: t("survey.s1COpt4") },
-                        ]}
-                      />
-                    </div>
-                  </div>
-
-                  {/* 02. Sleep, Breathing & Stress */}
-                  <div
-                    className={`rounded-xl border p-4 transition-colors ${
-                      step2Done
-                        ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.04] dark:border-[#D4AF37]/40"
-                        : "border-zinc-200 bg-zinc-50/70 dark:border-white/10 dark:bg-white/[0.02]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
-                          <Moon aria-hidden="true" className="h-3.5 w-3.5" />
-                        </span>
-                        <span>{t("survey.step2Title")}</span>
-                      </span>
-                      <span className="font-mono text-[10px] text-zinc-500">
-                        {step2Done ? "✓ 02" : "02"}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-                      {t("survey.step2Desc")}
-                    </p>
-
-                    <div className="mt-3 space-y-3">
-                      <SurveyOptionGroup
-                        label={t("survey.s2SubA")}
-                        value={surveyState.sleepBreathA}
-                        otherText={surveyState.sleepBreathAOther}
-                        onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, sleepBreathA: v }))
-                        }
-                        onChangeOther={(txt) =>
-                          setSurveyState((s) => ({
-                            ...s,
-                            sleepBreathAOther: txt,
-                          }))
-                        }
-                        otherLabel={t("survey.otherLabel")}
-                        otherPlaceholder={t("survey.otherPlaceholder")}
-                        options={[
-                          {
-                            value:
-                              "Under 6h sleep or very irregular bedtime/wake schedule",
-                            label: t("survey.s2AOpt1"),
-                          },
-                          {
-                            value:
-                              "6–7h sleep with shifting bedtimes across the week",
-                            label: t("survey.s2AOpt2"),
-                          },
-                          {
-                            value:
-                              "Consistent 7.5–9h sleep on a steady schedule",
-                            label: t("survey.s2AOpt3"),
-                          },
-                        ]}
-                      />
-
-                      <SurveyOptionGroup
-                        label={t("survey.s2SubB")}
-                        value={surveyState.sleepBreathB}
-                        otherText={surveyState.sleepBreathBOther}
-                        onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, sleepBreathB: v }))
-                        }
-                        onChangeOther={(txt) =>
-                          setSurveyState((s) => ({
-                            ...s,
-                            sleepBreathBOther: txt,
-                          }))
-                        }
-                        otherLabel={t("survey.otherLabel")}
-                        otherPlaceholder={t("survey.otherPlaceholder")}
-                        options={[
-                          {
-                            value:
-                              "Frequent mouth breathing during sleep, jaw clenching/grinding or high daily stress",
-                            label: t("survey.s2BOpt1"),
-                          },
-                          {
-                            value:
-                              "Occasional nighttime mouth breathing or moderate work/study stress",
-                            label: t("survey.s2BOpt2"),
-                          },
-                          {
-                            value:
-                              "Strict nasal breathing day & night · relaxed jaw & managed stress",
-                            label: t("survey.s2BOpt3"),
-                          },
-                        ]}
-                      />
-                    </div>
-                  </div>
-
-                  {/* 03. Hydration & Substances */}
-                  <div
-                    className={`rounded-xl border p-4 transition-colors ${
-                      step3Done
-                        ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.04] dark:border-[#D4AF37]/40"
-                        : "border-zinc-200 bg-zinc-50/70 dark:border-white/10 dark:bg-white/[0.02]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
-                          <Droplets aria-hidden="true" className="h-3.5 w-3.5" />
-                        </span>
-                        <span>{t("survey.step3Title")}</span>
-                      </span>
-                      <span className="font-mono text-[10px] text-zinc-500">
-                        {step3Done ? "✓ 03" : "03"}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-                      {t("survey.step3Desc")}
-                    </p>
-
-                    <div className="mt-3 space-y-3">
-                      <SurveyOptionGroup
-                        label={t("survey.s3SubA")}
-                        value={surveyState.hydrationA}
-                        otherText={surveyState.hydrationAOther}
-                        onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, hydrationA: v }))
-                        }
-                        onChangeOther={(txt) =>
-                          setSurveyState((s) => ({
-                            ...s,
-                            hydrationAOther: txt,
-                          }))
-                        }
-                        otherLabel={t("survey.otherLabel")}
-                        otherPlaceholder={t("survey.otherPlaceholder")}
-                        options={[
-                          {
-                            value:
-                              "<1.5L plain water daily · frequent soda, sweet tea or sugary drinks",
-                            label: t("survey.s3AOpt1"),
-                          },
-                          {
-                            value:
-                              "1.5–2.5L water daily · occasional sweet beverages or juices",
-                            label: t("survey.s3AOpt2"),
-                          },
-                          {
-                            value:
-                              "3L+ plain water daily · zero or rare sugary drinks",
-                            label: t("survey.s3AOpt3"),
-                          },
-                        ]}
-                      />
-
-                      <SurveyOptionGroup
-                        label={t("survey.s3SubB")}
-                        value={surveyState.hydrationB}
-                        otherText={surveyState.hydrationBOther}
-                        onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, hydrationB: v }))
-                        }
-                        onChangeOther={(txt) =>
-                          setSurveyState((s) => ({
-                            ...s,
-                            hydrationBOther: txt,
-                          }))
-                        }
-                        otherLabel={t("survey.otherLabel")}
-                        otherPlaceholder={t("survey.otherPlaceholder")}
-                        options={[
-                          {
-                            value:
-                              "Heavy caffeine (3+ cups/energy drinks) or regular alcohol / smoking / vaping",
-                            label: t("survey.s3BOpt1"),
-                          },
-                          {
-                            value:
-                              "Moderate caffeine (1–2 cups) · occasional social alcohol · no smoking/vaping",
-                            label: t("survey.s3BOpt2"),
-                          },
-                          {
-                            value:
-                              "Low/zero caffeine · zero alcohol · zero smoking or vaping",
-                            label: t("survey.s3BOpt3"),
-                          },
-                        ]}
-                      />
-                    </div>
-                  </div>
-
-                  {/* 04. Hidden Daily Routine & Training */}
-                  <div
-                    className={`rounded-xl border p-4 transition-colors ${
-                      step4Done
-                        ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.04] dark:border-[#D4AF37]/40"
-                        : "border-zinc-200 bg-zinc-50/70 dark:border-white/10 dark:bg-white/[0.02]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
-                          <Dumbbell aria-hidden="true" className="h-3.5 w-3.5" />
-                        </span>
-                        <span>{t("survey.step4Title")}</span>
-                      </span>
-                      <span className="font-mono text-[10px] text-zinc-500">
-                        {step4Done ? "✓ 04" : "04"}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-                      {t("survey.step4Desc")}
-                    </p>
-
-                    <div className="mt-3 space-y-3">
-                      <SurveyOptionGroup
-                        label={t("survey.s4SubA")}
-                        value={surveyState.routineA}
-                        otherText={surveyState.routineAOther}
-                        onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, routineA: v }))
-                        }
-                        onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, routineAOther: txt }))
-                        }
-                        otherLabel={t("survey.otherLabel")}
-                        otherPlaceholder={t("survey.otherPlaceholder")}
-                        options={[
-                          {
-                            value:
-                              "Water or soap only (no SPF) · infrequent pillowcase changes & frequent face-touching",
-                            label: t("survey.s4AOpt1"),
-                          },
-                          {
-                            value:
-                              "Basic face cleanser + moisturizer (no daily SPF) · weekly pillowcase wash",
-                            label: t("survey.s4AOpt2"),
-                          },
-                          {
-                            value:
-                              "Gentle cleanser + moisturizer + daily SPF · clean pillowcases & zero face-touching",
-                            label: t("survey.s4AOpt3"),
-                          },
-                        ]}
-                      />
-
-                      <SurveyOptionGroup
-                        label={t("survey.s4SubB")}
-                        value={surveyState.routineB}
-                        otherText={surveyState.routineBOther}
-                        onSelect={(v) =>
-                          setSurveyState((s) => ({ ...s, routineB: v }))
-                        }
-                        onChangeOther={(txt) =>
-                          setSurveyState((s) => ({ ...s, routineBOther: txt }))
-                        }
-                        otherLabel={t("survey.otherLabel")}
-                        otherPlaceholder={t("survey.otherPlaceholder")}
-                        options={[
-                          {
-                            value:
-                              "0–1 workouts/week · long daily desk/phone sitting with forward head/neck posture",
-                            label: t("survey.s4BOpt1"),
-                          },
-                          {
-                            value:
-                              "2–3 workouts or cardio sessions/week · moderate desk/screen sitting",
-                            label: t("survey.s4BOpt2"),
-                          },
-                          {
-                            value:
-                              "4+ strength/cardio sessions/week · upright chin-tuck posture breaks",
-                            label: t("survey.s4BOpt3"),
-                          },
-                        ]}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* 05. Self-Description (max 300 chars) */}
-                <div
-                  className={`rounded-xl border p-4 transition-colors ${
-                    step5Done
-                      ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.04] dark:border-[#D4AF37]/40"
-                      : "border-zinc-200 bg-zinc-50/70 dark:border-white/10 dark:bg-white/[0.02]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="guide-self-description"
-                      className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100"
-                    >
-                      <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#9E7812] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#D4AF37]">
-                        <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-                      </span>
-                      <span>{t("survey.step5Title")}</span>
-                    </label>
-                    <span className="font-mono text-[11px] text-zinc-500 tabular-nums">
-                      {surveyState.selfDescription.length} / 300
-                    </span>
-                  </div>
-                  <textarea
-                    id="guide-self-description"
-                    rows={3}
-                    maxLength={300}
-                    value={surveyState.selfDescription}
-                    onChange={(e) =>
-                      setSurveyState((s) => ({
-                        ...s,
-                        selfDescription: e.target.value.slice(0, 300),
-                      }))
+              <form onSubmit={handleCompareSubmit} className="space-y-6">
+                <div className="grid gap-5 md:grid-cols-2">
+                  <PhotoSlotUploader
+                    badge={t("compare.pastBadge")}
+                    title={t("compare.pastTitle")}
+                    hint={t("compare.pastHint")}
+                    chooseLabel={t("compare.choosePast")}
+                    replaceLabel={t("compare.replacePhoto")}
+                    verifiedLabel={t("compare.faceVerified")}
+                    loadingLabel={
+                      pastStage === "loadingModel"
+                        ? tScanner("modelLoading")
+                        : tScanner("analyzing")
                     }
-                    placeholder={t("survey.step5Placeholder")}
-                    className="mt-2.5 w-full resize-none rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                    face={pastFace}
+                    busy={pastBusy}
+                    dragOver={pastDragOver}
+                    error={pastError}
+                    accent="past"
+                    inputRef={pastInputRef}
+                    onSelectFile={(f) => processSlotFile("past", f)}
+                    onDragState={setPastDragOver}
+                  />
+
+                  <PhotoSlotUploader
+                    badge={t("compare.presentBadge")}
+                    title={t("compare.presentTitle")}
+                    hint={t("compare.presentHint")}
+                    chooseLabel={t("compare.choosePresent")}
+                    replaceLabel={t("compare.replacePhoto")}
+                    verifiedLabel={t("compare.faceVerified")}
+                    loadingLabel={
+                      presentStage === "loadingModel"
+                        ? tScanner("modelLoading")
+                        : tScanner("analyzing")
+                    }
+                    face={presentFace}
+                    busy={presentBusy}
+                    dragOver={presentDragOver}
+                    error={presentError}
+                    accent="present"
+                    inputRef={presentInputRef}
+                    onSelectFile={(f) => processSlotFile("present", f)}
+                    onDragState={setPresentDragOver}
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                {compareError ? (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300"
+                  >
+                    {compareError}
+                  </div>
+                ) : null}
+
+                {comparisonsRemainingToday <= 0 ? (
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+                    {t("reportsLimitReached")}
+                  </div>
+                ) : null}
+
+                <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    {pastFace && presentFace
+                      ? t("compare.readyStatus")
+                      : t("compare.lockedHint")}
+                  </p>
+
                   <button
                     type="submit"
                     disabled={
-                      generating ||
-                      !currentScan ||
-                      !isSurveyComplete ||
-                      reportsRemainingToday <= 0
+                      comparing ||
+                      pastBusy ||
+                      presentBusy ||
+                      !pastFace ||
+                      !presentFace ||
+                      comparisonsRemainingToday <= 0
                     }
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-6 text-sm font-semibold text-[#0A0B0E] shadow-xs transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                    className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-7 text-sm font-semibold text-[#0A0B0E] shadow-xs transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                   >
-                    {generating ? (
+                    {comparing ? (
                       <>
                         <Loader2
                           aria-hidden="true"
@@ -1233,306 +875,371 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                         />
                         <span>{t("generating")}</span>
                       </>
-                    ) : !isSurveyComplete ? (
-                      <>
-                        <Lock aria-hidden="true" className="h-4 w-4" />
-                        <span>{t("generatePlanLocked")}</span>
-                      </>
                     ) : (
                       <>
-                        <Sparkles aria-hidden="true" className="h-4 w-4" />
-                        <span>{t("generatePlan")}</span>
+                        <GitCompare aria-hidden="true" className="h-4 w-4" />
+                        <span>
+                          {!pastFace || !presentFace
+                            ? t("generatePlanLocked")
+                            : t("generatePlan")}
+                        </span>
                       </>
                     )}
                   </button>
-
-                  {!currentScan ? (
-                    <Link
-                      href="/"
-                      className="text-xs font-medium text-[#8B670B] underline underline-offset-2 dark:text-[#F6D365]"
-                    >
-                      {t("runScanFirst")}
-                    </Link>
-                  ) : reportsRemainingToday <= 0 ? (
-                    <p className="text-xs text-amber-700 dark:text-amber-400">
-                      {t("reportsLimitReached")}
-                    </p>
-                  ) : null}
                 </div>
               </form>
 
-              {error ? (
-                <p
-                  className="text-xs text-red-600 dark:text-red-400"
-                  aria-live="polite"
-                >
-                  {error}
-                </p>
-              ) : null}
+              {/* Visual Comparison Output */}
+              {displayedReport ? (
+                <div className="space-y-6 border-t border-zinc-200 pt-7 dark:border-white/10">
+                  {/* 1. Hero Progression Banner */}
+                  {(() => {
+                    const prog = displayedReport.progressionPercent;
+                    const deltaTen =
+                      displayedReport.present.score10 -
+                      displayedReport.past.score10;
+                    const isPositive = prog > 0.05;
+                    const isNegative = prog < -0.05;
+                    const pastTierLabel = getTierLabel(
+                      displayedReport.past.tierKey ??
+                        classifyTierFromTen(displayedReport.past.score10),
+                      displayedReport.mode
+                    );
+                    const presentTierLabel = getTierLabel(
+                      displayedReport.present.tierKey ??
+                        classifyTierFromTen(displayedReport.present.score10),
+                      displayedReport.mode
+                    );
 
-              {/* Crisp Structured Table Report Output */}
-              {latestSavedReport && normalizedTable ? (
-                <div className="space-y-6 border-t border-zinc-200 pt-8 dark:border-white/10">
-                  {latestSavedReport.summary ? (
-                    <div className="rounded-xl border border-[#D4AF37]/30 bg-zinc-50 p-4 text-sm leading-relaxed text-zinc-800 dark:bg-white/[0.02] dark:text-zinc-200">
-                      <p className="font-mono text-[11px] font-semibold text-[#8B670B] uppercase dark:text-[#F6D365]">
-                        {t("sections.summary")}
-                      </p>
-                      <p className="mt-1.5">{latestSavedReport.summary}</p>
+                    return (
+                      <div className="rounded-2xl border border-[#D4AF37]/35 bg-gradient-to-br from-zinc-50 via-white to-[#D4AF37]/[0.07] p-5 sm:p-6 dark:from-[#0D0F14] dark:via-[#0A0B0E] dark:to-[#D4AF37]/[0.08]">
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+                            {/* Past Score */}
+                            <div>
+                              <span className="font-mono text-[10px] font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
+                                {t("compare.pastBadge")}
+                              </span>
+                              <div className="mt-0.5 flex items-baseline gap-2">
+                                <span className="font-mono text-2xl font-bold text-zinc-800 tabular-nums sm:text-3xl dark:text-zinc-200">
+                                  {displayedReport.past.score10.toFixed(1)}
+                                </span>
+                                <span className="text-xs text-zinc-500">
+                                  / 10
+                                </span>
+                              </div>
+                              <p className="mt-0.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
+                                {pastTierLabel} · PSL{" "}
+                                {displayedReport.past.psl.toFixed(2)}
+                              </p>
+                            </div>
+
+                            <ArrowRight
+                              aria-hidden="true"
+                              className="h-5 w-5 text-[#9E7812] dark:text-[#D4AF37]"
+                            />
+
+                            {/* Present Score */}
+                            <div>
+                              <span className="font-mono text-[10px] font-semibold tracking-wider text-[#8B670B] uppercase dark:text-[#F6D365]">
+                                {t("compare.presentBadge")}
+                              </span>
+                              <div className="mt-0.5 flex items-baseline gap-2">
+                                <span className="font-mono text-2xl font-bold text-zinc-950 tabular-nums sm:text-3xl dark:text-white">
+                                  {displayedReport.present.score10.toFixed(1)}
+                                </span>
+                                <span className="text-xs text-zinc-500">
+                                  / 10
+                                </span>
+                              </div>
+                              <p className="mt-0.5 font-mono text-[11px] font-medium text-[#8B670B] dark:text-[#F6D365]">
+                                {presentTierLabel} · PSL{" "}
+                                {displayedReport.present.psl.toFixed(2)}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Progression % Badge */}
+                          <div className="flex flex-col items-start gap-1 sm:items-end">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-sm font-bold tabular-nums ${
+                                isPositive
+                                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                  : isNegative
+                                    ? "border-rose-500/40 bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                                    : "border-zinc-300 bg-zinc-100 text-zinc-700 dark:border-white/15 dark:bg-white/[0.06] dark:text-zinc-300"
+                              }`}
+                            >
+                              {isPositive ? (
+                                <TrendingUp
+                                  aria-hidden="true"
+                                  className="h-4 w-4"
+                                />
+                              ) : isNegative ? (
+                                <TrendingDown
+                                  aria-hidden="true"
+                                  className="h-4 w-4"
+                                />
+                              ) : null}
+                              <span>
+                                {prog > 0 ? "+" : ""}
+                                {prog.toFixed(1)}%{" "}
+                                {isPositive
+                                  ? t("compare.improvedWord")
+                                  : isNegative
+                                    ? t("compare.regressedWord")
+                                    : t("compare.steadyWord")}
+                              </span>
+                            </span>
+                            <span className="font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
+                              {deltaTen > 0 ? "+" : ""}
+                              {deltaTen.toFixed(1)} / 10{" "}
+                              {t("compare.deltaSuffix")}
+                            </span>
+                          </div>
+                        </div>
+
+                        {displayedReport.summary ? (
+                          <div className="mt-4 border-t border-zinc-200/80 pt-4 dark:border-white/10">
+                            <p className="font-mono text-[10px] font-semibold tracking-wider text-[#8B670B] uppercase dark:text-[#D4AF37]">
+                              {t("sections.summary")}
+                            </p>
+                            <p className="mt-1.5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+                              {displayedReport.summary}
+                            </p>
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })()}
+
+                  {/* 2. Visual Side-by-Side Dual-Bar Chart */}
+                  <div className="rounded-2xl border border-zinc-200 bg-zinc-50/80 p-5 sm:p-6 dark:border-white/10 dark:bg-white/[0.02]">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-base font-semibold text-zinc-950 dark:text-zinc-100">
+                          {t("compare.chartTitle")}
+                        </h3>
+                        <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+                          {t("compare.chartSubtitle")}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-4 font-mono text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
+                          <span className="h-2.5 w-2.5 rounded-sm bg-zinc-400 dark:bg-zinc-500" />
+                          <span>{t("compare.pastBadge")}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-zinc-100">
+                          <span className="h-2.5 w-2.5 rounded-sm bg-gradient-to-r from-[#F6D365] to-[#10B981]" />
+                          <span>{t("compare.presentBadge")}</span>
+                        </span>
+                      </div>
                     </div>
-                  ) : null}
 
-                  {/* 3-Column Structured Table Report */}
-                  <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-[#0D0F14]">
-                    <table className="w-full border-collapse text-start max-md:block">
-                      <thead className="border-b border-zinc-200 dark:border-white/10 max-md:hidden">
-                        <tr className="grid-cols-3 bg-zinc-50 dark:bg-white/[0.03]">
-                          <th className="w-1/3 border-e border-zinc-200 px-5 py-3.5 text-start font-mono text-xs font-semibold tracking-wider text-emerald-700 uppercase dark:border-white/10 dark:text-emerald-300">
-                            <span className="inline-flex items-center gap-2">
-                              <CheckCircle2
-                                aria-hidden="true"
-                                className="h-4 w-4"
-                              />
-                              <span>{t("table.whatsGreat")}</span>
-                            </span>
-                          </th>
-                          <th className="w-1/3 border-e border-zinc-200 px-5 py-3.5 text-start font-mono text-xs font-semibold tracking-wider text-[#8B670B] uppercase dark:border-white/10 dark:text-[#F6D365]">
-                            <span className="inline-flex items-center gap-2">
-                              <Sparkles aria-hidden="true" className="h-4 w-4" />
-                              <span>{t("table.whatsGood")}</span>
-                            </span>
-                          </th>
-                          <th className="w-1/3 px-5 py-3.5 text-start font-mono text-xs font-semibold tracking-wider text-red-700 uppercase dark:text-red-300">
-                            <span className="inline-flex items-center gap-2">
-                              <Ban aria-hidden="true" className="h-4 w-4" />
-                              <span>{t("table.whatToAvoid")}</span>
-                            </span>
-                          </th>
-                        </tr>
-                      </thead>
+                    <div className="mt-5 space-y-4">
+                      {chartMetrics.map((m) => {
+                        const delta = m.presentVal - m.pastVal;
+                        const pastPct = Math.max(
+                          4,
+                          Math.min(100, (m.pastVal / 10) * 100)
+                        );
+                        const presentPct = Math.max(
+                          4,
+                          Math.min(100, (m.presentVal / 10) * 100)
+                        );
+                        const improved = delta > 0.05;
+                        const dropped = delta < -0.05;
 
-                      <tbody className="max-md:block">
-                        <tr className="align-top max-md:grid max-md:grid-cols-1 max-md:divide-y max-md:divide-zinc-200 dark:max-md:divide-white/10">
-                          <td className="w-1/3 border-e border-zinc-200 p-5 max-md:block max-md:w-full max-md:border-e-0 dark:border-white/10">
-                            <div className="mb-3 flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-emerald-700 uppercase md:hidden dark:text-emerald-300">
-                              <CheckCircle2
-                                aria-hidden="true"
-                                className="h-4 w-4"
-                              />
-                              <span>{t("table.whatsGreat")}</span>
+                        return (
+                          <div
+                            key={m.key}
+                            className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-white/10 dark:bg-[#09090b]"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                {m.label}
+                              </span>
+                              <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
+                                <span className="text-zinc-500 dark:text-zinc-400">
+                                  {m.pastVal.toFixed(1)}
+                                </span>
+                                <ArrowRight
+                                  aria-hidden="true"
+                                  className="h-3 w-3 text-zinc-400"
+                                />
+                                <span className="font-semibold text-zinc-950 dark:text-white">
+                                  {m.presentVal.toFixed(1)}
+                                </span>
+                                <span
+                                  className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${
+                                    improved
+                                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                      : dropped
+                                        ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                                        : "bg-zinc-200/80 text-zinc-600 dark:bg-white/10 dark:text-zinc-400"
+                                  }`}
+                                >
+                                  {delta > 0 ? "+" : ""}
+                                  {delta.toFixed(1)}
+                                </span>
+                              </div>
                             </div>
-                            <ul className="space-y-2.5 text-sm text-zinc-800 dark:text-zinc-200">
-                              {normalizedTable.whatsGreat.map((item, i) => (
-                                <li key={i} className="flex items-start gap-2">
-                                  <Check
-                                    aria-hidden="true"
-                                    className="mt-1 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+
+                            <div className="mt-2.5 space-y-1.5">
+                              {/* Past bar */}
+                              <div className="flex items-center gap-2">
+                                <span className="w-12 shrink-0 font-mono text-[10px] text-zinc-500 uppercase">
+                                  {t("compare.pastShort")}
+                                </span>
+                                <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-white/10">
+                                  <div
+                                    className="h-full rounded-full bg-zinc-400 transition-all duration-700 dark:bg-zinc-500"
+                                    style={{ width: `${pastPct}%` }}
                                   />
-                                  <span>{item}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </td>
+                                </div>
+                              </div>
 
-                          <td className="w-1/3 border-e border-zinc-200 p-5 max-md:block max-md:w-full max-md:border-e-0 dark:border-white/10">
-                            <div className="mb-3 flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#8B670B] uppercase md:hidden dark:text-[#F6D365]">
-                              <Sparkles aria-hidden="true" className="h-4 w-4" />
-                              <span>{t("table.whatsGood")}</span>
+                              {/* Present bar */}
+                              <div className="flex items-center gap-2">
+                                <span className="w-12 shrink-0 font-mono text-[10px] font-semibold text-[#8B670B] uppercase dark:text-[#F6D365]">
+                                  {t("compare.presentShort")}
+                                </span>
+                                <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-white/10">
+                                  <div
+                                    className={`h-full rounded-full transition-all duration-700 ${
+                                      dropped
+                                        ? "bg-gradient-to-r from-amber-500 to-rose-500"
+                                        : "bg-gradient-to-r from-[#D4AF37] to-emerald-500"
+                                    }`}
+                                    style={{ width: `${presentPct}%` }}
+                                  />
+                                </div>
+                              </div>
                             </div>
-                            <ul className="space-y-2.5 text-sm text-zinc-800 dark:text-zinc-200">
-                              {normalizedTable.whatsGood.map((item, i) => (
-                                <li key={i} className="flex items-start gap-2">
-                                  <span className="font-bold text-[#9E7812] dark:text-[#F6D365]">
-                                    •
-                                  </span>
-                                  <span>{item}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </td>
-
-                          <td className="w-1/3 p-5 max-md:block max-md:w-full">
-                            <div className="mb-3 flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-red-700 uppercase md:hidden dark:text-red-300">
-                              <Ban aria-hidden="true" className="h-4 w-4" />
-                              <span>{t("table.whatToAvoid")}</span>
-                            </div>
-                            <ul className="space-y-2.5 text-sm text-zinc-800 dark:text-zinc-200">
-                              {normalizedTable.whatToAvoid.map((item, i) => (
-                                <li key={i} className="flex items-start gap-2">
-                                  <span className="font-bold text-red-600 dark:text-red-400">
-                                    −
-                                  </span>
-                                  <span>{item}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
 
-                  {/* Highlighted Universal Tip Tag Right Under Every Report */}
-                  <div className="flex justify-center">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/60 bg-gradient-to-r from-[#D4AF37]/15 via-[#F6D365]/20 to-[#D4AF37]/15 px-5 py-2 text-xs font-semibold tracking-wide text-[#8B670B] shadow-2xs dark:text-[#F6D365]">
-                      <Crown aria-hidden="true" className="h-3.5 w-3.5" />
+                  {/* 3. Genuine Detailed Table Report */}
+                  <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-[#09090b]">
+                    <div className="grid divide-y divide-zinc-200 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-white/10">
+                      {/* Column 1: What Improved */}
+                      <div className="flex flex-col">
+                        <div className="border-b border-zinc-200 bg-emerald-500/[0.08] px-4 py-3 dark:border-white/10 dark:bg-emerald-500/[0.12]">
+                          <h3 className="flex items-center gap-2 text-xs font-bold tracking-wider text-emerald-700 uppercase dark:text-emerald-300">
+                            <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+                            <span>{t("table.whatImproved")}</span>
+                          </h3>
+                        </div>
+                        <ul className="flex-1 space-y-2.5 p-4 text-sm text-zinc-800 dark:text-zinc-200">
+                          {displayedReport.comparisonAudit.whatImproved.map(
+                            (item, idx) => (
+                              <li key={idx} className="flex items-start gap-2">
+                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                                <span className="leading-relaxed">{item}</span>
+                              </li>
+                            )
+                          )}
+                        </ul>
+                      </div>
+
+                      {/* Column 2: What Lacks / Regressed */}
+                      <div className="flex flex-col">
+                        <div className="border-b border-zinc-200 bg-rose-500/[0.08] px-4 py-3 dark:border-white/10 dark:bg-rose-500/[0.12]">
+                          <h3 className="flex items-center gap-2 text-xs font-bold tracking-wider text-rose-700 uppercase dark:text-rose-300">
+                            <AlertTriangle aria-hidden="true" className="h-4 w-4" />
+                            <span>{t("table.whatLacks")}</span>
+                          </h3>
+                        </div>
+                        <ul className="flex-1 space-y-2.5 p-4 text-sm text-zinc-800 dark:text-zinc-200">
+                          {displayedReport.comparisonAudit.whatLacksOrRegressed.map(
+                            (item, idx) => (
+                              <li key={idx} className="flex items-start gap-2">
+                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
+                                <span className="leading-relaxed">{item}</span>
+                              </li>
+                            )
+                          )}
+                        </ul>
+                      </div>
+
+                      {/* Column 3: Exact Fixes to Reach Next Tier */}
+                      <div className="flex flex-col">
+                        <div className="border-b border-zinc-200 bg-[#D4AF37]/[0.12] px-4 py-3 dark:border-white/10 dark:bg-[#D4AF37]/[0.14]">
+                          <h3 className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#8B670B] uppercase dark:text-[#F6D365]">
+                            <Sparkles aria-hidden="true" className="h-4 w-4" />
+                            <span>{t("table.exactFixes")}</span>
+                          </h3>
+                        </div>
+                        <ul className="flex-1 space-y-2.5 p-4 text-sm text-zinc-800 dark:text-zinc-200">
+                          {displayedReport.comparisonAudit.exactFixesNextTier.map(
+                            (item, idx) => (
+                              <li key={idx} className="flex items-start gap-2">
+                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4AF37]" />
+                                <span className="leading-relaxed">{item}</span>
+                              </li>
+                            )
+                          )}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Past vs Present Halos & Failos Breakdown */}
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {[
+                      {
+                        label: t("compare.pastSnapshotTitle"),
+                        snap: displayedReport.past,
+                      },
+                      {
+                        label: t("compare.presentSnapshotTitle"),
+                        snap: displayedReport.present,
+                      },
+                    ].map((side, sideIdx) => (
+                      <div
+                        key={sideIdx}
+                        className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-white/10 dark:bg-white/[0.02]"
+                      >
+                        <p className="font-mono text-[11px] font-semibold tracking-wider text-zinc-700 uppercase dark:text-zinc-300">
+                          {side.label}
+                        </p>
+                        <div className="mt-2.5 space-y-2 text-xs">
+                          {side.snap.halos.length > 0 ? (
+                            <div>
+                              <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                                {t("compare.halosLabel")}:
+                              </span>{" "}
+                              <span className="text-zinc-700 dark:text-zinc-300">
+                                {side.snap.halos.join(" · ")}
+                              </span>
+                            </div>
+                          ) : null}
+                          {side.snap.failos.length > 0 ? (
+                            <div>
+                              <span className="font-semibold text-amber-700 dark:text-amber-300">
+                                {t("compare.failosLabel")}:
+                              </span>{" "}
+                              <span className="text-zinc-700 dark:text-zinc-300">
+                                {side.snap.failos.join(" · ")}
+                              </span>
+                            </div>
+                          ) : null}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Universal Highlighted Tip */}
+                  <div className="flex items-center justify-center">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/50 bg-gradient-to-r from-[#F6D365]/20 via-[#D4AF37]/15 to-[#B88B22]/20 px-4 py-2 text-xs font-semibold text-[#8B670B] shadow-2xs dark:text-[#F6D365]">
+                      <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
                       <span>{t("table.universalTip")}</span>
                     </div>
                   </div>
-
-                  {/* Habit vs. Face Audit Cards */}
-                  {Array.isArray(latestSavedReport.whatWasHoldingYouBack) &&
-                  latestSavedReport.whatWasHoldingYouBack.length > 0 ? (
-                    <div className="rounded-xl border border-amber-500/35 bg-gradient-to-br from-amber-500/[0.07] via-white to-white p-5 dark:border-[#D4AF37]/35 dark:from-[#D4AF37]/[0.08] dark:via-[#0D0F14] dark:to-[#0A0B0E]">
-                      <div className="flex items-center gap-2">
-                        <AlertTriangle
-                          aria-hidden="true"
-                          className="h-4 w-4 text-amber-600 dark:text-[#F6D365]"
-                        />
-                        <h3 className="font-mono text-xs font-semibold tracking-wider text-amber-800 uppercase dark:text-[#F6D365]">
-                          {t("sections.auditHeading")}
-                        </h3>
-                      </div>
-
-                      <div className="mt-4 grid gap-3 md:grid-cols-2">
-                        {latestSavedReport.whatWasHoldingYouBack.map(
-                          (item, idx) => (
-                            <div
-                              key={idx}
-                              className="rounded-xl border border-zinc-200 bg-white/90 p-4 dark:border-white/10 dark:bg-black/30"
-                            >
-                              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-red-700 dark:text-red-300">
-                                <span>{item.habitTrigger}</span>
-                                <ArrowRight
-                                  aria-hidden="true"
-                                  className="h-3.5 w-3.5 shrink-0 text-zinc-400"
-                                />
-                                <span className="text-amber-800 dark:text-[#F6D365]">
-                                  {item.facialImpact}
-                                </span>
-                              </div>
-                              <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-emerald-800 dark:text-emerald-300">
-                                <Check
-                                  aria-hidden="true"
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                                />
-                                <span>{item.fixAction}</span>
-                              </p>
-                            </div>
-                          )
-                        )}
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {/* Morning & Night Visual Routine Checklists */}
-                  {latestSavedReport.routine ? (
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 dark:border-white/10 dark:bg-white/[0.02]">
-                        <h4 className="flex items-center gap-2 font-semibold text-zinc-950 dark:text-zinc-100">
-                          <Sun
-                            aria-hidden="true"
-                            className="h-4 w-4 text-[#9E7812] dark:text-[#F6D365]"
-                          />
-                          <span>{t("sections.morningRoutine")}</span>
-                        </h4>
-                        <ul className="mt-3 space-y-2">
-                          {latestSavedReport.routine.morning.map((step, i) => {
-                            const key = `am-${i}`;
-                            const done = Boolean(checkedRoutine[key]);
-                            return (
-                              <li key={key}>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setCheckedRoutine((prev) => ({
-                                      ...prev,
-                                      [key]: !prev[key],
-                                    }))
-                                  }
-                                  className="flex w-full items-start gap-2.5 rounded-lg p-1.5 text-start text-sm text-zinc-800 transition-colors hover:bg-zinc-200/60 dark:text-zinc-200 dark:hover:bg-white/[0.04]"
-                                >
-                                  <span
-                                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                                      done
-                                        ? "border-[#D4AF37] bg-[#D4AF37] text-[#0A0B0E]"
-                                        : "border-zinc-400 dark:border-white/25"
-                                    }`}
-                                  >
-                                    {done ? (
-                                      <Check
-                                        aria-hidden="true"
-                                        className="h-3 w-3 stroke-[3]"
-                                      />
-                                    ) : null}
-                                  </span>
-                                  <span
-                                    className={
-                                      done ? "line-through opacity-60" : ""
-                                    }
-                                  >
-                                    {step}
-                                  </span>
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-
-                      <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 dark:border-white/10 dark:bg-white/[0.02]">
-                        <h4 className="flex items-center gap-2 font-semibold text-zinc-950 dark:text-zinc-100">
-                          <Moon
-                            aria-hidden="true"
-                            className="h-4 w-4 text-[#9E7812] dark:text-[#F6D365]"
-                          />
-                          <span>{t("sections.nightRoutine")}</span>
-                        </h4>
-                        <ul className="mt-3 space-y-2">
-                          {latestSavedReport.routine.night.map((step, i) => {
-                            const key = `pm-${i}`;
-                            const done = Boolean(checkedRoutine[key]);
-                            return (
-                              <li key={key}>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setCheckedRoutine((prev) => ({
-                                      ...prev,
-                                      [key]: !prev[key],
-                                    }))
-                                  }
-                                  className="flex w-full items-start gap-2.5 rounded-lg p-1.5 text-start text-sm text-zinc-800 transition-colors hover:bg-zinc-200/60 dark:text-zinc-200 dark:hover:bg-white/[0.04]"
-                                >
-                                  <span
-                                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                                      done
-                                        ? "border-[#D4AF37] bg-[#D4AF37] text-[#0A0B0E]"
-                                        : "border-zinc-400 dark:border-white/25"
-                                    }`}
-                                  >
-                                    {done ? (
-                                      <Check
-                                        aria-hidden="true"
-                                        className="h-3 w-3 stroke-[3]"
-                                      />
-                                    ) : null}
-                                  </span>
-                                  <span
-                                    className={
-                                      done ? "line-through opacity-60" : ""
-                                    }
-                                  >
-                                    {step}
-                                  </span>
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    </div>
-                  ) : null}
 
                   {/* Report Doubts (3 Questions Included) */}
                   <div className="rounded-xl border border-zinc-200 bg-zinc-50/90 p-5 dark:border-white/10 dark:bg-white/[0.02]">
@@ -1583,7 +1290,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                           disabled={
                             askingDoubt ||
                             doubtsRemaining <= 0 ||
-                            !latestSavedReport?.id
+                            !displayedReport?.id
                           }
                           value={doubtQuestion}
                           onChange={(e) =>
@@ -1601,7 +1308,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                           disabled={
                             askingDoubt ||
                             doubtsRemaining <= 0 ||
-                            !latestSavedReport?.id ||
+                            !displayedReport?.id ||
                             doubtQuestion.trim().length < 3
                           }
                           className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-5 text-sm font-semibold text-[#0A0B0E] transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
@@ -1629,8 +1336,8 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
               ) : null}
             </section>
 
-            {/* Saved Scans & Reports Switcher */}
-            {savedScans.length > 0 ? (
+            {/* Past Comparisons History Switcher */}
+            {savedComparisons.length > 0 ? (
               <section className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-white/10 dark:bg-[#0A0B0E]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -1639,44 +1346,30 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                       className="h-4 w-4 text-[#9E7812] dark:text-[#D4AF37]"
                     />
                     <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-100">
-                      {t("historyTitle")}
+                      {t("compare.historyHeading")}
                     </h2>
                   </div>
                   <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {t("reopenHint")}
+                    {t("compare.historyHint")}
                   </span>
                 </div>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {savedScans.slice(0, 8).map((row, idx) => {
-                    const rowId = String(row.id);
-                    const rawPsl = Number(row.psl_score);
-                    const tenVal = pslToTenScale(rawPsl);
-                    const pctVal = pslToPercentIndex(rawPsl);
-                    const prevRow = savedScans[idx + 1];
-                    const delta =
-                      prevRow && typeof prevRow.psl_score !== "undefined"
-                        ? tenVal - pslToTenScale(Number(prevRow.psl_score))
-                        : null;
-                    const hasReport = reportScanIds.has(rowId);
-                    const isActive = currentScanDbId === rowId;
+                  {savedComparisons.slice(0, 8).map((item, idx) => {
+                    const key = item.id || `cmp-${idx}`;
+                    const isActive = displayedReport?.id === item.id;
+                    const prog = item.progressionPercent;
+                    const pos = prog > 0.05;
+                    const neg = prog < -0.05;
 
                     return (
                       <button
-                        key={rowId}
+                        key={key}
                         type="button"
                         onClick={() => {
-                          const rebuilt = rebuildScanFromDbRow(row, {
-                            isPro,
-                            locale,
-                          });
-                          if (rebuilt) {
-                            setCurrentScan(rebuilt);
-                            setCurrentScanDbId(rowId);
-                            setActiveReport(null);
-                            setDoubtError(null);
-                            setDoubtQuestion("");
-                          }
+                          setActiveReport(item);
+                          setDoubtError(null);
+                          setDoubtQuestion("");
                         }}
                         className={`rounded-xl border p-3.5 text-start transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
                           isActive
@@ -1685,55 +1378,35 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                         }`}
                       >
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="font-mono text-lg font-bold text-[#8B670B] tabular-nums dark:text-[#D4AF37]">
-                            {tenVal.toFixed(1)} / 10 · {pctVal}%
+                          <span className="font-mono text-sm font-bold text-zinc-900 tabular-nums dark:text-zinc-100">
+                            {item.past.score10.toFixed(1)} →{" "}
+                            {item.present.score10.toFixed(1)}
                           </span>
-                          <span className="font-mono text-[11px] text-zinc-500 uppercase">
-                            {getTierLabel(classifyTier(rawPsl))}
+                          <span
+                            className={`font-mono text-xs font-semibold tabular-nums ${
+                              pos
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : neg
+                                  ? "text-rose-600 dark:text-rose-400"
+                                  : "text-zinc-500 dark:text-zinc-400"
+                            }`}
+                          >
+                            {prog > 0 ? "+" : ""}
+                            {prog.toFixed(1)}%
                           </span>
                         </div>
-
-                        <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 text-xs">
-                          <span className="text-zinc-600 dark:text-zinc-400">
+                        <div className="mt-2 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+                          <span>
                             {new Intl.DateTimeFormat(locale, {
                               dateStyle: "medium",
-                            }).format(new Date(String(row.created_at)))}
+                            }).format(new Date(item.createdAt))}
                           </span>
-
-                          <span className="flex items-center gap-1.5">
-                            {delta !== null && Math.abs(delta) >= 0.05 ? (
-                              <span
-                                className={`inline-flex items-center gap-0.5 font-mono text-[11px] font-semibold ${
-                                  delta > 0
-                                    ? "text-emerald-600 dark:text-emerald-400"
-                                    : "text-amber-600 dark:text-amber-400"
-                                }`}
-                              >
-                                {delta > 0 ? (
-                                  <TrendingUp
-                                    aria-hidden="true"
-                                    className="h-3 w-3"
-                                  />
-                                ) : (
-                                  <TrendingDown
-                                    aria-hidden="true"
-                                    className="h-3 w-3"
-                                  />
-                                )}
-                                {delta > 0 ? "+" : ""}
-                                {delta.toFixed(1)}
-                              </span>
-                            ) : null}
-
-                            {hasReport ? (
-                              <span className="inline-flex items-center gap-1 rounded bg-[#D4AF37]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#8B670B] dark:text-[#F6D365]">
-                                <FileText
-                                  aria-hidden="true"
-                                  className="h-2.5 w-2.5"
-                                />
-                                {t("guideSavedTag")}
-                              </span>
-                            ) : null}
+                          <span className="font-mono text-[10px] uppercase">
+                            {getTierLabel(
+                              item.present.tierKey ??
+                                classifyTierFromTen(item.present.score10),
+                              item.mode
+                            )}
                           </span>
                         </div>
                       </button>
