@@ -158,7 +158,6 @@
     "showPhoto": "Mostrar Foto",
     "hidePhoto": "Ocultar Foto",
     "downloadPng": "Descargar Tarjeta PNG",
-    "copyChallenge": "Copiar enlace \"Think you mog me?\"",
     "copied": "¡Enlace de reto copiado!",
     "shareLimitReached": "Límite gratuito alcanzado (5 compartidos/día). Desbloquea Pro para 100 Tarjetas Mog Pro Verificadas/día y Sello Percentil.",
     "watermarkText": "freepslrating.com",
@@ -168,7 +167,11 @@
     "verifiedBadgeUi": "VERIFICADO · MOTOR FPR",
     "topPercentPrefix": "Top",
     "verifiedProSeal": "VERIFICADO · FPR+ PRO",
-    "proShareLimitReached": "Alcanzaste el límite Pro de 100 tarjetas compartidas hoy. Se reinicia automáticamente a las 00:00 UTC."
+    "proShareLimitReached": "Alcanzaste el límite Pro de 100 tarjetas compartidas hoy. Se reinicia automáticamente a las 00:00 UTC.",
+    "shareChallengeBtn": "Compartir Reto: ¿Crees que me superas?",
+    "shareNativeTitle": "¿Crees que me superas? ({score} / 10 · {tier})",
+    "shareNativeText": "Saqué {score} / 10 ({tier}) en Free PSL Ratings. ¡Escanea tu rostro para ver si me superas!",
+    "shareCreateError": "No se pudo crear el enlace del reto. Inténtalo de nuevo."
   },
   "auth": {
     "modalTitle": "Guarda y Desbloquea tu Plan",
@@ -488,5 +491,16 @@
         "4. Cargos Duplicados o Fallos Técnicos: Si ocurrió un cargo duplicado accidental o un error impidió la activación, escribe dentro de 7 días a blackrose.devs@gmail.com con tu comprobante."
       ]
     }
+  },
+  "challenge": {
+    "ogTitle": "¿Superas a {name}? ({score} / 10 · {tier})",
+    "ogDescription": "Escanea tu rostro en Free PSL Ratings para comparar tu puntaje 0–10 frente a frente contra {name} ({score} / 10 · {tier}).",
+    "incomingBanner": "Reto de {name} ({score} / 10 · {tier}) — ¡Escanea tu rostro para ver si lo superas!",
+    "headToHeadEyebrow": "RESULTADO CARA A CARA",
+    "resultWin": "¡Felicidades! ¡Superaste a {name}!",
+    "resultTie": "¡Empate exacto! Igualaste a {name} con {score} / 10!",
+    "resultLoss": "{name} te supera esta ronda ({challengerScore} vs {yourScore})",
+    "scoreComparison": "{yourScore} / 10 vs {challengerScore} / 10",
+    "shareBackCta": "Enviar Tu Contra-Reto"
   }
 }

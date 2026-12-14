@@ -158,7 +158,6 @@
     "showPhoto": "إظهار الصورة",
     "hidePhoto": "إخفاء الصورة",
     "downloadPng": "تحميل بطاقة PNG",
-    "copyChallenge": "نسخ رابط \"Think you mog me?\"",
     "copied": "تم نسخ رابط التحدي!",
     "shareLimitReached": "وصلت إلى الحد المجاني (5 مشاركات/يوم). افتح Pro للحصول على 100 بطاقة Mog Pro موثقة/يوم وختم المئوية.",
     "watermarkText": "freepslrating.com",
@@ -168,7 +167,11 @@
     "verifiedBadgeUi": "موثّق · محرك FPR",
     "topPercentPrefix": "أفضل",
     "verifiedProSeal": "موثق · FPR+ PRO",
-    "proShareLimitReached": "وصلت إلى الحد اليومي لحساب Pro (100 مشاركة بطاقة/يوم). يعاد التعيين تلقائياً عند 00:00 UTC."
+    "proShareLimitReached": "وصلت إلى الحد اليومي لحساب Pro (100 مشاركة بطاقة/يوم). يعاد التعيين تلقائياً عند 00:00 UTC.",
+    "shareChallengeBtn": "شارك التحدي: هل تظن أنك تتفوق علي؟",
+    "shareNativeTitle": "هل تظن أنك تتفوق علي؟ ({score} / 10 · {tier})",
+    "shareNativeText": "حصلت على {score} / 10 ({tier}) في Free PSL Ratings. افحص وجهك الآن لترى إن كنت تتفوق علي!",
+    "shareCreateError": "تعذر إنشاء رابط التحدي. يرجى المحاولة مرة أخرى."
   },
   "auth": {
     "modalTitle": "احفظ نتيجتك وافتح الخطة",
@@ -488,5 +491,16 @@
         "4. الخصم المكرر أو الأعطال التقنية: في حال خصم مزدوج بالخطأ، تواصل مع blackrose.devs@gmail.com خلال 7 أيام مع مرجع المعاملة."
       ]
     }
+  },
+  "challenge": {
+    "ogTitle": "هل تتفوق على {name}؟ ({score} / 10 · {tier})",
+    "ogDescription": "افحص وجهك على Free PSL Ratings وقارن نتيجتك من 0 إلى 10 وجهاً لوجه مع {name} ({score} / 10 · {tier}).",
+    "incomingBanner": "تحدٍ من {name} ({score} / 10 · {tier}) — افحص وجهك الآن لترى إن كنت تتفوق عليه!",
+    "headToHeadEyebrow": "نتيجة التحدي وجهاً لوجه",
+    "resultWin": "تهانينا! لقد تفوقت على {name}!",
+    "resultTie": "تعادل تام! تعادلت مع {name} بنتيجة {score} / 10!",
+    "resultLoss": "{name} يتفوق عليك في هذه الجولة ({challengerScore} مقابل {yourScore})",
+    "scoreComparison": "{yourScore} / 10 مقابل {challengerScore} / 10",
+    "shareBackCta": "أرسل تحديك المضاد"
   }
 }

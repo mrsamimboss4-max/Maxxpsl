@@ -158,7 +158,6 @@
     "showPhoto": "Показать фото",
     "hidePhoto": "Скрыть фото",
     "downloadPng": "Скачать PNG-карточку",
-    "copyChallenge": "Копировать ссылку \"Think you mog me?\"",
     "copied": "Ссылка скопирована!",
     "shareLimitReached": "Достигнут бесплатный лимит (5 репостов/день). Откройте Pro для 100 Верифицированных Pro Mog Карт/день и Печати Процентиля.",
     "watermarkText": "freepslrating.com",
@@ -168,7 +167,11 @@
     "verifiedBadgeUi": "ВЕРИФИЦИРОВАНО · FPR",
     "topPercentPrefix": "Топ",
     "verifiedProSeal": "ПОДТВЕРЖДЕНО · FPR+ PRO",
-    "proShareLimitReached": "Достигнут дневной Pro-лимит в 100 публикаций Mog-карт. Сброс автоматически в 00:00 UTC."
+    "proShareLimitReached": "Достигнут дневной Pro-лимит в 100 публикаций Mog-карт. Сброс автоматически в 00:00 UTC.",
+    "shareChallengeBtn": "Бросить Вызов: Думаешь, превзойдёшь меня?",
+    "shareNativeTitle": "Думаешь, превзойдёшь меня? ({score} / 10 · {tier})",
+    "shareNativeText": "Мой результат — {score} / 10 ({tier}) на Free PSL Ratings. Просканируй лицо и проверь, сможешь ли обойти меня!",
+    "shareCreateError": "Не удалось создать ссылку вызова. Попробуйте снова."
   },
   "auth": {
     "modalTitle": "Сохраните результат и откройте план",
@@ -488,5 +491,16 @@
         "4. Двойное списание: При ошибочном повторном списании свяжитесь с blackrose.devs@gmail.com в течение 7 дней."
       ]
     }
+  },
+  "challenge": {
+    "ogTitle": "Сможешь обойти {name}? ({score} / 10 · {tier})",
+    "ogDescription": "Просканируйте лицо на Free PSL Ratings, чтобы сравнить ваш балл 0–10 один на один с {name} ({score} / 10 · {tier}).",
+    "incomingBanner": "Вызов от {name} ({score} / 10 · {tier}) — просканируйте лицо, чтобы узнать, кто выше!",
+    "headToHeadEyebrow": "ИТОГ ДУЭЛИ ОДИН НА ОДИН",
+    "resultWin": "Поздравляем! Вы обошли {name}!",
+    "resultTie": "Ничья! У вас с {name} одинаковый балл {score} / 10!",
+    "resultLoss": "{name} побеждает в этом раунде ({challengerScore} против {yourScore})",
+    "scoreComparison": "{yourScore} / 10 против {challengerScore} / 10",
+    "shareBackCta": "Отправить Ответный Вызов"
   }
 }

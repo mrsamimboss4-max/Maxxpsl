@@ -158,7 +158,6 @@
     "showPhoto": "显示照片",
     "hidePhoto": "隐藏照片",
     "downloadPng": "下载 PNG 评分卡",
-    "copyChallenge": "复制 \"Think you mog me?\" 挑战链接",
     "copied": "挑战链接已复制！",
     "shareLimitReached": "今日免费分享次数已达上限（5 次/天）。解锁 Pro 享每日 100 张 Verified Pro Mog 评分卡及百分位印章。",
     "watermarkText": "freepslrating.com",
@@ -168,7 +167,11 @@
     "verifiedBadgeUi": "认证 · FPR 引擎",
     "topPercentPrefix": "前",
     "verifiedProSeal": "已验证 · FPR+ PRO",
-    "proShareLimitReached": "今日已达 Pro 每日 100 次 Mog 评分卡分享上限，将于 00:00 UTC 自动重置。"
+    "proShareLimitReached": "今日已达 Pro 每日 100 次 Mog 评分卡分享上限，将于 00:00 UTC 自动重置。",
+    "shareChallengeBtn": "发起挑战：你觉得你能超越我吗？",
+    "shareNativeTitle": "你觉得你能超越我吗？({score} / 10 · {tier})",
+    "shareNativeText": "我在 Free PSL Ratings 测得了 {score} / 10（{tier}）。来测一测看你能不能比我更出众！",
+    "shareCreateError": "无法创建挑战链接，请重试。"
   },
   "auth": {
     "modalTitle": "保存结果并解锁你的提升计划",
@@ -488,5 +491,16 @@
         "4. 重复扣款或技术异常：如同一订单发生意外重复扣款或验证后未激活权限，请在 7 天内携带支付凭证联系 blackrose.devs@gmail.com 处理。"
       ]
     }
+  },
+  "challenge": {
+    "ogTitle": "你能超越 {name} 吗？({score} / 10 · {tier})",
+    "ogDescription": "在 Free PSL Ratings 上扫码对比你的 0–10 面部校准分数，挑战 {name}（{score} / 10 · {tier}）。",
+    "incomingBanner": "来自 {name} 的挑战（{score} / 10 · {tier}）— 扫描你的面孔看看你能否胜出！",
+    "headToHeadEyebrow": "一对一正面对决结果",
+    "resultWin": "恭喜！你的颜值超越了 {name}！",
+    "resultTie": "难分伯仲！你与 {name} 同获 {score} / 10！",
+    "resultLoss": "本回合 {name} 略胜一筹（{challengerScore} vs {yourScore}）",
+    "scoreComparison": "{yourScore} / 10 对比 {challengerScore} / 10",
+    "shareBackCta": "发回你的反击挑战"
   }
 }

@@ -158,7 +158,6 @@
     "showPhoto": "Tampilkan Foto",
     "hidePhoto": "Sembunyikan Foto",
     "downloadPng": "Unduh Kartu PNG",
-    "copyChallenge": "Salin tautan \"Think you mog me?\"",
     "copied": "Tautan tantangan disalin!",
     "shareLimitReached": "Batas gratis tercapai (5 bagikan/hari). Buka Pro untuk 100 Kartu Mog Pro Terverifikasi/Hari & Stempel Persentil.",
     "watermarkText": "freepslrating.com",
@@ -168,7 +167,11 @@
     "verifiedBadgeUi": "TERVERIFIKASI · MESIN FPR",
     "topPercentPrefix": "Top",
     "verifiedProSeal": "TERVERIFIKASI · FPR+ PRO",
-    "proShareLimitReached": "Batas harian 100 bagikan Kartu Mog Pro tercapai hari ini. Reset otomatis pada 00:00 UTC."
+    "proShareLimitReached": "Batas harian 100 bagikan Kartu Mog Pro tercapai hari ini. Reset otomatis pada 00:00 UTC.",
+    "shareChallengeBtn": "Bagikan Tantangan: Berani adu skor?",
+    "shareNativeTitle": "Berani adu skor denganku? ({score} / 10 · {tier})",
+    "shareNativeText": "Skor saya {score} / 10 ({tier}) di Free PSL Ratings. Pindai wajah Anda sekarang untuk mengadu skor!",
+    "shareCreateError": "Gagal membuat tautan tantangan. Silakan coba lagi."
   },
   "auth": {
     "modalTitle": "Simpan & Buka Rencana Looksmaxxing Anda",
@@ -488,5 +491,16 @@
         "4. Tagihan Ganda atau Kendala Teknis: Hubungi blackrose.devs@gmail.com dalam 7 hari dengan bukti transaksi jika terjadi tagihan ganda."
       ]
     }
+  },
+  "challenge": {
+    "ogTitle": "Bisakah Anda mengalahkan {name}? ({score} / 10 · {tier})",
+    "ogDescription": "Pindai wajah Anda di Free PSL Ratings untuk membandingkan skor 0–10 secara langsung melawan {name} ({score} / 10 · {tier}).",
+    "incomingBanner": "Tantangan dari {name} ({score} / 10 · {tier}) — Pindai wajah Anda untuk melihat siapa lebih unggul!",
+    "headToHeadEyebrow": "HASIL ADU SKOR LANGSUNG",
+    "resultWin": "Selamat! Anda mengungguli {name}!",
+    "resultTie": "Seri! Skor Anda menyamai {name} di {score} / 10!",
+    "resultLoss": "{name} mengungguli Anda di ronde ini ({challengerScore} vs {yourScore})",
+    "scoreComparison": "{yourScore} / 10 vs {challengerScore} / 10",
+    "shareBackCta": "Kirim Tantangan Balik"
   }
 }

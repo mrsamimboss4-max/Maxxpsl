@@ -149,3 +149,17 @@ export interface DailyUsageState {
   scansUsed: number;
   sharesUsed: number;
 }
+
+export interface MogChallengeData {
+  id: string;
+  challengerName: string;
+  scaleMode: ScaleMode;
+  score10: number;
+  pslScore: number;
+  tierKey: PslTierKey;
+  tierLabel: string;
+  percentile: number;
+  categories: PslCategoryScores;
+  isPro: boolean;
+  createdAt?: string;
+}

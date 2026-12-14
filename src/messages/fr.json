@@ -158,7 +158,6 @@
     "showPhoto": "Afficher Photo",
     "hidePhoto": "Masquer Photo",
     "downloadPng": "Télécharger en PNG",
-    "copyChallenge": "Copier le lien \"Think you mog me?\"",
     "copied": "Lien de défi copié !",
     "shareLimitReached": "Limite gratuite atteinte (5 partages/jour). Passez à Pro pour 100 Cartes Mog Pro Vérifiées/jour et Sceau Percentile.",
     "watermarkText": "freepslrating.com",
@@ -168,7 +167,11 @@
     "verifiedBadgeUi": "VÉRIFIÉ · MOTEUR FPR",
     "topPercentPrefix": "Top",
     "verifiedProSeal": "VÉRIFIÉ · FPR+ PRO",
-    "proShareLimitReached": "Limite Pro de 100 partages de cartes atteinte aujourd'hui. Réinitialisation automatique à 00h00 UTC."
+    "proShareLimitReached": "Limite Pro de 100 partages de cartes atteinte aujourd'hui. Réinitialisation automatique à 00h00 UTC.",
+    "shareChallengeBtn": "Partager le Défi : Tu penses me battre ?",
+    "shareNativeTitle": "Tu penses me battre ? ({score} / 10 · {tier})",
+    "shareNativeText": "J'ai obtenu {score} / 10 ({tier}) sur Free PSL Ratings. Scanne ton visage pour voir si tu fais mieux !",
+    "shareCreateError": "Impossible de créer le lien du défi. Réessayez."
   },
   "auth": {
     "modalTitle": "Enregistrez et Débloquez Votre Programme",
@@ -488,5 +491,16 @@
         "4. Erreur Technique ou Double Débit : En cas de double facturation avérée, contactez blackrose.devs@gmail.com sous 7 jours avec votre justificatif."
       ]
     }
+  },
+  "challenge": {
+    "ogTitle": "Penses-tu battre {name} ? ({score} / 10 · {tier})",
+    "ogDescription": "Scanne ton visage sur Free PSL Ratings pour comparer ton score 0–10 face à {name} ({score} / 10 · {tier}).",
+    "incomingBanner": "Défi de {name} ({score} / 10 · {tier}) — Scanne ton visage pour voir si tu le dépasses !",
+    "headToHeadEyebrow": "RÉSULTAT DU DUEL",
+    "resultWin": "Félicitations ! Tu surclasses {name} !",
+    "resultTie": "Égalité parfaite ! Tu égalises {name} à {score} / 10 !",
+    "resultLoss": "{name} te devance sur cette manche ({challengerScore} vs {yourScore})",
+    "scoreComparison": "{yourScore} / 10 contre {challengerScore} / 10",
+    "shareBackCta": "Renvoyer Ton Défi"
   }
 }

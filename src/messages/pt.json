@@ -158,7 +158,6 @@
     "showPhoto": "Mostrar Foto",
     "hidePhoto": "Ocultar Foto",
     "downloadPng": "Baixar Card PNG",
-    "copyChallenge": "Copiar link \"Think you mog me?\"",
     "copied": "Link de desafio copiado!",
     "shareLimitReached": "Limite gratuito atingido (5 compartilhamentos/dia). Desbloqueie o Pro para 100 Cartões Mog Pro Verificados/dia e Selo Percentil.",
     "watermarkText": "freepslrating.com",
@@ -168,7 +167,11 @@
     "verifiedBadgeUi": "VERIFICADO · MOTOR FPR",
     "topPercentPrefix": "Top",
     "verifiedProSeal": "VERIFICADO · FPR+ PRO",
-    "proShareLimitReached": "Você atingiu o limite Pro de 100 compartilhamentos hoje. Reinicia automaticamente às 00:00 UTC."
+    "proShareLimitReached": "Você atingiu o limite Pro de 100 compartilhamentos hoje. Reinicia automaticamente às 00:00 UTC.",
+    "shareChallengeBtn": "Compartilhar Desafio: Acha que me supera?",
+    "shareNativeTitle": "Acha que me supera? ({score} / 10 · {tier})",
+    "shareNativeText": "Tirei {score} / 10 ({tier}) no Free PSL Ratings. Escaneie seu rosto para ver se você me supera!",
+    "shareCreateError": "Não foi possível criar o link de desafio. Tente novamente."
   },
   "auth": {
     "modalTitle": "Salve e Desbloqueie seu Plano",
@@ -488,5 +491,16 @@
         "4. Cobrança Duplicada: Em caso de cobrança duplicada ou falha na ativação, envie o comprovante para blackrose.devs@gmail.com em até 7 dias."
       ]
     }
+  },
+  "challenge": {
+    "ogTitle": "Você supera {name}? ({score} / 10 · {tier})",
+    "ogDescription": "Escaneie seu rosto no Free PSL Ratings para comparar sua nota de 0–10 frente a frente com {name} ({score} / 10 · {tier}).",
+    "incomingBanner": "Desafio de {name} ({score} / 10 · {tier}) — Escaneie seu rosto para ver se você vence!",
+    "headToHeadEyebrow": "RESULTADO FRENTE A FRENTE",
+    "resultWin": "Parabéns! Você superou {name}!",
+    "resultTie": "Empate exato! Você empatou com {name} em {score} / 10!",
+    "resultLoss": "{name} superou você nesta rodada ({challengerScore} vs {yourScore})",
+    "scoreComparison": "{yourScore} / 10 vs {challengerScore} / 10",
+    "shareBackCta": "Enviar Seu Desafio de Volta"
   }
 }

@@ -158,7 +158,6 @@
     "showPhoto": "फोटो दिखाएं",
     "hidePhoto": "फोटो छुपाएं",
     "downloadPng": "PNG कार्ड डाउनलोड करें",
-    "copyChallenge": "\"Think you mog me?\" लिंक कॉपी करें",
     "copied": "चैलेंज लिंक कॉपी हो गया!",
     "shareLimitReached": "फ्री सीमा पूरी हुई (5 शेयर/दिन)। प्रतिदिन 100 Verified Pro Mog कार्ड और पर्सेंटाइल स्टाम्प के लिए Pro अनलॉक करें।",
     "watermarkText": "freepslrating.com",
@@ -168,7 +167,11 @@
     "verifiedBadgeUi": "वेरिफ़ाइड · FPR इंजन",
     "topPercentPrefix": "शीर्ष",
     "verifiedProSeal": "VERIFIED · FPR+ PRO",
-    "proShareLimitReached": "आज के 100 Pro Mog कार्ड शेयर की सीमा पूरी हो चुकी है। यह 00:00 UTC पर अपने आप रीसेट होगी।"
+    "proShareLimitReached": "आज के 100 Pro Mog कार्ड शेयर की सीमा पूरी हो चुकी है। यह 00:00 UTC पर अपने आप रीसेट होगी।",
+    "shareChallengeBtn": "चैलेंज शेयर करें: क्या आप मुझे मोग कर सकते हैं?",
+    "shareNativeTitle": "क्या आप मुझे मोग कर सकते हैं? ({score} / 10 · {tier})",
+    "shareNativeText": "Free PSL Ratings पर मेरा स्कोर {score} / 10 ({tier}) आया। अपना चेहरा स्कैन करके मुकाबला करें!",
+    "shareCreateError": "चैलेंज लिंक नहीं बन सका। कृपया दोबारा प्रयास करें।"
   },
   "auth": {
     "modalTitle": "अपना परिणाम सेव करें और गाइड अनलॉक करें",
@@ -488,5 +491,16 @@
         "4. डुप्लीकेट चार्ज या तकनीकी समस्या: यदि किसी तकनीकी त्रुटि से दो बार भुगतान हुआ है या एक्सेस सक्रिय नहीं हुआ, तो 7 दिनों के भीतर blackrose.devs@gmail.com पर ट्रांज़ैक्शन आईडी भेजें।"
       ]
     }
+  },
+  "challenge": {
+    "ogTitle": "क्या आप {name} को मोग कर सकते हैं? ({score} / 10 · {tier})",
+    "ogDescription": "Free PSL Ratings पर अपना चेहरा स्कैन करें और {name} ({score} / 10 · {tier}) से सीधा मुकाबला देखें।",
+    "incomingBanner": "{name} का चैलेंज ({score} / 10 · {tier}) — देखने के लिए अपना चेहरा स्कैन करें कि क्या आप उनसे आगे हैं!",
+    "headToHeadEyebrow": "आमने-सामने चैलेंज का नतीजा",
+    "resultWin": "बधाई हो! आपने {name} को मोग कर दिया!",
+    "resultTie": "बराबर टक्कर! आपका और {name} का स्कोर {score} / 10 है!",
+    "resultLoss": "इस राउंड में {name} आपसे आगे रहे ({challengerScore} बनाम {yourScore})",
+    "scoreComparison": "{yourScore} / 10 बनाम {challengerScore} / 10",
+    "shareBackCta": "अपना जवाबी चैलेंज भेजें"
   }
 }

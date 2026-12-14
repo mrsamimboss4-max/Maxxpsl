@@ -162,3 +162,30 @@ alter table public.profiles add column if not exists pro_plan text;
 alter table public.profiles add column if not exists pro_expires_at timestamptz;
 alter table public.payments add column if not exists plan_id text not null default 'pro_lifetime';
 alter table public.coaching_reports add column if not exists doubts jsonb not null default '[]'::jsonb;
+
+-- 6. Viral "Mog Me" Referral Challenges
+create table if not exists public.mog_challenges (
+  id text primary key,
+  challenger_name text not null default 'Challenger',
+  scale_mode text not null default 'masculine',
+  score_10 numeric(4, 1) not null,
+  psl_score numeric(3, 2) not null,
+  tier_key text not null,
+  tier_label text not null,
+  percentile numeric(5, 2) not null,
+  harmony numeric(4, 1) not null,
+  dimorphism numeric(4, 1) not null,
+  angularity numeric(4, 1) not null,
+  miscellaneous numeric(4, 1) not null,
+  is_pro boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists mog_challenges_created_idx on public.mog_challenges (created_at desc);
+
+alter table public.mog_challenges enable row level security;
+
+drop policy if exists "Anyone can view mog challenges" on public.mog_challenges;
+create policy "Anyone can view mog challenges"
+  on public.mog_challenges for select
+  using (true);

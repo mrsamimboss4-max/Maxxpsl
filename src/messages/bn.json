@@ -158,7 +158,6 @@
     "showPhoto": "ছবি দেখান",
     "hidePhoto": "ছবি লুকান",
     "downloadPng": "PNG কার্ড ডাউনলোড",
-    "copyChallenge": "\"Think you mog me?\" লিংক কপি করুন",
     "copied": "চ্যালেঞ্জ লিংক কপি হয়েছে!",
     "shareLimitReached": "ফ্রি সীমা পূর্ণ হয়েছে (৫টি শেয়ার/দিন)। দৈনিক ১০০টি Verified Pro Mog কার্ড ও পার্সেন্টাইল স্ট্যাম্পের জন্য Pro আনলক করুন।",
     "watermarkText": "freepslrating.com",
@@ -168,7 +167,11 @@
     "verifiedBadgeUi": "ভেরিফায়েড · FPR ইঞ্জিন",
     "topPercentPrefix": "শীর্ষ",
     "verifiedProSeal": "VERIFIED · FPR+ PRO",
-    "proShareLimitReached": "আজকের ১০০টি Pro Mog কার্ড শেয়ারের সীমা শেষ হয়েছে। 00:00 UTC-তে স্বয়ংক্রিয়ভাবে রিসেট হবে।"
+    "proShareLimitReached": "আজকের ১০০টি Pro Mog কার্ড শেয়ারের সীমা শেষ হয়েছে। 00:00 UTC-তে স্বয়ংক্রিয়ভাবে রিসেট হবে।",
+    "shareChallengeBtn": "চ্যালেঞ্জ শেয়ার করুন: আমাকে হারাতে পারবেন?",
+    "shareNativeTitle": "আমাকে হারাতে পারবেন? ({score} / 10 · {tier})",
+    "shareNativeText": "Free PSL Ratings-এ আমার স্কোর {score} / 10 ({tier})। আপনি এগিয়ে আছেন কি না দেখতে মুখ স্ক্যান করুন!",
+    "shareCreateError": "চ্যালেঞ্জ লিংক তৈরি করা যায়নি। আবার চেষ্টা করুন।"
   },
   "auth": {
     "modalTitle": "ফলাফল সেভ করুন ও গাইড আনলক করুন",
@@ -488,5 +491,16 @@
         "৪. ডাবল চার্জ বা প্রযুক্তিগত ত্রুটি: একই অর্ডারে ভুলবশত দুইবার টাকা কাটা হলে ৭ দিনের মধ্যে blackrose.devs@gmail.com-এ যোগাযোগ করুন।"
       ]
     }
+  },
+  "challenge": {
+    "ogTitle": "আপনি কি {name}-কে হারাতে পারবেন? ({score} / 10 · {tier})",
+    "ogDescription": "Free PSL Ratings-এ আপনার মুখ স্ক্যান করে {name} ({score} / 10 · {tier})-এর সাথে মুখোমুখি স্কোর তুলনা করুন।",
+    "incomingBanner": "{name}-এর চ্যালেঞ্জ ({score} / 10 · {tier}) — আপনি তাদের ছাড়িয়ে যান কি না দেখতে এখনই স্ক্যান করুন!",
+    "headToHeadEyebrow": "মুখোমুখি চ্যালেঞ্জ ফলাফল",
+    "resultWin": "অভিনন্দন! আপনি {name}-কে হারিয়েছেন!",
+    "resultTie": "একদম ড্র! আপনি ও {name} দুজনেই {score} / 10 পেয়েছেন!",
+    "resultLoss": "এই রাউন্ডে {name} এগিয়ে আছেন ({challengerScore} বনাম {yourScore})",
+    "scoreComparison": "{yourScore} / 10 বনাম {challengerScore} / 10",
+    "shareBackCta": "আপনার পাল্টা চ্যালেঞ্জ পাঠান"
   }
 }

@@ -4,17 +4,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Check,
-  Copy,
   Download,
   Eye,
   EyeOff,
   Loader2,
+  Share2,
   Sparkles,
 } from "lucide-react";
 import {
   renderScorecardPng,
   type ScorecardAccount,
 } from "@/lib/scorecard-canvas";
+import {
+  createChallengeLink,
+  getChallengeShareMetadata,
+  shareOrCopyChallengeUrl,
+} from "@/lib/share-challenge";
 import { PRO_DAILY_SHARE_LIMIT } from "@/lib/plans";
 import { FREE_DAILY_SHARE_LIMIT, pslToTenScale } from "@/lib/psl-engine";
 import type { PslScanResult } from "@/types/psl";
@@ -50,6 +55,9 @@ export function MogShareCard({
   const [limitError, setLimitError] = useState(false);
   const [rendering, setRendering] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [sharingChallenge, setSharingChallenge] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
+  const cachedChallengeRef = useRef<{ scanKey: string; url: string } | null>(null);
   const renderSeqRef = useRef(0);
 
   const account: ScorecardAccount | undefined = useMemo(() => {
@@ -147,33 +155,71 @@ export function MogShareCard({
     }
   };
 
-  const handleCopyChallenge = async () => {
+  const handleShareChallenge = async () => {
     setLimitError(false);
+    setShareError(null);
     if (sharesUsed >= activeShareLimit) {
       setLimitError(true);
       if (!isPro) onNeedUpgrade();
       return;
     }
-    const ok = await onShareRecorded();
-    if (!ok) {
-      setLimitError(true);
-      if (!isPro) onNeedUpgrade();
-      return;
-    }
 
-    const origin =
-      typeof window !== "undefined"
-        ? window.location.origin
-        : "https://freepslrating.com";
-    const tenScore = scan.tenScore ?? pslToTenScale(scan.pslScore);
-    const challengeUrl = `${origin}/${locale}?mog=${tenScore.toFixed(1)}`;
-    await navigator.clipboard.writeText(challengeUrl);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2400);
+    setSharingChallenge(true);
+    try {
+      const ok = await onShareRecorded();
+      if (!ok) {
+        setLimitError(true);
+        if (!isPro) onNeedUpgrade();
+        return;
+      }
+
+      const scanKey = `${scan.localId || scan.id}:${scan.pslScore}:${isPro ? 1 : 0}:${account?.displayName || ""}`;
+      let challengeUrl =
+        cachedChallengeRef.current?.scanKey === scanKey
+          ? cachedChallengeRef.current.url
+          : null;
+
+      if (!challengeUrl) {
+        const created = await createChallengeLink({
+          scan,
+          challengerName: account?.displayName || "Challenger",
+          locale,
+        });
+        challengeUrl = created.url;
+        cachedChallengeRef.current = { scanKey, url: challengeUrl };
+      }
+
+      const meta = getChallengeShareMetadata(scan);
+      const outcome = await shareOrCopyChallengeUrl({
+        url: challengeUrl,
+        title: t("shareNativeTitle", {
+          score: meta.scoreStr,
+          tier: meta.tierLabel,
+        }),
+        text: t("shareNativeText", {
+          score: meta.scoreStr,
+          tier: meta.tierLabel,
+        }),
+      });
+
+      if (outcome === "copied") {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2600);
+      }
+    } catch (err) {
+      setShareError(
+        err instanceof Error ? err.message : t("shareCreateError")
+      );
+    } finally {
+      setSharingChallenge(false);
+    }
   };
 
   return (
-    <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#111113]">
+    <div
+      id="mog-share-card"
+      className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#111113]"
+    >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2 font-mono text-xs text-[#9E7812] dark:text-[#f5c451]">
@@ -249,26 +295,33 @@ export function MogShareCard({
 
             <button
               type="button"
-              onClick={handleCopyChallenge}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-zinc-300 bg-zinc-100 px-5 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
+              disabled={sharingChallenge}
+              onClick={handleShareChallenge}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-5 text-sm font-semibold text-[#8B670B] transition-colors hover:bg-[#D4AF37]/20 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-[#D4AF37]/45 dark:text-[#F6D365] dark:hover:bg-[#D4AF37]/20"
             >
-              {copied ? (
-                <>
-                  <Check aria-hidden="true" className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
-                  <span>{t("copied")}</span>
-                </>
+              {sharingChallenge ? (
+                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              ) : copied ? (
+                <Check
+                  aria-hidden="true"
+                  className="h-4 w-4 text-emerald-500 dark:text-emerald-400"
+                />
               ) : (
-                <>
-                  <Copy aria-hidden="true" className="h-4 w-4" />
-                  <span>{t("copyChallenge")}</span>
-                </>
+                <Share2 aria-hidden="true" className="h-4 w-4" />
               )}
+              <span>
+                {copied ? t("copied") : t("shareChallengeBtn")}
+              </span>
             </button>
           </div>
 
           {limitError ? (
             <p className="text-xs text-amber-600 dark:text-amber-400" aria-live="polite">
               {isPro ? t("proShareLimitReached") : t("shareLimitReached")}
+            </p>
+          ) : shareError ? (
+            <p className="text-xs text-red-600 dark:text-red-400" aria-live="polite">
+              {shareError}
             </p>
           ) : null}
         </div>

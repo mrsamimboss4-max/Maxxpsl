@@ -158,7 +158,6 @@
     "showPhoto": "Show Photo",
     "hidePhoto": "Hide Photo",
     "downloadPng": "Download PNG Card",
-    "copyChallenge": "Copy \"Think you mog me?\" Link",
     "copied": "Challenge link copied!",
     "shareLimitReached": "Free limit reached (5 shares/day). Unlock Pro for 100 Verified Pro Mog Cards/Day & Percentile Stamp.",
     "watermarkText": "freepslrating.com",
@@ -168,7 +167,11 @@
     "verifiedBadgeUi": "VERIFIED · FPR ENGINE",
     "topPercentPrefix": "Top",
     "verifiedProSeal": "VERIFIED · FPR+ PRO",
-    "proShareLimitReached": "You reached today's 100 Pro Mog Card shares limit. Resets automatically at 00:00 UTC."
+    "proShareLimitReached": "You reached today's 100 Pro Mog Card shares limit. Resets automatically at 00:00 UTC.",
+    "shareChallengeBtn": "Share Challenge: Think you mog me?",
+    "shareNativeTitle": "Think you mog me? ({score} / 10 · {tier})",
+    "shareNativeText": "I scored {score} / 10 ({tier}) on Free PSL Ratings. Scan your face to see if you mog me!",
+    "shareCreateError": "Could not create challenge link. Please retry."
   },
   "auth": {
     "modalTitle": "Save & Unlock Your Looksmaxxing Journey",
@@ -488,5 +491,16 @@
         "4. Duplicate Charges & Technical Issues: If you experienced an accidental duplicate gateway charge for the exact same order or a verified technical failure prevented Pro activation after capture, contact blackrose.devs@gmail.com within 7 days with your account email and payment transaction reference so our team can restore access or investigate duplicate billing."
       ]
     }
+  },
+  "challenge": {
+    "ogTitle": "Think you mog {name}? ({score} / 10 · {tier})",
+    "ogDescription": "Scan your face on Free PSL Ratings to compare your calibrated 0–10 score head-to-head against {name} ({score} / 10 · {tier}).",
+    "incomingBanner": "Challenge from {name} ({score} / 10 · {tier}) — Scan your face to see if you mog them!",
+    "headToHeadEyebrow": "HEAD-TO-HEAD CHALLENGE RESULT",
+    "resultWin": "Congratulations! You mog {name}!",
+    "resultTie": "Dead Tie! You matched {name} at {score} / 10!",
+    "resultLoss": "{name} mogs you this round ({challengerScore} vs {yourScore})",
+    "scoreComparison": "{yourScore} / 10 vs {challengerScore} / 10",
+    "shareBackCta": "Share Your Challenge Back"
   }
 }
