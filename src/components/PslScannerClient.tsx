@@ -1033,8 +1033,24 @@ export function PslScannerClient({
             ) : null}
 
             <div className="mx-auto max-w-3xl text-center">
-              <h1 className="text-3xl font-semibold tracking-tight text-zinc-950 text-balance sm:text-5xl dark:text-zinc-50">
-                {tHero("title")}
+              <p
+                translate="no"
+                className="bg-gradient-to-r from-[#B88B22] via-[#D4AF37] to-[#8B670B] bg-clip-text font-mono text-sm font-bold tracking-[0.16em] text-transparent uppercase sm:text-base dark:from-[#F6D365] dark:via-[#D4AF37] dark:to-[#C59B27]"
+              >
+                Free PSL Ratings
+              </p>
+              <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-zinc-950 text-balance sm:text-5xl dark:text-zinc-50">
+                {tHero("title")
+                  .split(/(0–10)/g)
+                  .map((part, idx) =>
+                    part === "0–10" ? (
+                      <span key={idx} className="whitespace-nowrap">
+                        0–10
+                      </span>
+                    ) : (
+                      part
+                    )
+                  )}
               </h1>
               <p className="mt-3.5 text-sm font-medium text-zinc-700 sm:text-base dark:text-zinc-300">
                 {tHero("tagline")}
