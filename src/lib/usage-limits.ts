@@ -1,6 +1,7 @@
 import {
   PRO_DAILY_SCAN_LIMIT,
   PRO_DAILY_SHARE_LIMIT,
+  TEMP_BYPASS_ALL_LIMITS,
 } from "@/lib/plans";
 import {
   FREE_DAILY_SCAN_LIMIT,
@@ -11,12 +12,12 @@ import type { DailyUsageState } from "@/types/psl";
 const STORAGE_KEY = "freepsl_daily_usage_v1";
 
 /**
- * Production daily limit enforcement (no bypass).
- * Free accounts & guests: 5 scans/day, 5 Mog card shares/day.
- * Paid (FPR+ PRO) accounts: 100 scans/day, 100 Mog card shares/day.
+ * Single testing bypass flag exported from `@/lib/plans` (`TEMP_BYPASS_ALL_LIMITS`).
+ * Flip `TEMP_BYPASS_ALL_LIMITS` to `false` in `src/lib/plans.ts` to re-enforce
+ * Free (`5` scans / `2` cards) and Pro (`100` scans / `10` cards / `5` comparisons).
  * Daily counter key resets at 00:00 UTC (5:30 AM IST).
  */
-export const TEMP_BYPASS_FREE_SCAN_LIMIT = false;
+export const TEMP_BYPASS_FREE_SCAN_LIMIT = TEMP_BYPASS_ALL_LIMITS;
 
 export function getUtcTodayKey(): string {
   return new Date().toISOString().slice(0, 10);
@@ -57,12 +58,13 @@ export function saveLocalDailyUsage(state: DailyUsageState): void {
 }
 
 export function canPerformFreeScan(usage: DailyUsageState, isPro: boolean): boolean {
-  if (TEMP_BYPASS_FREE_SCAN_LIMIT) return true;
+  if (TEMP_BYPASS_ALL_LIMITS) return true;
   const limit = isPro ? PRO_DAILY_SCAN_LIMIT : FREE_DAILY_SCAN_LIMIT;
   return usage.scansUsed < limit;
 }
 
 export function canPerformFreeShare(usage: DailyUsageState, isPro: boolean): boolean {
+  if (TEMP_BYPASS_ALL_LIMITS) return true;
   const limit = isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT;
   return usage.sharesUsed < limit;
 }

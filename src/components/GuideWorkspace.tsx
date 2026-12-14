@@ -35,7 +35,10 @@ import {
   type VerifiedFacePayload,
 } from "@/lib/face-verify";
 import { readActiveGuideScanSession } from "@/lib/guide-session";
-import { PRO_DAILY_COMPARISON_LIMIT } from "@/lib/plans";
+import {
+  PRO_DAILY_COMPARISON_LIMIT,
+  TEMP_BYPASS_ALL_LIMITS,
+} from "@/lib/plans";
 import { classifyTierFromTen, getTierLabel } from "@/lib/psl-engine";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type {
@@ -466,7 +469,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
       !pastFace ||
       !presentFace ||
       comparing ||
-      comparisonsRemainingToday <= 0
+      (!TEMP_BYPASS_ALL_LIMITS && comparisonsRemainingToday <= 0)
     ) {
       return;
     }
@@ -766,7 +769,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                   </div>
                 ) : null}
 
-                {comparisonsRemainingToday <= 0 ? (
+                {!TEMP_BYPASS_ALL_LIMITS && comparisonsRemainingToday <= 0 ? (
                   <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
                     {t("reportsLimitReached")}
                   </div>
@@ -787,7 +790,8 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                       presentBusy ||
                       !pastFace ||
                       !presentFace ||
-                      comparisonsRemainingToday <= 0
+                      (!TEMP_BYPASS_ALL_LIMITS &&
+                        comparisonsRemainingToday <= 0)
                     }
                     className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-7 text-sm font-semibold text-[#0A0B0E] shadow-xs transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                   >

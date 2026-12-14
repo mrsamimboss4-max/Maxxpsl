@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { TEMP_BYPASS_ALL_LIMITS } from "@/lib/plans";
 import {
   attachQuotaCookie,
   consumeFromSnapshot,
@@ -30,6 +31,17 @@ export async function POST(request: Request) {
   const action = body.action === "share" ? "share" : "scan";
 
   const snapshot = await readServerQuotaSnapshot();
+  if (TEMP_BYPASS_ALL_LIMITS) {
+    return NextResponse.json({
+      allowed: true,
+      isPro: snapshot.isPro,
+      scansUsed: snapshot.scansUsed,
+      sharesUsed: snapshot.sharesUsed,
+      scanLimit: snapshot.scanLimit,
+      shareLimit: snapshot.shareLimit,
+    });
+  }
+
   const result = consumeFromSnapshot(snapshot, action);
 
   if (!result.allowed) {

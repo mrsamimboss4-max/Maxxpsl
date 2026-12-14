@@ -20,7 +20,10 @@ import {
   getChallengeShareMetadata,
   shareOrCopyChallengeUrl,
 } from "@/lib/share-challenge";
-import { PRO_DAILY_SHARE_LIMIT } from "@/lib/plans";
+import {
+  PRO_DAILY_SHARE_LIMIT,
+  TEMP_BYPASS_ALL_LIMITS,
+} from "@/lib/plans";
 import { FREE_DAILY_SHARE_LIMIT, pslToTenScale } from "@/lib/psl-engine";
 import type { PslScanResult } from "@/types/psl";
 
@@ -137,7 +140,7 @@ export function MogShareCard({
   const handleGenerateCard = async () => {
     setLimitError(false);
     setShareError(null);
-    if (sharesUsed >= activeShareLimit) {
+    if (!TEMP_BYPASS_ALL_LIMITS && sharesUsed >= activeShareLimit) {
       setLimitError(true);
       if (!isPro) onNeedUpgrade();
       return;

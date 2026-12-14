@@ -6,6 +6,14 @@ export const PRO_DAILY_SCAN_LIMIT = 100;
 export const PRO_DAILY_SHARE_LIMIT = 10;
 export const PRO_DAILY_COMPARISON_LIMIT = 5;
 
+/**
+ * Single testing flag: when `true`, bypasses all daily caps across
+ * `/api/analyze-face`, `/api/limits`, `/api/coaching`, and Mog Card generation
+ * while preserving all UI limit labels and underlying quota code.
+ * Flip to `false` to re-enforce exact 5:2 Free / 100:10:5 Pro caps.
+ */
+export const TEMP_BYPASS_ALL_LIMITS = true;
+
 export interface ProPlanConfig {
   id: ProPlanId;
   usdDisplay: string;

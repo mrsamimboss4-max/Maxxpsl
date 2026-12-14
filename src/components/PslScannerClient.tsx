@@ -49,6 +49,7 @@ import {
 import {
   PRO_DAILY_SCAN_LIMIT,
   PRO_DAILY_SHARE_LIMIT,
+  TEMP_BYPASS_ALL_LIMITS,
   isProProfileActive,
   type BillingCurrency,
   type ProPlanId,
@@ -529,7 +530,7 @@ export function PslScannerClient({
     if (!verifiedFace || scoring || scanning) return;
     setScanError(null);
 
-    if (isPro && usage.scansUsed >= PRO_DAILY_SCAN_LIMIT) {
+    if (!TEMP_BYPASS_ALL_LIMITS && isPro && usage.scansUsed >= PRO_DAILY_SCAN_LIMIT) {
       setScanError(tScan("proLimitReached"));
       return;
     }
@@ -838,6 +839,15 @@ export function PslScannerClient({
   };
 
   const handleShareRecorded = async (): Promise<boolean> => {
+    if (TEMP_BYPASS_ALL_LIMITS) {
+      await fetch("/api/limits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "share" }),
+      }).catch(() => null);
+      return true;
+    }
+
     const shareLimit = isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT;
     if (usage.sharesUsed >= shareLimit) return false;
 
@@ -925,7 +935,7 @@ export function PslScannerClient({
   const handleShareChallengeBack = async () => {
     if (!scanResult || counterSharing) return;
     const shareLimit = isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT;
-    if (usage.sharesUsed >= shareLimit) {
+    if (!TEMP_BYPASS_ALL_LIMITS && usage.sharesUsed >= shareLimit) {
       document
         .getElementById("mog-share-card")
         ?.scrollIntoView({ behavior: "smooth" });
