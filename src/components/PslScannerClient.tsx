@@ -47,6 +47,7 @@ import {
   shareOrCopyChallengeUrl,
 } from "@/lib/share-challenge";
 import {
+  PRO_DAILY_COMPARISON_LIMIT,
   PRO_DAILY_SCAN_LIMIT,
   PRO_DAILY_SHARE_LIMIT,
   TEMP_BYPASS_ALL_LIMITS,
@@ -334,15 +335,15 @@ export function PslScannerClient({
           setUsage((prev) => {
             const merged = d.isPro
               ? {
-                  date: d.date,
-                  scansUsed: d.scansUsed,
-                  sharesUsed: d.sharesUsed,
-                }
+                date: d.date,
+                scansUsed: d.scansUsed,
+                sharesUsed: d.sharesUsed,
+              }
               : {
-                  date: d.date,
-                  scansUsed: Math.max(prev.scansUsed, d.scansUsed),
-                  sharesUsed: Math.max(prev.sharesUsed, d.sharesUsed),
-                };
+                date: d.date,
+                scansUsed: Math.max(prev.scansUsed, d.scansUsed),
+                sharesUsed: Math.max(prev.sharesUsed, d.sharesUsed),
+              };
             saveLocalDailyUsage(merged);
             return merged;
           });
@@ -370,10 +371,10 @@ export function PslScannerClient({
         (payload) => {
           const next = payload.new as
             | {
-                is_pro?: boolean;
-                pro_plan?: string | null;
-                pro_expires_at?: string | null;
-              }
+              is_pro?: boolean;
+              pro_plan?: string | null;
+              pro_expires_at?: string | null;
+            }
             | undefined;
           if (typeof next?.is_pro === "boolean") {
             const nextActive = isProProfileActive(next);
@@ -869,9 +870,9 @@ export function PslScannerClient({
     const data =
       res && res.ok
         ? ((await res.json().catch(() => null)) as {
-            scansUsed?: number;
-            sharesUsed?: number;
-          } | null)
+          scansUsed?: number;
+          sharesUsed?: number;
+        } | null)
         : null;
 
     const nextUsage: DailyUsageState = {
@@ -980,6 +981,12 @@ export function PslScannerClient({
 
   const scansRemaining = Math.max(0, FREE_DAILY_SCAN_LIMIT - usage.scansUsed);
   const sharesRemaining = Math.max(0, FREE_DAILY_SHARE_LIMIT - usage.sharesUsed);
+  const proScansRemaining = Math.max(0, PRO_DAILY_SCAN_LIMIT - usage.scansUsed);
+  const proSharesRemaining = Math.max(0, PRO_DAILY_SHARE_LIMIT - usage.sharesUsed);
+  const proComparisonsRemaining = Math.max(
+    0,
+    PRO_DAILY_COMPARISON_LIMIT - reportsUsedToday
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f8fafc] text-zinc-950 transition-colors dark:bg-[#09090b] dark:text-zinc-50">
@@ -1026,44 +1033,64 @@ export function PslScannerClient({
             ) : null}
 
             <div className="mx-auto max-w-3xl text-center">
-              <p className="font-mono text-xs tracking-wider text-[#9E7812] uppercase dark:text-[#f5c451]">
-                {tHero("eyebrow")}
-              </p>
-              <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-950 text-balance sm:text-5xl dark:text-zinc-50">
+              <h1 className="text-3xl font-semibold tracking-tight text-zinc-950 text-balance sm:text-5xl dark:text-zinc-50">
                 {tHero("title")}
               </h1>
-              <p className="mt-4 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
-                {tHero("subtitle")}
-              </p>
-              <p className="mt-2.5 text-xs font-medium text-zinc-700 sm:text-sm dark:text-zinc-300">
-                {tHero("authorityNote")}
+              <p className="mt-3.5 text-sm font-medium text-zinc-700 sm:text-base dark:text-zinc-300">
+                {tHero("tagline")}
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs text-zinc-600 dark:text-zinc-400">
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 shadow-2xs dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
                   <Shield aria-hidden="true" className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                  {tHero("privacyBadge")}
+                  {tHero("tagZeroLogin")}
                 </span>
-                {!isPro ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 font-mono tabular-nums shadow-2xs dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
-                    {tHero("dailyLimits", {
-                      scansRemaining,
-                      scanLimit: FREE_DAILY_SCAN_LIMIT,
-                      sharesRemaining,
-                      shareLimit: FREE_DAILY_SHARE_LIMIT,
-                    })}
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[#8B670B] dark:text-[#f5c451]">
-                    <Crown aria-hidden="true" className="h-3.5 w-3.5" />
-                    {tHero("proLimits")}
-                  </span>
-                )}
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 shadow-2xs dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
+                  <Lock aria-hidden="true" className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+                  {tHero("tagNoStorage")}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[#8B670B] dark:text-[#F6D365]">
+                  <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+                  {tHero("tagHybridPsl")}
+                </span>
               </div>
             </div>
 
+            {/* Live Daily Limit Counter Pill directly above Scanner */}
+            <div className="mt-7 flex justify-center">
+              {!isPro ? (
+                <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-1.5 font-mono text-xs text-zinc-700 tabular-nums shadow-2xs dark:border-white/10 dark:bg-[#111113] dark:text-zinc-300 dark:shadow-none">
+                  <span>
+                    {tHero("liveLimitsFree", {
+                      scansRemaining,
+                      sharesRemaining,
+                    })}
+                  </span>
+                  <span className="text-zinc-400 dark:text-zinc-600">·</span>
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {tHero("resetsUtc")}
+                  </span>
+                </div>
+              ) : (
+                <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-1.5 font-mono text-xs text-[#8B670B] tabular-nums dark:text-[#F6D365]">
+                  <Crown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {tHero("liveLimitsPro", {
+                      scansRemaining: proScansRemaining,
+                      sharesRemaining: proSharesRemaining,
+                      comparisonsRemaining: proComparisonsRemaining,
+                    })}
+                  </span>
+                  <span className="opacity-50">·</span>
+                  <span className="text-[11px] opacity-85">
+                    {tHero("resetsUtc")}
+                  </span>
+                </div>
+              )}
+            </div>
+
             {/* Scanner Console Card */}
-            <div className="mt-10 grid gap-6 lg:grid-cols-[1.05fr_1fr]">
+            <div className="mt-4 grid gap-6 lg:grid-cols-[1.05fr_1fr]">
               {/* Left: Upload / Camera / Wireframe Canvas */}
               <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1142,8 +1169,8 @@ export function PslScannerClient({
                         onDrop={handleDrop}
                         aria-label={tScan("dropzoneTitle")}
                         className={`relative flex h-[340px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed text-center transition-colors disabled:cursor-wait focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-[380px] ${isDragging
-                            ? "border-[#D4AF37] bg-[#D4AF37]/10 ring-2 ring-[#D4AF37]/40"
-                            : "border-zinc-300 bg-zinc-50 hover:border-zinc-400 hover:bg-zinc-100/80 dark:border-zinc-700 dark:bg-[#09090b] dark:hover:border-zinc-500 dark:hover:bg-zinc-900/60"
+                          ? "border-[#D4AF37] bg-[#D4AF37]/10 ring-2 ring-[#D4AF37]/40"
+                          : "border-zinc-300 bg-zinc-50 hover:border-zinc-400 hover:bg-zinc-100/80 dark:border-zinc-700 dark:bg-[#09090b] dark:hover:border-zinc-500 dark:hover:bg-zinc-900/60"
                           } ${verifiedFace?.previewUrl || scanResult?.photoDataUrl ? "p-2" : "p-4"}`}
                       >
                         {verifiedFace?.previewUrl || scanResult?.photoDataUrl ? (
@@ -1399,111 +1426,109 @@ export function PslScannerClient({
                     {/* Head-to-Head Challenge Result */}
                     {activeChallenge
                       ? (() => {
-                          const yourScore = Number(
-                            (
-                              scanResult.tenScore ??
-                              pslToTenScale(scanResult.pslScore)
-                            ).toFixed(1)
-                          );
-                          const challengerScore = Number(
-                            activeChallenge.score10.toFixed(1)
-                          );
-                          const isWin = yourScore > challengerScore;
-                          const isTie = yourScore === challengerScore;
+                        const yourScore = Number(
+                          (
+                            scanResult.tenScore ??
+                            pslToTenScale(scanResult.pslScore)
+                          ).toFixed(1)
+                        );
+                        const challengerScore = Number(
+                          activeChallenge.score10.toFixed(1)
+                        );
+                        const isWin = yourScore > challengerScore;
+                        const isTie = yourScore === challengerScore;
 
-                          return (
-                            <div
-                              className={`rounded-xl border p-4 ${
-                                isWin
-                                  ? "border-emerald-500/45 bg-emerald-500/[0.08]"
-                                  : isTie
-                                    ? "border-[#D4AF37]/50 bg-[#D4AF37]/10"
-                                    : "border-amber-500/40 bg-amber-500/[0.08] dark:bg-[#17120c]"
+                        return (
+                          <div
+                            className={`rounded-xl border p-4 ${isWin
+                              ? "border-emerald-500/45 bg-emerald-500/[0.08]"
+                              : isTie
+                                ? "border-[#D4AF37]/50 bg-[#D4AF37]/10"
+                                : "border-amber-500/40 bg-amber-500/[0.08] dark:bg-[#17120c]"
                               }`}
-                            >
-                              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                                <div className="space-y-1">
-                                  <div className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-wider uppercase">
-                                    <Trophy
-                                      aria-hidden="true"
-                                      className={`h-3.5 w-3.5 ${
-                                        isWin
-                                          ? "text-emerald-600 dark:text-emerald-400"
-                                          : "text-[#9E7812] dark:text-[#F6D365]"
+                          >
+                            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-wider uppercase">
+                                  <Trophy
+                                    aria-hidden="true"
+                                    className={`h-3.5 w-3.5 ${isWin
+                                      ? "text-emerald-600 dark:text-emerald-400"
+                                      : "text-[#9E7812] dark:text-[#F6D365]"
                                       }`}
-                                    />
-                                    <span
-                                      className={
-                                        isWin
-                                          ? "text-emerald-700 dark:text-emerald-300"
-                                          : isTie
-                                            ? "text-[#8B670B] dark:text-[#F6D365]"
-                                            : "text-amber-800 dark:text-amber-300"
-                                      }
-                                    >
-                                      {tChallenge("headToHeadEyebrow")}
-                                    </span>
-                                  </div>
-                                  <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                                    {isWin
-                                      ? tChallenge("resultWin", {
-                                          name: activeChallenge.challengerName,
-                                        })
-                                      : isTie
-                                        ? tChallenge("resultTie", {
-                                            name: activeChallenge.challengerName,
-                                            score: yourScore.toFixed(1),
-                                          })
-                                        : tChallenge("resultLoss", {
-                                            name: activeChallenge.challengerName,
-                                            challengerScore:
-                                              challengerScore.toFixed(1),
-                                            yourScore: yourScore.toFixed(1),
-                                          })}
-                                  </p>
-                                  <p className="font-mono text-xs text-zinc-700 tabular-nums dark:text-zinc-300">
-                                    {tChallenge("scoreComparison", {
-                                      yourScore: yourScore.toFixed(1),
-                                      challengerScore:
-                                        challengerScore.toFixed(1),
-                                    })}
-                                  </p>
-                                </div>
-
-                                {isWin ? (
-                                  <button
-                                    type="button"
-                                    disabled={counterSharing}
-                                    onClick={handleShareChallengeBack}
-                                    className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-emerald-500 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                                  />
+                                  <span
+                                    className={
+                                      isWin
+                                        ? "text-emerald-700 dark:text-emerald-300"
+                                        : isTie
+                                          ? "text-[#8B670B] dark:text-[#F6D365]"
+                                          : "text-amber-800 dark:text-amber-300"
+                                    }
                                   >
-                                    {counterSharing ? (
-                                      <Loader2
-                                        aria-hidden="true"
-                                        className="h-3.5 w-3.5 animate-spin"
-                                      />
-                                    ) : counterCopied ? (
-                                      <Check
-                                        aria-hidden="true"
-                                        className="h-3.5 w-3.5"
-                                      />
-                                    ) : (
-                                      <Share2
-                                        aria-hidden="true"
-                                        className="h-3.5 w-3.5"
-                                      />
-                                    )}
-                                    <span>
-                                      {counterCopied
-                                        ? tShare("copied")
-                                        : tChallenge("shareBackCta")}
-                                    </span>
-                                  </button>
-                                ) : null}
+                                    {tChallenge("headToHeadEyebrow")}
+                                  </span>
+                                </div>
+                                <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                                  {isWin
+                                    ? tChallenge("resultWin", {
+                                      name: activeChallenge.challengerName,
+                                    })
+                                    : isTie
+                                      ? tChallenge("resultTie", {
+                                        name: activeChallenge.challengerName,
+                                        score: yourScore.toFixed(1),
+                                      })
+                                      : tChallenge("resultLoss", {
+                                        name: activeChallenge.challengerName,
+                                        challengerScore:
+                                          challengerScore.toFixed(1),
+                                        yourScore: yourScore.toFixed(1),
+                                      })}
+                                </p>
+                                <p className="font-mono text-xs text-zinc-700 tabular-nums dark:text-zinc-300">
+                                  {tChallenge("scoreComparison", {
+                                    yourScore: yourScore.toFixed(1),
+                                    challengerScore:
+                                      challengerScore.toFixed(1),
+                                  })}
+                                </p>
                               </div>
+
+                              {isWin ? (
+                                <button
+                                  type="button"
+                                  disabled={counterSharing}
+                                  onClick={handleShareChallengeBack}
+                                  className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-emerald-500 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                                >
+                                  {counterSharing ? (
+                                    <Loader2
+                                      aria-hidden="true"
+                                      className="h-3.5 w-3.5 animate-spin"
+                                    />
+                                  ) : counterCopied ? (
+                                    <Check
+                                      aria-hidden="true"
+                                      className="h-3.5 w-3.5"
+                                    />
+                                  ) : (
+                                    <Share2
+                                      aria-hidden="true"
+                                      className="h-3.5 w-3.5"
+                                    />
+                                  )}
+                                  <span>
+                                    {counterCopied
+                                      ? tShare("copied")
+                                      : tChallenge("shareBackCta")}
+                                  </span>
+                                </button>
+                              ) : null}
                             </div>
-                          );
-                        })()
+                          </div>
+                        );
+                      })()
                       : null}
 
                     {scanResult.metrics.isAngledPose ? (

@@ -207,7 +207,7 @@ export function SiteHeader({
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-white/85 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-[#09090b]/85">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2.5 px-4 sm:gap-3 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1.5 px-3 sm:gap-2.5 sm:px-6">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:gap-2.5"
@@ -266,16 +266,21 @@ export function SiteHeader({
           </a>
         </nav>
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
-          {/* Quick-Upgrade / Unlocked Pro Guide Pill (FPR+) */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Single Clean FPR+ / PRO Badge */}
           {(() => {
             const pillClass = effectivePro
-              ? "inline-flex h-8 sm:h-9 shrink-0 items-center gap-1 rounded-full border border-[#F6D365]/80 bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#AA7C11] px-2.5 sm:px-3 font-mono text-[11px] font-bold tracking-wide text-[#0A0B0E] shadow-[0_0_16px_-4px_rgba(212,175,55,0.55)] transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
-              : "inline-flex h-8 sm:h-9 shrink-0 items-center gap-1 rounded-full border border-[#D4AF37]/55 bg-[#D4AF37]/10 px-2.5 sm:px-3 font-mono text-[11px] font-bold tracking-wide text-[#8B670B] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-[#D4AF37]/50 dark:text-[#D4AF37]";
+              ? "inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#F6D365]/80 bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#AA7C11] px-2.5 font-mono text-[11px] font-bold tracking-wide text-[#0A0B0E] shadow-[0_0_16px_-4px_rgba(212,175,55,0.55)] transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3"
+              : "inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#D4AF37]/55 bg-[#D4AF37]/10 px-2.5 font-mono text-[11px] font-bold tracking-wide text-[#8B670B] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3 dark:border-[#D4AF37]/50 dark:text-[#D4AF37]";
             const content = (
               <>
                 <Crown aria-hidden="true" className="h-3 w-3 shrink-0" />
-                <span translate="no">{effectivePro ? "FPR+ PRO" : "FPR+"}</span>
+                <span translate="no">{effectivePro ? "PRO" : "FPR+"}</span>
+                {effectivePro && planShortLabel ? (
+                  <span className="hidden opacity-85 md:inline">
+                    · {planShortLabel}
+                  </span>
+                ) : null}
               </>
             );
             if (pathname === "/") {
@@ -287,7 +292,7 @@ export function SiteHeader({
                       .getElementById("pro-plans")
                       ?.scrollIntoView({ behavior: "smooth" })
                   }
-                  aria-label="FPR+"
+                  aria-label={effectivePro ? "PRO" : "FPR+"}
                   className={pillClass}
                 >
                   {content}
@@ -295,7 +300,11 @@ export function SiteHeader({
               );
             }
             return (
-              <a href={`/${locale}#pro-plans`} aria-label="FPR+" className={pillClass}>
+              <a
+                href={`/${locale}#pro-plans`}
+                aria-label={effectivePro ? "PRO" : "FPR+"}
+                className={pillClass}
+              >
                 {content}
               </a>
             );
@@ -307,7 +316,7 @@ export function SiteHeader({
             onClick={handleToggleTheme}
             aria-label={isDark ? t("switchToLight") : t("switchToDark")}
             title={isDark ? t("switchToLight") : t("switchToDark")}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-zinc-100 text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-200 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:hover:text-[#D4AF37]"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-zinc-100 text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-200 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:w-9 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:hover:text-[#D4AF37]"
           >
             {isDark ? (
               <Sun aria-hidden="true" className="h-4 w-4 text-[#D4AF37]" />
@@ -317,7 +326,7 @@ export function SiteHeader({
           </button>
 
           {/* Custom Theme-Aware Language Dropdown */}
-          <div ref={dropdownRef} className="relative">
+          <div ref={dropdownRef} className="relative shrink-0">
             <button
               ref={triggerRef}
               type="button"
@@ -325,7 +334,7 @@ export function SiteHeader({
               aria-haspopup="listbox"
               aria-expanded={langMenuOpen}
               onClick={() => setLangMenuOpen((open) => !open)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-100 px-2.5 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:gap-2 sm:px-3 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-white"
+              className="inline-flex h-8 items-center gap-1 rounded-md border border-zinc-200 bg-zinc-100 px-2 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:gap-2 sm:px-3 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-white"
             >
               <Globe
                 aria-hidden="true"
@@ -390,7 +399,7 @@ export function SiteHeader({
           </div>
 
           {effectiveEmail ? (
-            <div className="flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100 py-1 ps-1.5 pe-2 shadow-xs dark:border-zinc-800 dark:bg-[#111113]">
+            <div className="flex shrink-0 items-center gap-1 rounded-full border border-zinc-200 bg-zinc-100 py-0.5 ps-1 pe-1.5 shadow-xs sm:gap-1.5 sm:py-1 sm:ps-1.5 sm:pe-2 dark:border-zinc-800 dark:bg-[#111113]">
               {effectiveAvatar && !avatarFailed ? (
                 <img
                   src={effectiveAvatar}
@@ -407,21 +416,9 @@ export function SiteHeader({
                 </span>
               )}
 
-              <span className="hidden max-w-[120px] truncate text-xs font-medium text-zinc-900 sm:inline dark:text-zinc-100">
+              <span className="hidden max-w-[110px] truncate text-xs font-medium text-zinc-900 sm:inline dark:text-zinc-100">
                 {displayName}
               </span>
-
-              {effectivePro ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0A0B0E] uppercase shadow-2xs">
-                  <Crown aria-hidden="true" className="h-2.5 w-2.5 shrink-0" />
-                  <span translate="no">FPR+ PRO</span>
-                  {planShortLabel ? (
-                    <span className="hidden opacity-85 md:inline">
-                      · {planShortLabel}
-                    </span>
-                  ) : null}
-                </span>
-              ) : null}
 
               <button
                 type="button"
@@ -437,7 +434,7 @@ export function SiteHeader({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-100 px-3 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-white"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-100 px-2.5 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-white"
             >
               <User aria-hidden="true" className="h-3.5 w-3.5" />
               <span>{t("signIn")}</span>

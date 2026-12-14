@@ -34,14 +34,21 @@
     "planShortLifetime": "Selamanya"
   },
   "hero": {
-    "eyebrow": "478 Titik 3D · Hybrid Vision AI #1",
+    "eyebrow": "478 Titik 3D · AI Hibrida Terkalibrasi PSL",
     "title": "Rating Wajah 0–10 Terkalibrasi & Rencana Looksmaxxing PSL",
     "subtitle": "Tanpa login. Analisis AI sementara — foto Anda tidak pernah disimpan. Skor kurva normal realistis skala 0–10 dan indeks 0–100% dengan ekuivalen tingkat PSL terkalibrasi.",
     "challengeBanner": "Mode tantangan: Kalahkan {score} / 10 — Merasa bisa unggul?",
     "privacyBadge": "Analisis AI sementara — foto tidak pernah disimpan",
     "dailyLimits": "Sisa hari ini: {scansRemaining} / {scanLimit} scan gratis · {sharesRemaining} / {shareLimit} kartu bagikan",
     "proLimits": "100 pindaian/hari · 10 Kartu Mog Pro/hari · 5 Perbandingan/hari",
-    "authorityNote": "Skor absolut FPR ditenagai mesin AI hibrida kami, dikalibrasi secara ketat berdasarkan pedoman komunitas PSL."
+    "authorityNote": "Skor absolut FPR ditenagai mesin AI hibrida kami, dikalibrasi secara ketat berdasarkan pedoman komunitas PSL.",
+    "tagline": "Didukung Mesin AI Hibrida kami · Dikalibrasi Ketat sesuai Panduan Komunitas PSL",
+    "tagZeroLogin": "Tanpa Login",
+    "tagNoStorage": "Foto Tidak Pernah Disimpan",
+    "tagHybridPsl": "Telemetri PSL 478 Titik",
+    "liveLimitsFree": "Tersisa hari ini: {scansRemaining} pindaian · {sharesRemaining} Kartu Mog",
+    "liveLimitsPro": "Tersisa hari ini: {scansRemaining} pindaian · {sharesRemaining} Kartu Mog · {comparisonsRemaining} Perbandingan",
+    "resetsUtc": "Reset 00:00 UTC"
   },
   "scanner": {
     "modeLabel": "Mode Kalibrasi",
@@ -56,7 +63,7 @@
     "rescan": "Pindai Foto Lain",
     "getMyScore": "Dapatkan Skor Saya",
     "faceVerified": "478 titik wajah terverifikasi — siap dinilai",
-    "scoringAi": "Menilai dengan Hybrid Vision AI…",
+    "scoringAi": "Menilai dengan AI Hibrida…",
     "analyzing": "Memetakan 478 titik 3D…",
     "modelLoading": "Mendeteksi wajah...",
     "limitReached": "Batas 5 pindaian gratis hari ini tercapai. Buka Pro untuk 100 pindaian/hari atau tunggu reset 00:00 UTC.",
@@ -97,8 +104,6 @@
       "underEye": "Kesegaran Bawah Mata",
       "jawShadow": "Definisi Garis Rahang"
     },
-    "saveResult": "Simpan Hasil",
-    "savedBadge": "Tersimpan di Akun",
     "unlockGuided": "Buka Panduan Personal",
     "proUnlockedAction": "Bandingkan Masa Lalu vs. Sekarang",
     "categoryDescriptions": {
@@ -138,7 +143,7 @@
       "mtn": {
         "name": "MTN",
         "range": "4.4 – 5.5 / 10",
-        "desc": "Mid-Tier Normie (4.4–5.5 / 10 · 44%–55%): rata-rata populasi berpusat di 5.0 / 10 (50%) di mana de-bloating dan grooming berdampak besar."
+        "desc": "Mid-Tier Normie (4.4–5.5 / 10 · 44%–55%): rata-rata populasi harian di sekitar 5.0 / 10 (50%) di mana ketajaman wajah dan perawatan diri sangat berpengaruh."
       },
       "ltn": {
         "name": "LTN",
@@ -194,8 +199,8 @@
     "secureEyebrow": "MASUK AKUN AMAN"
   },
   "coaching": {
-    "unlockTitle": "Buka Skor Absolut & Panduan Looksmaxxing Pribadi Anda",
-    "unlockDesc": "Analisis wajah presisi 478 titik, peringkat persentil akurat, serta peta jalan looksmaxxing & anti-bengkak khusus dari mesin AI terkalibrasi PSL kami.",
+    "unlockTitle": "Upgrade ke FPR+ PRO",
+    "unlockDesc": "Buka +95 pindaian harian, +8 Kartu Mog Emas Pro/hari, +5 perbandingan AI Masa Lalu vs. Sekarang/hari, dan peringkat persentil akurat.",
     "payCta": "Buka Akses Pro — {price}",
     "processing": "Membuka pembayaran aman…",
     "quizTitle": "Bandingkan Masa Lalumu — Mesin Glow-Up & Progresi",
@@ -203,53 +208,37 @@
     "generatePlan": "Bandingkan & Analisis",
     "generating": "Menganalisis transformasi Masa Lalu vs. Sekarang…",
     "sections": {
-      "summary": "Evaluasi Utama",
-      "eat": "Pencernaan & Anti-Bengkak — yang Dianjurkan",
-      "avoid": "Pencernaan & Anti-Bengkak — yang Dihindari",
-      "habits": "Kebiasaan Harian Anti-Bengkak",
-      "zonesHeading": "Rincian Visual per Zona",
-      "zoneEyes": "Mata & Alis",
-      "zoneJaw": "Rahang & Leher",
-      "zoneSkin": "Kulit & Bawah Mata",
-      "zoneHair": "Rambut & Perawatan",
-      "whatsWorking": "Sisi Unggul (Halos)",
-      "priorityFixes": "Perbaikan Prioritas",
-      "morningRoutine": "Rutinitas Pagi",
-      "nightRoutine": "Rutinitas Malam",
-      "auditHeading": "Apa yang Menahan Potensi Anda (Audit Kebiasaan vs. Wajah)"
+      "summary": "Ringkasan Perbandingan"
     },
-    "historyTitle": "Riwayat Scan Tersimpan Real-Time",
-    "noHistory": "Belum ada scan yang disimpan.",
-    "stageTag": "AKSES PENUH · PANDUAN PRIBADI",
+    "stageTag": "AKSES FPR+ PRO",
     "verifyingPayment": "Memverifikasi pembayaran & mengaktifkan Pro…",
-    "checkoutDescription": "Free PSL Ratings Pro + Panduan Looksmaxxing Pribadi",
-    "proEngineTag": "MESIN PANDUAN LOOKSMAXXING & DIET PRIBADI",
+    "checkoutDescription": "Paket Akses PRO Free PSL Ratings",
+    "proEngineTag": "MESIN PRO MASA LALU VS. SEKARANG",
     "proBenefitsTag": "100 Pindaian/hari · 10 Kartu Mog Pro/hari · 5 Perbandingan/hari",
-    "runScanFirst": "Lakukan pemindaian wajah di atas terlebih dahulu untuk membuat rencana.",
     "errors": {
       "checkoutScript": "Gagal memuat skrip pembayaran aman.",
       "createOrder": "Tidak dapat membuat pesanan pembayaran.",
       "verifyFailed": "Verifikasi pembayaran gagal. Hubungi dukungan jika saldo terpotong.",
       "paymentGeneric": "Kesalahan pembayaran.",
-      "coachingFailed": "Gagal membuat panduan pribadi."
+      "coachingFailed": "Gagal membuat laporan perbandingan. Silakan coba lagi."
     },
     "closeModal": "Tutup dialog peningkatan",
     "plansLabel": "Pilih paket akses Pro",
     "valueRows": {
-      "percentileTitle": "Skor Absolut & Peringkat Persentil",
-      "percentileDesc": "Skor 0–10 tepat Anda, setara PSL, dan posisi global.",
-      "zonesTitle": "Halo & Failo Per Zona",
-      "zonesDesc": "Rincian Harmoni, Dimorfisme, Angularitas, area mata, rahang, dan kulit.",
-      "guideTitle": "Bandingkan Masa Lalumu — Mesin Glow-Up & Progresi",
-      "guideDesc": "Unggah foto lama dan terbaru untuk menghitung % progresi akurat, grafik ganda, dan perbaikan spesifik.",
-      "scansTitle": "100 Pindaian/hari & 10 Kartu Mog/hari",
-      "scansDesc": "100 pindaian/hari, 10 Kartu Mog Pro Terverifikasi/hari, dan 5 Perbandingan Masa Lalu vs. Sekarang/hari."
+      "percentileTitle": "Peringkat Persentil Kurva Akurat",
+      "percentileDesc": "Buka posisi persentil global tepat di bawah skor terkalibrasi 0–10 Anda.",
+      "zonesTitle": "+95 Pindaian Harian (100/hari)",
+      "zonesDesc": "Tingkatkan dari 5 ke 100 pindaian dasar/hari untuk cek pencahayaan & sudut wajah.",
+      "guideTitle": "+5 Perbandingan AI Masa Lalu vs. Sekarang/Hari",
+      "guideDesc": "Bandingkan foto Masa Lalu vs. Sekarang berdampingan untuk % progresi & perbaikan.",
+      "scansTitle": "+8 Kartu Mog Emas Pro/Hari (10/hari)",
+      "scansDesc": "Buat hingga 10 Kartu Mog Emas terverifikasi/hari dengan stempel Top %."
     },
     "plans": {
       "bestValue": "Paling Hemat",
-      "featureScans": "{limit} scan/hari",
-      "featureGuide": "Bandingkan Masa Lalumu ({limit} perbandingan/hari)",
-      "featureCards": "{limit} Kartu Mog Pro Terverifikasi/hari & Stempel Persentil",
+      "featureScans": "+95 Pindaian Harian ({limit}/hari)",
+      "featureGuide": "+{limit} Perbandingan AI Masa Lalu vs. Sekarang/Hari",
+      "featureCards": "+8 Kartu Mog Emas Pro ({limit}/hari)",
       "pro_1m": {
         "title": "Pro 1 Bulan",
         "duration": "Akses 30 hari"
@@ -261,14 +250,13 @@
       "pro_lifetime": {
         "title": "Pro Seumur Hidup",
         "duration": "Akses permanen"
-      }
+      },
+      "featurePercentile": "Peringkat Persentil Kurva Akurat"
     },
     "oneTimeNote": "Pembayaran sekali bayar · Tanpa langganan atau perpanjangan otomatis",
     "noRefundNote": "Semua pembelian bersifat final dan tidak dapat dikembalikan setelah akses digital terbuka.",
     "refundLinkText": "Kebijakan Pengembalian",
     "paymentBadges": "UPI · Kartu · Internet Banking",
-    "reopenHint": "Klik pindaian mana saja untuk membuka kembali kartu & panduan",
-    "guideSavedTag": "Panduan Siap",
     "bellCurve": {
       "eyebrow": "PERINGKAT PERSENTIL PASTI",
       "topBadge": "Top {topPercent}%"
@@ -323,9 +311,7 @@
       "pastSnapshotTitle": "Ringkasan Masa Lalu",
       "presentSnapshotTitle": "Ringkasan Sekarang",
       "halosLabel": "Kelebihan (Halos)",
-      "failosLabel": "Kekurangan (Failos)",
-      "historyHeading": "Riwayat Perbandingan & Progresi Tersimpan",
-      "historyHint": "Klik perbandingan mana saja untuk membuka kembali grafik & tanya jawab"
+      "failosLabel": "Kekurangan (Failos)"
     }
   },
   "seoGuide": {
@@ -334,7 +320,7 @@
       "Free PSL Ratings (freepslrating.com) memberikan evaluasi estetika wajah yang jujur pada skala 0–10 dan indeks 0–100% tanpa dinding login atau penyimpanan foto. Rata-rata berada di MTN (4,4–5,5 / 10), Chad di 8,5+, dan batas teoretis di 9,6–10,0.",
       "Arsitektur kami memadukan 478 titik lokal di browser dengan evaluasi visual sementara untuk menilai Harmoni, Dimorfisme, Angularitas, dan Kulit tanpa menyimpan gambar.",
       "Memahami posisi Anda pada Daftar Tingkat Visual—dari Very Low (< 3,1/10) dan LTN (3,1–4,3/10) hingga MTN (4,4–5,5/10), HTN (5,6–6,8/10), Chadlite (6,9–8,4/10), Chad (8,5–9,5/10), hingga batas teoretis True Adam (9,6–10,0/10)—membantu menentukan langkah perbaikan nyata. Pengguna gratis mendapat 5 pindaian dan 5 unduhan kartu Mog Me per hari tanpa perlu daftar.",
-      "Dengan sekali bayar Akses Pro (tanpa langganan), Anda membuka 100 scan/hari, persentil akurat, dan Panduan Looksmaxxing & Diet Pribadi."
+      "Saat Anda siap mengukur perubahan nyata, buka FPR+ PRO dengan sekali bayar (tanpa langganan). Pro membuka mesin Bandingkan Masa Lalumu yang membandingkan foto Masa Lalu dan Sekarang berdampingan pada standar PSL untuk menghitung % progresi akurat."
     ]
   },
   "faq": {
@@ -384,7 +370,7 @@
       "body": [
         "Free PSL Ratings menggantikan penilaian subjektif dengan geometri wajah terkalibrasi 0–10.",
         "478 titik di browser dan visi AI sementara memberi hasil cepat tanpa mendaftar.",
-        "Panduan Pro memadukan proporsi wajah dengan kuis diet untuk langkah perawatan yang terarah."
+        "Untuk anggota Pro yang ingin mengukur perubahan nyata dari waktu ke waktu, Bandingkan Masa Lalumu menilai foto lama dan terbaru berdampingan dengan standar PSL yang identik."
       ]
     },
     "privacy": {

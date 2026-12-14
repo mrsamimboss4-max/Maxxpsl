@@ -34,14 +34,21 @@
     "planShortLifetime": "Vitalício"
   },
   "hero": {
-    "eyebrow": "478 Pontos 3D · IA de Visão Híbrida #1",
+    "eyebrow": "478 Pontos 3D · IA Híbrida Calibrada em PSL",
     "title": "Nota Facial 0–10 Calibrada e Plano PSL Looksmaxxing",
     "subtitle": "Sem login. Análise efêmera por IA — suas fotos nunca são armazenadas. Escala realista 0–10 e índice 0–100% em Harmonia, Dimorfismo, Angularidade e Pele—com equivalente PSL calibrado.",
     "challengeBanner": "Modo desafio: Supere {score} / 10 — Acha que supera?",
     "privacyBadge": "Análise efêmera por IA — fotos nunca são armazenadas",
     "dailyLimits": "{scansRemaining} / {scanLimit} scans hoje · {sharesRemaining} / {shareLimit} cards hoje",
     "proLimits": "100 análises/dia · 10 Cartões Mog Pro/dia · 5 Comparações/dia",
-    "authorityNote": "Pontuação absoluta FPR gerada por nosso motor de IA híbrido, calibrado estritamente pelas diretrizes da comunidade PSL."
+    "authorityNote": "Pontuação absoluta FPR gerada por nosso motor de IA híbrido, calibrado estritamente pelas diretrizes da comunidade PSL.",
+    "tagline": "Desenvolvido com nosso motor de IA híbrida · Calibrado estritamente nas diretrizes PSL",
+    "tagZeroLogin": "Sem Login",
+    "tagNoStorage": "Fotos Nunca Salvas",
+    "tagHybridPsl": "Telemetria PSL 478 Pontos",
+    "liveLimitsFree": "Restam hoje: {scansRemaining} análises · {sharesRemaining} Cartões Mog",
+    "liveLimitsPro": "Restam hoje: {scansRemaining} análises · {sharesRemaining} Cartões Mog · {comparisonsRemaining} Comparações",
+    "resetsUtc": "Reinicia 00:00 UTC"
   },
   "scanner": {
     "modeLabel": "Modo de Calibração",
@@ -56,7 +63,7 @@
     "rescan": "Escanear Outra Foto",
     "getMyScore": "Ver Minha Nota",
     "faceVerified": "478 pontos verificados — pronto para avaliar",
-    "scoringAi": "Avaliando com IA de Visão Híbrida…",
+    "scoringAi": "Avaliando com IA Híbrida…",
     "analyzing": "Mapeando 478 pontos 3D…",
     "modelLoading": "Detectando o rosto...",
     "limitReached": "Você atingiu os 5 escaneamentos gratuitos de hoje. Desbloqueie o Pro para 100/dia ou aguarde 00:00 UTC.",
@@ -97,8 +104,6 @@
       "underEye": "Área dos Olhos",
       "jawShadow": "Definição Mandibular"
     },
-    "saveResult": "Salvar Resultado",
-    "savedBadge": "Salvo na Conta",
     "unlockGuided": "Desbloquear Guia Pessoal",
     "proUnlockedAction": "Comparar Passado vs. Presente",
     "categoryDescriptions": {
@@ -194,8 +199,8 @@
     "secureEyebrow": "LOGIN SEGURO"
   },
   "coaching": {
-    "unlockTitle": "Desbloqueie Sua Nota Absoluta e Guia Pessoal de Looksmaxxing",
-    "unlockDesc": "Análise facial de precisão em 478 pontos, percentil exato e um plano sob medida de looksmaxxing e desinchaço com nosso motor de IA calibrado em PSL.",
+    "unlockTitle": "Atualizar para FPR+ PRO",
+    "unlockDesc": "Desbloqueie +95 análises diárias, +8 Cartões Mog Ouro Pro/dia, +5 comparações IA Passado vs. Presente/dia e seu percentil exato.",
     "payCta": "Desbloquear Acesso Pro — {price}",
     "processing": "Abrindo checkout seguro…",
     "quizTitle": "Compare Seu Passado — Motor de Glow-Up e Evolução",
@@ -203,53 +208,37 @@
     "generatePlan": "Comparar e Analisar",
     "generating": "Analisando transformação Passado vs. Presente…",
     "sections": {
-      "summary": "Avaliação Geral",
-      "eat": "Intestino e Desinchaço — O Que Comer",
-      "avoid": "Intestino e Desinchaço — O Que Evitar",
-      "habits": "Hábitos Diários Anti-Inchaço",
-      "zonesHeading": "Análise Visual por Zona",
-      "zoneEyes": "Olhos e Sobrancelhas",
-      "zoneJaw": "Mandíbula e Pescoço",
-      "zoneSkin": "Pele e Olheiras",
-      "zoneHair": "Cabelo e Cuidados",
-      "whatsWorking": "Pontos Fortes (Halos)",
-      "priorityFixes": "Ajustes Prioritários",
-      "morningRoutine": "Rotina Matinal",
-      "nightRoutine": "Rotina Noturna",
-      "auditHeading": "O Que Estava Te Segurando (Auditoria Hábitos vs. Rosto)"
+      "summary": "Resumo da Comparação"
     },
-    "historyTitle": "Scans Salvos em Tempo Real",
-    "noHistory": "Nenhum scan salvo ainda.",
-    "stageTag": "ACESSO COMPLETO · GUIA PERSONALIZADO",
+    "stageTag": "ACESSO FPR+ PRO",
     "verifyingPayment": "Verificando pagamento e ativando Pro…",
-    "checkoutDescription": "Free PSL Ratings Pro + Guia Personalizado de Looksmaxxing",
-    "proEngineTag": "MOTOR PESSOAL DE LOOKSMAXXING E DIETA",
+    "checkoutDescription": "Passe de acesso PRO Free PSL Ratings",
+    "proEngineTag": "MOTOR PRO PASSADO VS. PRESENTE",
     "proBenefitsTag": "100 Análises/dia · 10 Cartões Mog Pro/dia · 5 Comparações/dia",
-    "runScanFirst": "Faça primeiro um escaneamento facial acima para gerar seu plano.",
     "errors": {
       "checkoutScript": "Não foi possível carregar o script de pagamento seguro.",
       "createOrder": "Não foi possível criar o pedido de pagamento.",
       "verifyFailed": "Falha na verificação do pagamento. Contate o suporte se houver cobrança.",
       "paymentGeneric": "Erro de pagamento.",
-      "coachingFailed": "Falha ao gerar o guia personalizado."
+      "coachingFailed": "Falha ao gerar o relatório comparativo. Tente novamente."
     },
     "closeModal": "Fechar janela de upgrade",
     "plansLabel": "Escolher plano Pro",
     "valueRows": {
-      "percentileTitle": "Nota Absoluta e Percentil",
-      "percentileDesc": "Sua pontuação exata 0–10, equivalente PSL e posição global.",
-      "zonesTitle": "Halos e Failos por Zona",
-      "zonesDesc": "Detalhamento em Harmonia, Dimorfismo, Angularidade, área dos olhos, mandíbula e pele.",
-      "guideTitle": "Compare Seu Passado — Motor de Glow-Up e Evolução",
-      "guideDesc": "Envie uma foto antiga e uma atual para calcular sua % exata de evolução, gráfico comparativo e ajustes práticos.",
-      "scansTitle": "100 Análises/dia e 10 Cartões Mog/dia",
-      "scansDesc": "100 análises/dia, 10 Cartões Mog Pro Verificados/dia com percentil e 5 comparações Passado vs. Presente/dia."
+      "percentileTitle": "Percentil Exato na Curva",
+      "percentileDesc": "Veja sua posição global exata logo abaixo da sua nota calibrada de 0–10.",
+      "zonesTitle": "+95 Análises Diárias (100/dia)",
+      "zonesDesc": "Suba de 5 para 100 análises básicas/dia para testar ângulos e cortes.",
+      "guideTitle": "+5 Comparações IA Passado vs. Presente/Dia",
+      "guideDesc": "Compare fotos do Passado vs. Presente lado a lado com % exato de evolução.",
+      "scansTitle": "+8 Cartões Mog Ouro Pro/Dia (10/dia)",
+      "scansDesc": "Gere até 10 Cartões Mog Ouro verificados/dia com seu selo Top %."
     },
     "plans": {
       "bestValue": "Melhor Valor",
-      "featureScans": "{limit} escaneamentos/dia",
-      "featureGuide": "Compare Seu Passado ({limit} comparações/dia)",
-      "featureCards": "{limit} Cartões Mog Pro Verificados/dia e selo de percentil",
+      "featureScans": "+95 Análises Diárias ({limit}/dia)",
+      "featureGuide": "+{limit} Comparações IA Passado vs. Presente/Dia",
+      "featureCards": "+8 Cartões Mog Ouro Pro ({limit}/dia)",
       "pro_1m": {
         "title": "Pro 1 Mês",
         "duration": "30 dias de acesso"
@@ -261,14 +250,13 @@
       "pro_lifetime": {
         "title": "Pro Vitalício",
         "duration": "Acesso permanente"
-      }
+      },
+      "featurePercentile": "Percentil Exato na Curva"
     },
     "oneTimeNote": "Pagamento único · Sem assinatura ou renovação automática",
     "noRefundNote": "Todas as compras são finais e não reembolsáveis após a liberação do acesso digital.",
     "refundLinkText": "Política de Reembolso",
     "paymentBadges": "UPI · Cartões · Internet Banking",
-    "reopenHint": "Clique em qualquer escaneamento para reabrir seu cartão e guia",
-    "guideSavedTag": "Guia Pronto",
     "bellCurve": {
       "eyebrow": "POSIÇÃO EXATA NO PERCENTIL",
       "topBadge": "Top {topPercent}%"
@@ -323,9 +311,7 @@
       "pastSnapshotTitle": "Resumo do Passado",
       "presentSnapshotTitle": "Resumo do Presente",
       "halosLabel": "Pontos Fortes (Halos)",
-      "failosLabel": "Pontos Fracos (Failos)",
-      "historyHeading": "Comparações Salvas e Evolução",
-      "historyHint": "Clique em qualquer comparação para reabrir o gráfico e as dúvidas"
+      "failosLabel": "Pontos Fracos (Failos)"
     }
   },
   "seoGuide": {
@@ -334,7 +320,7 @@
       "O Free PSL Ratings (freepslrating.com) entrega avaliação facial honesta na escala 0–10 e índice 0–100% sem login nem armazenamento de fotos. A média cotidiana fica em MTN (4,4–5,5 / 10), Chad acima de 8,5 e o teto teórico em 9,6–10,0.",
       "Nossa arquitetura une 478 pontos locais no navegador à avaliação visual efêmera de Harmonia, Dimorfismo, Angularidade e Pele.",
       "Entender onde você está na Lista Visual—de Very Low Range (< 3,1 / 10) e LTN (3,1–4,3 / 10) até MTN (4,4–5,5 / 10), HTN (5,6–6,8 / 10), Chadlite (6,9–8,4 / 10), Chad (8,5–9,5 / 10) e o teto teórico True Adam (9,6–10,0 / 10)—ajuda a focar no que realmente melhora sua aparência. Usuários gratuitos recebem 5 escaneamentos e 5 downloads de cartões Mog Me por dia sem cadastro.",
-      "Com pagamento único Pro (sem renovação automática), você desbloqueia 100 escaneamentos/dia, percentil exato e seu Guia Personalizado."
+      "Quando quiser acompanhar evoluções reais, desbloqueie o FPR+ PRO com pagamento único (sem assinatura). O Pro libera o motor Compare Seu Passado, comparando fotos do passado e presente lado a lado nos critérios PSL com % exato de evolução."
     ]
   },
   "faq": {
@@ -384,7 +370,7 @@
       "body": [
         "O Free PSL Ratings substitui achismos por geometria facial calibrada 0–10.",
         "478 pontos no navegador e análise visual efêmera entregam medições objetivas sem cadastro.",
-        "O Guia Pro combina proporções faciais e questionário alimentar para recomendações práticas."
+        "Para membros Pro que buscam medir mudanças reais ao longo do tempo, o Compare Seu Passado avalia fotos antigas e atuais lado a lado sob padrões PSL idênticos."
       ]
     },
     "privacy": {

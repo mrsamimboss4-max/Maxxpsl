@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   Crown,
   GitCompare,
-  History,
   ImagePlus,
   Loader2,
   Lock,
@@ -50,45 +49,6 @@ const MAX_DAILY_PRO_COMPARISONS = PRO_DAILY_COMPARISON_LIMIT;
 
 interface GuideWorkspaceProps {
   initialScanId?: string | null;
-}
-
-function asComparisonReport(
-  row: Record<string, unknown>
-): PastPresentComparisonReport | null {
-  const raw = row.report_json as Partial<PastPresentComparisonReport> | null;
-  if (!raw || !raw.past || !raw.present || !raw.comparisonAudit) {
-    return null;
-  }
-
-  return {
-    id: raw.id || (row.id ? String(row.id) : undefined),
-    scanId: raw.scanId || (row.scan_id ? String(row.scan_id) : undefined),
-    mode: raw.mode === "feminine" ? "feminine" : "masculine",
-    summary: String(raw.summary || ""),
-    past: raw.past,
-    present: raw.present,
-    progressionPercent:
-      typeof raw.progressionPercent === "number" ? raw.progressionPercent : 0,
-    comparisonAudit: {
-      whatImproved: Array.isArray(raw.comparisonAudit.whatImproved)
-        ? raw.comparisonAudit.whatImproved
-        : [],
-      whatLacksOrRegressed: Array.isArray(
-        raw.comparisonAudit.whatLacksOrRegressed
-      )
-        ? raw.comparisonAudit.whatLacksOrRegressed
-        : [],
-      exactFixesNextTier: Array.isArray(raw.comparisonAudit.exactFixesNextTier)
-        ? raw.comparisonAudit.exactFixesNextTier
-        : [],
-    },
-    modelUsed: String(raw.modelUsed || "gemini-3.1-flash-lite"),
-    createdAt:
-      raw.createdAt ||
-      (typeof row.created_at === "string"
-        ? row.created_at
-        : new Date().toISOString()),
-  };
 }
 
 interface PhotoSlotUploaderProps {
@@ -521,14 +481,6 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
       setComparing(false);
     }
   };
-
-  const savedComparisons = useMemo(
-    () =>
-      reports
-        .map((row) => asComparisonReport(row))
-        .filter((r): r is PastPresentComparisonReport => Boolean(r)),
-    [reports]
-  );
 
   const displayedReport = activeReport;
 
@@ -1174,90 +1126,6 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                 </div>
               ) : null}
             </section>
-
-            {/* Past Comparisons History Switcher */}
-            {savedComparisons.length > 0 ? (
-              <section className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-white/10 dark:bg-[#0A0B0E]">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <History
-                      aria-hidden="true"
-                      className="h-4 w-4 text-[#9E7812] dark:text-[#D4AF37]"
-                    />
-                    <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-100">
-                      {t("compare.historyHeading")}
-                    </h2>
-                  </div>
-                  <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {t("compare.historyHint")}
-                  </span>
-                </div>
-
-                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {savedComparisons.slice(0, 8).map((item, idx) => {
-                    const key = item.id || `cmp-${idx}`;
-                    const isActive = displayedReport?.id === item.id;
-                    const prog = item.progressionPercent;
-                    const pos = prog > 0.05;
-                    const neg = prog < -0.05;
-
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => {
-                          setActiveReport(item);
-                          window.requestAnimationFrame(() => {
-                            reportSectionRef.current?.scrollIntoView({
-                              behavior: "smooth",
-                              block: "start",
-                            });
-                          });
-                        }}
-                        className={`rounded-xl border p-3.5 text-start transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
-                          isActive
-                            ? "border-[#D4AF37] bg-[#D4AF37]/10"
-                            : "border-zinc-200 bg-zinc-50 hover:border-[#D4AF37]/50 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-[#D4AF37]/45"
-                        }`}
-                      >
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="font-mono text-sm font-bold text-zinc-900 tabular-nums dark:text-zinc-100">
-                            {item.past.score10.toFixed(1)} →{" "}
-                            {item.present.score10.toFixed(1)}
-                          </span>
-                          <span
-                            className={`font-mono text-xs font-semibold tabular-nums ${
-                              pos
-                                ? "text-emerald-600 dark:text-emerald-400"
-                                : neg
-                                  ? "text-rose-600 dark:text-rose-400"
-                                  : "text-zinc-500 dark:text-zinc-400"
-                            }`}
-                          >
-                            {prog > 0 ? "+" : ""}
-                            {prog.toFixed(1)}%
-                          </span>
-                        </div>
-                        <div className="mt-2 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-                          <span>
-                            {new Intl.DateTimeFormat(locale, {
-                              dateStyle: "medium",
-                            }).format(new Date(item.createdAt))}
-                          </span>
-                          <span className="font-mono text-[10px] uppercase">
-                            {getTierLabel(
-                              item.present.tierKey ??
-                                classifyTierFromTen(item.present.score10),
-                              item.mode
-                            )}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            ) : null}
           </>
         )}
       </main>

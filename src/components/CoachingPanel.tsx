@@ -219,8 +219,9 @@ function UpgradeOfferContent({
           const money = getPlanAmountForCurrency(planId, currency);
           const features = [
             t("plans.featureScans", { limit: PRO_DAILY_SCAN_LIMIT }),
-            t("plans.featureGuide", { limit: PRO_DAILY_COMPARISON_LIMIT }),
             t("plans.featureCards", { limit: PRO_DAILY_SHARE_LIMIT }),
+            t("plans.featureGuide", { limit: PRO_DAILY_COMPARISON_LIMIT }),
+            t("plans.featurePercentile"),
           ];
 
           return (
