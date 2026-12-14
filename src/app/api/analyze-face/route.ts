@@ -20,6 +20,10 @@ import {
   tenScaleToPsl,
 } from "@/lib/psl-engine";
 import {
+  buildSharedPslRubricPrompt,
+  formatPslMetricsContext,
+} from "@/lib/psl-rubric";
+import {
   attachQuotaCookie,
   consumeFromSnapshot,
   readServerQuotaSnapshot,
@@ -127,27 +131,7 @@ function parseDataUrl(dataUrl?: string): {
 }
 
 function formatMetricsSummary(metrics: FacialMetrics, mode: ScaleMode): string {
-  const angled = metrics.isAngledPose || metrics.poseWarning;
-  if (angled) {
-    return [
-      `Calibration mode: ${mode}`,
-      `Pose estimate: yaw ${metrics.yawDeg}°, pitch ${metrics.pitchDeg}°, roll ${metrics.rollDeg}°`,
-      "POSE NOTE: Head is tilted or 3/4 angled. Judge purely from visual 3D human aesthetics—disregard 2D symmetry/fWHR projection drops and do NOT penalize cool poses, tilts, slight haze, film grain, or artistic filters.",
-    ].join("\n");
-  }
-
-  return [
-    `Calibration mode: ${mode}`,
-    "Optional geometric context (straight-on pose; use only as light reference—never blend raw sensor scores into your visual human rating):",
-    `fWHR: ${metrics.facialWidthToHeightRatio}`,
-    `Canthal tilt: ${metrics.canthalTiltDeg}°`,
-    `Midface ratio: ${metrics.midfaceRatio}`,
-    `Jaw-to-cheekbone ratio: ${metrics.jawToCheekboneRatio}`,
-    `Jaw taper/gonial proxy angle: ${metrics.gonialAngleDeg}°`,
-    `Chin-to-philtrum ratio: ${metrics.chinToPhiltrumRatio}`,
-    `Bilateral symmetry index: ${metrics.symmetryIndex}/100`,
-    `Facial thirds balance: ${metrics.thirdsBalance}/100`,
-  ].join("\n");
+  return formatPslMetricsContext(metrics, mode);
 }
 
 function buildFinalPayload(
@@ -243,37 +227,7 @@ Carefully inspect the high-resolution portrait across the 4 PSL pillars, then po
 - "failos": List ONLY clear, significant structural or aesthetic flaws visibly present (e.g., "weak/recessed chin or mandible", "facial bloat / soft buccal cheek fullness", "noticeable scleral show or upper eyelid exposure", "negative canthal tilt", "marked facial thirds imbalance", "pronounced skin texture blemishes or deep under-eye hollowness"). Do NOT pad with trivial nitpicks. Use [] if none.
 - "anatomicalSummary": Write a concise, objective 2–3 sentence anatomical synthesis covering orbital eye area, midface/thirds harmony, jawline/cheekbone angularity, skin/hair framing, and exact tier reasoning before outputting numeric scores.
 
-STEP 2 — SCORING RULES (Smart Human Eye & Core Attractiveness):
-- Output each of the 4 category scores ("harmony", "dimorphism", "angularity", "miscellaneous") DIRECTLY on the 0.0–10.0 scale (1 decimal place, e.g., 5.2, 6.4, 7.8). Do NOT score out of 8.
-- The server computes the overall hero 0–10 score directly via: 0.35*harmony + 0.25*dimorphism + 0.25*angularity + 0.15*miscellaneous. Calibrate each pillar so that weighted average reflects your exact intended tier placement!
-- Do NOT penalize cool poses, 3/4 angles, head tilts, slight haze, film grain, or artistic filters.
-- 90–95% of the score MUST reflect pure facial beauty, handsomeness, natural appeal/neoteny where genuinely attractive, and skeletal/feature aesthetics—never drag down a genuinely handsome/majestic face for a plain background or casual lighting.
-- Side factors (lighting, camera sharpness, grooming/hair styling) may adjust only ±0.1–0.3 points.
-
-STEP 3 — 4-PILLAR ANATOMICAL CHECKLIST (0.0–10.0 native scale for ${mode} calibration):
-- Harmony (35% weight — "harmony"): Equal facial thirds, compact-to-balanced midface ratio, ES ratio, horizontal fifths, left/right cohesion.
-- ${mode === "masculine" ? "Masculinity / Dimorphism" : "Femininity / Dimorphism"} (25% weight — "dimorphism"): ${
-    mode === "masculine"
-      ? "Evaluate TRUE masculine craniofacial dimorphism rigorously: bigonial jaw width relative to cheekbones, vertical ramus length, square/broad chin projection (NOT narrow, tapered, or V-shaped), heavy/low-set supraorbital brow ridge, and deep-set orbital support. Distinguish Prettyboy / Youthful Appeal from true masculine bone mass: elite eyes, coloring, or symmetry with a narrow/tapered jaw, softer chin width, or light brow ridge MUST score below 8.0 in Dimorphism (typically 6.2–7.6 / 10) so the weighted total remains in Chadlite (6.9–8.4 / 10)—NEVER Chad."
-      : "Feminine neoteny, soft-bone harmony, graceful orbital framing, zygomatic balance, and refined lower-third proportions."
-  }
-- Angularity (25% weight — "angularity"): True skeletal sharpness—hollow cheeks, defined gonial angle, strong ramus, clean mandibular border (NEVER fooled by harsh shadows on soft/bloated cheeks).
-- Miscellaneous / Individual Features (15% weight — "miscellaneous"): Eye area (canthal tilt, hooding/upper eyelid support, zero scleral show), eyebrow thickness & low-set position, nasolabial folds, coloring & facial contrast, nose bridge/tip shape, philtrum-to-lip ratio, skin clarity, and hair framing.
-
-STEP 4 — STRICT UNIFIED 0.0–10.0 BELL-CURVE BOUNDARIES & GATING:
-- Ensure the weighted average (0.35*harmony + 0.25*dimorphism + 0.25*angularity + 0.15*miscellaneous) aligns cleanly with your "anatomicalSummary" tier placement:
-- CRITICAL FAILO RULE: When 2+ clear MAJOR Failos exist (such as marked chin/jaw recession, pronounced facial bloat, obvious scleral show, negative canthal tilt, or severe facial thirds imbalance), score the pillars so the weighted 0–10 total stays in LTN / Very Low (<= 4.3 / 10)—do NOT round up into 4.4+ (MTN). Minor imperfections on an otherwise balanced face do NOT force an LTN cap.${
-    mode === "masculine"
-      ? "\n- CRITICAL PRETTYBOY VS. CHAD GATE: High-appeal prettyboy faces (elite eyes, coloring, and harmony, but narrow/tapered/V-shaped jaw, softer chin width, short ramus, or light brow ridge) MUST score so their weighted total lands in Chadlite (6.9–8.4 / 10)—NEVER 8.5+ (Chad). Chad (8.5–9.5 / 10) is reserved strictly for men combining elite harmony/eye area WITH unmistakable high-masculinity bone mass (wide square jaw, strong ramus, prominent brow ridge, dimorphism >= 8.2)."
-      : ""
-  }
-- < 3.1 / 10 (< 31%) — Very Low Range: Major structural recession, severe asymmetry, or extreme facial bloat.
-- 3.1 – 4.3 / 10 (31%–43%) — LTN (Low Tier Normie): Below-average bone structure, soft jaw, or 2+ major flaws (a true ~4.0–4.3 normie lands strictly ~3.9–4.3 / 10 LTN, NEVER rounded up to 4.4+ MTN).
-- 4.4 – 5.5 / 10 (44%–55%) — MTN (Mid Tier Normie): Everyday average baseline (5.0 / 10 = 50th percentile).
-- 5.6 – 6.8 / 10 (56%–68%) — HTN (High Tier Normie): Clearly above average handsomeness, bone structure, and eye area.
-- 6.9 – 8.4 / 10 (69%–84%) — Chadlite: Standout top ~6–7%; strong Halos and crisp skeletal projection, including high-appeal prettyboy faces and any standout face with a minor lower-third, brow-ridge, or harmony limitation.
-- 8.5 – 9.5 / 10 (85%–95%) — Chad: Rare elite (~Top 0.5%); reserved strictly for near-flawless skeletal projection across EVERY pillar—unmistakable wide square jaw, strong vertical ramus, prominent low-set brow ridge, elite eye area, and zero significant Failos.
-- 9.6 – 10.0 / 10 (96%–100%) — True Adam (Theoretical Ceiling): Ultra-dense theoretical ceiling, essentially non-existent in everyday uploads and reserved strictly for prime-era supermodel/archetype perfection (zero Failos, stacked Halos).
+STEP 2 — ${buildSharedPslRubricPrompt(mode)}
 
 ${metricsText}`;
 

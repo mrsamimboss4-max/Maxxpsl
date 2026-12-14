@@ -22,7 +22,9 @@ import { Link } from "@/i18n/navigation";
 import {
   detectFallbackTimezoneCurrency,
   getPlanAmountForCurrency,
+  PRO_DAILY_COMPARISON_LIMIT,
   PRO_DAILY_SCAN_LIMIT,
+  PRO_DAILY_SHARE_LIMIT,
   PRO_PLAN_ORDER,
   PRO_PLANS,
   type BillingCurrency,
@@ -36,7 +38,7 @@ import {
 } from "@/lib/psl-engine";
 import type { PslScanResult } from "@/types/psl";
 
-const MAX_DAILY_PRO_REPORTS = 3;
+const MAX_DAILY_PRO_REPORTS = PRO_DAILY_COMPARISON_LIMIT;
 
 declare global {
   interface Window {
@@ -225,8 +227,8 @@ function UpgradeOfferContent({
           const money = getPlanAmountForCurrency(planId, currency);
           const features = [
             t("plans.featureScans", { limit: PRO_DAILY_SCAN_LIMIT }),
-            t("plans.featureGuide"),
-            t("plans.featureCards"),
+            t("plans.featureGuide", { limit: PRO_DAILY_COMPARISON_LIMIT }),
+            t("plans.featureCards", { limit: PRO_DAILY_SHARE_LIMIT }),
           ];
 
           return (

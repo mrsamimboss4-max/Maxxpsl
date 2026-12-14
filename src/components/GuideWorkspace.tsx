@@ -17,13 +17,11 @@ import {
   CheckCircle2,
   Crown,
   GitCompare,
-  HelpCircle,
   History,
   ImagePlus,
   Loader2,
   Lock,
   RefreshCw,
-  Send,
   Sparkles,
   TrendingDown,
   TrendingUp,
@@ -37,16 +35,15 @@ import {
   type VerifiedFacePayload,
 } from "@/lib/face-verify";
 import { readActiveGuideScanSession } from "@/lib/guide-session";
+import { PRO_DAILY_COMPARISON_LIMIT } from "@/lib/plans";
 import { classifyTierFromTen, getTierLabel } from "@/lib/psl-engine";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type {
   PastPresentComparisonReport,
-  ReportDoubtItem,
   ScaleMode,
 } from "@/types/psl";
 
-const MAX_DAILY_PRO_COMPARISONS = 3;
-const MAX_DOUBTS_PER_REPORT = 3;
+const MAX_DAILY_PRO_COMPARISONS = PRO_DAILY_COMPARISON_LIMIT;
 
 interface GuideWorkspaceProps {
   initialScanId?: string | null;
@@ -59,12 +56,6 @@ function asComparisonReport(
   if (!raw || !raw.past || !raw.present || !raw.comparisonAudit) {
     return null;
   }
-
-  const rowDoubts = Array.isArray(row.doubts)
-    ? (row.doubts as ReportDoubtItem[])
-    : Array.isArray(raw.doubts)
-      ? raw.doubts
-      : [];
 
   return {
     id: raw.id || (row.id ? String(row.id) : undefined),
@@ -88,7 +79,6 @@ function asComparisonReport(
         ? raw.comparisonAudit.exactFixesNextTier
         : [],
     },
-    doubts: rowDoubts,
     modelUsed: String(raw.modelUsed || "gemini-3.1-flash-lite"),
     createdAt:
       raw.createdAt ||
@@ -294,6 +284,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
 
   const pastInputRef = useRef<HTMLInputElement | null>(null);
   const presentInputRef = useRef<HTMLInputElement | null>(null);
+  const reportSectionRef = useRef<HTMLDivElement | null>(null);
 
   const [pastFace, setPastFace] = useState<VerifiedFacePayload | null>(null);
   const [pastBusy, setPastBusy] = useState(false);
@@ -317,10 +308,6 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
   const [compareError, setCompareError] = useState<string | null>(null);
   const [activeReport, setActiveReport] =
     useState<PastPresentComparisonReport | null>(null);
-
-  const [doubtQuestion, setDoubtQuestion] = useState("");
-  const [askingDoubt, setAskingDoubt] = useState(false);
-  const [doubtError, setDoubtError] = useState<string | null>(null);
 
   const refreshAccountState = useCallback(async () => {
     try {
@@ -359,6 +346,14 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
   }, []);
 
   useEffect(() => {
+    // Always open /guide with fresh empty Past/Present uploaders and no pre-opened report
+    setPastFace(null);
+    setPresentFace(null);
+    setPastError(null);
+    setPresentError(null);
+    setCompareError(null);
+    setActiveReport(null);
+
     const sessionStored = readActiveGuideScanSession();
     if (sessionStored?.scan?.scaleMode) {
       setMode(sessionStored.scan.scaleMode);
@@ -478,7 +473,6 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
 
     setComparing(true);
     setCompareError(null);
-    setDoubtError(null);
 
     try {
       const res = await fetch("/api/coaching", {
@@ -509,8 +503,13 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
       }
 
       setActiveReport(data.report);
-      setDoubtQuestion("");
       refreshAccountState();
+      window.requestAnimationFrame(() => {
+        reportSectionRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
     } catch (err) {
       setCompareError(
         err instanceof Error ? err.message : t("errors.coachingFailed")
@@ -528,82 +527,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
     [reports]
   );
 
-  const displayedReport = useMemo(() => {
-    if (activeReport) {
-      if (activeReport.id) {
-        const synced = savedComparisons.find((r) => r.id === activeReport.id);
-        if (synced && (synced.doubts?.length ?? 0) > (activeReport.doubts?.length ?? 0)) {
-          return { ...activeReport, doubts: synced.doubts };
-        }
-      }
-      return activeReport;
-    }
-    return savedComparisons[0] || null;
-  }, [activeReport, savedComparisons]);
-
-  const activeDoubts = useMemo(
-    () =>
-      Array.isArray(displayedReport?.doubts) ? displayedReport.doubts : [],
-    [displayedReport]
-  );
-
-  const doubtsRemaining = Math.max(
-    0,
-    MAX_DOUBTS_PER_REPORT - activeDoubts.length
-  );
-
-  const handleAskDoubt = async (e: FormEvent) => {
-    e.preventDefault();
-    const reportId = displayedReport?.id;
-    const trimmed = doubtQuestion.trim();
-    if (
-      !reportId ||
-      trimmed.length < 3 ||
-      doubtsRemaining <= 0 ||
-      askingDoubt
-    ) {
-      return;
-    }
-
-    setAskingDoubt(true);
-    setDoubtError(null);
-
-    try {
-      const res = await fetch("/api/coaching/doubt", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          reportId,
-          question: trimmed.slice(0, 250),
-          locale,
-        }),
-      });
-
-      const data = (await res.json()) as {
-        doubts?: ReportDoubtItem[];
-        error?: string;
-      };
-
-      if (!res.ok || !Array.isArray(data.doubts)) {
-        if (Array.isArray(data.doubts) && displayedReport) {
-          setActiveReport({ ...displayedReport, doubts: data.doubts });
-        }
-        throw new Error(data.error || t("doubts.errorFailed"));
-      }
-
-      if (displayedReport) {
-        setActiveReport({ ...displayedReport, doubts: data.doubts });
-        refreshAccountState();
-      }
-      setDoubtQuestion("");
-    } catch (err) {
-      setDoubtError(
-        err instanceof Error ? err.message : t("doubts.errorFailed")
-      );
-    } finally {
-      setAskingDoubt(false);
-    }
-  };
+  const displayedReport = activeReport;
 
   const chartMetrics = useMemo(() => {
     if (!displayedReport) return [];
@@ -891,7 +815,10 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
 
               {/* Visual Comparison Output */}
               {displayedReport ? (
-                <div className="space-y-6 border-t border-zinc-200 pt-7 dark:border-white/10">
+                <div
+                  ref={reportSectionRef}
+                  className="scroll-mt-24 space-y-6 border-t border-zinc-200 pt-7 dark:border-white/10"
+                >
                   {/* 1. Hero Progression Banner */}
                   {(() => {
                     const prog = displayedReport.progressionPercent;
@@ -1240,98 +1167,6 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                       <span>{t("table.universalTip")}</span>
                     </div>
                   </div>
-
-                  {/* Report Doubts (3 Questions Included) */}
-                  <div className="rounded-xl border border-zinc-200 bg-zinc-50/90 p-5 dark:border-white/10 dark:bg-white/[0.02]">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <HelpCircle
-                          aria-hidden="true"
-                          className="h-4 w-4 text-[#9E7812] dark:text-[#D4AF37]"
-                        />
-                        <h3 className="font-semibold text-zinc-950 dark:text-zinc-100">
-                          {t("doubts.heading")}
-                        </h3>
-                      </div>
-                      <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#8B670B] dark:text-[#F6D365]">
-                        {t("doubts.remainingBadge", {
-                          remaining: doubtsRemaining,
-                          total: MAX_DOUBTS_PER_REPORT,
-                        })}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-                      {t("doubts.subtitle")}
-                    </p>
-
-                    {activeDoubts.length > 0 ? (
-                      <div className="mt-4 space-y-3">
-                        {activeDoubts.map((d) => (
-                          <div
-                            key={d.id}
-                            className="rounded-xl border border-zinc-200 bg-white p-3.5 dark:border-white/10 dark:bg-[#09090b]"
-                          >
-                            <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                              {d.question}
-                            </p>
-                            <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
-                              {d.answer}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    ) : null}
-
-                    <form onSubmit={handleAskDoubt} className="mt-4 space-y-2">
-                      <div className="flex flex-col gap-2 sm:flex-row">
-                        <input
-                          type="text"
-                          maxLength={250}
-                          disabled={
-                            askingDoubt ||
-                            doubtsRemaining <= 0 ||
-                            !displayedReport?.id
-                          }
-                          value={doubtQuestion}
-                          onChange={(e) =>
-                            setDoubtQuestion(e.target.value.slice(0, 250))
-                          }
-                          placeholder={
-                            doubtsRemaining <= 0
-                              ? t("doubts.exhaustedNote")
-                              : t("doubts.placeholder")
-                          }
-                          className="h-11 flex-1 rounded-xl border border-zinc-300 bg-white px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-[#09090b] dark:text-zinc-100 dark:placeholder:text-zinc-500"
-                        />
-                        <button
-                          type="submit"
-                          disabled={
-                            askingDoubt ||
-                            doubtsRemaining <= 0 ||
-                            !displayedReport?.id ||
-                            doubtQuestion.trim().length < 3
-                          }
-                          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-5 text-sm font-semibold text-[#0A0B0E] transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
-                        >
-                          {askingDoubt ? (
-                            <Loader2
-                              aria-hidden="true"
-                              className="h-4 w-4 animate-spin"
-                            />
-                          ) : (
-                            <Send aria-hidden="true" className="h-4 w-4" />
-                          )}
-                          <span>{t("doubts.askCta")}</span>
-                        </button>
-                      </div>
-                      <div className="flex items-center justify-between text-[11px] text-zinc-500">
-                        <span>{doubtError || ""}</span>
-                        <span className="font-mono tabular-nums">
-                          {doubtQuestion.length} / 250
-                        </span>
-                      </div>
-                    </form>
-                  </div>
                 </div>
               ) : null}
             </section>
@@ -1368,8 +1203,12 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                         type="button"
                         onClick={() => {
                           setActiveReport(item);
-                          setDoubtError(null);
-                          setDoubtQuestion("");
+                          window.requestAnimationFrame(() => {
+                            reportSectionRef.current?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "start",
+                            });
+                          });
                         }}
                         className={`rounded-xl border p-3.5 text-start transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
                           isActive

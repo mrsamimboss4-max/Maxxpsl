@@ -40,7 +40,7 @@
     "challengeBanner": "Mode tantangan: Kalahkan {score} / 10 — Merasa bisa unggul?",
     "privacyBadge": "Analisis AI sementara — foto tidak pernah disimpan",
     "dailyLimits": "Sisa hari ini: {scansRemaining} / {scanLimit} scan gratis · {sharesRemaining} / {shareLimit} kartu bagikan",
-    "proLimits": "100 pindaian/hari & 100 Kartu Mog Pro Terverifikasi/Hari aktif",
+    "proLimits": "100 pindaian/hari · 10 Kartu Mog Pro/hari · 5 Perbandingan/hari",
     "authorityNote": "Skor absolut FPR ditenagai mesin AI hibrida kami, dikalibrasi secara ketat berdasarkan pedoman komunitas PSL."
   },
   "scanner": {
@@ -159,7 +159,7 @@
     "hidePhoto": "Sembunyikan Foto",
     "downloadPng": "Unduh Kartu PNG",
     "copied": "Tautan tantangan disalin!",
-    "shareLimitReached": "Batas gratis tercapai (5 bagikan/hari). Buka Pro untuk 100 Kartu Mog Pro Terverifikasi/Hari & Stempel Persentil.",
+    "shareLimitReached": "Batas gratis tercapai (2 Kartu Mog/hari). Buka Pro untuk 10 Kartu Mog Pro Terverifikasi/hari.",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
     "photoHiddenLabel": "Foto Disembunyikan (Mode Privasi)",
@@ -167,11 +167,15 @@
     "verifiedBadgeUi": "TERVERIFIKASI · MESIN FPR",
     "topPercentPrefix": "Top",
     "verifiedProSeal": "TERVERIFIKASI · FPR+ PRO",
-    "proShareLimitReached": "Batas harian 100 bagikan Kartu Mog Pro tercapai hari ini. Reset otomatis pada 00:00 UTC.",
+    "proShareLimitReached": "Batas harian 10 Kartu Mog Pro tercapai. Reset otomatis pukul 00:00 UTC.",
     "shareChallengeBtn": "Bagikan Tantangan: Berani adu skor?",
     "shareNativeTitle": "Berani adu skor denganku? ({score} / 10 · {tier})",
     "shareNativeText": "Skor saya {score} / 10 ({tier}) di Free PSL Ratings. Pindai wajah Anda sekarang untuk mengadu skor!",
-    "shareCreateError": "Gagal membuat tautan tantangan. Silakan coba lagi."
+    "shareCreateError": "Gagal membuat tautan tantangan. Silakan coba lagi.",
+    "generateMogCard": "Buat Kartu Mog Saya",
+    "cardsRemaining": "Tersisa {remaining} / {total} hari ini",
+    "cardsRemainingShort": "Tersisa {remaining} / {total} hari ini",
+    "onDemandHint": "Buat Kartu Mog terverifikasi sesuai permintaan (menggunakan 1 kredit kartu harian)."
   },
   "auth": {
     "modalTitle": "Simpan & Buka Rencana Looksmaxxing Anda",
@@ -220,7 +224,7 @@
     "verifyingPayment": "Memverifikasi pembayaran & mengaktifkan Pro…",
     "checkoutDescription": "Free PSL Ratings Pro + Panduan Looksmaxxing Pribadi",
     "proEngineTag": "MESIN PANDUAN LOOKSMAXXING & DIET PRIBADI",
-    "proBenefitsTag": "100 Pindaian/Hari · 100 Kartu Mog Terverifikasi/Hari",
+    "proBenefitsTag": "100 Pindaian/hari · 10 Kartu Mog Pro/hari · 5 Perbandingan/hari",
     "runScanFirst": "Lakukan pemindaian wajah di atas terlebih dahulu untuk membuat rencana.",
     "errors": {
       "checkoutScript": "Gagal memuat skrip pembayaran aman.",
@@ -238,14 +242,14 @@
       "zonesDesc": "Rincian Harmoni, Dimorfisme, Angularitas, area mata, rahang, dan kulit.",
       "guideTitle": "Bandingkan Masa Lalumu — Mesin Glow-Up & Progresi",
       "guideDesc": "Unggah foto lama dan terbaru untuk menghitung % progresi akurat, grafik ganda, dan perbaikan spesifik.",
-      "scansTitle": "100 Scan/Hari & Kartu Terverifikasi",
-      "scansDesc": "Pantau progres wajah harian dengan 100 Kartu Mog Pro Terverifikasi/Hari & Stempel Persentil."
+      "scansTitle": "100 Pindaian/hari & 10 Kartu Mog/hari",
+      "scansDesc": "100 pindaian/hari, 10 Kartu Mog Pro Terverifikasi/hari, dan 5 Perbandingan Masa Lalu vs. Sekarang/hari."
     },
     "plans": {
       "bestValue": "Paling Hemat",
       "featureScans": "{limit} scan/hari",
-      "featureGuide": "Bandingkan Masa Lalu (3/hari) & Grafik Progresi",
-      "featureCards": "100 Kartu Mog Pro Terverifikasi/Hari & Stempel Persentil",
+      "featureGuide": "Bandingkan Masa Lalumu ({limit} perbandingan/hari)",
+      "featureCards": "{limit} Kartu Mog Pro Terverifikasi/hari & Stempel Persentil",
       "pro_1m": {
         "title": "Pro 1 Bulan",
         "duration": "Akses 30 hari"
@@ -271,16 +275,7 @@
     },
     "generatePlanLocked": "Unggah Foto Masa Lalu & Sekarang untuk Membandingkan",
     "reportsQuotaBadge": "Tersisa {remaining} / {total} perbandingan hari ini",
-    "reportsLimitReached": "Batas harian 3 perbandingan tercapai. Reset besok pukul 00:00 UTC.",
-    "doubts": {
-      "heading": "Pertanyaan Perbandingan (Termasuk 3 Pertanyaan)",
-      "subtitle": "Ajukan pertanyaan spesifik mengenai progresi wajah Masa Lalu vs. Sekarang atau langkah naik tier.",
-      "remainingBadge": "Sisa {remaining} / {total} pertanyaan",
-      "placeholder": "Tulis pertanyaan spesifik tentang laporan ini (maks. 250 karakter)…",
-      "exhaustedNote": "Ketiga kuota pertanyaan untuk laporan ini telah terpakai.",
-      "askCta": "Tanyakan",
-      "errorFailed": "Gagal menjawab pertanyaan. Silakan coba lagi."
-    },
+    "reportsLimitReached": "Batas harian 5 perbandingan tercapai. Reset besok pukul 00:00 UTC.",
     "banner": {
       "title": "Bandingkan Masa Lalumu — Mesin Glow-Up & Progresi",
       "subtitle": "Unggah satu foto Masa Lalu dan satu foto Sekarang. AI terkalibrasi PSL kami membandingkan keduanya secara berdampingan, menghitung % progresi akurat, dan menunjukkan peningkatan atau kemunduran.",
@@ -293,7 +288,7 @@
       "signInDesc": "Masuk dengan Google atau Email OTP untuk membandingkan foto masa lalu dan sekarang.",
       "signInCta": "Masuk",
       "proRequiredHeading": "FPR+ PRO Diperlukan untuk Perbandingan Masa Lalu vs. Sekarang",
-      "proRequiredDesc": "Buka paket Pro di halaman utama untuk mengakses grafik progresi berdampingan, tabel detail, dan tanya jawab.",
+      "proRequiredDesc": "Buka paket Pro di halaman utama untuk mengakses grafik progresi, tabel detail, dan 5 perbandingan/hari.",
       "proRequiredCta": "Lihat Paket Pro"
     },
     "table": {

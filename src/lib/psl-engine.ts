@@ -8,7 +8,7 @@ import type {
 } from "@/types/psl";
 
 export const FREE_DAILY_SCAN_LIMIT = 5;
-export const FREE_DAILY_SHARE_LIMIT = 5;
+export const FREE_DAILY_SHARE_LIMIT = 2;
 
 export const PSL_TIERS: PslTierMeta[] = [
   {

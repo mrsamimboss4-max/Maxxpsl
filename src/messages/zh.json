@@ -40,7 +40,7 @@
     "challengeBanner": "挑战模式：超越 {score} / 10 — 觉得你能赢过对方吗？",
     "privacyBadge": "临时 AI 分析 — 照片绝不存储",
     "dailyLimits": "今日剩余免费扫描：{scansRemaining} / {scanLimit} · 剩余分享次数：{sharesRemaining} / {shareLimit}",
-    "proLimits": "已解锁每日 100 次扫描及 100 张 Verified Pro Mog 评分卡",
+    "proLimits": "每日 100 次扫描 · 每日 10 张 Pro 认证 Mog 卡 · 每日 5 次对比",
     "authorityNote": "FPR 绝对评分由混合 AI 引擎驱动，严格依据 PSL 社区美学标准校准。"
   },
   "scanner": {
@@ -159,7 +159,7 @@
     "hidePhoto": "隐藏照片",
     "downloadPng": "下载 PNG 评分卡",
     "copied": "挑战链接已复制！",
-    "shareLimitReached": "今日免费分享次数已达上限（5 次/天）。解锁 Pro 享每日 100 张 Verified Pro Mog 评分卡及百分位印章。",
+    "shareLimitReached": "已达免费每日 2 张 Mog 卡上限。解锁 Pro 即可享受每日 10 张 Pro 认证 Mog 卡与全球排名印章。",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
     "photoHiddenLabel": "照片已隐藏（隐私模式）",
@@ -167,11 +167,15 @@
     "verifiedBadgeUi": "认证 · FPR 引擎",
     "topPercentPrefix": "前",
     "verifiedProSeal": "已验证 · FPR+ PRO",
-    "proShareLimitReached": "今日已达 Pro 每日 100 次 Mog 评分卡分享上限，将于 00:00 UTC 自动重置。",
+    "proShareLimitReached": "今日 10 张 Pro Mog 卡额度已用完，将于 00:00 UTC 自动重置。",
     "shareChallengeBtn": "发起挑战：你觉得你能超越我吗？",
     "shareNativeTitle": "你觉得你能超越我吗？({score} / 10 · {tier})",
     "shareNativeText": "我在 Free PSL Ratings 测得了 {score} / 10（{tier}）。来测一测看你能不能比我更出众！",
-    "shareCreateError": "无法创建挑战链接，请重试。"
+    "shareCreateError": "无法创建挑战链接，请重试。",
+    "generateMogCard": "生成我的 Mog 卡",
+    "cardsRemaining": "今日剩余 {remaining} / {total}",
+    "cardsRemainingShort": "今日剩余 {remaining} / {total}",
+    "onDemandHint": "按需生成专属豪华认证 Mog 评分卡（每次消耗 1 张每日卡片额度）。"
   },
   "auth": {
     "modalTitle": "保存结果并解锁你的提升计划",
@@ -220,7 +224,7 @@
     "verifyingPayment": "正在验证付款并激活 Pro…",
     "checkoutDescription": "Free PSL Ratings Pro 通行证 + 专属颜值提升指南",
     "proEngineTag": "专属颜值提升与饮食引擎",
-    "proBenefitsTag": "每日 100 次扫描 · 每日 100 张认证评分卡",
+    "proBenefitsTag": "每日 100 次扫描 · 每日 10 张 Pro 认证 Mog 卡 · 每日 5 次过去对比",
     "runScanFirst": "请先在上方完成一次面部扫描，再生成专属指导方案。",
     "errors": {
       "checkoutScript": "无法加载安全结账组件。",
@@ -238,14 +242,14 @@
       "zonesDesc": "深度解析面部协调度、性别特征、立体骨相、眼区、下颌线与肤质表现。",
       "guideTitle": "对比过去 — 颜值蜕变与进阶分析引擎",
       "guideDesc": "上传过去与现在的照片，计算准确进步百分比、双柱对比差值与下一等级针对性修复建议。",
-      "scansTitle": "每日 100 次扫描与认证 Mog 评分卡",
-      "scansDesc": "每日追踪面部变化，享每日 100 张 Verified Pro Mog 评分卡及百分位印章。"
+      "scansTitle": "每日 100 次扫描 · 每日 10 张认证 Mog 卡",
+      "scansDesc": "每日 100 次扫描、10 张 Pro 认证 Mog 卡与排名印章，以及每日 5 次过去对比。"
     },
     "plans": {
       "bestValue": "超值推荐",
       "featureScans": "每日 {limit} 次扫描",
-      "featureGuide": "对比过去 (每日3次) 与进阶图表",
-      "featureCards": "每日 100 张 Verified Pro Mog 评分卡及百分位印章",
+      "featureGuide": "对比过去 (每日 {limit} 次)",
+      "featureCards": "每日 {limit} 张 Pro 认证 Mog 卡与排名印章",
       "pro_1m": {
         "title": "1 个月 Pro",
         "duration": "30 天使用权"
@@ -271,16 +275,7 @@
     },
     "generatePlanLocked": "上传过去与现在两张照片以解锁对比",
     "reportsQuotaBadge": "今日剩余 {remaining} / {total} 次对比",
-    "reportsLimitReached": "今日已达 3 次对比上限，将于明日 00:00 UTC 重置。",
-    "doubts": {
-      "heading": "对比报告疑问解答（含 3 次提问）",
-      "subtitle": "针对您过去与现在的面部变化、进步细节或下一等级调整提出精准追问。",
-      "remainingBadge": "剩余 {remaining} / {total} 次提问",
-      "placeholder": "输入关于本报告的具体问题（最多250字）…",
-      "exhaustedNote": "本报告的 3 次追问额度已全部用完。",
-      "askCta": "提交疑问",
-      "errorFailed": "暂时无法回答您的疑问，请重试。"
-    },
+    "reportsLimitReached": "今日已达 5 次过去与现在对比上限，将于明日 00:00 UTC 重置。",
     "banner": {
       "title": "对比过去 — 颜值蜕变与进阶分析引擎",
       "subtitle": "上传一张过去照片和一张现在照片。经PSL严格校准的AI将并排对比两者，计算您的准确进步百分比，并指出提升或退步的具体细节。",
@@ -293,7 +288,7 @@
       "signInDesc": "使用 Google 或邮箱验证码登录，并排对比过去与现在照片并解锁进阶报告。",
       "signInCta": "登录",
       "proRequiredHeading": "需要 FPR+ PRO 才能使用过去与现在对比",
-      "proRequiredDesc": "在首页解锁 Pro 通行证即可使用并排进步图表、详细对比表格与追问解答。",
+      "proRequiredDesc": "在首页解锁 Pro 通行证即可使用并排进步图表、详细对比表格与每日 5 次对比分析。",
       "proRequiredCta": "查看 Pro 方案"
     },
     "table": {

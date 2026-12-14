@@ -21,6 +21,10 @@ import {
   getTierLabel,
   tenScaleToPsl,
 } from "@/lib/psl-engine";
+import {
+  buildSharedPslRubricPrompt,
+  formatPslMetricsContext,
+} from "@/lib/psl-rubric";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type {
@@ -77,16 +81,7 @@ function formatSnapshotMetrics(
   metrics?: FacialMetrics,
   mode: ScaleMode = "masculine"
 ): string {
-  if (!metrics) return `${label}: No geometric notes.`;
-  return `${label} Telemetry (${mode} · ${
-    metrics.isAngledPose
-      ? `ANGLED POSE yaw=${metrics.yawDeg}°, roll=${metrics.rollDeg}° — do NOT penalize`
-      : "straight-on"
-  }): ${
-    metrics.isAngledPose
-      ? ""
-      : `fWHR=${metrics.facialWidthToHeightRatio}, symmetry=${metrics.symmetryIndex}%, `
-  }canthalTilt=${metrics.canthalTiltDeg}°, midfaceRatio=${metrics.midfaceRatio}, skinEvenness=${metrics.skinEvenness}/100, underEyeFreshness=${metrics.underEyeContrast}/100`;
+  return formatPslMetricsContext(metrics, mode, label);
 }
 
 function buildSnapshotAssessment(
@@ -210,22 +205,19 @@ export async function POST(request: Request) {
   const locale = body?.locale || "en";
   const targetLanguage = GUIDE_LANGUAGE_NAMES[locale] || "English";
 
-  const prompt = `Act as an elite, strictly calibrated human PSL facial aesthetics evaluator ("Smart Human Eye") performing a **Side-by-Side Past vs. Present Transformation Audit** on TWO portraits of the same person:
+  const prompt = `Act as an elite, completely objective human PSL facial aesthetics rater ("Smart Human Eye") performing a Deep Anatomical Inspection and **Side-by-Side Past vs. Present Transformation Audit** on TWO portraits of the same person:
 - IMAGE 1 = **PAST SELF**
 - IMAGE 2 = **PRESENT SELF**
 
-Evaluate BOTH portraits with the EXACT SAME strict PSL 0.0–10.0 bell-curve rubric so their scores can be compared directly on identical standards:
+Evaluate BOTH portraits independently on the EXACT SAME strict PSL calibration rubric used by our single-face scanner so both Basic Scan and Compare Your Past produce identical calibrated ratings:
 
-STEP 1 — IDENTICAL STRICT PSL 0.0–10.0 CALIBRATION FOR BOTH PAST AND PRESENT:
-- Score each of the 4 pillars ("harmony", "dimorphism", "angularity", "misc") on 0.0–10.0 (1 decimal) for **past** AND **present**.
-- Overall 0–10 is computed cleanly as: 0.35*harmony + 0.25*dimorphism + 0.25*angularity + 0.15*misc.
-- Do NOT penalize angled poses, slight filters, or plain backgrounds—judge pure facial aesthetics, bone definition, facial leanness/bloat, eye area, skin clarity, and hair/grooming presentation.
-- ${
-    mode === "masculine"
-      ? "MASCULINITY GATE: Evaluate bigonial jaw width, vertical ramus, chin breadth, and brow ridge strictly. High-appeal prettyboys without heavy bone mass stay in Chadlite (6.9–8.4 / 10); reserve Chad (8.5–9.5 / 10) for elite bone mass across every pillar."
-      : "FEMININITY GATE: Evaluate feminine neoteny, soft-bone harmony, zygomatic balance, eye framing, and lower-third delicacy."
-  }
-- Tier cutoffs: <3.1 Very Low Range · 3.1–4.3 LTN · 4.4–5.5 MTN (5.0 avg) · 5.6–6.8 HTN · 6.9–8.4 Chadlite · 8.5–9.5 Chad · 9.6–10.0 True Adam ceiling.
+STEP 1 — OBSERVATIONS FIRST ON BOTH PORTRAITS:
+For BOTH "past" and "present", inspect all 4 pillars carefully and populate:
+- "halos": Concrete standout elite traits visibly present (e.g., deep-set hooded eye area with positive canthal tilt, sharp gonial angle & ramus, hollow cheeks & zygomatic width). Use [] if none stand out.
+- "failos": ONLY clear significant structural or aesthetic flaws visibly present (e.g., weak/recessed chin or mandible, facial bloat / soft buccal cheeks, scleral show, negative canthal tilt, skin blemishes or under-eye hollowness). Use [] if none.
+Then assign the 4 category scores ("harmony", "dimorphism", "angularity", "misc") for "past" and "present" strictly under our unified rubric:
+
+${buildSharedPslRubricPrompt(mode)}
 
 STEP 2 — GENUINE, BLUNT, CONSTRUCTIVE SIDE-BY-SIDE AUDIT:
 Compare IMAGE 1 (Past) directly against IMAGE 2 (Present) with zero sycophancy or filler. Note real visual deltas (facial bloat/water retention vs hollow cheeks, gonial jawline sharpness, skin acne/texture clarity, under-eye fatigue/dark circles, eyebrow/hair framing, facial leanness, posture/camera framing):
@@ -250,15 +242,23 @@ ${formatSnapshotMetrics("IMAGE 2 (Present)", body?.presentMetrics, mode)}`;
       angularity: { type: Type.NUMBER },
       misc: { type: Type.NUMBER },
     },
+    propertyOrdering: [
+      "halos",
+      "failos",
+      "harmony",
+      "dimorphism",
+      "angularity",
+      "misc",
+    ],
     required: ["halos", "failos", "harmony", "dimorphism", "angularity", "misc"],
   };
 
   const schema: GenerateContentConfig["responseSchema"] = {
     type: Type.OBJECT,
     properties: {
-      summary: { type: Type.STRING },
       past: snapshotSchema,
       present: snapshotSchema,
+      summary: { type: Type.STRING },
       comparisonAudit: {
         type: Type.OBJECT,
         properties: {
@@ -269,7 +269,8 @@ ${formatSnapshotMetrics("IMAGE 2 (Present)", body?.presentMetrics, mode)}`;
         required: ["whatImproved", "whatLacksOrRegressed", "exactFixesNextTier"],
       },
     },
-    required: ["summary", "past", "present", "comparisonAudit"],
+    propertyOrdering: ["past", "present", "summary", "comparisonAudit"],
+    required: ["past", "present", "summary", "comparisonAudit"],
   };
 
   const baseConfig: GenerateContentConfig = {

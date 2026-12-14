@@ -4,10 +4,12 @@ import {
   type Part,
 } from "@google/genai";
 
+import { PRO_DAILY_COMPARISON_LIMIT } from "@/lib/plans";
+
 export const GUIDE_PRIMARY_MODEL = "gemma-4-26b-a4b-it";
 export const GUIDE_FALLBACK_MODEL = "gemini-3.5-flash-lite";
 
-export const MAX_DAILY_PRO_REPORTS = 3;
+export const MAX_DAILY_PRO_REPORTS = PRO_DAILY_COMPARISON_LIMIT;
 export const MAX_DOUBTS_PER_REPORT = 3;
 
 export const GUIDE_LANGUAGE_NAMES: Record<string, string> = {

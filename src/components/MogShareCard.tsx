@@ -50,6 +50,7 @@ export function MogShareCard({
   const locale = useLocale();
 
   const [showPhoto, setShowPhoto] = useState(true);
+  const [cardGenerated, setCardGenerated] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [limitError, setLimitError] = useState(false);
@@ -59,6 +60,7 @@ export function MogShareCard({
   const [shareError, setShareError] = useState<string | null>(null);
   const cachedChallengeRef = useRef<{ scanKey: string; url: string } | null>(null);
   const renderSeqRef = useRef(0);
+  const scanIdentity = scan.localId || scan.id || `${scan.pslScore}:${scan.createdAt}`;
 
   const account: ScorecardAccount | undefined = useMemo(() => {
     const display =
@@ -94,7 +96,19 @@ export function MogShareCard({
     [scan.scaleMode, t, tResults]
   );
 
+  // Reset generated card when a new scan completes (strictly on-demand, zero auto-render)
   useEffect(() => {
+    renderSeqRef.current += 1;
+    setCardGenerated(false);
+    setPreviewUrl(null);
+    setLimitError(false);
+    setShareError(null);
+    setCopied(false);
+  }, [scanIdentity]);
+
+  // Re-render live preview only after user explicitly generated the card
+  useEffect(() => {
+    if (!cardGenerated) return;
     const seq = ++renderSeqRef.current;
     setRendering(true);
 
@@ -115,19 +129,21 @@ export function MogShareCard({
           setRendering(false);
         }
       });
-  }, [scan, scan.photoDataUrl, showPhoto, isPro, account, scorecardLabels]);
+  }, [cardGenerated, scan, scan.photoDataUrl, showPhoto, isPro, account, scorecardLabels]);
 
   const activeShareLimit = isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT;
+  const sharesRemaining = Math.max(0, activeShareLimit - sharesUsed);
 
-  const handleDownload = async () => {
+  const handleGenerateCard = async () => {
     setLimitError(false);
+    setShareError(null);
     if (sharesUsed >= activeShareLimit) {
       setLimitError(true);
       if (!isPro) onNeedUpgrade();
       return;
     }
 
-    setDownloading(true);
+    setRendering(true);
     try {
       const ok = await onShareRecorded();
       if (!ok) {
@@ -136,6 +152,30 @@ export function MogShareCard({
         return;
       }
 
+      const seq = ++renderSeqRef.current;
+      const url = await renderScorecardPng({
+        scan,
+        showPhoto,
+        isPro,
+        account,
+        labels: scorecardLabels,
+      });
+
+      if (renderSeqRef.current === seq) {
+        setPreviewUrl(url);
+        setCardGenerated(true);
+      }
+    } catch {
+      setShareError(t("shareCreateError"));
+    } finally {
+      setRendering(false);
+    }
+  };
+
+  const handleDownload = async () => {
+    if (!cardGenerated) return;
+    setDownloading(true);
+    try {
       // Always generate fresh PNG reflecting the exact current showPhoto & account state
       const url = await renderScorecardPng({
         scan,
@@ -156,22 +196,10 @@ export function MogShareCard({
   };
 
   const handleShareChallenge = async () => {
-    setLimitError(false);
+    if (!cardGenerated) return;
     setShareError(null);
-    if (sharesUsed >= activeShareLimit) {
-      setLimitError(true);
-      if (!isPro) onNeedUpgrade();
-      return;
-    }
-
     setSharingChallenge(true);
     try {
-      const ok = await onShareRecorded();
-      if (!ok) {
-        setLimitError(true);
-        if (!isPro) onNeedUpgrade();
-        return;
-      }
 
       const scanKey = `${scan.localId || scan.id}:${scan.pslScore}:${isPro ? 1 : 0}:${account?.displayName || ""}`;
       let challengeUrl =
@@ -235,97 +263,141 @@ export function MogShareCard({
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{t("subtitle")}</p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowPhoto((prev) => !prev)}
-          aria-pressed={!showPhoto}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-4 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:text-white"
-        >
-          {showPhoto ? (
-            <>
-              <EyeOff aria-hidden="true" className="h-4 w-4 text-[#9E7812] dark:text-[#f5c451]" />
-              <span>{t("hidePhoto")}</span>
-            </>
-          ) : (
-            <>
-              <Eye aria-hidden="true" className="h-4 w-4 text-[#9E7812] dark:text-[#f5c451]" />
-              <span>{t("showPhoto")}</span>
-            </>
-          )}
-        </button>
+        {cardGenerated ? (
+          <button
+            type="button"
+            onClick={() => setShowPhoto((prev) => !prev)}
+            aria-pressed={!showPhoto}
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-4 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:text-white"
+          >
+            {showPhoto ? (
+              <>
+                <EyeOff aria-hidden="true" className="h-4 w-4 text-[#9E7812] dark:text-[#f5c451]" />
+                <span>{t("hidePhoto")}</span>
+              </>
+            ) : (
+              <>
+                <Eye aria-hidden="true" className="h-4 w-4 text-[#9E7812] dark:text-[#f5c451]" />
+                <span>{t("showPhoto")}</span>
+              </>
+            )}
+          </button>
+        ) : (
+          <span className="inline-flex shrink-0 items-center rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-xs font-medium text-[#8B670B] tabular-nums dark:text-[#F6D365]">
+            {t("cardsRemaining", {
+              remaining: sharesRemaining,
+              total: activeShareLimit,
+            })}
+          </span>
+        )}
       </div>
 
-      <div className="mt-5 grid items-center gap-6 lg:grid-cols-[260px_1fr]">
-        <div className="relative mx-auto w-full max-w-[260px] overflow-hidden rounded-xl border border-zinc-200 bg-[#09090b] dark:border-zinc-800">
-          {previewUrl ? (
-            <img
-              src={previewUrl}
-              alt="Downloadable PSL Scorecard Preview"
-              width={260}
-              height={325}
-              className="h-auto w-full object-cover"
-            />
-          ) : (
-            <div className="flex aspect-[4/5] items-center justify-center text-xs text-zinc-500">
-              {rendering ? "Rendering…" : "Preview"}
-            </div>
-          )}
-          {rendering && previewUrl ? (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
-              <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-[#D4AF37]" />
-            </div>
-          ) : null}
+      {!cardGenerated ? (
+        <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-xl border border-dashed border-zinc-300 bg-zinc-50/70 p-4 sm:flex-row sm:items-center sm:p-5 dark:border-white/15 dark:bg-[#09090b]">
+          <p className="text-xs leading-relaxed text-zinc-600 sm:text-sm dark:text-zinc-400">
+            {t("onDemandHint")}
+          </p>
+
+          <button
+            type="button"
+            disabled={rendering}
+            onClick={handleGenerateCard}
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-6 text-sm font-semibold text-[#09090b] shadow-xs transition-opacity hover:opacity-95 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+          >
+            {rendering ? (
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles aria-hidden="true" className="h-4 w-4" />
+            )}
+            <span>
+              {t("generateMogCard")} ·{" "}
+              {t("cardsRemainingShort", {
+                remaining: sharesRemaining,
+                total: activeShareLimit,
+              })}
+            </span>
+          </button>
         </div>
-
-        <div className="space-y-4">
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              disabled={downloading}
-              onClick={handleDownload}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
-            >
-              {downloading ? (
-                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-              ) : (
-                <Download aria-hidden="true" className="h-4 w-4" />
-              )}
-              <span>{t("downloadPng")}</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={sharingChallenge}
-              onClick={handleShareChallenge}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-5 text-sm font-semibold text-[#8B670B] transition-colors hover:bg-[#D4AF37]/20 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-[#D4AF37]/45 dark:text-[#F6D365] dark:hover:bg-[#D4AF37]/20"
-            >
-              {sharingChallenge ? (
-                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-              ) : copied ? (
-                <Check
-                  aria-hidden="true"
-                  className="h-4 w-4 text-emerald-500 dark:text-emerald-400"
-                />
-              ) : (
-                <Share2 aria-hidden="true" className="h-4 w-4" />
-              )}
-              <span>
-                {copied ? t("copied") : t("shareChallengeBtn")}
-              </span>
-            </button>
+      ) : (
+        <div className="mt-5 grid items-center gap-6 lg:grid-cols-[260px_1fr]">
+          <div className="relative mx-auto w-full max-w-[260px] overflow-hidden rounded-xl border border-zinc-200 bg-[#09090b] dark:border-zinc-800">
+            {previewUrl ? (
+              <img
+                src={previewUrl}
+                alt="Downloadable PSL Scorecard Preview"
+                width={260}
+                height={325}
+                className="h-auto w-full object-cover"
+              />
+            ) : (
+              <div className="flex aspect-[4/5] items-center justify-center text-xs text-zinc-500">
+                {rendering ? "Rendering…" : "Preview"}
+              </div>
+            )}
+            {rendering && previewUrl ? (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
+                <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-[#D4AF37]" />
+              </div>
+            ) : null}
           </div>
 
-          {limitError ? (
-            <p className="text-xs text-amber-600 dark:text-amber-400" aria-live="polite">
-              {isPro ? t("proShareLimitReached") : t("shareLimitReached")}
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                disabled={downloading}
+                onClick={handleDownload}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+              >
+                {downloading ? (
+                  <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download aria-hidden="true" className="h-4 w-4" />
+                )}
+                <span>{t("downloadPng")}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={sharingChallenge}
+                onClick={handleShareChallenge}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-5 text-sm font-semibold text-[#8B670B] transition-colors hover:bg-[#D4AF37]/20 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-[#D4AF37]/45 dark:text-[#F6D365] dark:hover:bg-[#D4AF37]/20"
+              >
+                {sharingChallenge ? (
+                  <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                ) : copied ? (
+                  <Check
+                    aria-hidden="true"
+                    className="h-4 w-4 text-emerald-500 dark:text-emerald-400"
+                  />
+                ) : (
+                  <Share2 aria-hidden="true" className="h-4 w-4" />
+                )}
+                <span>
+                  {copied ? t("copied") : t("shareChallengeBtn")}
+                </span>
+              </button>
+            </div>
+
+            <p className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+              {t("cardsRemaining", {
+                remaining: sharesRemaining,
+                total: activeShareLimit,
+              })}
             </p>
-          ) : shareError ? (
-            <p className="text-xs text-red-600 dark:text-red-400" aria-live="polite">
-              {shareError}
-            </p>
-          ) : null}
+          </div>
         </div>
-      </div>
+      )}
+
+      {limitError ? (
+        <p className="mt-3 text-xs text-amber-600 dark:text-amber-400" aria-live="polite">
+          {isPro ? t("proShareLimitReached") : t("shareLimitReached")}
+        </p>
+      ) : shareError ? (
+        <p className="mt-3 text-xs text-red-600 dark:text-red-400" aria-live="polite">
+          {shareError}
+        </p>
+      ) : null}
     </div>
   );
 }

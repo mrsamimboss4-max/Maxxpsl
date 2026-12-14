@@ -40,7 +40,7 @@
     "challengeBanner": "Modo desafio: Supere {score} / 10 — Acha que supera?",
     "privacyBadge": "Análise efêmera por IA — fotos nunca são armazenadas",
     "dailyLimits": "{scansRemaining} / {scanLimit} scans hoje · {sharesRemaining} / {shareLimit} cards hoje",
-    "proLimits": "100 escaneamentos/dia e 100 Cartões Mog Pro Verificados/dia liberados",
+    "proLimits": "100 análises/dia · 10 Cartões Mog Pro/dia · 5 Comparações/dia",
     "authorityNote": "Pontuação absoluta FPR gerada por nosso motor de IA híbrido, calibrado estritamente pelas diretrizes da comunidade PSL."
   },
   "scanner": {
@@ -159,7 +159,7 @@
     "hidePhoto": "Ocultar Foto",
     "downloadPng": "Baixar Card PNG",
     "copied": "Link de desafio copiado!",
-    "shareLimitReached": "Limite gratuito atingido (5 compartilhamentos/dia). Desbloqueie o Pro para 100 Cartões Mog Pro Verificados/dia e Selo Percentil.",
+    "shareLimitReached": "Limite gratuito atingido (2 Cartões Mog/dia). Desbloqueie o Pro para 10 Cartões Mog Pro Verificados/dia.",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
     "photoHiddenLabel": "Foto Oculta (Modo Privacidade)",
@@ -167,11 +167,15 @@
     "verifiedBadgeUi": "VERIFICADO · MOTOR FPR",
     "topPercentPrefix": "Top",
     "verifiedProSeal": "VERIFICADO · FPR+ PRO",
-    "proShareLimitReached": "Você atingiu o limite Pro de 100 compartilhamentos hoje. Reinicia automaticamente às 00:00 UTC.",
+    "proShareLimitReached": "Você atingiu o limite diário de 10 Cartões Mog Pro. Reinicia às 00:00 UTC.",
     "shareChallengeBtn": "Compartilhar Desafio: Acha que me supera?",
     "shareNativeTitle": "Acha que me supera? ({score} / 10 · {tier})",
     "shareNativeText": "Tirei {score} / 10 ({tier}) no Free PSL Ratings. Escaneie seu rosto para ver se você me supera!",
-    "shareCreateError": "Não foi possível criar o link de desafio. Tente novamente."
+    "shareCreateError": "Não foi possível criar o link de desafio. Tente novamente.",
+    "generateMogCard": "Gerar Meu Cartão Mog",
+    "cardsRemaining": "{remaining} / {total} restantes hoje",
+    "cardsRemainingShort": "{remaining} / {total} restantes hoje",
+    "onDemandHint": "Gere seu cartão Mog verificado sob demanda (usa 1 crédito diário de cartão)."
   },
   "auth": {
     "modalTitle": "Salve e Desbloqueie seu Plano",
@@ -220,7 +224,7 @@
     "verifyingPayment": "Verificando pagamento e ativando Pro…",
     "checkoutDescription": "Free PSL Ratings Pro + Guia Personalizado de Looksmaxxing",
     "proEngineTag": "MOTOR PESSOAL DE LOOKSMAXXING E DIETA",
-    "proBenefitsTag": "100 Escaneamentos/Dia · 100 Cartões Mog Verificados/Dia",
+    "proBenefitsTag": "100 Análises/dia · 10 Cartões Mog Pro/dia · 5 Comparações/dia",
     "runScanFirst": "Faça primeiro um escaneamento facial acima para gerar seu plano.",
     "errors": {
       "checkoutScript": "Não foi possível carregar o script de pagamento seguro.",
@@ -238,14 +242,14 @@
       "zonesDesc": "Detalhamento em Harmonia, Dimorfismo, Angularidade, área dos olhos, mandíbula e pele.",
       "guideTitle": "Compare Seu Passado — Motor de Glow-Up e Evolução",
       "guideDesc": "Envie uma foto antiga e uma atual para calcular sua % exata de evolução, gráfico comparativo e ajustes práticos.",
-      "scansTitle": "100 Escaneamentos/Dia e Cartões Verificados",
-      "scansDesc": "Acompanhe sua evolução facial diariamente com 100 Cartões Mog Pro Verificados/dia e Selo Percentil."
+      "scansTitle": "100 Análises/dia e 10 Cartões Mog/dia",
+      "scansDesc": "100 análises/dia, 10 Cartões Mog Pro Verificados/dia com percentil e 5 comparações Passado vs. Presente/dia."
     },
     "plans": {
       "bestValue": "Melhor Valor",
       "featureScans": "{limit} escaneamentos/dia",
-      "featureGuide": "Compare Seu Passado (3/dia) e Gráfico de Evolução",
-      "featureCards": "100 Cartões Mog Pro Verificados/dia e Selo Percentil",
+      "featureGuide": "Compare Seu Passado ({limit} comparações/dia)",
+      "featureCards": "{limit} Cartões Mog Pro Verificados/dia e selo de percentil",
       "pro_1m": {
         "title": "Pro 1 Mês",
         "duration": "30 dias de acesso"
@@ -271,16 +275,7 @@
     },
     "generatePlanLocked": "Envie as fotos do Passado e Presente para comparar",
     "reportsQuotaBadge": "{remaining} / {total} comparações restantes hoje",
-    "reportsLimitReached": "Limite diário de 3 comparações atingido hoje. Reinicia às 00:00 UTC.",
-    "doubts": {
-      "heading": "Dúvidas da Comparação (3 Perguntas Incluídas)",
-      "subtitle": "Tire dúvidas específicas sobre sua evolução Passado vs. Presente ou próximos ajustes.",
-      "remainingBadge": "{remaining} / {total} dúvidas restantes",
-      "placeholder": "Envie uma dúvida específica sobre este relatório (máx. 250 car.)…",
-      "exhaustedNote": "Todas as 3 dúvidas de acompanhamento deste relatório foram usadas.",
-      "askCta": "Enviar Dúvida",
-      "errorFailed": "Não foi possível responder agora. Tente novamente."
-    },
+    "reportsLimitReached": "Limite diário de 5 comparações atingido hoje. Reinicia amanhã às 00:00 UTC.",
     "banner": {
       "title": "Compare Seu Passado — Motor de Glow-Up e Evolução",
       "subtitle": "Envie uma foto do passado e uma atual. Nossa IA calibrada no padrão PSL compara as duas lado a lado, calcula seu % exato de evolução e aponta o que melhorou ou regrediu.",
@@ -293,7 +288,7 @@
       "signInDesc": "Entre com Google ou Email OTP para comparar suas fotos do passado e do presente.",
       "signInCta": "Entrar",
       "proRequiredHeading": "FPR+ PRO necessário para comparar Passado vs. Presente",
-      "proRequiredDesc": "Desbloqueie um passe Pro na página inicial para acessar gráficos lado a lado, tabelas detalhadas e dúvidas.",
+      "proRequiredDesc": "Desbloqueie um passe Pro na página inicial para acessar gráficos lado a lado, tabelas detalhadas e 5 comparações/dia.",
       "proRequiredCta": "Ver Planos Pro"
     },
     "table": {

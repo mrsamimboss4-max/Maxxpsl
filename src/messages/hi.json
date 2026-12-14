@@ -40,7 +40,7 @@
     "challengeBanner": "चैलेंज मोड: {score} / 10 को हराएं — क्या आप बेहतर स्कोर कर सकते हैं?",
     "privacyBadge": "अस्थायी AI विश्लेषण — फोटो कभी स्टोर नहीं होती",
     "dailyLimits": "आज के शेष फ्री स्कैन: {scansRemaining}/{scanLimit} · शेष शेयर: {sharesRemaining}/{shareLimit}",
-    "proLimits": "प्रतिदिन 100 स्कैन और 100 Verified Pro Mog कार्ड अनलॉक हैं",
+    "proLimits": "100 स्कैन/दिन · 10 वेरिफाइड Pro Mog कार्ड/दिन · 5 तुलनाएं/दिन",
     "authorityNote": "हमारा हाइब्रिड AI इंजन सख्ती से PSL कम्युनिटी गाइडलाइंस पर आधारित सटीक FPR स्कोर प्रदान करता है।"
   },
   "scanner": {
@@ -159,7 +159,7 @@
     "hidePhoto": "फोटो छुपाएं",
     "downloadPng": "PNG कार्ड डाउनलोड करें",
     "copied": "चैलेंज लिंक कॉपी हो गया!",
-    "shareLimitReached": "फ्री सीमा पूरी हुई (5 शेयर/दिन)। प्रतिदिन 100 Verified Pro Mog कार्ड और पर्सेंटाइल स्टाम्प के लिए Pro अनलॉक करें।",
+    "shareLimitReached": "फ्री सीमा पूरी हुई (2 Mog कार्ड/दिन)। 10 वेरिफाइड Pro Mog कार्ड/दिन और परसेंटाइल स्टैम्प के लिए Pro अनलॉक करें।",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
     "photoHiddenLabel": "फोटो छुपाया गया (प्राइवेसी मोड)",
@@ -167,11 +167,15 @@
     "verifiedBadgeUi": "वेरिफ़ाइड · FPR इंजन",
     "topPercentPrefix": "शीर्ष",
     "verifiedProSeal": "VERIFIED · FPR+ PRO",
-    "proShareLimitReached": "आज के 100 Pro Mog कार्ड शेयर की सीमा पूरी हो चुकी है। यह 00:00 UTC पर अपने आप रीसेट होगी।",
+    "proShareLimitReached": "आज के 10 Pro Mog कार्ड की सीमा पूरी हो गई है। 00:00 UTC पर रीसेट होगी।",
     "shareChallengeBtn": "चैलेंज शेयर करें: क्या आप मुझे मोग कर सकते हैं?",
     "shareNativeTitle": "क्या आप मुझे मोग कर सकते हैं? ({score} / 10 · {tier})",
     "shareNativeText": "Free PSL Ratings पर मेरा स्कोर {score} / 10 ({tier}) आया। अपना चेहरा स्कैन करके मुकाबला करें!",
-    "shareCreateError": "चैलेंज लिंक नहीं बन सका। कृपया दोबारा प्रयास करें।"
+    "shareCreateError": "चैलेंज लिंक नहीं बन सका। कृपया दोबारा प्रयास करें।",
+    "generateMogCard": "मेरा Mog कार्ड बनाएं",
+    "cardsRemaining": "आज {remaining} / {total} शेष",
+    "cardsRemainingShort": "आज {remaining} / {total} शेष",
+    "onDemandHint": "जब चाहें अपना वेरिफाइड Mog स्कोरकार्ड बनाएं (1 दैनिक कार्ड क्रेडिट का उपयोग होगा)।"
   },
   "auth": {
     "modalTitle": "अपना परिणाम सेव करें और गाइड अनलॉक करें",
@@ -220,7 +224,7 @@
     "verifyingPayment": "भुगतान सत्यापित हो रहा है और Pro सक्रिय हो रहा है…",
     "checkoutDescription": "Free PSL Ratings Pro एक्सेस + पर्सनलाइज़्ड लुक्समैक्सिंग गाइड",
     "proEngineTag": "पर्सनलाइज़्ड लुक्समैक्सिंग और डाइट इंजन",
-    "proBenefitsTag": "100 स्कैन/दिन · 100 Verified Mog कार्ड/दिन",
+    "proBenefitsTag": "100 स्कैन/दिन · 10 वेरिफाइड Pro Mog कार्ड/दिन · 5 Past-vs-Present तुलनाएं/दिन",
     "runScanFirst": "कोचिंग प्लान बनाने के लिए पहले ऊपर एक फेस स्कैन करें।",
     "errors": {
       "checkoutScript": "पेमेंट चेकआउट स्क्रिप्ट लोड नहीं हो सकी।",
@@ -238,14 +242,14 @@
       "zonesDesc": "Harmony, Dimorphism, Angularity, आंख क्षेत्र, जॉलाइन और स्किन का विस्तृत विश्लेषण।",
       "guideTitle": "अपने अतीत से तुलना करें — ग्लो-अप और प्रोग्रेशन इंजन",
       "guideDesc": "पुरानी और नई फोटो अपलोड कर सटीक प्रोग्रेशन %, डुअल-बार चार्ट और अगले टियर के लिए सटीक सुधार पाएं।",
-      "scansTitle": "100 स्कैन/दिन और वेरिफ़ाइड Mog कार्ड्स",
-      "scansDesc": "प्रतिदिन 100 Verified Pro Mog कार्ड और पर्सेंटाइल स्टाम्प के साथ रोज़ाना प्रगति ट्रैक करें।"
+      "scansTitle": "100 स्कैन/दिन और 10 वेरिफाइड Mog कार्ड/दिन",
+      "scansDesc": "100 स्कैन/दिन, 10 वेरिफाइड Pro Mog कार्ड/दिन व परसेंटाइल स्टैम्प, और 5 तुलनाएं/दिन।"
     },
     "plans": {
       "bestValue": "सर्वश्रेष्ठ वैल्यू",
       "featureScans": "{limit} स्कैन/दिन",
-      "featureGuide": "Past vs Present तुलना (3/दिन) और प्रोग्रेशन चार्ट",
-      "featureCards": "100 Verified Pro Mog कार्ड/दिन और पर्सेंटाइल स्टाम्प",
+      "featureGuide": "अतीत से तुलना ({limit} तुलनाएं/दिन)",
+      "featureCards": "{limit} वेरिफाइड Pro Mog कार्ड/दिन और परसेंटाइल स्टैम्प",
       "pro_1m": {
         "title": "1-महीना Pro",
         "duration": "30 दिनों का एक्सेस"
@@ -271,16 +275,7 @@
     },
     "generatePlanLocked": "तुलना के लिए पुरानी और नई दोनों फोटो अपलोड करें",
     "reportsQuotaBadge": "आज {remaining} / {total} तुलनाएं शेष",
-    "reportsLimitReached": "आज की 3 तुलनाओं की सीमा पूरी हो गई है। कल 00:00 UTC पर रीसेट होगी।",
-    "doubts": {
-      "heading": "तुलना से जुड़े प्रश्न (3 सवाल शामिल)",
-      "subtitle": "अपनी पुरानी बनाम नई तुलना, चेहरे के बदलाव या अगले टियर के उपायों पर सवाल पूछें।",
-      "remainingBadge": "{remaining} / {total} सवाल शेष",
-      "placeholder": "इस रिपोर्ट के बारे में अपना सवाल लिखें (अधिकतम 250 अक्षर)…",
-      "exhaustedNote": "इस रिपोर्ट के सभी 3 फॉलो-अप सवाल पूरे हो चुके हैं।",
-      "askCta": "सवाल पूछें",
-      "errorFailed": "सवाल का जवाब नहीं मिल सका। कृपया दोबारा प्रयास करें।"
-    },
+    "reportsLimitReached": "आज की 5 Past-vs-Present तुलनाओं की सीमा पूरी हो गई है। कल 00:00 UTC पर रीसेट होगी।",
     "banner": {
       "title": "अपने अतीत से तुलना करें — ग्लो-अप और प्रोग्रेशन इंजन",
       "subtitle": "अपनी एक पुरानी (Past) और एक वर्तमान (Present) फोटो अपलोड करें। हमारा PSL-कैलिब्रेटेड AI दोनों की आमने-सामने तुलना कर सटीक प्रोग्रेशन % और सुधार/गिरावट बताता है।",
@@ -293,7 +288,7 @@
       "signInDesc": "अपनी पुरानी और नई फोटो की तुलना करने और प्रोग्रेशन रिपोर्ट खोलने के लिए साइन इन करें।",
       "signInCta": "साइन इन करें",
       "proRequiredHeading": "Past vs. Present तुलना के लिए FPR+ PRO आवश्यक है",
-      "proRequiredDesc": "साइड-बाई-साइड प्रोग्रेशन चार्ट, विस्तृत तुलना तालिका और फॉलो-अप Q&A के लिए होम पेज से Pro पास अनलॉक करें।",
+      "proRequiredDesc": "साइड-बाई-साइड प्रोग्रेशन चार्ट, विस्तृत तुलना तालिका और 5 तुलनाएं/दिन के लिए होम पेज से Pro पास अनलॉक करें।",
       "proRequiredCta": "Pro प्लान देखें"
     },
     "table": {

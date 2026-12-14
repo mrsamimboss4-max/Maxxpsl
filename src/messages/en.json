@@ -40,7 +40,7 @@
     "challengeBanner": "Challenge mode: Beat {score} / 10 — Think you mog them?",
     "privacyBadge": "Ephemeral AI analysis — photos are never stored",
     "dailyLimits": "{scansRemaining} / {scanLimit} free scans left today · {sharesRemaining} / {shareLimit} free shares left",
-    "proLimits": "100 scans/day & 100 Verified Pro Mog Cards/Day unlocked",
+    "proLimits": "100 Scans/Day · 10 Verified Pro Mog Cards/Day · 5 Comparisons/Day",
     "authorityNote": "FPR absolute score powered by our hybrid AI engine, calibrated strictly on PSL community guidelines."
   },
   "scanner": {
@@ -159,7 +159,7 @@
     "hidePhoto": "Hide Photo",
     "downloadPng": "Download PNG Card",
     "copied": "Challenge link copied!",
-    "shareLimitReached": "Free limit reached (5 shares/day). Unlock Pro for 100 Verified Pro Mog Cards/Day & Percentile Stamp.",
+    "shareLimitReached": "Free limit reached (2 Mog Cards/day). Unlock Pro for 10 Verified Pro Mog Cards/Day & Percentile Stamp.",
     "watermarkText": "freepslrating.com",
     "challengePrompt": "Think you mog me?",
     "photoHiddenLabel": "Photo Hidden (Privacy Mode)",
@@ -167,11 +167,15 @@
     "verifiedBadgeUi": "VERIFIED · FPR ENGINE",
     "topPercentPrefix": "Top",
     "verifiedProSeal": "VERIFIED · FPR+ PRO",
-    "proShareLimitReached": "You reached today's 100 Pro Mog Card shares limit. Resets automatically at 00:00 UTC.",
+    "proShareLimitReached": "You reached today's 10 Pro Mog Cards limit. Resets automatically at 00:00 UTC.",
     "shareChallengeBtn": "Share Challenge: Think you mog me?",
     "shareNativeTitle": "Think you mog me? ({score} / 10 · {tier})",
     "shareNativeText": "I scored {score} / 10 ({tier}) on Free PSL Ratings. Scan your face to see if you mog me!",
-    "shareCreateError": "Could not create challenge link. Please retry."
+    "shareCreateError": "Could not create challenge link. Please retry.",
+    "generateMogCard": "Generate My Mog Card",
+    "cardsRemaining": "{remaining} / {total} left today",
+    "cardsRemainingShort": "{remaining} / {total} left today",
+    "onDemandHint": "Generate your luxury verified Mog Scorecard on demand (uses 1 daily card credit)."
   },
   "auth": {
     "modalTitle": "Save & Unlock Your Looksmaxxing Journey",
@@ -220,7 +224,7 @@
     "verifyingPayment": "Verifying payment & activating Pro…",
     "checkoutDescription": "Free PSL Ratings Pro Access + Personalized Looksmaxxing Guide",
     "proEngineTag": "PERSONALIZED LOOKSMAXXING & DIET ENGINE",
-    "proBenefitsTag": "100 Scans/Day · 100 Verified Mog Cards/Day",
+    "proBenefitsTag": "100 Scans/Day · 10 Verified Pro Mog Cards/Day · 5 Past-vs-Present Comparisons/Day",
     "runScanFirst": "Run a face scan above first to generate a personalized guide for it.",
     "errors": {
       "checkoutScript": "Could not load the payment checkout script.",
@@ -238,14 +242,14 @@
       "zonesDesc": "Detailed breakdown across Harmony, Dimorphism, Angularity, eye area, jaw, and skin.",
       "guideTitle": "Compare Your Past — Glow-Up & Progression Engine",
       "guideDesc": "Upload a Past photo and Present photo to calculate your exact progression %, dual-bar deltas, and actionable next-tier fixes.",
-      "scansTitle": "100 Scans/Day & Verified Mog Cards",
-      "scansDesc": "Track facial progress daily with 100 Verified Pro Mog Cards/Day & Percentile Stamp."
+      "scansTitle": "100 Scans/Day & 10 Verified Mog Cards/Day",
+      "scansDesc": "100 scans/day, 10 Verified Pro Mog Cards/Day & Percentile Stamp, and 5 Past-vs-Present Comparisons/Day."
     },
     "plans": {
       "bestValue": "Best Value",
       "featureScans": "{limit} scans/day",
-      "featureGuide": "Compare Your Past (3/day) & Progression Chart",
-      "featureCards": "100 Verified Pro Mog Cards/Day & Percentile Stamp",
+      "featureGuide": "Compare Your Past ({limit} Comparisons/Day)",
+      "featureCards": "{limit} Verified Pro Mog Cards/Day & Percentile Stamp",
       "pro_1m": {
         "title": "1-Month Pro",
         "duration": "30 days access"
@@ -271,16 +275,7 @@
     },
     "generatePlanLocked": "Upload Both Past & Present Photos to Compare",
     "reportsQuotaBadge": "{remaining} / {total} comparisons remaining today",
-    "reportsLimitReached": "Daily limit of 3 comparisons reached for today. Resets tomorrow at 00:00 UTC.",
-    "doubts": {
-      "heading": "Comparison Doubts (3 Questions Included)",
-      "subtitle": "Ask focused follow-ups strictly about your Past vs. Present progression, facial changes, or next-tier fixes.",
-      "remainingBadge": "{remaining} / {total} doubts remaining",
-      "placeholder": "Ask a specific follow-up about this report (max 250 chars)…",
-      "exhaustedNote": "All 3 follow-up doubts for this report have been used.",
-      "askCta": "Ask Doubt",
-      "errorFailed": "Could not answer follow-up doubt. Please retry."
-    },
+    "reportsLimitReached": "Daily limit of 5 Past-vs-Present comparisons reached for today. Resets tomorrow at 00:00 UTC.",
     "banner": {
       "title": "Compare Your Past — Glow-Up & Progression Engine",
       "subtitle": "Upload a Past photo and Present photo. Our PSL-calibrated AI compares both side-by-side, calculates your exact progression %, and pinpoints where you improved or regressed.",
@@ -293,7 +288,7 @@
       "signInDesc": "Sign in with Google or Email OTP to compare your Past vs. Present photos and unlock your progression reports.",
       "signInCta": "Sign In",
       "proRequiredHeading": "FPR+ PRO Required for Past vs. Present Comparisons",
-      "proRequiredDesc": "Unlock a Pro pass on the home page to access side-by-side facial progression charts, detailed comparison tables, and follow-up Q&A.",
+      "proRequiredDesc": "Unlock a Pro pass on the home page to access side-by-side facial progression charts, detailed comparison tables, and 5 comparisons/day.",
       "proRequiredCta": "View Pro Plans"
     },
     "table": {
@@ -338,7 +333,7 @@
     "paragraphs": [
       "Free PSL Ratings (freepslrating.com) is built to give you an honest, reproducible facial aesthetics assessment without login walls, inflated vanity scores, or photo storage during your free scan. Traditional rating forums and gimmicky mobile apps routinely hand out 7/10 or 8/10 scores to average faces, making it impossible to track real progress from de-bloating, skincare, posture, or grooming changes. Our engine calibrates every result onto a strict 0–10 rating and 0–100% index modeled on a realistic bell curve, where everyday average faces land in the Mid-Tier Normie (MTN, 4.4–5.5 / 10 · 44%–55%) range, 8.5+ / 10 represents rare Chad outliers, and 9.6–10.0 / 10 marks the ultra-dense theoretical supermodel ceiling.",
       "Our Two-Stage AI architecture separates objective measurement from personalized guidance. First, local browser MediaPipe Face Landmarker 478-point 3D geometry and HTML Canvas pixel telemetry pair with ephemeral Vision AI rubric evaluation (photos are never stored). Each scan measures four foundational pillars: Harmony (bilateral symmetry, facial thirds proportionality, and midface compactness), Dimorphism (facial width-to-height ratio, eye canthal tilt, and chin-to-philtrum balance), Angularity (bigonial-to-bizygomatic taper, frontal jaw angle, and mandibular shadow contrast), and Miscellaneous (cheek/forehead skin texture evenness and under-eye luminance contrast).",
-      "Understanding where you stand on the Visual Tier List—from Very Low Range (< 3.1 / 10) and LTN (3.1–4.3 / 10) through MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite (6.9–8.4 / 10), Chad (8.5–9.5 / 10), and the theoretical True Adam ceiling (9.6–10.0 / 10)—matters only insofar as it points to actionable leverage. Structural bone ratios set your baseline ceiling, yet soft-tissue factors like water retention, under-eye vascular darkness, acne inflammation, eyebrow framing, and hairstyle proportion routinely swing perceived aesthetics significantly on camera. Free users receive 5 scans and 5 viral Mog Me scorecard downloads per day with zero sign-up required.",
+      "Understanding where you stand on the Visual Tier List—from Very Low Range (< 3.1 / 10) and LTN (3.1–4.3 / 10) through MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite (6.9–8.4 / 10), Chad (8.5–9.5 / 10), and the theoretical True Adam ceiling (9.6–10.0 / 10)—matters only insofar as it points to actionable leverage. Structural bone ratios set your baseline ceiling, yet soft-tissue factors like water retention, under-eye vascular darkness, acne inflammation, eyebrow framing, and hairstyle proportion routinely swing perceived aesthetics significantly on camera. Free users receive 5 basic scans and 2 viral Mog Me cards per day with zero sign-up required.",
       "When you are ready to move from a raw number to a concrete progression roadmap, Pro Access unlocks with a single one-time payment (no subscription or auto-renewal). Pro unlocks Compare Your Past — our Glow-Up & Progression Engine that compares your Past Self and Present Self photos side-by-side on calibrated PSL guidelines, calculates your exact progression percentage, graphs all 4 pillars, and pinpoints exact fixes for reaching the next tier."
     ]
   },
@@ -355,7 +350,7 @@
       },
       {
         "q": "What happens when I unlock Pro Access?",
-        "a": "You sign in with Google or Email OTP so your current scan attaches to your account, then select a one-time 1-Month, 1-Year, or Lifetime Pro pass. Immediately upon checkout verification, 100 scans/day, 100 Verified Pro Mog Cards/Day & Percentile Stamp, your exact percentile standing, and your Personalized Looksmaxxing & Diet Guide unlock in real time."
+        "a": "You sign in with Google or Email OTP so your current scan attaches to your account, then select a one-time 1-Month, 1-Year, or Lifetime Pro pass. Immediately upon checkout verification, 100 scans/day, 10 Verified Pro Mog Cards/Day & Percentile Stamp, 5 Past-vs-Present Comparisons/Day, and your exact percentile standing unlock in real time."
       },
       {
         "q": "Can I control whether my face appears on the Mog Me share card?",
@@ -398,7 +393,7 @@
       "body": [
         "1. Ephemeral Scanning (Never Stored): When you run a scan, 478-point landmarking runs locally in your browser, and a downscaled frame is evaluated ephemerally via HTTPS solely to compute your rubric scores. Photos are never stored, logged, or retained on disk or in object storage.",
         "2. Optional Account & Saved Telemetry: If you choose to sign in via Google or Email OTP to save results, we store your numeric scores, geometric ratios, and locale preferences in Supabase Postgres protected by Row-Level Security (RLS).",
-        "3. Paid Comparison Photo Handling: When you unlock Pro and upload Past and Present photos for side-by-side progression analysis, photos are transmitted over TLS strictly for ephemeral dual-image evaluation and are never persisted as raw image files on our servers—only your text comparison report, numeric scores, and follow-up doubts are saved to your account.",
+        "3. Paid Comparison Photo Handling: When you unlock Pro and upload Past and Present photos for side-by-side progression analysis, photos are transmitted over TLS strictly for ephemeral dual-image evaluation and are never persisted as raw image files on our servers—only your text comparison report and numeric scores are saved to your account.",
         "4. Payments & Analytics: Payments are processed securely through encrypted PCI-compliant payment gateways supporting UPI, Cards, and NetBanking; we never receive or store your full card or banking credentials.",
         "5. Your Rights: You can request complete deletion of your account, saved scan history, and personalized guides at any time via our Request Data Deletion page."
       ]
@@ -409,7 +404,7 @@
       "body": [
         "1. Informational Purpose Only: PSL scores, geometric telemetry, and personalized looksmaxxing or diet recommendations are provided for aesthetic, grooming, and lifestyle self-improvement education. They do not constitute medical, dermatological, nutritional, or psychological advice.",
         "2. Eligibility: You must be at least 18 years old (or the age of majority in your jurisdiction) to create an account or purchase Pro Access, and you may only scan photos of yourself or photos for which you have explicit permission.",
-        "3. Fair Use & Daily Quotas: Free scans are limited to 5 per day and downloadable scorecards to 5 per day. Paid Pro accounts include up to 100 AI scans/day and 100 Verified Pro Mog Cards/Day & Percentile Stamp during the active pass period (resets daily at 00:00 UTC).",
+        "3. Fair Use & Daily Quotas: Free scans are limited to 5 per day and Mog Cards to 2 per day. Paid Pro accounts include 100 Scans/Day, 10 Verified Pro Mog Cards/Day & Percentile Stamp, and 5 Past-vs-Present Comparisons/Day during the active pass period (resets daily at 00:00 UTC).",
         "4. Digital Purchases & Strict No-Refund Policy: Pro Access passes (1-Month, 1-Year, and Lifetime) are one-time, non-recurring purchases that unlock instant digital AI compute and personalized reports immediately upon confirmation. As detailed in our Refund Policy, all purchases are final and non-refundable.",
         "This score reflects facial geometry under PSL aesthetic guidelines only—it is not a measure of your personal worth or personality, and attractiveness always varies by personal preference."
       ]
