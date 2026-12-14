@@ -189,3 +189,17 @@ drop policy if exists "Anyone can view mog challenges" on public.mog_challenges;
 create policy "Anyone can view mog challenges"
   on public.mog_challenges for select
   using (true);
+
+-- 7. Persistent Cross-Device & Anti-Incognito Daily Quotas
+create table if not exists public.daily_usage (
+  subject_key text not null,
+  usage_date text not null,
+  scans_used integer not null default 0,
+  shares_used integer not null default 0,
+  updated_at timestamptz not null default now(),
+  primary key (subject_key, usage_date)
+);
+
+create index if not exists daily_usage_date_idx on public.daily_usage (usage_date);
+
+alter table public.daily_usage enable row level security;

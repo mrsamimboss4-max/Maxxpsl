@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const result = consumeFromSnapshot(snapshot, action);
+  const result = await consumeFromSnapshot(snapshot, action);
 
   if (!result.allowed) {
     return NextResponse.json(

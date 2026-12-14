@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   }
 
   const consumed = !TEMP_BYPASS_ALL_LIMITS
-    ? consumeFromSnapshot(snapshot, "scan")
+    ? await consumeFromSnapshot(snapshot, "scan")
     : {
         allowed: true,
         scansUsed: snapshot.scansUsed,
@@ -60,6 +60,21 @@ export async function POST(request: Request) {
           shares: snapshot.sharesUsed,
         },
       };
+
+  if (!TEMP_BYPASS_ALL_LIMITS && !consumed.allowed) {
+    return NextResponse.json(
+      {
+        error: snapshot.isPro
+          ? `Daily limit of ${snapshot.scanLimit} scans reached for Pro accounts. Resets at 00:00 UTC.`
+          : `Free daily limit of ${snapshot.scanLimit} scans reached. Unlock Pro for 100 scans/day or wait until 00:00 UTC.`,
+        scansUsed: consumed.scansUsed,
+        sharesUsed: consumed.sharesUsed,
+        scanLimit: snapshot.scanLimit,
+        shareLimit: snapshot.shareLimit,
+      },
+      { status: 429 }
+    );
+  }
 
   const respondWithQuota = (
     payload: ReturnType<typeof buildCanonicalPayload>,

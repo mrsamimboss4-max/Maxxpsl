@@ -228,6 +228,7 @@ ${metricsText}`;
     responseMimeType: "application/json",
     responseSchema: schema,
     temperature: 0.25,
+    maxOutputTokens: 900,
   };
 
   const highResPart = createPartFromBase64(

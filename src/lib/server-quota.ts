@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import type { NextResponse } from "next/server";
 import {
@@ -10,6 +10,7 @@ import {
   FREE_DAILY_SCAN_LIMIT,
   FREE_DAILY_SHARE_LIMIT,
 } from "@/lib/psl-engine";
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getUtcTodayKey } from "@/lib/usage-limits";
 
@@ -31,6 +32,10 @@ const subjectDailyCounters = new Map<
   string,
   { date: string; scans: number; shares: number }
 >();
+
+function hashClientIp(ip: string): string {
+  return createHash("sha256").update(ip).digest("hex");
+}
 
 function signQuota(data: string): string {
   return createHmac("sha256", QUOTA_SECRET)
@@ -105,6 +110,32 @@ export interface QuotaSnapshot {
   shareLimit: number;
 }
 
+async function readDbQuotaRow(
+  subjectKey: string,
+  usageDate: string
+): Promise<{ scans: number; shares: number }> {
+  const admin = getSupabaseAdminClient();
+  if (!admin) return { scans: 0, shares: 0 };
+
+  try {
+    const { data, error } = await admin
+      .from("daily_usage")
+      .select("scans_used, shares_used")
+      .eq("subject_key", subjectKey)
+      .eq("usage_date", usageDate)
+      .maybeSingle();
+
+    if (error || !data) return { scans: 0, shares: 0 };
+
+    return {
+      scans: Number(data.scans_used) || 0,
+      shares: Number(data.shares_used) || 0,
+    };
+  } catch {
+    return { scans: 0, shares: 0 };
+  }
+}
+
 export async function readServerQuotaSnapshot(): Promise<QuotaSnapshot> {
   const today = getUtcTodayKey();
   const cookieStore = await cookies();
@@ -130,7 +161,10 @@ export async function readServerQuotaSnapshot(): Promise<QuotaSnapshot> {
   }
 
   const tier: "free" | "pro" = isPro ? "pro" : "free";
-  const subjectKey = userId ? `user:${userId}:${tier}` : `ip:${ip}:free`;
+  // Signed-in users key on user:${userId}:${tier}; guests key on hashed client IP
+  const subjectKey = userId
+    ? `user:${userId}:${tier}`
+    : `ip:${hashClientIp(ip)}:free`;
 
   const cookieState = decodeQuotaCookie(
     cookieStore.get(QUOTA_COOKIE_NAME)?.value,
@@ -140,6 +174,7 @@ export async function readServerQuotaSnapshot(): Promise<QuotaSnapshot> {
   const memEntry = subjectDailyCounters.get(subjectKey);
   const memState =
     memEntry && memEntry.date === today ? memEntry : { scans: 0, shares: 0 };
+  const dbState = await readDbQuotaRow(subjectKey, today);
 
   return {
     date: today,
@@ -148,60 +183,83 @@ export async function readServerQuotaSnapshot(): Promise<QuotaSnapshot> {
     proPlan,
     proExpiresAt,
     subjectKey,
-    scansUsed: Math.max(cookieState.scans, memState.scans),
-    sharesUsed: Math.max(cookieState.shares, memState.shares),
+    scansUsed: Math.max(dbState.scans, cookieState.scans, memState.scans),
+    sharesUsed: Math.max(dbState.shares, cookieState.shares, memState.shares),
     scanLimit: isPro ? PRO_DAILY_SCAN_LIMIT : FREE_DAILY_SCAN_LIMIT,
     shareLimit: isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT,
   };
 }
 
-export function consumeFromSnapshot(
+export async function consumeFromSnapshot(
   snapshot: QuotaSnapshot,
   action: "scan" | "share"
-): {
+): Promise<{
   allowed: boolean;
   scansUsed: number;
   sharesUsed: number;
   cookiePayload: QuotaCookiePayload;
-} {
-  if (action === "scan" && snapshot.scansUsed >= snapshot.scanLimit) {
+}> {
+  // Refresh latest DB state to prevent cross-device or concurrent-tab races
+  const latestDb = await readDbQuotaRow(snapshot.subjectKey, snapshot.date);
+  const effectiveScans = Math.max(snapshot.scansUsed, latestDb.scans);
+  const effectiveShares = Math.max(snapshot.sharesUsed, latestDb.shares);
+
+  if (action === "scan" && effectiveScans >= snapshot.scanLimit) {
     return {
       allowed: false,
-      scansUsed: snapshot.scansUsed,
-      sharesUsed: snapshot.sharesUsed,
+      scansUsed: effectiveScans,
+      sharesUsed: effectiveShares,
       cookiePayload: {
         date: snapshot.date,
         tier: snapshot.tier,
-        scans: snapshot.scansUsed,
-        shares: snapshot.sharesUsed,
+        scans: effectiveScans,
+        shares: effectiveShares,
       },
     };
   }
 
-  if (action === "share" && snapshot.sharesUsed >= snapshot.shareLimit) {
+  if (action === "share" && effectiveShares >= snapshot.shareLimit) {
     return {
       allowed: false,
-      scansUsed: snapshot.scansUsed,
-      sharesUsed: snapshot.sharesUsed,
+      scansUsed: effectiveScans,
+      sharesUsed: effectiveShares,
       cookiePayload: {
         date: snapshot.date,
         tier: snapshot.tier,
-        scans: snapshot.scansUsed,
-        shares: snapshot.sharesUsed,
+        scans: effectiveScans,
+        shares: effectiveShares,
       },
     };
   }
 
   const nextScans =
-    action === "scan" ? snapshot.scansUsed + 1 : snapshot.scansUsed;
+    action === "scan" ? effectiveScans + 1 : effectiveScans;
   const nextShares =
-    action === "share" ? snapshot.sharesUsed + 1 : snapshot.sharesUsed;
+    action === "share" ? effectiveShares + 1 : effectiveShares;
 
   subjectDailyCounters.set(snapshot.subjectKey, {
     date: snapshot.date,
     scans: nextScans,
     shares: nextShares,
   });
+
+  const admin = getSupabaseAdminClient();
+  if (admin) {
+    try {
+      await admin.from("daily_usage").upsert(
+        {
+          subject_key: snapshot.subjectKey,
+          usage_date: snapshot.date,
+          scans_used: nextScans,
+          shares_used: nextShares,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "subject_key,usage_date" }
+      );
+    } catch {
+      // Secondary cookie + in-memory layers still protect quota if DB write fails
+    }
+  }
 
   return {
     allowed: true,
