@@ -35,7 +35,7 @@
   },
   "hero": {
     "eyebrow": "478 Titik 3D · AI Hibrida Terkalibrasi PSL",
-    "title": "Rating Wajah 0–10 Terkalibrasi & Rencana Looksmaxxing PSL",
+    "title": "Rating Wajah 0–10 Terkalibrasi",
     "subtitle": "Tanpa login. Analisis AI sementara — foto Anda tidak pernah disimpan. Skor kurva normal realistis skala 0–10 dan indeks 0–100% dengan ekuivalen tingkat PSL terkalibrasi.",
     "challengeBanner": "Mode tantangan: Kalahkan {score} / 10 — Merasa bisa unggul?",
     "privacyBadge": "Analisis AI sementara — foto tidak pernah disimpan",
@@ -43,11 +43,11 @@
     "proLimits": "100 pindaian/hari · 10 Kartu Mog Pro/hari · 5 Perbandingan/hari",
     "authorityNote": "Skor absolut FPR ditenagai mesin AI hibrida kami, dikalibrasi secara ketat berdasarkan pedoman komunitas PSL.",
     "tagline": "Didukung Mesin AI Hibrida kami · Dikalibrasi Ketat sesuai Panduan Komunitas PSL",
-    "tagZeroLogin": "Tanpa Login",
+    "tagZeroLogin": "Tanpa Daftar",
     "tagNoStorage": "Foto Tidak Pernah Disimpan",
     "tagHybridPsl": "Telemetri PSL 478 Titik",
-    "liveLimitsFree": "Tersisa hari ini: {scansRemaining} pindaian · {sharesRemaining} Kartu Mog",
-    "liveLimitsPro": "Tersisa hari ini: {scansRemaining} pindaian · {sharesRemaining} Kartu Mog · {comparisonsRemaining} Perbandingan",
+    "liveLimitsFree": "{scansRemaining} Pindaian · {sharesRemaining} Kartu tersisa",
+    "liveLimitsPro": "{scansRemaining} Pindaian · {sharesRemaining} Kartu · {comparisonsRemaining} Banding",
     "resetsUtc": "Reset 00:00 UTC"
   },
   "scanner": {

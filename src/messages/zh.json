@@ -35,7 +35,7 @@
   },
   "hero": {
     "eyebrow": "478 个 3D 关键点 · PSL 校准混合 AI",
-    "title": "校准 0–10 面部评分与 PSL 颜值提升蓝图",
+    "title": "PSL 校准 0–10 面部评分",
     "subtitle": "无需登录，临时 AI 分析绝不存储照片。基于真实正态分布提供 0–10 分数、0–100% 指数及校准等级对照，涵盖和谐度、性二态、骨骼立体度与肤质定义。",
     "challengeBanner": "挑战模式：超越 {score} / 10 — 觉得你能赢过对方吗？",
     "privacyBadge": "临时 AI 分析 — 照片绝不存储",
@@ -43,11 +43,11 @@
     "proLimits": "每日 100 次扫描 · 每日 10 张 Pro 认证 Mog 卡 · 每日 5 次对比",
     "authorityNote": "FPR 绝对评分由混合 AI 引擎驱动，严格依据 PSL 社区美学标准校准。",
     "tagline": "由混合 AI 引擎驱动 · 严格按 PSL 社区标准校准",
-    "tagZeroLogin": "无需登录",
+    "tagZeroLogin": "无需注册",
     "tagNoStorage": "绝不存储照片",
     "tagHybridPsl": "478 点 PSL 精度检测",
-    "liveLimitsFree": "今日剩余 {scansRemaining} 次扫描 · {sharesRemaining} 张 Mog 卡",
-    "liveLimitsPro": "今日剩余 {scansRemaining} 次扫描 · {sharesRemaining} 张 Mog 卡 · {comparisonsRemaining} 次对比",
+    "liveLimitsFree": "剩余 {scansRemaining} 次扫描 · {sharesRemaining} 张卡片",
+    "liveLimitsPro": "剩余 {scansRemaining} 扫描 · {sharesRemaining} 卡片 · {comparisonsRemaining} 对比",
     "resetsUtc": "每日 00:00 UTC 重置"
   },
   "scanner": {

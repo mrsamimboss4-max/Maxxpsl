@@ -35,7 +35,7 @@
   },
   "hero": {
     "eyebrow": "478 3D Landmarks · PSL-Calibrated Hybrid AI",
-    "title": "Calibrated 0–10 Face Rating & PSL Looksmaxxing Blueprint",
+    "title": "Calibrated 0–10 Face Rating",
     "subtitle": "Zero login. Ephemeral AI analysis—your photos are never stored. Real bell-curve scoring on a 0–10 scale and 0–100% index across Harmony, Dimorphism, Angularity, and Skin/Definition—with calibrated PSL tier equivalents.",
     "challengeBanner": "Challenge mode: Beat {score} / 10 — Think you mog them?",
     "privacyBadge": "Ephemeral AI analysis — photos are never stored",
@@ -43,11 +43,11 @@
     "proLimits": "100 Scans/Day · 10 Verified Pro Mog Cards/Day · 5 Comparisons/Day",
     "authorityNote": "FPR absolute score powered by our hybrid AI engine, calibrated strictly on PSL community guidelines.",
     "tagline": "Powered by our Hybrid AI Engine · Calibrated Strictly on PSL Community Guidelines",
-    "tagZeroLogin": "Zero Login Required",
+    "tagZeroLogin": "Zero Signup Required",
     "tagNoStorage": "Photos Never Stored",
     "tagHybridPsl": "478-Point PSL Telemetry",
-    "liveLimitsFree": "{scansRemaining} Scans · {sharesRemaining} Mog Cards left today",
-    "liveLimitsPro": "{scansRemaining} Scans · {sharesRemaining} Mog Cards · {comparisonsRemaining} Comparisons left today",
+    "liveLimitsFree": "{scansRemaining} Scans · {sharesRemaining} Mog Cards left",
+    "liveLimitsPro": "{scansRemaining} Scans · {sharesRemaining} Cards · {comparisonsRemaining} Compares left",
     "resetsUtc": "Resets 00:00 UTC"
   },
   "scanner": {

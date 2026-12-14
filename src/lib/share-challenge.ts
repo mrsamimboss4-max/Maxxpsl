@@ -39,8 +39,33 @@ export async function shareOrCopyChallengeUrl(params: {
   url: string;
   title: string;
   text: string;
+  files?: File[];
 }): Promise<"shared" | "copied" | "cancelled"> {
   if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    // 1. Prefer full PNG Mog Card + challenge link when Web Share Level 2 supports files
+    if (
+      params.files &&
+      params.files.length > 0 &&
+      typeof navigator.canShare === "function" &&
+      navigator.canShare({ files: params.files })
+    ) {
+      try {
+        await navigator.share({
+          files: params.files,
+          title: params.title,
+          text: params.text,
+          url: params.url,
+        });
+        return "shared";
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return "cancelled";
+        }
+        // Fall through to URL-only share or clipboard copy
+      }
+    }
+
+    // 2. Fallback to standard Web Share URL sheet
     try {
       await navigator.share({
         title: params.title,

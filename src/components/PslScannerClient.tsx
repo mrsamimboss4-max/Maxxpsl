@@ -1057,22 +1057,18 @@ export function PslScannerClient({
             </div>
 
             {/* Live Daily Limit Counter Pill directly above Scanner */}
-            <div className="mt-7 flex justify-center">
+            <div className="mt-7 flex flex-col items-center">
               {!isPro ? (
-                <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-1.5 font-mono text-xs text-zinc-700 tabular-nums shadow-2xs dark:border-white/10 dark:bg-[#111113] dark:text-zinc-300 dark:shadow-none">
+                <div className="inline-flex items-center justify-center rounded-full border border-zinc-200 bg-white px-4 py-1.5 font-mono text-[11px] whitespace-nowrap text-zinc-700 tabular-nums shadow-2xs sm:text-xs dark:border-white/10 dark:bg-[#111113] dark:text-zinc-300 dark:shadow-none">
                   <span>
                     {tHero("liveLimitsFree", {
                       scansRemaining,
                       sharesRemaining,
                     })}
                   </span>
-                  <span className="text-zinc-400 dark:text-zinc-600">·</span>
-                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                    {tHero("resetsUtc")}
-                  </span>
                 </div>
               ) : (
-                <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-1.5 font-mono text-xs text-[#8B670B] tabular-nums dark:text-[#F6D365]">
+                <div className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-1.5 font-mono text-[11px] whitespace-nowrap text-[#8B670B] tabular-nums sm:text-xs dark:text-[#F6D365]">
                   <Crown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     {tHero("liveLimitsPro", {
@@ -1081,12 +1077,11 @@ export function PslScannerClient({
                       comparisonsRemaining: proComparisonsRemaining,
                     })}
                   </span>
-                  <span className="opacity-50">·</span>
-                  <span className="text-[11px] opacity-85">
-                    {tHero("resetsUtc")}
-                  </span>
                 </div>
               )}
+              <p className="mt-1.5 text-center font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                {tHero("resetsUtc")}
+              </p>
             </div>
 
             {/* Scanner Console Card */}

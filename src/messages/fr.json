@@ -35,7 +35,7 @@
   },
   "hero": {
     "eyebrow": "478 Points 3D · IA Hybride Calibrée PSL",
-    "title": "Note Faciale Calibrée 0–10 & Plan Looksmaxxing PSL",
+    "title": "Note Faciale 0–10 Calibrée",
     "subtitle": "Sans inscription. Analyse IA éphémère — vos photos ne sont jamais stockées. Notation réaliste en courbe de Gauss sur 0–10 et indice 0–100 % avec équivalent PSL calibré.",
     "challengeBanner": "Mode défi : Battez {score} / 10 — Pensez-vous faire mieux ?",
     "privacyBadge": "Analyse IA éphémère — vos photos ne sont jamais stockées",
@@ -43,11 +43,11 @@
     "proLimits": "100 scans/jour · 10 Cartes Mog Pro/jour · 5 Comparaisons/jour",
     "authorityNote": "Score absolu FPR propulsé par notre moteur d'IA hybride, calibré strictement selon les critères de la communauté PSL.",
     "tagline": "Propulsé par notre moteur d'IA hybride · Calibré strictement selon les critères PSL",
-    "tagZeroLogin": "Sans Connexion",
+    "tagZeroLogin": "Sans Inscription",
     "tagNoStorage": "Photos Jamais Stockées",
     "tagHybridPsl": "Télémétrie PSL 478 Points",
-    "liveLimitsFree": "Restant aujourd'hui : {scansRemaining} scans · {sharesRemaining} Cartes Mog",
-    "liveLimitsPro": "Restant aujourd'hui : {scansRemaining} scans · {sharesRemaining} Cartes Mog · {comparisonsRemaining} Comparaisons",
+    "liveLimitsFree": "{scansRemaining} Scans · {sharesRemaining} Cartes",
+    "liveLimitsPro": "{scansRemaining} Scans · {sharesRemaining} Cartes · {comparisonsRemaining} Comp.",
     "resetsUtc": "Réinitialisation 00:00 UTC"
   },
   "scanner": {

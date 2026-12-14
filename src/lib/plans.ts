@@ -43,9 +43,9 @@ export const PRO_PLANS: Record<ProPlanId, ProPlanConfig> = {
   pro_lifetime: {
     id: "pro_lifetime",
     usdDisplay: "$19.00",
-    inrDisplay: "₹999",
+    inrDisplay: "₹1,999",
     usdCents: 1900,
-    inrPaise: 99900,
+    inrPaise: 199900,
     durationDays: null,
     isBestValue: true,
   },

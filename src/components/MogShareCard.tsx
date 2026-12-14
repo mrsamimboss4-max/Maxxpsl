@@ -205,24 +205,41 @@ export function MogShareCard({
     try {
 
       const scanKey = `${scan.localId || scan.id}:${scan.pslScore}:${isPro ? 1 : 0}:${account?.displayName || ""}`;
-      let challengeUrl =
-        cachedChallengeRef.current?.scanKey === scanKey
-          ? cachedChallengeRef.current.url
-          : null;
+      const cachedChallenge = cachedChallengeRef.current;
 
-      if (!challengeUrl) {
-        const created = await createChallengeLink({
+      const [createdOrCached, cardDataUrl] = await Promise.all([
+        (async () => {
+          if (cachedChallenge && cachedChallenge.scanKey === scanKey) {
+            return cachedChallenge.url;
+          }
+          const created = await createChallengeLink({
+            scan,
+            challengerName: account?.displayName || "Challenger",
+            locale,
+          });
+          cachedChallengeRef.current = { scanKey, url: created.url };
+          return created.url;
+        })(),
+        renderScorecardPng({
           scan,
-          challengerName: account?.displayName || "Challenger",
-          locale,
-        });
-        challengeUrl = created.url;
-        cachedChallengeRef.current = { scanKey, url: challengeUrl };
+          showPhoto,
+          isPro,
+          account,
+          labels: scorecardLabels,
+        }),
+      ]);
+
+      let cardFile: File | undefined;
+      try {
+        const blob = await fetch(cardDataUrl).then((r) => r.blob());
+        cardFile = new File([blob], "fpr-mog-card.png", { type: "image/png" });
+      } catch {
+        cardFile = undefined;
       }
 
       const meta = getChallengeShareMetadata(scan);
       const outcome = await shareOrCopyChallengeUrl({
-        url: challengeUrl,
+        url: createdOrCached,
         title: t("shareNativeTitle", {
           score: meta.scoreStr,
           tier: meta.tierLabel,
@@ -231,6 +248,7 @@ export function MogShareCard({
           score: meta.scoreStr,
           tier: meta.tierLabel,
         }),
+        files: cardFile ? [cardFile] : undefined,
       });
 
       if (outcome === "copied") {

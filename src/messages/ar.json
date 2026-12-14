@@ -35,7 +35,7 @@
   },
   "hero": {
     "eyebrow": "478 نقطة ثلاثية الأبعاد · ذكاء هجين بمعايير PSL",
-    "title": "تقييم الوجه الدقيق 0–10 ومخطط PSL لتحسين المظهر",
+    "title": "تقييم الوجه المعاير 0–10",
     "subtitle": "بدون تسجيل دخول. تحليل لحظي بالذكاء الاصطناعي — لا يتم تخزين صورك أبداً. تقييم واقعي بمقياس 0–10 ومؤشر 0–100% مع ما يعادله في مستويات PSL.",
     "challengeBanner": "وضع التحدي: تغلب على نتيجة {score} / 10 — هل يمكنك التفوق؟",
     "privacyBadge": "تحليل AI لحظي — الصور لا تُخزَّن أبداً",
@@ -43,11 +43,11 @@
     "proLimits": "100 مسح/يوم · 10 بطاقات Mog Pro موثقة/يوم · 5 مقارنات/يوم",
     "authorityNote": "نتيجة FPR المطلقة مدعومة بمحرك الذكاء الاصطناعي الهجين لدينا، ومعايرة بدقة وفق إرشادات مجتمع PSL.",
     "tagline": "مدعوم بمحرك الذكاء الاصطناعي الهجين · معاير بدقة وفق معايير مجتمع PSL",
-    "tagZeroLogin": "بدون تسجيل دخول",
+    "tagZeroLogin": "بدون تسجيل حساب",
     "tagNoStorage": "لا يتم حفظ الصور أبداً",
     "tagHybridPsl": "تحليل PSL بـ 478 نقطة",
-    "liveLimitsFree": "المتبقي اليوم: {scansRemaining} مسح · {sharesRemaining} بطاقات Mog",
-    "liveLimitsPro": "المتبقي اليوم: {scansRemaining} مسح · {sharesRemaining} بطاقات Mog · {comparisonsRemaining} مقارنات",
+    "liveLimitsFree": "متبقي {scansRemaining} مسح · {sharesRemaining} بطاقات",
+    "liveLimitsPro": "متبقي {scansRemaining} مسح · {sharesRemaining} بطاقات · {comparisonsRemaining} مقارنة",
     "resetsUtc": "التجديد 00:00 UTC"
   },
   "scanner": {

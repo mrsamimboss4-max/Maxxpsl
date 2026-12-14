@@ -35,7 +35,7 @@
   },
   "hero": {
     "eyebrow": "৪৭৮টি 3D ল্যান্ডমার্ক · PSL-ক্যালিব্রেটেড হাইব্রিড AI",
-    "title": "নির্ভুল ০–১০ ফেস রেটিং ও PSL লুক্সম্যাক্সিং ব্লুপ্রিন্ট",
+    "title": "ক্যালিব্রেটেড 0–10 ফেস রেটিং",
     "subtitle": "কোনো লগইন নেই। তাৎক্ষণিক অস্থায়ী AI বিশ্লেষণ — আপনার ছবি কখনোই সংরক্ষণ করা হয় না। Harmony, Dimorphism, Angularity এবং ত্বকের মানের ওপর বাস্তব ০–১০ স্কোর ও ০–১০০% ইনডেক্স।",
     "challengeBanner": "চ্যালেঞ্জ মোড: {score} / 10 স্কোর ছাড়িয়ে যান — আপনি কি পারবেন?",
     "privacyBadge": "তাৎক্ষণিক AI বিশ্লেষণ — ছবি কখনোই সংরক্ষণ করা হয় না",
@@ -43,11 +43,11 @@
     "proLimits": "১০০টি স্ক্যান/দিন · ১০টি Pro Mog কার্ড/দিন · ৫টি তুলনা/দিন",
     "authorityNote": "আমাদের হাইব্রিড AI ইঞ্জিন দ্বারা পরিচালিত নিখুঁত FPR স্কোর, যা কঠোরভাবে PSL কমিউনিটি নির্দেশিকা অনুযায়ী ক্যালিব্রেট করা।",
     "tagline": "আমাদের হাইব্রিড AI ইঞ্জিন দ্বারা চালিত · PSL কমিউনিটি গাইডলাইন অনুযায়ী ক্যালিব্রেটেড",
-    "tagZeroLogin": "লগইন ছাড়াই",
+    "tagZeroLogin": "সাইনআপের প্রয়োজন নেই",
     "tagNoStorage": "ছবি সংরক্ষণ করা হয় না",
     "tagHybridPsl": "৪৭৮-পয়েন্ট PSL টেলিমেট্রি",
-    "liveLimitsFree": "আজ বাকি: {scansRemaining}টি স্ক্যান · {sharesRemaining}টি Mog কার্ড",
-    "liveLimitsPro": "আজ বাকি: {scansRemaining}টি স্ক্যান · {sharesRemaining}টি Mog কার্ড · {comparisonsRemaining}টি তুলনা",
+    "liveLimitsFree": "{scansRemaining} স্ক্যান · {sharesRemaining} কার্ড বাকি",
+    "liveLimitsPro": "{scansRemaining} স্ক্যান · {sharesRemaining} কার্ড · {comparisonsRemaining} তুলনা বাকি",
     "resetsUtc": "রিসেট 00:00 UTC"
   },
   "scanner": {

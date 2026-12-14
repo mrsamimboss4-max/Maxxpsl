@@ -35,7 +35,7 @@
   },
   "hero": {
     "eyebrow": "478 3D-точек · Гибридный PSL ИИ",
-    "title": "Калиброванная оценка лица 0–10 и план лукзмаксинга PSL",
+    "title": "Калиброванная оценка лица 0–10",
     "subtitle": "Без входа. Эфемерный AI-анализ — ваши фото никогда не сохраняются. Честное нормальное распределение по шкале 0–10 и индексу 0–100% с калиброванными уровнями PSL.",
     "challengeBanner": "Режим вызова: Побейте {score} / 10 — сможете лучше?",
     "privacyBadge": "Эфемерный AI-анализ — фото никогда не сохраняются",
@@ -46,8 +46,8 @@
     "tagZeroLogin": "Без регистрации",
     "tagNoStorage": "Фото не сохраняются",
     "tagHybridPsl": "PSL-анализ 478 точек",
-    "liveLimitsFree": "Сегодня осталось: {scansRemaining} сканов · {sharesRemaining} Mog-карт",
-    "liveLimitsPro": "Сегодня осталось: {scansRemaining} сканов · {sharesRemaining} Mog-карт · {comparisonsRemaining} сравнений",
+    "liveLimitsFree": "Осталось {scansRemaining} сканов · {sharesRemaining} карт",
+    "liveLimitsPro": "Осталось {scansRemaining} сканов · {sharesRemaining} карт · {comparisonsRemaining} сравн.",
     "resetsUtc": "Сброс 00:00 UTC"
   },
   "scanner": {

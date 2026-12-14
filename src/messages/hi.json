@@ -35,7 +35,7 @@
   },
   "hero": {
     "eyebrow": "478 3D लैंडमार्क · PSL-कैलिब्रेटेड हाइब्रिड AI",
-    "title": "सटीक 0–10 फेस रेटिंग और PSL लुक्समैक्सिंग ब्लूप्रिंट",
+    "title": "कैलिब्रेटेड 0–10 फेस रेटिंग",
     "subtitle": "बिना लॉगिन। अस्थायी AI विश्लेषण — आपकी फोटो कभी स्टोर नहीं होती। 0–10 स्केल, 0–100% इंडेक्स और कैलिब्रेटेड टियर समकक्ष के साथ वास्तविक बेल-कर्व स्कोर।",
     "challengeBanner": "चैलेंज मोड: {score} / 10 को हराएं — क्या आप बेहतर स्कोर कर सकते हैं?",
     "privacyBadge": "अस्थायी AI विश्लेषण — फोटो कभी स्टोर नहीं होती",
@@ -43,11 +43,11 @@
     "proLimits": "100 स्कैन/दिन · 10 वेरिफाइड Pro Mog कार्ड/दिन · 5 तुलनाएं/दिन",
     "authorityNote": "हमारा हाइब्रिड AI इंजन सख्ती से PSL कम्युनिटी गाइडलाइंस पर आधारित सटीक FPR स्कोर प्रदान करता है।",
     "tagline": "हमारे हाइब्रिड AI इंजन द्वारा संचालित · PSL कम्युनिटी गाइडलाइंस पर सख्ती से कैलिब्रेटेड",
-    "tagZeroLogin": "लॉगिन की आवश्यकता नहीं",
+    "tagZeroLogin": "साइनअप की ज़रूरत नहीं",
     "tagNoStorage": "फोटो कभी सेव नहीं होती",
     "tagHybridPsl": "478-पॉइंट PSL टेलीमेट्री",
-    "liveLimitsFree": "आज शेष: {scansRemaining} स्कैन · {sharesRemaining} Mog कार्ड",
-    "liveLimitsPro": "आज शेष: {scansRemaining} स्कैन · {sharesRemaining} Mog कार्ड · {comparisonsRemaining} तुलनाएं",
+    "liveLimitsFree": "{scansRemaining} स्कैन · {sharesRemaining} कार्ड शेष",
+    "liveLimitsPro": "{scansRemaining} स्कैन · {sharesRemaining} कार्ड · {comparisonsRemaining} तुलना शेष",
     "resetsUtc": "00:00 UTC पर रीसेट"
   },
   "scanner": {
