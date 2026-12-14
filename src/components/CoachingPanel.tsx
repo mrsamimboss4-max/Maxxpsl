@@ -8,13 +8,11 @@ import {
   Check,
   Crown,
   FileText,
-  History,
   Loader2,
   Lock,
   ScanFace,
   ShieldCheck,
   Sparkles,
-  TrendingDown,
   TrendingUp,
   X,
 } from "lucide-react";
@@ -30,12 +28,6 @@ import {
   type BillingCurrency,
   type ProPlanId,
 } from "@/lib/plans";
-import {
-  classifyTier,
-  getTierLabel,
-  pslToPercentIndex,
-  pslToTenScale,
-} from "@/lib/psl-engine";
 import type { PslScanResult } from "@/types/psl";
 
 const MAX_DAILY_PRO_REPORTS = PRO_DAILY_COMPARISON_LIMIT;
@@ -361,14 +353,12 @@ export function CoachingPanel({
   proPlan = null,
   proExpiresAt = null,
   serverCurrency = null,
-  savedScans,
   reports,
   reportsUsedToday: reportsUsedTodayProp,
   upgradeModalOpen,
   onCloseUpgradeModal,
   onRequireAuthForUnlock,
   onPaymentVerified,
-  onSelectSavedScan,
 }: CoachingPanelProps) {
   const t = useTranslations("coaching");
   const locale = useLocale();
@@ -550,11 +540,6 @@ export function CoachingPanel({
     }
   };
 
-  const reportScanIds = useMemo(
-    () => new Set(reports.map((r) => String(r.scan_id))),
-    [reports]
-  );
-
   return (
     <section
       id="coaching"
@@ -641,112 +626,6 @@ export function CoachingPanel({
             </div>
           </div>
         )}
-
-        {/* Saved Scans History (Progress Tracking + Reopen Past Cards) */}
-        {userEmail ? (
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-white/10 dark:bg-[#0A0B0E]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <History
-                  aria-hidden="true"
-                  className="h-4 w-4 text-[#9E7812] dark:text-[#D4AF37]"
-                />
-                <h3 className="text-base font-semibold text-zinc-950 dark:text-zinc-100">
-                  {t("historyTitle")}
-                </h3>
-              </div>
-              {savedScans.length > 0 ? (
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                  {t("reopenHint")}
-                </span>
-              ) : null}
-            </div>
-
-            {savedScans.length === 0 ? (
-              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                {t("noHistory")}
-              </p>
-            ) : (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {savedScans.slice(0, 8).map((row, idx) => {
-                  const rowId = String(row.id);
-                  const rawPsl = Number(row.psl_score);
-                  const tenVal = pslToTenScale(rawPsl);
-                  const pctVal = pslToPercentIndex(rawPsl);
-                  const prevRow = savedScans[idx + 1];
-                  const delta =
-                    prevRow && typeof prevRow.psl_score !== "undefined"
-                      ? tenVal - pslToTenScale(Number(prevRow.psl_score))
-                      : null;
-                  const hasReport = reportScanIds.has(rowId);
-                  const isActive = currentScanDbId === rowId;
-
-                  return (
-                    <button
-                      key={rowId}
-                      type="button"
-                      onClick={() => {
-                        onSelectSavedScan(row);
-                        document
-                          .getElementById("scanner")
-                          ?.scrollIntoView({ behavior: "smooth" });
-                      }}
-                      className={`group rounded-xl border p-3.5 text-start transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
-                        isActive
-                          ? "border-[#D4AF37] bg-[#D4AF37]/10"
-                          : "border-zinc-200 bg-zinc-50 hover:border-[#D4AF37]/50 hover:bg-zinc-100 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-[#D4AF37]/45 dark:hover:bg-white/[0.04]"
-                      }`}
-                    >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-mono text-lg font-bold text-[#8B670B] tabular-nums dark:text-[#D4AF37]">
-                          {tenVal.toFixed(1)} / 10 · {pctVal}%
-                        </span>
-                        <span className="font-mono text-[11px] text-zinc-500 uppercase">
-                          {getTierLabel(classifyTier(rawPsl))}
-                        </span>
-                      </div>
-
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 text-xs">
-                        <span className="text-zinc-600 dark:text-zinc-400">
-                          {new Intl.DateTimeFormat(locale, {
-                            dateStyle: "medium",
-                          }).format(new Date(String(row.created_at)))}
-                        </span>
-
-                        <span className="flex items-center gap-1.5">
-                          {delta !== null && Math.abs(delta) >= 0.05 ? (
-                            <span
-                              className={`inline-flex items-center gap-0.5 font-mono text-[11px] font-semibold ${
-                                delta > 0
-                                  ? "text-emerald-600 dark:text-emerald-400"
-                                  : "text-amber-600 dark:text-amber-400"
-                              }`}
-                            >
-                              {delta > 0 ? (
-                                <TrendingUp aria-hidden="true" className="h-3 w-3" />
-                              ) : (
-                                <TrendingDown aria-hidden="true" className="h-3 w-3" />
-                              )}
-                              {delta > 0 ? "+" : ""}
-                              {delta.toFixed(1)}
-                            </span>
-                          ) : null}
-
-                          {hasReport ? (
-                            <span className="inline-flex items-center gap-1 rounded bg-[#D4AF37]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#8B670B] dark:text-[#F6D365]">
-                              <FileText aria-hidden="true" className="h-2.5 w-2.5" />
-                              {t("guideSavedTag")}
-                            </span>
-                          ) : null}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        ) : null}
       </div>
 
       {/* Institutional Checkout Modal */}

@@ -12,7 +12,6 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import {
   AlertTriangle,
-  Bookmark,
   Camera,
   Check,
   ChevronDown,
@@ -27,6 +26,7 @@ import {
   Trophy,
   Upload,
 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { AuthModal } from "@/components/AuthModal";
 import { CoachingPanel } from "@/components/CoachingPanel";
 import { MogShareCard } from "@/components/MogShareCard";
@@ -111,6 +111,7 @@ export function PslScannerClient({
     sharesUsed: 0,
   });
   const [scanResult, setScanResult] = useState<PslScanResult | null>(null);
+  const resultCardRef = useRef<HTMLDivElement | null>(null);
   const [verifiedFace, setVerifiedFace] = useState<VerifiedFacePayload | null>(null);
   const [scanDbId, setScanDbId] = useState<string | null>(null);
   const [savedFlag, setSavedFlag] = useState(false);
@@ -642,6 +643,12 @@ export function PslScannerClient({
       }
 
       setScanResult(result);
+      window.requestAnimationFrame(() => {
+        resultCardRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
     } catch (err) {
       setScanError(
         err instanceof Error ? err.message : tScan("noFaceError")
@@ -905,18 +912,6 @@ export function PslScannerClient({
       saveActiveGuideScanSession(scanResult, scanDbId);
     }
   }, [scanResult, scanDbId]);
-
-  const handleClickSave = async () => {
-    if (!scanResult) return;
-    if (!userEmail) {
-      setPendingAction("save");
-      persistPendingGuestToStorage(scanResult, "save");
-      setAuthOpen(true);
-      return;
-    }
-    await persistScanToAccount(scanResult);
-    await refreshAccountState();
-  };
 
   const handleClickUnlock = () => {
     if (!userEmail) {
@@ -1271,7 +1266,10 @@ export function PslScannerClient({
               </div>
 
               {/* Right: Calibrated PSL Readout & Telemetry */}
-              <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none">
+              <div
+                ref={resultCardRef}
+                className="scroll-mt-24 flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-[#111113] dark:shadow-none"
+              >
                 {!scanResult ? (
                   <div className="flex h-full flex-col justify-between space-y-6">
                     <div>
@@ -1619,54 +1617,30 @@ export function PslScannerClient({
                       )}
                     </div>
 
-                    {/* Action Buttons: Save Result + Unlock to be Guided */}
+                    {/* Primary CTA: Compare Past vs. Present (Pro) or Unlock Pro */}
                     <div className="flex flex-wrap gap-3 pt-1">
-                      <button
-                        type="button"
-                        onClick={handleClickSave}
-                        className="inline-flex h-11 items-center gap-2 rounded-full border border-zinc-300 bg-zinc-100 px-5 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
-                      >
-                        {savedFlag ? (
-                          <>
-                            <Check
-                              aria-hidden="true"
-                              className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
-                            />
-                            <span>{tRes("savedBadge")}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Bookmark aria-hidden="true" className="h-4 w-4" />
-                            <span>{tRes("saveResult")}</span>
-                          </>
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleClickUnlock}
-                        className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
-                      >
-                        <Sparkles aria-hidden="true" className="h-4 w-4" />
-                        <span>
-                          {isPro
-                            ? tRes("proUnlockedAction")
-                            : tRes("unlockGuided")}
-                        </span>
-                      </button>
+                      {isPro ? (
+                        <Link
+                          href="/guide"
+                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                        >
+                          <Sparkles aria-hidden="true" className="h-4 w-4" />
+                          <span>{tRes("proUnlockedAction")}</span>
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleClickUnlock}
+                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                        >
+                          <Sparkles aria-hidden="true" className="h-4 w-4" />
+                          <span>{tRes("unlockGuided")}</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 )}
               </div>
-            </div>
-
-            {/* Respectful Aesthetic Disclaimer */}
-            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-zinc-200 bg-white/80 px-4 py-3 text-xs leading-relaxed text-zinc-600 dark:border-white/10 dark:bg-[#0A0B0E]/80 dark:text-zinc-400">
-              <Info
-                aria-hidden="true"
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
-              />
-              <p>{tScan("disclaimer")}</p>
             </div>
 
             {/* Viral Mog Me Share Card directly below result */}
@@ -1682,6 +1656,15 @@ export function PslScannerClient({
                 onNeedUpgrade={handleClickUnlock}
               />
             ) : null}
+
+            {/* Respectful Aesthetic Disclaimer (below Mog Card section) */}
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-zinc-200 bg-white/80 px-4 py-3 text-xs leading-relaxed text-zinc-600 dark:border-white/10 dark:bg-[#0A0B0E]/80 dark:text-zinc-400">
+              <Info
+                aria-hidden="true"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
+              />
+              <p>{tScan("disclaimer")}</p>
+            </div>
           </div>
         </section>
 
