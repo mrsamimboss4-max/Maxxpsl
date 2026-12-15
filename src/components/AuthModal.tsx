@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Loader2, Mail, ShieldCheck, X } from "lucide-react";
+import { Loader2, ShieldCheck, X } from "lucide-react";
 import {
   getSupabaseBrowserClient,
   isSupabaseConfigured,
@@ -18,15 +18,11 @@ interface AuthModalProps {
 export function AuthModal({
   open,
   onClose,
-  onAuthenticated,
   onBeforeOAuthRedirect,
 }: AuthModalProps) {
   const t = useTranslations("auth");
   const locale = useLocale();
 
-  const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,57 +51,6 @@ export function AuthModal({
       setError(oauthErr.message);
       setLoading(false);
     }
-  };
-
-  const handleSendOtp = async (e: FormEvent) => {
-    e.preventDefault();
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) {
-      setError(t("notConfigured"));
-      return;
-    }
-    setLoading(true);
-    setError(null);
-
-    const { error: otpErr } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: {
-        shouldCreateUser: true,
-      },
-    });
-
-    setLoading(false);
-    if (otpErr) {
-      setError(otpErr.message);
-      return;
-    }
-    setOtpSent(true);
-  };
-
-  const handleVerifyOtp = async (e: FormEvent) => {
-    e.preventDefault();
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) {
-      setError(t("notConfigured"));
-      return;
-    }
-    setLoading(true);
-    setError(null);
-
-    const { error: verifyErr } = await supabase.auth.verifyOtp({
-      email: email.trim(),
-      token: otp.trim(),
-      type: "email",
-    });
-
-    setLoading(false);
-    if (verifyErr) {
-      setError(verifyErr.message);
-      return;
-    }
-
-    onAuthenticated();
-    onClose();
   };
 
   return (
@@ -158,79 +103,6 @@ export function AuthModal({
             ) : null}
             <span>{t("continueGoogle")}</span>
           </button>
-
-          <div className="relative flex items-center py-1">
-            <div className="grow border-t border-zinc-200 dark:border-zinc-800" />
-            <span className="mx-3 shrink text-xs text-zinc-500">{t("orEmail")}</span>
-            <div className="grow border-t border-zinc-200 dark:border-zinc-800" />
-          </div>
-
-          {!otpSent ? (
-            <form onSubmit={handleSendOtp} className="space-y-3">
-              <div>
-                <label
-                  htmlFor="auth-email-input"
-                  className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
-                >
-                  {t("emailLabel")}
-                </label>
-                <input
-                  id="auth-email-input"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  spellCheck={false}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t("emailPlaceholder")}
-                  className="h-10 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-800 dark:bg-[#09090b] dark:text-zinc-100 dark:placeholder:text-zinc-500"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-4 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-400 hover:bg-zinc-200 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
-              >
-                <Mail aria-hidden="true" className="h-4 w-4" />
-                <span>{t("sendOtp")}</span>
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleVerifyOtp} className="space-y-3">
-              <p className="text-xs text-emerald-700 dark:text-emerald-400" aria-live="polite">
-                {t("otpSent")}
-              </p>
-              <div>
-                <label
-                  htmlFor="auth-otp-input"
-                  className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
-                >
-                  {t("otpLabel")}
-                </label>
-                <input
-                  id="auth-otp-input"
-                  name="otp"
-                  type="text"
-                  inputMode="numeric"
-                  required
-                  autoComplete="one-time-code"
-                  spellCheck={false}
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  placeholder={t("otpPlaceholder")}
-                  className="h-10 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 font-mono text-sm tracking-widest text-zinc-950 placeholder:text-zinc-400 focus-visible:border-[#D4AF37] focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-800 dark:bg-[#09090b] dark:text-zinc-100 dark:placeholder:text-zinc-500"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#D4AF37] px-4 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
-              >
-                {t("verifyOtp")}
-              </button>
-            </form>
-          )}
 
           {error ? (
             <p className="text-xs text-red-400" aria-live="polite">
