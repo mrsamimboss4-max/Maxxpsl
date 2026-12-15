@@ -180,7 +180,8 @@
     "generateMogCard": "Generate My Mog Card",
     "cardsRemaining": "{remaining} / {total} left today",
     "cardsRemainingShort": "{remaining} / {total} left today",
-    "onDemandHint": "Generate your luxury verified Mog Scorecard on demand (uses 1 daily card credit)."
+    "onDemandHint": "Generate your luxury verified Mog Scorecard on demand (uses 1 daily card credit).",
+    "goProCardUpsell": "Go FPR+ to unlock Golden Mog Card →"
   },
   "auth": {
     "modalTitle": "Save & Unlock Your Looksmaxxing Journey",
@@ -349,6 +350,22 @@
       {
         "q": "Does a PSL rating measure my personal worth or overall attractiveness?",
         "a": "No. This score reflects facial geometry under PSL aesthetic guidelines only—it is not a measure of your personal worth or personality, and attractiveness always varies by personal preference."
+      },
+      {
+        "q": "Is freepslrating.com accurate?",
+        "a": "Yes. freepslrating.com uses our Hybrid Vision AI Engine that inspects real human faces—evaluating symmetry, facial harmony, dimorphism, angularity, and proportions strictly against PSL community guidelines rather than outputting random scores. Keep in mind that heavy lens distortion, harsh shadows, or extreme head tilt can still shift any single-photo estimate."
+      },
+      {
+        "q": "How can I get a free AI face rating without signing up?",
+        "a": "Upload any clear, front-facing photo right on freepslrating.com to receive 5 free calibrated 0–10 (0–100%) and PSL / 8 ratings per day with zero signup and zero server photo storage."
+      },
+      {
+        "q": "How is a facial harmony and golden ratio score calculated?",
+        "a": "Our Hybrid Vision AI evaluates facial thirds, bilateral symmetry, jawline definition, eye-area ratios, and overall structural balance to compute a weighted 0–10 score, 0–100% index, and single PSL / 8 equivalent."
+      },
+      {
+        "q": "What is a good face score percentage on the PSL scale?",
+        "a": "On our strict bell-curve distribution, ~50% (5.0 / 10, 4.0 PSL) is everyday average/Normie, 65%+ (6.5+ / 10) places you in High Tier Normie (HTN), 75%+ (7.5+ / 10, 6.0+ PSL) is Chadlite, and 88%+ (7.0+ PSL) reaches rare Chad-tier structure."
       }
     ]
   },

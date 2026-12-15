@@ -180,7 +180,8 @@
     "generateMogCard": "Gerar Meu Cartão Mog",
     "cardsRemaining": "{remaining} / {total} restantes hoje",
     "cardsRemainingShort": "{remaining} / {total} restantes hoje",
-    "onDemandHint": "Gere seu cartão Mog verificado sob demanda (usa 1 crédito diário de cartão)."
+    "onDemandHint": "Gere seu cartão Mog verificado sob demanda (usa 1 crédito diário de cartão).",
+    "goProCardUpsell": "Assine FPR+ para liberar o Cartão Mog Dourado →"
   },
   "auth": {
     "modalTitle": "Salve e Desbloqueie seu Plano",
@@ -349,6 +350,22 @@
       {
         "q": "Uma nota PSL mede meu valor pessoal ou atratividade geral?",
         "a": "Não. Esta pontuação reflete apenas a geometria facial sob as diretrizes estéticas PSL — não mede seu valor pessoal ou personalidade, e a atratividade sempre varia conforme a preferência pessoal."
+      },
+      {
+        "q": "O freepslrating.com é preciso?",
+        "a": "Sim. O freepslrating.com usa nosso motor Hybrid Vision AI que inspeciona rostos reais—avaliando simetria, harmonia facial, dimorfismo, angularidade e proporções estritamente pelas diretrizes PSL em vez de chutar. Ainda assim, distorção de lente, iluminação e ângulo do rosto podem alterar qualquer análise de foto única."
+      },
+      {
+        "q": "Como conseguir uma avaliação facial de IA grátis sem criar conta?",
+        "a": "Envie qualquer foto frontal nítida no freepslrating.com para obter 5 notas calibradas de 0–10 (0–100%) e PSL / 8 por dia grátis, sem cadastro e sem armazenar fotos."
+      },
+      {
+        "q": "Como a harmonia facial e a pontuação de proporção áurea são calculadas?",
+        "a": "Nossa IA Hybrid Vision mede os terços faciais, simetria, definição mandibular, proporções oculares e equilíbrio estrutural para calcular a nota 0–10, índice 0–100% e equivalente PSL / 8."
+      },
+      {
+        "q": "Qual porcentagem é considerada boa na escala PSL?",
+        "a": "Em nossa curva rigorosa, ~50% (5.0 / 10, 4.0 PSL) é a média/Normie, 65%+ (6.5+ / 10) é High Tier Normie, 75%+ (7.5+ / 10, 6.0+ PSL) é Chadlite e 88%+ (7.0+ PSL) atinge o nível Chad."
       }
     ]
   },

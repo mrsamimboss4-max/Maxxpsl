@@ -180,7 +180,8 @@
     "generateMogCard": "Generar Mi Tarjeta Mog",
     "cardsRemaining": "Quedan {remaining} / {total} hoy",
     "cardsRemainingShort": "Quedan {remaining} / {total} hoy",
-    "onDemandHint": "Genera tu tarjeta Mog verificada bajo demanda (usa 1 crédito diario de tarjeta)."
+    "onDemandHint": "Genera tu tarjeta Mog verificada bajo demanda (usa 1 crédito diario de tarjeta).",
+    "goProCardUpsell": "Pásate a FPR+ para desbloquear la Tarjeta Mog Dorada →"
   },
   "auth": {
     "modalTitle": "Guarda y Desbloquea tu Plan",
@@ -349,6 +350,22 @@
       {
         "q": "¿Una calificación PSL mide mi valía personal o atractivo general?",
         "a": "No. Esta puntuación refleja únicamente la geometría facial bajo las directrices estéticas PSL; no mide tu valía personal ni tu personalidad, y el atractivo siempre varía según las preferencias personales."
+      },
+      {
+        "q": "¿Es preciso freepslrating.com?",
+        "a": "Sí. freepslrating.com utiliza nuestro motor Hybrid Vision AI para inspeccionar rostros reales—evaluando simetría, armonía facial, dimorfismo, angularidad y proporciones estrictamente según criterios PSL en lugar de adivinar. Ten en cuenta que la distorsión de lente, la iluminación y el ángulo de la cabeza pueden influir en cualquier foto individual."
+      },
+      {
+        "q": "¿Cómo puedo obtener una calificación facial IA gratis sin registrarme?",
+        "a": "Sube cualquier foto frontal clara en freepslrating.com para recibir 5 calificaciones calibradas 0–10 (0–100%) y PSL / 8 gratis al día sin crear cuenta y sin almacenar fotos."
+      },
+      {
+        "q": "¿Cómo se calculan la armonía facial y el puntaje de proporción áurea?",
+        "a": "Nuestra IA Hybrid Vision mide los tercios faciales, la simetría bilateral, la definición mandibular, las proporciones oculares y el equilibrio estructural para generar una nota 0–10, índice 0–100% y equivalente PSL / 8."
+      },
+      {
+        "q": "¿Qué porcentaje se considera un buen puntaje en la escala PSL?",
+        "a": "En nuestra curva normal estricta, ~50% (5.0 / 10, 4.0 PSL) es promedio/Normie, 65%+ (6.5+ / 10) corresponde a High Tier Normie (HTN), 75%+ (7.5+ / 10, 6.0+ PSL) es Chadlite y 88%+ (7.0+ PSL) alcanza nivel Chad."
       }
     ]
   },

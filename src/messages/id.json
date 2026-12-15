@@ -180,7 +180,8 @@
     "generateMogCard": "Buat Kartu Mog Saya",
     "cardsRemaining": "Tersisa {remaining} / {total} hari ini",
     "cardsRemainingShort": "Tersisa {remaining} / {total} hari ini",
-    "onDemandHint": "Buat Kartu Mog terverifikasi sesuai permintaan (menggunakan 1 kredit kartu harian)."
+    "onDemandHint": "Buat Kartu Mog terverifikasi sesuai permintaan (menggunakan 1 kredit kartu harian).",
+    "goProCardUpsell": "Upgrade FPR+ untuk buka Kartu Mog Emas →"
   },
   "auth": {
     "modalTitle": "Simpan & Buka Rencana Looksmaxxing Anda",
@@ -349,6 +350,22 @@
       {
         "q": "Apakah skor PSL mengukur nilai pribadi atau daya tarik saya secara keseluruhan?",
         "a": "Tidak. Skor ini hanya mencerminkan geometri wajah menurut pedoman estetika PSL—bukan ukuran nilai pribadi atau kepribadian Anda, dan daya tarik selalu bergantung pada selera masing-masing."
+      },
+      {
+        "q": "Apakah freepslrating.com akurat?",
+        "a": "Ya. freepslrating.com menggunakan mesin Hybrid Vision AI yang memeriksa wajah manusia asli—menilai simetri, harmoni wajah, dimorfisme, ketajaman rahang, dan proporsi secara ketat sesuai standar PSL, bukan menebak. Namun distorsi lensa, pencahayaan, dan sudut kepala tetap dapat memengaruhi estimasi dari satu foto."
+      },
+      {
+        "q": "Bagaimana cara mendapat rating wajah AI gratis tanpa mendaftar?",
+        "a": "Unggah foto hadap depan yang jelas di freepslrating.com untuk mendapatkan 5 rating terkalibrasi 0–10 (0–100%) dan PSL / 8 gratis per hari tanpa daftar dan tanpa menyimpan foto."
+      },
+      {
+        "q": "Bagaimana skor harmoni wajah dan rasio emas dihitung?",
+        "a": "Hybrid Vision AI kami mengukur proporsi sepertiga wajah, simetri, ketegasan garis rahang, rasio area mata, dan keseimbangan struktur untuk menghasilkan skor 0–10, indeks 0–100%, serta padanan PSL / 8."
+      },
+      {
+        "q": "Berapa persentase skor wajah yang bagus di skala PSL?",
+        "a": "Pada kurva distribusi ketat kami, ~50% (5.0 / 10, 4.0 PSL) adalah rata-rata/Normie, 65%+ (6.5+ / 10) masuk High Tier Normie, 75%+ (7.5+ / 10, 6.0+ PSL) adalah Chadlite, dan 88%+ (7.0+ PSL) mencapai level Chad."
       }
     ]
   },

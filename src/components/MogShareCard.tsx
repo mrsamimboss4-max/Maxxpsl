@@ -400,12 +400,31 @@ export function MogShareCard({
               </button>
             </div>
 
-            <p className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-              {t("cardsRemaining", {
-                remaining: sharesRemaining,
-                total: activeShareLimit,
-              })}
-            </p>
+            <div className="space-y-1.5">
+              <p className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+                {t("cardsRemaining", {
+                  remaining: sharesRemaining,
+                  total: activeShareLimit,
+                })}
+              </p>
+
+              {!isPro ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById("pro-plans");
+                    if (el) {
+                      el.scrollIntoView({ behavior: "smooth" });
+                    } else {
+                      onNeedUpgrade();
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 text-start text-xs font-medium text-[#9E7812] underline decoration-[#D4AF37]/45 underline-offset-4 transition-colors hover:text-[#B88B22] hover:decoration-[#D4AF37] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-[#F6D365] dark:hover:text-[#FDE68A]"
+                >
+                  <span>{t("goProCardUpsell")}</span>
+                </button>
+              ) : null}
+            </div>
           </div>
         </div>
       )}
