@@ -113,7 +113,10 @@
       "angularity": "骨相棱角的清晰度、微凹颊部轮廓以及下颌线紧致定义度。",
       "miscellaneous": "涵盖眼部形态、肤质透亮度、面部对比度与发型修饰的细节加分。"
     },
-    "telemetryEyebrow": "FPR 校准评分"
+    "telemetryEyebrow": "FPR 校准评分",
+    "getMogCardCta": "获取你的 Mog 卡片",
+    "mogCardQuotaFree": "今日剩余 {remaining} / {limit} 张卡片（FPR+ 每日 {proLimit} 张）",
+    "mogCardQuotaPro": "今日剩余 {remaining} / {limit} 张卡片 · FPR+"
   },
   "tierList": {
     "title": "可视化等级表（0–10 标尺与 0–100% 指数）",

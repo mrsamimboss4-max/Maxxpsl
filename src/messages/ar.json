@@ -113,7 +113,10 @@
       "angularity": "حدة البنية العظمية، تحديد الخدود الغائرة، ووضوح خط الفك.",
       "miscellaneous": "اللمسات الجمالية النهائية التي تشمل منطقة العين وصفاء البشرة والتباين وتنسيق الشعر."
     },
-    "telemetryEyebrow": "نتيجة FPR المعايرة"
+    "telemetryEyebrow": "نتيجة FPR المعايرة",
+    "getMogCardCta": "احصل على بطاقة Mog",
+    "mogCardQuotaFree": "متبقي {remaining} / {limit} بطاقات اليوم ({proLimit}/يوم مع FPR+)",
+    "mogCardQuotaPro": "متبقي {remaining} / {limit} بطاقات اليوم · FPR+"
   },
   "tierList": {
     "title": "جدول المستويات المرئي (مقياس 0–10 ومؤشر 0–100%)",

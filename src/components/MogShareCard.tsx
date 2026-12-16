@@ -266,8 +266,8 @@ export function MogShareCard({
 
   return (
     <div
-      id="mog-share-card"
-      className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#111113]"
+      id="mog-card-section"
+      className="scroll-mt-24 mt-6 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#111113]"
     >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -323,20 +323,14 @@ export function MogShareCard({
             type="button"
             disabled={rendering}
             onClick={handleGenerateCard}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-6 text-sm font-semibold text-[#09090b] shadow-xs transition-opacity hover:opacity-95 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
           >
             {rendering ? (
               <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
             ) : (
               <Sparkles aria-hidden="true" className="h-4 w-4" />
             )}
-            <span>
-              {t("generateMogCard")} ·{" "}
-              {t("cardsRemainingShort", {
-                remaining: sharesRemaining,
-                total: activeShareLimit,
-              })}
-            </span>
+            <span>{t("generateMogCard")}</span>
           </button>
         </div>
       ) : (

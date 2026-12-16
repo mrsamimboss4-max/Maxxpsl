@@ -113,7 +113,10 @@
       "angularity": "आपके बोन स्ट्रक्चर की स्पष्टता, हॉलो-चीक कंटूर और जॉलाइन की शार्पनेस।",
       "miscellaneous": "आंखों के क्षेत्र, त्वचा की स्पष्टता, फेशियल कॉन्ट्रास्ट और हेयर फ्रेमिंग की फिनिशिंग।"
     },
-    "telemetryEyebrow": "FPR कैलिब्रेटेड स्कोर"
+    "telemetryEyebrow": "FPR कैलिब्रेटेड स्कोर",
+    "getMogCardCta": "अपना Mogg कार्ड पाएं",
+    "mogCardQuotaFree": "आज {remaining} / {limit} कार्ड शेष (FPR+ पर {proLimit}/दिन)",
+    "mogCardQuotaPro": "आज {remaining} / {limit} कार्ड शेष · FPR+"
   },
   "tierList": {
     "title": "विज़ुअल टियर लिस्ट (0–10 स्केल और 0–100% इंडेक्स)",

@@ -113,7 +113,10 @@
       "angularity": "Nitidez da estrutura óssea, contorno das bochechas e definição da linha da mandíbula.",
       "miscellaneous": "Acabamento estético que abrange área dos olhos, clareza da pele, contraste facial e moldura do cabelo."
     },
-    "telemetryEyebrow": "PONTUAÇÃO CALIBRADA FPR"
+    "telemetryEyebrow": "PONTUAÇÃO CALIBRADA FPR",
+    "getMogCardCta": "Pegar meu Cartão Mog",
+    "mogCardQuotaFree": "Restam {remaining} / {limit} cartões hoje ({proLimit}/dia no FPR+)",
+    "mogCardQuotaPro": "Restam {remaining} / {limit} cartões hoje · FPR+"
   },
   "tierList": {
     "title": "Tabela Visual (Escala 0–10 e Índice 0–100%)",

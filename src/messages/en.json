@@ -113,7 +113,10 @@
       "angularity": "Crispness of your bone structure, hollow-cheek contour, and jawline definition.",
       "miscellaneous": "Finishing aesthetics covering eye area, skin clarity, facial contrast, and hair framing."
     },
-    "telemetryEyebrow": "FPR CALIBRATED SCORE"
+    "telemetryEyebrow": "FPR CALIBRATED SCORE",
+    "getMogCardCta": "Get ur Mogg Card",
+    "mogCardQuotaFree": "{remaining} / {limit} cards left today ({proLimit}/day on FPR+)",
+    "mogCardQuotaPro": "{remaining} / {limit} cards left today · FPR+"
   },
   "tierList": {
     "title": "Visual Tier List (0–10 Scale & 0–100% Index)",

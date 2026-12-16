@@ -113,7 +113,10 @@
       "angularity": "Ketegasan struktur tulang, kontur pipi tirus, dan definisi garis rahang Anda.",
       "miscellaneous": "Sentuhan akhir estetika meliputi area mata, kejernihan kulit, kontras wajah, dan bingkai rambut."
     },
-    "telemetryEyebrow": "SKOR TERKALIBRASI FPR"
+    "telemetryEyebrow": "SKOR TERKALIBRASI FPR",
+    "getMogCardCta": "Ambil Kartu Mog Kamu",
+    "mogCardQuotaFree": "Tersisa {remaining} / {limit} kartu hari ini ({proLimit}/hari di FPR+)",
+    "mogCardQuotaPro": "Tersisa {remaining} / {limit} kartu hari ini · FPR+"
   },
   "tierList": {
     "title": "Daftar Tier Visual (Skala 0–10 & Indeks 0–100%)",

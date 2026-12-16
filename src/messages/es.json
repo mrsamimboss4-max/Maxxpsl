@@ -113,7 +113,10 @@
       "angularity": "Nitidez de la estructura ósea, contorno de mejillas definidas y marcación mandibular.",
       "miscellaneous": "Detalles finales que abarcan la zona ocular, claridad de piel, contraste facial y marco del cabello."
     },
-    "telemetryEyebrow": "PUNTUACIÓN CALIBRADA FPR"
+    "telemetryEyebrow": "PUNTUACIÓN CALIBRADA FPR",
+    "getMogCardCta": "Obtén tu Tarjeta Mog",
+    "mogCardQuotaFree": "Quedan {remaining} / {limit} tarjetas hoy ({proLimit}/día en FPR+)",
+    "mogCardQuotaPro": "Quedan {remaining} / {limit} tarjetas hoy · FPR+"
   },
   "tierList": {
     "title": "Tabla Visual de Niveles (Escala 0–10 e Índice 0–100%)",

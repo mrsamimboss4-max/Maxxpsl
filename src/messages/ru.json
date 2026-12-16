@@ -113,7 +113,10 @@
       "angularity": "Четкость костного каркаса, рельеф скул и выраженность линии нижней челюсти.",
       "miscellaneous": "Финальные детали эстетики: зона глаз, чистота кожи, лицевой контраст и обрамление волосами."
     },
-    "telemetryEyebrow": "КАЛИБРОВАННЫЙ БАЛЛ FPR"
+    "telemetryEyebrow": "КАЛИБРОВАННЫЙ БАЛЛ FPR",
+    "getMogCardCta": "Получить Mog-карту",
+    "mogCardQuotaFree": "Осталось {remaining} / {limit} карт сегодня ({proLimit}/день в FPR+)",
+    "mogCardQuotaPro": "Осталось {remaining} / {limit} карт сегодня · FPR+"
   },
   "tierList": {
     "title": "Визуальная шкала уровней (0–10 и 0–100%)",

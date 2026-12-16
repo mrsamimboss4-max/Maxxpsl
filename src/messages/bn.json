@@ -113,7 +113,10 @@
       "angularity": "আপনার হাড়ের গঠনের তীক্ষ্ণতা, হলো-চিক কনট্যুর এবং জলাইনের স্পষ্টতা।",
       "miscellaneous": "চোখের এলাকা, ত্বকের স্বচ্ছতা, ফেসিয়াল কনট্রাস্ট ও চুলের ফ্রেমিংয়ের সূক্ষ্ম সৌন্দর্য।"
     },
-    "telemetryEyebrow": "FPR ক্যালিব্রেটেড স্কোর"
+    "telemetryEyebrow": "FPR ক্যালিব্রেটেড স্কোর",
+    "getMogCardCta": "আপনার Mog কার্ড নিন",
+    "mogCardQuotaFree": "আজ {remaining} / {limit}টি কার্ড বাকি (FPR+-এ {proLimit}/দিন)",
+    "mogCardQuotaPro": "আজ {remaining} / {limit}টি কার্ড বাকি · FPR+"
   },
   "tierList": {
     "title": "ভিজ্যুয়াল টিয়ার লিস্ট (০–১০ স্কেল ও ০–১০০% ইনডেক্স)",

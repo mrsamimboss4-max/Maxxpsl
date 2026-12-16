@@ -933,8 +933,8 @@ export function PslScannerClient({
     const shareLimit = isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT;
     if (!TEMP_BYPASS_ALL_LIMITS && usage.sharesUsed >= shareLimit) {
       document
-        .getElementById("mog-share-card")
-        ?.scrollIntoView({ behavior: "smooth" });
+        .getElementById("mog-card-section")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
 
@@ -967,8 +967,8 @@ export function PslScannerClient({
       }
     } catch {
       document
-        .getElementById("mog-share-card")
-        ?.scrollIntoView({ behavior: "smooth" });
+        .getElementById("mog-card-section")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
     } finally {
       setCounterSharing(false);
     }
@@ -1408,6 +1408,36 @@ export function PslScannerClient({
                             </strong>{" "}
                             ({scanResult.pslScore.toFixed(2)} / 8)
                           </span>
+                        </div>
+
+                        <div className="mt-3 space-y-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              document
+                                .getElementById("mog-card-section")
+                                ?.scrollIntoView({
+                                  behavior: "smooth",
+                                  block: "center",
+                                })
+                            }
+                            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/12 px-3.5 text-xs font-semibold text-[#8B670B] transition-colors hover:bg-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-[#D4AF37]/45 dark:bg-[#D4AF37]/15 dark:text-[#F6D365] dark:hover:bg-[#D4AF37]/25"
+                          >
+                            <Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                            <span>{tRes("getMogCardCta")}</span>
+                          </button>
+                          <p className="text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
+                            {isPro
+                              ? tRes("mogCardQuotaPro", {
+                                  remaining: proSharesRemaining,
+                                  limit: PRO_DAILY_SHARE_LIMIT,
+                                })
+                              : tRes("mogCardQuotaFree", {
+                                  remaining: sharesRemaining,
+                                  limit: FREE_DAILY_SHARE_LIMIT,
+                                  proLimit: PRO_DAILY_SHARE_LIMIT,
+                                })}
+                          </p>
                         </div>
                       </div>
 

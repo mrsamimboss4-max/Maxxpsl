@@ -113,7 +113,10 @@
       "angularity": "Netteté de la structure osseuse, creux des joues et définition de la ligne mandibulaire.",
       "miscellaneous": "Finitions esthétiques incluant le regard, la netteté de peau, le contraste facial et l'encadrement capillaire."
     },
-    "telemetryEyebrow": "SCORE CALIBRÉ FPR"
+    "telemetryEyebrow": "SCORE CALIBRÉ FPR",
+    "getMogCardCta": "Obtenir ma Carte Mog",
+    "mogCardQuotaFree": "{remaining} / {limit} cartes restantes aujourd'hui ({proLimit}/jour sur FPR+)",
+    "mogCardQuotaPro": "{remaining} / {limit} cartes restantes aujourd'hui · FPR+"
   },
   "tierList": {
     "title": "Tableau Visuel des Niveaux (Échelle 0–10 & Indice 0–100 %)",
