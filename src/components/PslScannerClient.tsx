@@ -1371,78 +1371,48 @@ export function PslScannerClient({
                   </div>
                 ) : (
                   <div className="space-y-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
-                          {tRes("scoreLabel")}
-                        </p>
-                        <div className="mt-1 flex flex-wrap items-baseline gap-3">
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="font-mono text-5xl font-bold tracking-tight text-zinc-950 tabular-nums dark:text-zinc-50">
-                              {(
-                                scanResult.tenScore ??
-                                pslToTenScale(scanResult.pslScore)
-                              ).toFixed(1)}
-                            </span>
-                            <span className="font-mono text-lg text-zinc-500">
-                              {tRes("outOf")}
-                            </span>
-                          </div>
-                          <span className="rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-2.5 py-1 font-mono text-base font-bold text-[#8B670B] tabular-nums dark:border-[#f5c451]/40 dark:bg-[#f5c451]/10 dark:text-[#f5c451]">
-                            {tenScaleToPercentIndex(
+                    <div>
+                      <p className="font-mono text-xs tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
+                        {tRes("scoreLabel")}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-baseline gap-3">
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-mono text-5xl font-bold tracking-tight text-zinc-950 tabular-nums dark:text-zinc-50">
+                            {(
                               scanResult.tenScore ??
                               pslToTenScale(scanResult.pslScore)
-                            )}
-                            %
+                            ).toFixed(1)}
+                          </span>
+                          <span className="font-mono text-lg text-zinc-500">
+                            {tRes("outOf")}
                           </span>
                         </div>
-
-                        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                          <span className="rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-1 font-mono text-[11px] text-zinc-600 tabular-nums dark:border-zinc-800 dark:bg-[#09090b] dark:text-zinc-400">
-                            {tRes("pslEquivalentShort")}:{" "}
-                            <strong className="text-zinc-900 dark:text-zinc-200">
-                              {getTierLabel(
-                                scanResult.tierKey,
-                                scanResult.scaleMode
-                              )}
-                            </strong>{" "}
-                            ({scanResult.pslScore.toFixed(2)} / 8)
-                          </span>
-                        </div>
-
-                        <div className="mt-3 space-y-1">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              document
-                                .getElementById("mog-card-section")
-                                ?.scrollIntoView({
-                                  behavior: "smooth",
-                                  block: "center",
-                                })
-                            }
-                            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/12 px-3.5 text-xs font-semibold text-[#8B670B] transition-colors hover:bg-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-[#D4AF37]/45 dark:bg-[#D4AF37]/15 dark:text-[#F6D365] dark:hover:bg-[#D4AF37]/25"
-                          >
-                            <Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                            <span>{tRes("getMogCardCta")}</span>
-                          </button>
-                          <p className="text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
-                            {isPro
-                              ? tRes("mogCardQuotaPro", {
-                                  remaining: proSharesRemaining,
-                                  limit: PRO_DAILY_SHARE_LIMIT,
-                                })
-                              : tRes("mogCardQuotaFree", {
-                                  remaining: sharesRemaining,
-                                  limit: FREE_DAILY_SHARE_LIMIT,
-                                  proLimit: PRO_DAILY_SHARE_LIMIT,
-                                })}
-                          </p>
-                        </div>
+                        <span className="rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-2.5 py-1 font-mono text-base font-bold text-[#8B670B] tabular-nums dark:border-[#f5c451]/40 dark:bg-[#f5c451]/10 dark:text-[#f5c451]">
+                          {tenScaleToPercentIndex(
+                            scanResult.tenScore ??
+                            pslToTenScale(scanResult.pslScore)
+                          )}
+                          %
+                        </span>
                       </div>
 
+                      {/* 1. PSL Equivalent */}
+                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                        <span className="rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-1 font-mono text-[11px] text-zinc-600 tabular-nums dark:border-zinc-800 dark:bg-[#09090b] dark:text-zinc-400">
+                          {tRes("pslEquivalentShort")}:{" "}
+                          <strong className="text-zinc-900 dark:text-zinc-200">
+                            {getTierLabel(
+                              scanResult.tierKey,
+                              scanResult.scaleMode
+                            )}
+                          </strong>{" "}
+                          ({scanResult.pslScore.toFixed(2)} / 8)
+                        </span>
+                      </div>
+
+                      {/* 2. Tier Badge Pill directly below PSL Equivalent */}
                       {activeTierMeta ? (
-                        <div className="flex flex-col items-end gap-1.5">
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2">
                           <span
                             className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3 py-1 font-mono text-xs font-semibold text-[#8B670B] uppercase dark:text-[#f5c451]"
                           >
@@ -1462,6 +1432,37 @@ export function PslScannerClient({
                           ) : null}
                         </div>
                       ) : null}
+
+                      {/* 3. Get ur Mogg Card button & daily limit caption */}
+                      <div className="mt-3 space-y-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            document
+                              .getElementById("mog-card-section")
+                              ?.scrollIntoView({
+                                behavior: "smooth",
+                                block: "center",
+                              })
+                          }
+                          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/12 px-3.5 text-xs font-semibold text-[#8B670B] transition-colors hover:bg-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-[#D4AF37]/45 dark:bg-[#D4AF37]/15 dark:text-[#F6D365] dark:hover:bg-[#D4AF37]/25"
+                        >
+                          <Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                          <span>{tRes("getMogCardCta")}</span>
+                        </button>
+                        <p className="text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
+                          {isPro
+                            ? tRes("mogCardQuotaPro", {
+                                remaining: proSharesRemaining,
+                                limit: PRO_DAILY_SHARE_LIMIT,
+                              })
+                            : tRes("mogCardQuotaFree", {
+                                remaining: sharesRemaining,
+                                limit: FREE_DAILY_SHARE_LIMIT,
+                                proLimit: PRO_DAILY_SHARE_LIMIT,
+                              })}
+                        </p>
+                      </div>
                     </div>
 
                     {/* Head-to-Head Challenge Result */}
