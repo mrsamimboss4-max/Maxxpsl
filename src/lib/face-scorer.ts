@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import {
   createPartFromBase64,
   GoogleGenAI,
@@ -52,21 +51,12 @@ export interface CanonicalFaceScorePayload {
   engine: "gemini-decision-1" | "gemini-3.1-flash-lite" | "mediapipe-fallback";
 }
 
-interface CacheEntry {
-  expiresAt: number;
-  data: CanonicalFaceScorePayload;
-}
-
-const CACHE_TTL_MS = 1000 * 60 * 60 * 24;
-const CACHE_MAX_ENTRIES = 500;
-const analysisCache = new Map<string, CacheEntry>();
-
 const TEN_RUBRIC_CRITERIA: string[] = [
   "0.0 / 10: Unrateable or heavily occluded image.",
   "1.0 / 10 (Very Low Range): Extreme craniofacial disharmony or severe facial distortion.",
   "2.0 / 10 (Very Low Range): Very low facial harmony with strongly recessed bone structure or extreme bloat.",
   "3.0 / 10 (LTN — 3.1–4.3 / 10): Borderline Very Low / Low Tier Normie; weak jaw, soft cheeks, or weak eye area.",
-  "4.0 / 10 (LTN — 3.1–4.3 / 10): Below-average skeletal definition, recessed chin/jaw, or multiple clear Failos.",
+  "4.0 / 10 (LTN — 3.1–4.3 / 10): Below-average skeletal definition, recessed chin/jaw, or compounding structural flaws.",
   "5.0 / 10 (MTN — 4.4–5.5 / 10): Everyday population average baseline (50th percentile); normal proportions without standout bone structure.",
   "6.0 / 10 (HTN — 5.6–6.8 / 10): Noticeably above average handsomeness, clean facial harmony, and good orbital/jaw support.",
   "7.0 / 10 (Chadlite — 6.9–8.4 / 10): Clear standout structure, strong Halos, crisp angularity or prettyboy appeal with minor lower-third/brow limits.",
@@ -145,27 +135,6 @@ export function buildCanonicalPayload(
   };
 }
 
-function getCached(key: string): CanonicalFaceScorePayload | null {
-  const entry = analysisCache.get(key);
-  if (!entry) return null;
-  if (Date.now() > entry.expiresAt) {
-    analysisCache.delete(key);
-    return null;
-  }
-  return entry.data;
-}
-
-function setCached(key: string, data: CanonicalFaceScorePayload): void {
-  if (analysisCache.size >= CACHE_MAX_ENTRIES) {
-    const oldestKey = analysisCache.keys().next().value;
-    if (oldestKey) analysisCache.delete(oldestKey);
-  }
-  analysisCache.set(key, {
-    expiresAt: Date.now() + CACHE_TTL_MS,
-    data,
-  });
-}
-
 async function scoreWithFlashLitePrimary(
   apiKey: string,
   image: ParsedFaceImage,
@@ -177,19 +146,24 @@ async function scoreWithFlashLitePrimary(
 
   const prompt = `Act as an elite, completely objective human PSL facial aesthetics rater ("Smart Human Eye") performing a Deep Anatomical Inspection—never like a 2D pixel sensor. Never blend raw MediaPipe scores into your rating.
 
-STEP 1 — OBSERVATIONS FIRST (before assigning ANY numeric scores):
-Carefully inspect the high-resolution portrait across the 4 PSL pillars, then populate the schema fields in exact order:
+Evaluate the portrait directly across all 4 PSL pillars and populate the JSON fields in exact schema order:
+1) STEP 1 — NUMERIC PILLAR SCORES FIRST (strictly calibrated 0.0–10.0):
+${buildSharedPslRubricPrompt(mode)}
+
+2) STEP 2 — ANATOMICAL SYNTHESIS MATCHING YOUR SCORES:
 - "halos": List concrete standout elite traits visibly present (e.g., "deep-set hooded eye area with positive canthal tilt", "sharp gonial angle and clean ramus", "pronounced zygomatic cheekbone width & hollow cheeks", "high eyebrow-to-eye contrast and straight nose bridge"). Use [] if none stand out.
 - "failos": List ONLY clear, significant structural or aesthetic flaws visibly present (e.g., "weak/recessed chin or mandible", "facial bloat / soft buccal cheek fullness", "noticeable scleral show or upper eyelid exposure", "negative canthal tilt", "marked facial thirds imbalance", "pronounced skin texture blemishes or deep under-eye hollowness"). Do NOT pad with trivial nitpicks. Use [] if none.
-- "anatomicalSummary": Write a concise, objective 2–3 sentence anatomical synthesis covering orbital eye area, midface/thirds harmony, jawline/cheekbone angularity, skin/hair framing, and exact tier reasoning before outputting numeric scores.
-
-STEP 2 — ${buildSharedPslRubricPrompt(mode)}
+- "anatomicalSummary": Write a concise, objective 2–3 sentence anatomical synthesis covering orbital eye area, midface/thirds harmony, jawline/cheekbone angularity, skin/hair framing, and exact tier reasoning consistent with the numeric pillar scores.
 
 ${metricsText}`;
 
   const schema: GenerateContentConfig["responseSchema"] = {
     type: Type.OBJECT,
     properties: {
+      harmony: { type: Type.NUMBER },
+      dimorphism: { type: Type.NUMBER },
+      angularity: { type: Type.NUMBER },
+      miscellaneous: { type: Type.NUMBER },
       halos: {
         type: Type.ARRAY,
         items: { type: Type.STRING },
@@ -199,35 +173,48 @@ ${metricsText}`;
         items: { type: Type.STRING },
       },
       anatomicalSummary: { type: Type.STRING },
-      harmony: { type: Type.NUMBER },
-      dimorphism: { type: Type.NUMBER },
-      angularity: { type: Type.NUMBER },
-      miscellaneous: { type: Type.NUMBER },
     },
     propertyOrdering: [
-      "halos",
-      "failos",
-      "anatomicalSummary",
       "harmony",
       "dimorphism",
       "angularity",
       "miscellaneous",
+      "halos",
+      "failos",
+      "anatomicalSummary",
     ],
     required: [
-      "halos",
-      "failos",
-      "anatomicalSummary",
       "harmony",
       "dimorphism",
       "angularity",
       "miscellaneous",
+      "halos",
+      "failos",
+      "anatomicalSummary",
     ],
   };
 
   const baseConfig: GenerateContentConfig = {
     responseMimeType: "application/json",
     responseSchema: schema,
-    temperature: 0.25,
+    temperature: 0,
+    topK: 1,
+    topP: 0,
+    seed: 42,
+    maxOutputTokens: 900,
+  };
+
+  const lowTopPConfig: GenerateContentConfig = {
+    ...baseConfig,
+    topP: 0.01,
+  };
+
+  const safeGreedyConfig: GenerateContentConfig = {
+    responseMimeType: "application/json",
+    responseSchema: schema,
+    temperature: 0,
+    topK: 1,
+    seed: 42,
     maxOutputTokens: 900,
   };
 
@@ -252,9 +239,16 @@ ${metricsText}`;
       },
     },
     {
+      imagePart: highResPart,
+      config: {
+        ...lowTopPConfig,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
+      },
+    },
+    {
       imagePart: plainImagePart,
       config: {
-        ...baseConfig,
+        ...lowTopPConfig,
         mediaResolution: MediaResolution.MEDIA_RESOLUTION_HIGH,
         thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
       },
@@ -262,14 +256,19 @@ ${metricsText}`;
     {
       imagePart: plainImagePart,
       config: {
-        ...baseConfig,
+        ...safeGreedyConfig,
         mediaResolution: MediaResolution.MEDIA_RESOLUTION_HIGH,
         thinkingConfig: { thinkingBudget: 1024 },
       },
     },
     {
       imagePart: plainImagePart,
-      config: baseConfig,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: schema,
+        temperature: 0,
+        maxOutputTokens: 900,
+      },
     },
   ];
 
@@ -295,7 +294,7 @@ ${metricsText}`;
       lastError = err;
       const msg = err instanceof Error ? err.message : String(err);
       const isConfigUnsupported =
-        /400|INVALID_ARGUMENT|unknown name|not supported|thinking|mediaResolution|media_resolution/i.test(
+        /400|INVALID_ARGUMENT|unknown name|not supported|thinking|mediaResolution|media_resolution|top_p|topP|top_k|topK|seed/i.test(
           msg
         );
       if (!isConfigUnsupported || i === attempts.length - 1) {
@@ -368,14 +367,14 @@ async function scoreWithDecisionApiFallback(
         type: "text",
         text: `Act as an elite, unbiased human PSL rater ("Smart Human Eye") scoring each attribute directly on the 0.0–10.0 bell curve (5.0 / 10 = 50th percentile; 90–95% pure facial beauty/skeletal aesthetics; ±0.1–0.3 max for lighting/grooming):
 - < 3.1 / 10: Very Low Range (major recession, severe asymmetry, extreme bloat)
-- 3.1–4.3 / 10: LTN (below-average bone structure, soft jaw, or 2+ major Failos)
+- 3.1–4.3 / 10: LTN (below-average bone structure, soft jaw, or compounding structural flaws; no inflation)
 - 4.4–5.5 / 10: MTN (everyday average baseline)
 - 5.6–6.8 / 10: HTN (clearly above average handsomeness & bone structure)
-- 6.9–8.4 / 10: Chadlite (strong Halos; high-appeal prettyboy faces with narrow/tapered jaws or lighter brow ridges and any minor lower-third/harmony imperfection stay in Chadlite)
+- 6.9–8.4 / 10: Chadlite (strong Halos; high-appeal prettyboy faces with narrow/tapered jaws or lighter brow ridges and any minor lower-third/harmony imperfection belong in Chadlite)
 - 8.5–9.5 / 10: Chad (reserved strictly for men combining elite harmony/eye area WITH unmistakable high-masculinity bone mass: wide square jaw, strong vertical ramus, prominent low-set brow ridge)
 - 9.6–10.0 / 10: True Adam (ultra-dense theoretical ceiling, essentially non-existent in everyday uploads, reserved strictly for prime-era supermodel perfection with zero Failos and stacked Halos)
 
-Do NOT penalize cool poses, 3/4 angles, slight haze, film grain, or artistic filters, and do NOT mistake harsh shadows on soft/bloated cheeks for real jawline angularity.
+Apply smooth, proportional deductions per anatomical flaw rather than sudden cliff-edge jumps. Do NOT penalize cool poses, 3/4 angles, slight haze, film grain, or artistic filters, and do NOT mistake harsh shadows on soft/bloated cheeks for real jawline angularity.
 
 ${metricsText}`,
       },
@@ -448,17 +447,6 @@ export async function scoreSingleFaceCanonical(params: {
 }): Promise<{ payload: CanonicalFaceScorePayload; cached: boolean }> {
   const { apiKey, parsedImage, metrics, mode, locale } = params;
 
-  const cacheKey = createHash("sha256")
-    .update("v13:")
-    .update(parsedImage.bytes)
-    .update(`:${mode}`)
-    .digest("hex");
-
-  const cached = getCached(cacheKey);
-  if (cached) {
-    return { payload: cached, cached: true };
-  }
-
   if (apiKey) {
     try {
       const flashResult = await scoreWithFlashLitePrimary(
@@ -467,7 +455,6 @@ export async function scoreSingleFaceCanonical(params: {
         metrics,
         mode
       );
-      setCached(cacheKey, flashResult);
       return { payload: flashResult, cached: false };
     } catch {
       try {
@@ -477,7 +464,6 @@ export async function scoreSingleFaceCanonical(params: {
           metrics,
           mode
         );
-        setCached(cacheKey, decisionResult);
         return { payload: decisionResult, cached: false };
       } catch {
         // Proceed to MediaPipe fallback below
@@ -492,7 +478,6 @@ export async function scoreSingleFaceCanonical(params: {
       mode,
       "mediapipe-fallback"
     );
-    setCached(cacheKey, fallbackResult);
     return { payload: fallbackResult, cached: false };
   }
 
