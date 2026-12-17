@@ -31,7 +31,8 @@
     "switchToDark": "Switch to dark mode",
     "planShort1m": "1M",
     "planShort1y": "1Y",
-    "planShortLifetime": "Lifetime"
+    "planShortLifetime": "Lifetime",
+    "upgrade": "Upgrade"
   },
   "hero": {
     "eyebrow": "478 3D Landmarks · PSL-Calibrated Hybrid AI",
@@ -48,7 +49,10 @@
     "tagHybridPsl": "478-Point PSL Telemetry",
     "liveLimitsFree": "{scansRemaining} Scans · {sharesRemaining} Mog Cards left",
     "liveLimitsPro": "{scansRemaining} Scans · {sharesRemaining} Cards · {comparisonsRemaining} Compares left",
-    "resetsUtc": "Resets 00:00 UTC"
+    "resetsUtc": "Resets 00:00 UTC",
+    "liveLimitsTrial": "{scansRemaining} Scans · {sharesRemaining} Gold Cards · {comparisonsRemaining} Compares left",
+    "trialCountdownBanner": "24h Trial active · {timeLeft} left",
+    "trialUpgradeLink": "Upgrade"
   },
   "scanner": {
     "modeLabel": "Calibration Mode",
@@ -71,7 +75,8 @@
     "angledPoseTip": "Angled pose detected — your score isn't penalized, though a straight front-facing photo gives the clearest geometric breakdown.",
     "poseWarning": "Head tilt or angle detected ({yaw}° yaw / {roll}° roll). A straight-on photo gives the highest precision.",
     "proLimitReached": "You reached today's 100 Pro scans limit. Your daily scan allowance resets automatically.",
-    "disclaimer": "This score reflects facial geometry under PSL aesthetic guidelines only—it is not a measure of your personal worth or personality, and attractiveness always varies by personal preference."
+    "disclaimer": "This score reflects facial geometry under PSL aesthetic guidelines only—it is not a measure of your personal worth or personality, and attractiveness always varies by personal preference.",
+    "trialLimitReached": "You reached today's 15 trial scans limit. Upgrade to FPR+ Pro for 100 scans/day or wait until 00:00 UTC."
   },
   "results": {
     "scoreLabel": "Calibrated Facial Rating",
@@ -116,7 +121,15 @@
     "telemetryEyebrow": "FPR CALIBRATED SCORE",
     "getMogCardCta": "Get ur Mogg Card",
     "mogCardQuotaFree": "{remaining} / {limit} cards left today ({proLimit}/day on FPR+)",
-    "mogCardQuotaPro": "{remaining} / {limit} cards left today · FPR+"
+    "mogCardQuotaPro": "{remaining} / {limit} cards left today · FPR+",
+    "mogCardQuotaTrial": "{remaining} / {limit} Golden cards left today · 24h Trial",
+    "compareTrialAction": "Compare Past vs. Present ({remaining} / {total} trial left)",
+    "trialGuideQuotaRemaining": "{remaining} / {limit} free Coaching Guide left in 24h trial",
+    "trialGuideExhausted": "Your 1 free Coaching Guide in this trial is used — Upgrade for unlimited access",
+    "trialGuideTitle": "Coaching Guide (24h Trial)",
+    "trialGuideUsedLabel": "Trial Coaching Guide unlocked (1 / 1 used)",
+    "trialGuideStrengths": "Standout Traits (Halos)",
+    "trialGuideImprovements": "Priority Fixes (Failos)"
   },
   "tierList": {
     "title": "Visual Tier List (0–10 Scale & 0–100% Index)",
@@ -184,7 +197,8 @@
     "cardsRemaining": "{remaining} / {total} left today",
     "cardsRemainingShort": "{remaining} / {total} left today",
     "onDemandHint": "Generate your luxury verified Mog Scorecard on demand (uses 1 daily card credit).",
-    "goProCardUpsell": "Go FPR+ to unlock Golden Mog Card →"
+    "goProCardUpsell": "Go FPR+ to unlock Golden Mog Card →",
+    "trialShareLimitReached": "You reached the 3 Golden Mog Cards limit on your 24h trial. Upgrade to FPR+ Pro for 10/day."
   },
   "auth": {
     "modalTitle": "Save & Unlock Your Looksmaxxing Journey",
@@ -255,7 +269,9 @@
         "title": "Lifetime Pro",
         "duration": "Permanent access"
       },
-      "featurePercentile": "Exact Bell-Curve Percentile Rank"
+      "featurePercentile": "Exact Bell-Curve Percentile Rank",
+      "currentPlanBadge": "Active Plan",
+      "includedInHigherTier": "Included in your plan"
     },
     "oneTimeNote": "One-time payment · No subscription or auto-renewal",
     "noRefundNote": "All purchases are final and non-refundable once digital access is unlocked.",
@@ -316,7 +332,10 @@
       "presentSnapshotTitle": "Present Self Snapshot",
       "halosLabel": "Halos",
       "failosLabel": "Failos"
-    }
+    },
+    "trialBannerTag": "24H FPR+ TRIAL",
+    "trialReportsQuotaBadge": "{remaining} / {total} trial comparisons left",
+    "trialReportsLimitReached": "You've used all 2 Past-vs-Present comparisons in your 24h trial. Upgrade to FPR+ Pro for 5/day."
   },
   "seoGuide": {
     "title": "About the Free PSL Rating Tool & PSL Scale",
@@ -479,5 +498,11 @@
     "resultLoss": "{name} mogs you this round ({challengerScore} vs {yourScore})",
     "scoreComparison": "{yourScore} / 10 vs {challengerScore} / 10",
     "shareBackCta": "Share Your Challenge Back"
+  },
+  "trialModal": {
+    "headline": "You've used all 5 free scans",
+    "subtext": "Sign in with Google to unlock a free 24-hour FPR+ trial — Golden Mog Card, Percentile Rank & more.",
+    "cta": "Start 24h Free Trial with Google",
+    "close": "Close"
   }
 }

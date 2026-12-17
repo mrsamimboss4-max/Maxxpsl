@@ -31,7 +31,8 @@
     "switchToDark": "切换至深色模式",
     "planShort1m": "1个月",
     "planShort1y": "1年",
-    "planShortLifetime": "终身"
+    "planShortLifetime": "终身",
+    "upgrade": "升级"
   },
   "hero": {
     "eyebrow": "478 个 3D 关键点 · PSL 校准混合 AI",
@@ -48,7 +49,10 @@
     "tagHybridPsl": "478 点 PSL 精度检测",
     "liveLimitsFree": "剩余 {scansRemaining} 次扫描 · {sharesRemaining} 张卡片",
     "liveLimitsPro": "剩余 {scansRemaining} 扫描 · {sharesRemaining} 卡片 · {comparisonsRemaining} 对比",
-    "resetsUtc": "每日 00:00 UTC 重置"
+    "resetsUtc": "每日 00:00 UTC 重置",
+    "liveLimitsTrial": "剩余 {scansRemaining} 次扫描 · {sharesRemaining} 张金卡 · {comparisonsRemaining} 次对比",
+    "trialCountdownBanner": "24小时试用进行中 · 剩余 {timeLeft}",
+    "trialUpgradeLink": "升级"
   },
   "scanner": {
     "modeLabel": "校准模式",
@@ -71,7 +75,8 @@
     "angledPoseTip": "检测到侧脸或倾斜角度 — 您的评分不会因此扣分，但正面直视照片能提供最清晰的几何比例分析。",
     "poseWarning": "检测到头部偏转（偏航 {yaw}° / 倾斜 {roll}°），正对镜头可获得最高精度。",
     "proLimitReached": "今日 100 次 Pro 扫描上限已用完，额度将于每日自动重置。",
-    "disclaimer": "此评分仅反映 PSL 美学准则下的面部几何特征——它并不衡量您的个人价值或人格魅力，吸引力也始终因个人审美偏好而异。"
+    "disclaimer": "此评分仅反映 PSL 美学准则下的面部几何特征——它并不衡量您的个人价值或人格魅力，吸引力也始终因个人审美偏好而异。",
+    "trialLimitReached": "您已达到今日 15 次试用扫描上限。升级 FPR+ Pro 可享每日 100 次扫描，或等待 00:00 UTC 重置。"
   },
   "results": {
     "scoreLabel": "校准面部评分",
@@ -116,7 +121,15 @@
     "telemetryEyebrow": "FPR 校准评分",
     "getMogCardCta": "获取你的 Mog 卡片",
     "mogCardQuotaFree": "今日剩余 {remaining} / {limit} 张卡片（FPR+ 每日 {proLimit} 张）",
-    "mogCardQuotaPro": "今日剩余 {remaining} / {limit} 张卡片 · FPR+"
+    "mogCardQuotaPro": "今日剩余 {remaining} / {limit} 张卡片 · FPR+",
+    "mogCardQuotaTrial": "今日剩余 {remaining} / {limit} 张黄金战绩卡 · 24h 试用",
+    "compareTrialAction": "对比过去与现在（试用剩余 {remaining} / {total}）",
+    "trialGuideQuotaRemaining": "24小时试用内剩余 {remaining} / {limit} 次免费指导报告",
+    "trialGuideExhausted": "本次试用的 1 次免费指导报告已使用 — 升级解锁完整权限",
+    "trialGuideTitle": "专属提升指导（24小时试用）",
+    "trialGuideUsedLabel": "试用指导报告已解锁（已用 1 / 1）",
+    "trialGuideStrengths": "突出优势特征（Halos）",
+    "trialGuideImprovements": "优先改进项（Failos）"
   },
   "tierList": {
     "title": "可视化等级表（0–10 标尺与 0–100% 指数）",
@@ -184,7 +197,8 @@
     "cardsRemaining": "今日剩余 {remaining} / {total}",
     "cardsRemainingShort": "今日剩余 {remaining} / {total}",
     "onDemandHint": "按需生成专属豪华认证 Mog 评分卡（每次消耗 1 张每日卡片额度）。",
-    "goProCardUpsell": "升级 FPR+ 解锁黄金 Mog 卡 →"
+    "goProCardUpsell": "升级 FPR+ 解锁黄金 Mog 卡 →",
+    "trialShareLimitReached": "您已用完 24 小时试用的 3 张黄金战绩卡上限。升级 FPR+ Pro 可享每日 10 张。"
   },
   "auth": {
     "modalTitle": "保存结果并解锁你的提升计划",
@@ -255,7 +269,9 @@
         "title": "终身版 Pro",
         "duration": "永久使用权"
       },
-      "featurePercentile": "精确正态分布百分位排名"
+      "featurePercentile": "精确正态分布百分位排名",
+      "currentPlanBadge": "当前方案",
+      "includedInHigherTier": "已包含在当前方案中"
     },
     "oneTimeNote": "一次性付款 · 无订阅、不自动续费",
     "noRefundNote": "数字权限一经解锁即视为最终交易，所有购买均不可退款。",
@@ -316,7 +332,10 @@
       "presentSnapshotTitle": "现在照片特征快照",
       "halosLabel": "优势特征",
       "failosLabel": "短板特征"
-    }
+    },
+    "trialBannerTag": "24H FPR+ 试用",
+    "trialReportsQuotaBadge": "试用剩余 {remaining} / {total} 次对比",
+    "trialReportsLimitReached": "您已用完 24 小时试用内的 2 次过去与现在对比。升级 FPR+ Pro 可享每日 5 次。"
   },
   "seoGuide": {
     "title": "关于 Free PSL Rating 工具与 PSL 评分标准",
@@ -479,5 +498,11 @@
     "resultLoss": "本回合 {name} 略胜一筹（{challengerScore} vs {yourScore}）",
     "scoreComparison": "{yourScore} / 10 对比 {challengerScore} / 10",
     "shareBackCta": "发回你的反击挑战"
+  },
+  "trialModal": {
+    "headline": "您已用完全部 5 次免费扫描",
+    "subtext": "使用 Google 登录即可解锁免费 24 小时 FPR+ 试用 — 黄金战绩卡、全球百分位排名及更多功能。",
+    "cta": "使用 Google 开启 24 小时免费试用",
+    "close": "关闭"
   }
 }

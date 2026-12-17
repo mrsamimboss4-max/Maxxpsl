@@ -17,7 +17,10 @@ import {
   MAX_DAILY_PRO_REPORTS,
   extractJsonObject,
 } from "@/lib/guide-ai";
-import { TEMP_BYPASS_ALL_LIMITS } from "@/lib/plans";
+import {
+  TEMP_BYPASS_ALL_LIMITS,
+  TRIAL_COMPARISON_LIMIT,
+} from "@/lib/plans";
 import { getProfileProState } from "@/lib/profile-pro";
 import { tenScaleToPsl } from "@/lib/psl-engine";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -91,9 +94,9 @@ export async function POST(request: Request) {
   }
 
   const proState = await getProfileProState(supabase, user.id);
-  if (!proState.isPro) {
+  if (!proState.isPro && !proState.isTrialActive) {
     return NextResponse.json(
-      { error: "Pro membership unlock required." },
+      { error: "Pro membership or active 24h trial required." },
       { status: 403 }
     );
   }
@@ -129,24 +132,33 @@ export async function POST(request: Request) {
   const admin = getSupabaseAdminClient();
   const dbReader = admin ?? supabase;
 
-  const utcDayStart = `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`;
+  const activeComparisonLimit = proState.isPro
+    ? MAX_DAILY_PRO_REPORTS
+    : TRIAL_COMPARISON_LIMIT;
+  const windowStart =
+    !proState.isPro && proState.isTrialActive && proState.trialStartedAt
+      ? proState.trialStartedAt
+      : `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`;
+
   const { count: todayCount, error: countErr } = await dbReader
     .from("coaching_reports")
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id)
-    .gte("created_at", utcDayStart);
+    .gte("created_at", windowStart);
 
   if (countErr) {
     console.error("[coaching] Daily comparison count error:", countErr.message);
   }
 
   const reportsUsedToday = typeof todayCount === "number" ? todayCount : 0;
-  if (!TEMP_BYPASS_ALL_LIMITS && reportsUsedToday >= MAX_DAILY_PRO_REPORTS) {
+  if (!TEMP_BYPASS_ALL_LIMITS && reportsUsedToday >= activeComparisonLimit) {
     return NextResponse.json(
       {
-        error: `Daily limit of ${MAX_DAILY_PRO_REPORTS} Past vs. Present comparisons reached today. Resets at 00:00 UTC.`,
+        error: proState.isPro
+          ? `Daily limit of ${MAX_DAILY_PRO_REPORTS} Past vs. Present comparisons reached today. Resets at 00:00 UTC.`
+          : `All ${TRIAL_COMPARISON_LIMIT} Past vs. Present trial comparisons have been used. Upgrade to FPR+ Pro for 5/day.`,
         reportsUsedToday,
-        reportDailyLimit: MAX_DAILY_PRO_REPORTS,
+        reportDailyLimit: activeComparisonLimit,
       },
       { status: 429 }
     );
@@ -366,6 +378,6 @@ Compare IMAGE 1 directly against IMAGE 2 visually alongside the locked pillars/h
     report,
     scanDbId: resolvedScanId,
     reportsUsedToday: reportsUsedToday + 1,
-    reportDailyLimit: MAX_DAILY_PRO_REPORTS,
+    reportDailyLimit: activeComparisonLimit,
   });
 }

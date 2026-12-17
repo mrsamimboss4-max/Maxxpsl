@@ -23,6 +23,7 @@ import {
 import {
   PRO_DAILY_SHARE_LIMIT,
   TEMP_BYPASS_ALL_LIMITS,
+  TRIAL_DAILY_SHARE_LIMIT,
 } from "@/lib/plans";
 import { FREE_DAILY_SHARE_LIMIT, pslToTenScale } from "@/lib/psl-engine";
 import type { PslScanResult } from "@/types/psl";
@@ -30,6 +31,8 @@ import type { PslScanResult } from "@/types/psl";
 interface MogShareCardProps {
   scan: PslScanResult;
   isPro: boolean;
+  isLifetimePro?: boolean;
+  isTrialActive?: boolean;
   sharesUsed: number;
   userEmail?: string | null;
   userName?: string | null;
@@ -41,6 +44,8 @@ interface MogShareCardProps {
 export function MogShareCard({
   scan,
   isPro,
+  isLifetimePro = false,
+  isTrialActive = false,
   sharesUsed,
   userEmail,
   userName,
@@ -50,6 +55,7 @@ export function MogShareCard({
 }: MogShareCardProps) {
   const t = useTranslations("shareCard");
   const tResults = useTranslations("results");
+  const tNav = useTranslations("nav");
   const locale = useLocale();
 
   const [showPhoto, setShowPhoto] = useState(true);
@@ -109,6 +115,8 @@ export function MogShareCard({
     setCopied(false);
   }, [scanIdentity]);
 
+  const hasGoldenCard = isPro || isTrialActive;
+
   // Re-render live preview only after user explicitly generated the card
   useEffect(() => {
     if (!cardGenerated) return;
@@ -118,7 +126,7 @@ export function MogShareCard({
     renderScorecardPng({
       scan,
       showPhoto,
-      isPro,
+      isPro: hasGoldenCard,
       account,
       labels: scorecardLabels,
     })
@@ -132,9 +140,13 @@ export function MogShareCard({
           setRendering(false);
         }
       });
-  }, [cardGenerated, scan, scan.photoDataUrl, showPhoto, isPro, account, scorecardLabels]);
+  }, [cardGenerated, scan, scan.photoDataUrl, showPhoto, hasGoldenCard, account, scorecardLabels]);
 
-  const activeShareLimit = isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT;
+  const activeShareLimit = isPro
+    ? PRO_DAILY_SHARE_LIMIT
+    : isTrialActive
+      ? TRIAL_DAILY_SHARE_LIMIT
+      : FREE_DAILY_SHARE_LIMIT;
   const sharesRemaining = Math.max(0, activeShareLimit - sharesUsed);
 
   const handleGenerateCard = async () => {
@@ -159,7 +171,7 @@ export function MogShareCard({
       const url = await renderScorecardPng({
         scan,
         showPhoto,
-        isPro,
+        isPro: hasGoldenCard,
         account,
         labels: scorecardLabels,
       });
@@ -183,7 +195,7 @@ export function MogShareCard({
       const url = await renderScorecardPng({
         scan,
         showPhoto,
-        isPro,
+        isPro: hasGoldenCard,
         account,
         labels: scorecardLabels,
       });
@@ -223,7 +235,7 @@ export function MogShareCard({
         renderScorecardPng({
           scan,
           showPhoto,
-          isPro,
+          isPro: hasGoldenCard,
           account,
           labels: scorecardLabels,
         }),
@@ -275,7 +287,7 @@ export function MogShareCard({
             <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
             <span>
               MOG ME SCORECARD ·{" "}
-              {isPro ? t("verifiedProSeal") : t("verifiedBadgeUi")}
+              {hasGoldenCard ? t("verifiedProSeal") : t("verifiedBadgeUi")}
             </span>
           </div>
           <h3 className="mt-1 text-lg font-semibold text-zinc-950 dark:text-zinc-50">
@@ -402,7 +414,7 @@ export function MogShareCard({
                 })}
               </p>
 
-              {!isPro ? (
+              {!isLifetimePro ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -415,7 +427,11 @@ export function MogShareCard({
                   }}
                   className="inline-flex items-center gap-1 text-start text-xs font-medium text-[#9E7812] underline decoration-[#D4AF37]/45 underline-offset-4 transition-colors hover:text-[#B88B22] hover:decoration-[#D4AF37] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-[#F6D365] dark:hover:text-[#FDE68A]"
                 >
-                  <span>{t("goProCardUpsell")}</span>
+                  <span>
+                    {isPro || isTrialActive
+                      ? tNav("upgrade")
+                      : t("goProCardUpsell")}
+                  </span>
                 </button>
               ) : null}
             </div>
@@ -425,7 +441,11 @@ export function MogShareCard({
 
       {limitError ? (
         <p className="mt-3 text-xs text-amber-600 dark:text-amber-400" aria-live="polite">
-          {isPro ? t("proShareLimitReached") : t("shareLimitReached")}
+          {isPro
+            ? t("proShareLimitReached")
+            : isTrialActive
+              ? t("trialShareLimitReached")
+              : t("shareLimitReached")}
         </p>
       ) : shareError ? (
         <p className="mt-3 text-xs text-red-600 dark:text-red-400" aria-live="polite">

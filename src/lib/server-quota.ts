@@ -2,8 +2,13 @@ import { createHash, createHmac } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import type { NextResponse } from "next/server";
 import {
+  PRO_DAILY_COMPARISON_LIMIT,
   PRO_DAILY_SCAN_LIMIT,
   PRO_DAILY_SHARE_LIMIT,
+  TRIAL_COMPARISON_LIMIT,
+  TRIAL_DAILY_SCAN_LIMIT,
+  TRIAL_DAILY_SHARE_LIMIT,
+  TRIAL_GUIDE_LIMIT,
 } from "@/lib/plans";
 import { getProfileProState } from "@/lib/profile-pro";
 import {
@@ -24,7 +29,7 @@ const QUOTA_SECRET =
 interface QuotaCookiePayload {
   date: string;
   subjectKey: string;
-  tier: "free" | "pro";
+  tier: "free" | "trial" | "pro";
   scans: number;
   shares: number;
 }
@@ -100,16 +105,23 @@ export function attachQuotaCookie(
 
 export interface QuotaSnapshot {
   date: string;
-  tier: "free" | "pro";
+  tier: "free" | "trial" | "pro";
   isPro: boolean;
+  isLifetimePro: boolean;
   proPlan: string | null;
   proExpiresAt: string | null;
+  isTrialActive: boolean;
+  trialStartedAt: string | null;
+  trialExpiresAt: string | null;
   userId: string | null;
   subjectKey: string;
   scansUsed: number;
   sharesUsed: number;
+  guidesUsed: number;
   scanLimit: number;
   shareLimit: number;
+  comparisonLimit: number;
+  guideLimit: number;
 }
 
 async function readDbQuotaRow(
@@ -144,8 +156,12 @@ export async function readServerQuotaSnapshot(): Promise<QuotaSnapshot> {
 
   let userId: string | null = null;
   let isPro = false;
+  let isLifetimePro = false;
   let proPlan: string | null = null;
   let proExpiresAt: string | null = null;
+  let isTrialActive = false;
+  let trialStartedAt: string | null = null;
+  let trialExpiresAt: string | null = null;
 
   const supabase = await getSupabaseServerClient();
   if (supabase) {
@@ -156,12 +172,20 @@ export async function readServerQuotaSnapshot(): Promise<QuotaSnapshot> {
       userId = user.id;
       const proState = await getProfileProState(supabase, user.id);
       isPro = proState.isPro;
+      isLifetimePro = proState.isLifetimePro;
       proPlan = proState.proPlan;
       proExpiresAt = proState.proExpiresAt;
+      isTrialActive = proState.isTrialActive;
+      trialStartedAt = proState.trialStartedAt;
+      trialExpiresAt = proState.trialExpiresAt;
     }
   }
 
-  const tier: "free" | "pro" = isPro ? "pro" : "free";
+  const tier: "free" | "trial" | "pro" = isPro
+    ? "pro"
+    : isTrialActive
+      ? "trial"
+      : "free";
   // Authenticated accounts strictly use user:${userId}; guests strictly use ip:${ipHash}
   const subjectKey = userId
     ? `user:${userId}`
@@ -177,18 +201,120 @@ export async function readServerQuotaSnapshot(): Promise<QuotaSnapshot> {
     memEntry && memEntry.date === today ? memEntry : { scans: 0, shares: 0 };
   const dbState = await readDbQuotaRow(subjectKey, today);
 
+  let guidesUsed = 0;
+  if (userId && isTrialActive) {
+    const guideKey = `trial_guide:${userId}`;
+    const guideMem = subjectDailyCounters.get(guideKey);
+    const guideDb = await readDbQuotaRow(guideKey, "trial");
+    guidesUsed = Math.max(guideDb.scans, guideMem?.scans ?? 0);
+  }
+
+  const scanLimit = isPro
+    ? PRO_DAILY_SCAN_LIMIT
+    : isTrialActive
+      ? TRIAL_DAILY_SCAN_LIMIT
+      : FREE_DAILY_SCAN_LIMIT;
+  const shareLimit = isPro
+    ? PRO_DAILY_SHARE_LIMIT
+    : isTrialActive
+      ? TRIAL_DAILY_SHARE_LIMIT
+      : FREE_DAILY_SHARE_LIMIT;
+  const comparisonLimit = isPro
+    ? PRO_DAILY_COMPARISON_LIMIT
+    : isTrialActive
+      ? TRIAL_COMPARISON_LIMIT
+      : 0;
+  const guideLimit = isPro
+    ? PRO_DAILY_COMPARISON_LIMIT
+    : isTrialActive
+      ? TRIAL_GUIDE_LIMIT
+      : 0;
+
   return {
     date: today,
     tier,
     isPro,
+    isLifetimePro,
     proPlan,
     proExpiresAt,
+    isTrialActive,
+    trialStartedAt,
+    trialExpiresAt,
     userId,
     subjectKey,
     scansUsed: Math.max(dbState.scans, cookieState.scans, memState.scans),
     sharesUsed: Math.max(dbState.shares, cookieState.shares, memState.shares),
-    scanLimit: isPro ? PRO_DAILY_SCAN_LIMIT : FREE_DAILY_SCAN_LIMIT,
-    shareLimit: isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT,
+    guidesUsed,
+    scanLimit,
+    shareLimit,
+    comparisonLimit,
+    guideLimit,
+  };
+}
+
+export async function consumeTrialGuide(snapshot: QuotaSnapshot): Promise<{
+  allowed: boolean;
+  guidesUsed: number;
+  guideLimit: number;
+}> {
+  if (!snapshot.userId || (!snapshot.isTrialActive && !snapshot.isPro)) {
+    return {
+      allowed: false,
+      guidesUsed: snapshot.guidesUsed,
+      guideLimit: snapshot.guideLimit,
+    };
+  }
+
+  if (snapshot.isPro) {
+    return {
+      allowed: true,
+      guidesUsed: snapshot.guidesUsed,
+      guideLimit: snapshot.guideLimit,
+    };
+  }
+
+  const guideKey = `trial_guide:${snapshot.userId}`;
+  const latestDb = await readDbQuotaRow(guideKey, "trial");
+  const mem = subjectDailyCounters.get(guideKey);
+  const current = Math.max(snapshot.guidesUsed, latestDb.scans, mem?.scans ?? 0);
+
+  if (current >= TRIAL_GUIDE_LIMIT) {
+    return {
+      allowed: false,
+      guidesUsed: current,
+      guideLimit: TRIAL_GUIDE_LIMIT,
+    };
+  }
+
+  const next = current + 1;
+  subjectDailyCounters.set(guideKey, {
+    date: "trial",
+    scans: next,
+    shares: 0,
+  });
+
+  const admin = getSupabaseAdminClient();
+  if (admin) {
+    try {
+      await admin.from("daily_usage").upsert(
+        {
+          subject_key: guideKey,
+          usage_date: "trial",
+          scans_used: next,
+          shares_used: 0,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "subject_key,usage_date" }
+      );
+    } catch {
+      // Secondary memory map protects guide limit if DB write fails
+    }
+  }
+
+  return {
+    allowed: true,
+    guidesUsed: next,
+    guideLimit: TRIAL_GUIDE_LIMIT,
   };
 }
 

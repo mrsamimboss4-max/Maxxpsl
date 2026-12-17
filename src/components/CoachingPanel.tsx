@@ -25,6 +25,7 @@ import {
   PRO_DAILY_SHARE_LIMIT,
   PRO_PLAN_ORDER,
   PRO_PLANS,
+  TRIAL_COMPARISON_LIMIT,
   type BillingCurrency,
   type ProPlanId,
 } from "@/lib/plans";
@@ -45,6 +46,9 @@ interface CoachingPanelProps {
   currentScanDbId: string | null;
   userEmail: string | null;
   isPro: boolean;
+  isLifetimePro?: boolean;
+  isTrialActive?: boolean;
+  trialExpiresAt?: string | null;
   proPlan?: string | null;
   proExpiresAt?: string | null;
   serverCurrency?: BillingCurrency | null;
@@ -82,6 +86,7 @@ function loadRazorpayScript(): Promise<boolean> {
 
 interface UpgradeOfferContentProps {
   selectedPlan: ProPlanId;
+  currentProPlan?: string | null;
   onSelectPlan: (plan: ProPlanId) => void;
   currency: BillingCurrency;
   paying: boolean;
@@ -94,6 +99,7 @@ interface UpgradeOfferContentProps {
 
 function UpgradeOfferContent({
   selectedPlan,
+  currentProPlan = null,
   onSelectPlan,
   currency,
   paying,
@@ -215,7 +221,11 @@ function UpgradeOfferContent({
       >
         {PRO_PLAN_ORDER.map((planId) => {
           const meta = planMeta[planId];
-          const isSelected = selectedPlan === planId;
+          const isCurrentPlan = Boolean(currentProPlan && currentProPlan === planId);
+          const isLowerThanActive =
+            currentProPlan === "pro_1y" && planId === "pro_1m";
+          const isDisabled = isCurrentPlan || isLowerThanActive;
+          const isSelected = !isDisabled && selectedPlan === planId;
           const money = getPlanAmountForCurrency(planId, currency);
           const features = [
             t("plans.featureScans", { limit: PRO_DAILY_SCAN_LIMIT }),
@@ -230,14 +240,27 @@ function UpgradeOfferContent({
               type="button"
               role="radio"
               aria-checked={isSelected}
-              onClick={() => onSelectPlan(planId)}
+              disabled={isDisabled}
+              onClick={() => {
+                if (!isDisabled) onSelectPlan(planId);
+              }}
               className={`relative flex flex-col justify-between rounded-xl border p-5 text-start transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
-                isSelected
-                  ? "border-[#D4AF37] bg-[#D4AF37]/10 shadow-[0_0_28px_-12px_rgba(212,175,55,0.45)] dark:bg-[#D4AF37]/[0.07]"
-                  : "border-zinc-200 bg-zinc-50/70 hover:border-zinc-300 hover:bg-zinc-100/70 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/25 dark:hover:bg-white/[0.04]"
+                isDisabled
+                  ? "cursor-not-allowed border-emerald-500/35 bg-emerald-500/[0.06] opacity-75 dark:border-emerald-500/30 dark:bg-emerald-500/[0.05]"
+                  : isSelected
+                    ? "border-[#D4AF37] bg-[#D4AF37]/10 shadow-[0_0_28px_-12px_rgba(212,175,55,0.45)] dark:bg-[#D4AF37]/[0.07]"
+                    : "border-zinc-200 bg-zinc-50/70 hover:border-zinc-300 hover:bg-zinc-100/70 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/25 dark:hover:bg-white/[0.04]"
               }`}
             >
-              {meta.badge ? (
+              {isCurrentPlan ? (
+                <span className="absolute -top-2.5 right-4 rounded-full bg-emerald-500 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#0A0B0E] uppercase">
+                  {t("plans.currentPlanBadge")}
+                </span>
+              ) : isLowerThanActive ? (
+                <span className="absolute -top-2.5 right-4 rounded-full border border-zinc-400/50 bg-zinc-800 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-zinc-200 uppercase">
+                  {t("plans.includedInHigherTier")}
+                </span>
+              ) : meta.badge ? (
                 <span className="absolute -top-2.5 right-4 rounded-full bg-[#D4AF37] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#0A0B0E] uppercase">
                   {meta.badge}
                 </span>
@@ -351,6 +374,8 @@ export function CoachingPanel({
   currentScanDbId,
   userEmail,
   isPro,
+  isLifetimePro = false,
+  isTrialActive = false,
   proPlan = null,
   proExpiresAt = null,
   serverCurrency = null,
@@ -371,6 +396,19 @@ export function CoachingPanel({
   const [paying, setPaying] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Ensure active non-Lifetime holders never stay stuck with their active plan selected
+  useEffect(() => {
+    if (!isPro) return;
+    if (proPlan === "pro_1m" && selectedPlan === "pro_1m") {
+      setSelectedPlan("pro_lifetime");
+    } else if (
+      proPlan === "pro_1y" &&
+      (selectedPlan === "pro_1y" || selectedPlan === "pro_1m")
+    ) {
+      setSelectedPlan("pro_lifetime");
+    }
+  }, [isPro, proPlan, selectedPlan]);
 
   useEffect(() => {
     if (serverCurrency) {
@@ -398,10 +436,18 @@ export function CoachingPanel({
     return Math.max(reportsUsedTodayProp ?? 0, localCount);
   }, [reports, reportsUsedTodayProp]);
 
+  const activeComparisonLimit = isPro
+    ? MAX_DAILY_PRO_REPORTS
+    : TRIAL_COMPARISON_LIMIT;
+
   const reportsRemainingToday = Math.max(
     0,
-    MAX_DAILY_PRO_REPORTS - reportsUsedToday
+    activeComparisonLimit - reportsUsedToday
   );
+
+  const hasComparisonAccess = isPro || isTrialActive;
+  const resolvedEffectiveLifetime =
+    isLifetimePro || (isPro && proPlan === "pro_lifetime");
 
   const activePlanTitle =
     proPlan === "pro_1m"
@@ -546,45 +592,39 @@ export function CoachingPanel({
       id="coaching"
       className="scroll-mt-20 border-t border-zinc-200 py-14 sm:py-16 dark:border-white/10"
     >
-      <div
-        id="pro-plans"
-        className="scroll-mt-24 mx-auto max-w-6xl space-y-6 px-4 sm:px-6"
-      >
-        {!isPro ? (
-          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl sm:p-10 dark:border-white/10 dark:bg-[#0A0B0E] dark:shadow-2xl">
-            <UpgradeOfferContent
-              selectedPlan={selectedPlan}
-              onSelectPlan={setSelectedPlan}
-              currency={currency}
-              paying={paying}
-              verifying={verifying}
-              error={error}
-              onCheckout={handleCheckout}
-            />
-          </div>
-        ) : (
-          /* Sleek Compact Pro Banner on Home Page (/) */
+      <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
+        {hasComparisonAccess ? (
+          /* Sleek Compact Pro / Trial Banner on Home Page (/) */
           <div className="rounded-2xl border border-[#D4AF37]/40 bg-gradient-to-br from-white via-zinc-50 to-[#D4AF37]/[0.06] p-6 shadow-sm sm:p-8 dark:from-[#0D0F14] dark:via-[#0A0B0E] dark:to-[#D4AF37]/[0.08]">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
               <div className="max-w-2xl space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-3 py-1 font-mono text-[11px] font-bold text-[#0A0B0E] uppercase shadow-2xs">
                     <Crown aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span translate="no">FPR+ PRO</span>
+                    <span translate="no">
+                      {isPro ? "FPR+ PRO" : t("trialBannerTag")}
+                    </span>
                   </span>
-                  <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#8B670B] dark:text-[#F6D365]">
-                    {activePlanTitle}
-                    {proExpiresAt
-                      ? ` · ${new Intl.DateTimeFormat(locale, {
-                          dateStyle: "medium",
-                        }).format(new Date(proExpiresAt))}`
-                      : ""}
-                  </span>
+                  {isPro ? (
+                    <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#8B670B] dark:text-[#F6D365]">
+                      {activePlanTitle}
+                      {proExpiresAt
+                        ? ` · ${new Intl.DateTimeFormat(locale, {
+                            dateStyle: "medium",
+                          }).format(new Date(proExpiresAt))}`
+                        : ""}
+                    </span>
+                  ) : null}
                   <span className="rounded-full border border-zinc-200 bg-white/80 px-2.5 py-0.5 font-mono text-[11px] font-medium text-zinc-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300">
-                    {t("reportsQuotaBadge", {
-                      remaining: reportsRemainingToday,
-                      total: MAX_DAILY_PRO_REPORTS,
-                    })}
+                    {isPro
+                      ? t("reportsQuotaBadge", {
+                          remaining: reportsRemainingToday,
+                          total: activeComparisonLimit,
+                        })
+                      : t("trialReportsQuotaBadge", {
+                          remaining: reportsRemainingToday,
+                          total: activeComparisonLimit,
+                        })}
                   </span>
                 </div>
 
@@ -618,7 +658,7 @@ export function CoachingPanel({
                     <span>
                       {t("banner.viewReportsLink", {
                         remaining: reportsRemainingToday,
-                        total: MAX_DAILY_PRO_REPORTS,
+                        total: activeComparisonLimit,
                       })}
                     </span>
                   </Link>
@@ -626,11 +666,32 @@ export function CoachingPanel({
               </div>
             </div>
           </div>
+        ) : null}
+
+        {/* Upgrade Plans: visible to Free, Trial, and non-Lifetime Pro users; hidden ONLY for Lifetime Pro */}
+        {!resolvedEffectiveLifetime ? (
+          <div
+            id="pro-plans"
+            className="scroll-mt-24 rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl sm:p-10 dark:border-white/10 dark:bg-[#0A0B0E] dark:shadow-2xl"
+          >
+            <UpgradeOfferContent
+              selectedPlan={selectedPlan}
+              currentProPlan={isPro ? proPlan : null}
+              onSelectPlan={setSelectedPlan}
+              currency={currency}
+              paying={paying}
+              verifying={verifying}
+              error={error}
+              onCheckout={handleCheckout}
+            />
+          </div>
+        ) : (
+          <div id="pro-plans" className="scroll-mt-24" />
         )}
       </div>
 
-      {/* Institutional Checkout Modal */}
-      {upgradeModalOpen && !isPro ? (
+      {/* Institutional Checkout Modal (hidden ONLY for Lifetime Pro) */}
+      {upgradeModalOpen && !resolvedEffectiveLifetime ? (
         <div
           role="dialog"
           aria-modal="true"
@@ -643,6 +704,7 @@ export function CoachingPanel({
           <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl sm:p-8 dark:border-white/10 dark:bg-[#0A0B0E]">
             <UpgradeOfferContent
               selectedPlan={selectedPlan}
+              currentProPlan={isPro ? proPlan : null}
               onSelectPlan={setSelectedPlan}
               currency={currency}
               paying={paying}

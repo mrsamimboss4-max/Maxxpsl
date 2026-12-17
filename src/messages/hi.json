@@ -31,7 +31,8 @@
     "switchToDark": "डार्क मोड पर स्विच करें",
     "planShort1m": "1 महीना",
     "planShort1y": "1 वर्ष",
-    "planShortLifetime": "लाइफटाइम"
+    "planShortLifetime": "लाइफटाइम",
+    "upgrade": "अपग्रेड"
   },
   "hero": {
     "eyebrow": "478 3D लैंडमार्क · PSL-कैलिब्रेटेड हाइब्रिड AI",
@@ -48,7 +49,10 @@
     "tagHybridPsl": "478-पॉइंट PSL टेलीमेट्री",
     "liveLimitsFree": "{scansRemaining} स्कैन · {sharesRemaining} कार्ड शेष",
     "liveLimitsPro": "{scansRemaining} स्कैन · {sharesRemaining} कार्ड · {comparisonsRemaining} तुलना शेष",
-    "resetsUtc": "00:00 UTC पर रीसेट"
+    "resetsUtc": "00:00 UTC पर रीसेट",
+    "liveLimitsTrial": "{scansRemaining} स्कैन · {sharesRemaining} गोल्ड कार्ड · {comparisonsRemaining} तुलना बाकी",
+    "trialCountdownBanner": "24 घंटे का ट्रायल सक्रिय · {timeLeft} बाकी",
+    "trialUpgradeLink": "अपग्रेड"
   },
   "scanner": {
     "modeLabel": "कैलिब्रेशन मोड",
@@ -71,7 +75,8 @@
     "angledPoseTip": "तिरछा पोज़ मिला — आपके स्कोर पर कोई पेनल्टी नहीं लगाई गई है, हालांकि सीधी सामने की फोटो सबसे स्पष्ट ज्योमेट्रिक विवरण देती है।",
     "poseWarning": "चेहरा थोड़ा झुका हुआ है ({yaw}° yaw / {roll}° roll)। सीधी फोटो से सबसे सटीक परिणाम मिलता है।",
     "proLimitReached": "आज की 100 Pro स्कैन की सीमा पूरी हो गई है। आपका दैनिक कोटा कल रीसेट होगा।",
-    "disclaimer": "यह स्कोर केवल PSL सौंदर्य दिशानिर्देशों के तहत चेहरे की ज्यामिति को दर्शाता है—यह आपके व्यक्तिगत मूल्य या व्यक्तित्व का माप नहीं है, और आकर्षण हमेशा व्यक्तिगत पसंद पर निर्भर करता है।"
+    "disclaimer": "यह स्कोर केवल PSL सौंदर्य दिशानिर्देशों के तहत चेहरे की ज्यामिति को दर्शाता है—यह आपके व्यक्तिगत मूल्य या व्यक्तित्व का माप नहीं है, और आकर्षण हमेशा व्यक्तिगत पसंद पर निर्भर करता है।",
+    "trialLimitReached": "आपने आज के 15 ट्रायल स्कैन की सीमा पूरी कर ली है। 100 स्कैन/दिन के लिए FPR+ Pro में अपग्रेड करें या 00:00 UTC तक प्रतीक्षा करें।"
   },
   "results": {
     "scoreLabel": "कैलिब्रेटेड फेस रेटिंग",
@@ -116,7 +121,15 @@
     "telemetryEyebrow": "FPR कैलिब्रेटेड स्कोर",
     "getMogCardCta": "अपना Mogg कार्ड पाएं",
     "mogCardQuotaFree": "आज {remaining} / {limit} कार्ड शेष (FPR+ पर {proLimit}/दिन)",
-    "mogCardQuotaPro": "आज {remaining} / {limit} कार्ड शेष · FPR+"
+    "mogCardQuotaPro": "आज {remaining} / {limit} कार्ड शेष · FPR+",
+    "mogCardQuotaTrial": "आज {remaining} / {limit} गोल्डन कार्ड बाकी · 24h ट्रायल",
+    "compareTrialAction": "अतीत बनाम वर्तमान ({remaining} / {total} ट्रायल बाकी)",
+    "trialGuideQuotaRemaining": "24h ट्रायल में {remaining} / {limit} फ्री कोचिंग गाइड बाकी",
+    "trialGuideExhausted": "इस ट्रायल का 1 फ्री कोचिंग गाइड उपयोग हो चुका है — अनलिमिटेड एक्सेस के लिए अपग्रेड करें",
+    "trialGuideTitle": "कोचिंग गाइड (24 घंटे का ट्रायल)",
+    "trialGuideUsedLabel": "ट्रायल कोचिंग गाइड अनलॉक (1 / 1 उपयोग)",
+    "trialGuideStrengths": "मजबूत विशेषताएं (Halos)",
+    "trialGuideImprovements": "प्राथमिकता सुधार (Failos)"
   },
   "tierList": {
     "title": "विज़ुअल टियर लिस्ट (0–10 स्केल और 0–100% इंडेक्स)",
@@ -184,7 +197,8 @@
     "cardsRemaining": "आज {remaining} / {total} शेष",
     "cardsRemainingShort": "आज {remaining} / {total} शेष",
     "onDemandHint": "जब चाहें अपना वेरिफाइड Mog स्कोरकार्ड बनाएं (1 दैनिक कार्ड क्रेडिट का उपयोग होगा)।",
-    "goProCardUpsell": "गोल्डन Mog कार्ड अनलॉक करने के लिए FPR+ लें →"
+    "goProCardUpsell": "गोल्डन Mog कार्ड अनलॉक करने के लिए FPR+ लें →",
+    "trialShareLimitReached": "आपके 24h ट्रायल के 3 गोल्डन मॉग कार्ड पूरे हो गए हैं। 10/दिन के लिए FPR+ Pro में अपग्रेड करें।"
   },
   "auth": {
     "modalTitle": "अपना परिणाम सेव करें और गाइड अनलॉक करें",
@@ -255,7 +269,9 @@
         "title": "लाइफटाइम Pro",
         "duration": "स्थायी एक्सेस"
       },
-      "featurePercentile": "सटीक बेल-कर्व परसेंटाइल रैंक"
+      "featurePercentile": "सटीक बेल-कर्व परसेंटाइल रैंक",
+      "currentPlanBadge": "सक्रिय प्लान",
+      "includedInHigherTier": "आपके प्लान में शामिल"
     },
     "oneTimeNote": "वन-टाइम पेमेंट · कोई सब्सक्रिप्शन या ऑटो-रिन्यूअल नहीं",
     "noRefundNote": "डिजिटल एक्सेस अनलॉक होने के बाद सभी खरीदारी अंतिम और नॉन-रिफंडेबल हैं।",
@@ -316,7 +332,10 @@
       "presentSnapshotTitle": "वर्तमान फोटो का स्नैपशॉट",
       "halosLabel": "मजबूत पहलू (Halos)",
       "failosLabel": "कमियां (Failos)"
-    }
+    },
+    "trialBannerTag": "24H FPR+ ट्रायल",
+    "trialReportsQuotaBadge": "{remaining} / {total} ट्रायल तुलना बाकी",
+    "trialReportsLimitReached": "आपने 24h ट्रायल की दोनों Past-vs-Present तुलना उपयोग कर ली हैं। 5/दिन के लिए FPR+ Pro में अपग्रेड करें।"
   },
   "seoGuide": {
     "title": "Free PSL Rating टूल और PSL स्केल के बारे में",
@@ -479,5 +498,11 @@
     "resultLoss": "इस राउंड में {name} आपसे आगे रहे ({challengerScore} बनाम {yourScore})",
     "scoreComparison": "{yourScore} / 10 बनाम {challengerScore} / 10",
     "shareBackCta": "अपना जवाबी चैलेंज भेजें"
+  },
+  "trialModal": {
+    "headline": "आपने सभी 5 फ्री स्कैन उपयोग कर लिए हैं",
+    "subtext": "फ्री 24-घंटे का FPR+ ट्रायल अनलॉक करने के लिए Google से साइन इन करें — गोल्डन मॉग कार्ड, परसेंटाइल रैंक और बहुत कुछ।",
+    "cta": "Google के साथ 24h फ्री ट्रायल शुरू करें",
+    "close": "बंद करें"
   }
 }

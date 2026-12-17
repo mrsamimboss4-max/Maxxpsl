@@ -31,7 +31,8 @@
     "switchToDark": "التبديل إلى الوضع الداكن",
     "planShort1m": "شهر",
     "planShort1y": "سنة",
-    "planShortLifetime": "مدى الحياة"
+    "planShortLifetime": "مدى الحياة",
+    "upgrade": "ترقية"
   },
   "hero": {
     "eyebrow": "478 نقطة ثلاثية الأبعاد · ذكاء هجين بمعايير PSL",
@@ -48,7 +49,10 @@
     "tagHybridPsl": "تحليل PSL بـ 478 نقطة",
     "liveLimitsFree": "متبقي {scansRemaining} مسح · {sharesRemaining} بطاقات",
     "liveLimitsPro": "متبقي {scansRemaining} مسح · {sharesRemaining} بطاقات · {comparisonsRemaining} مقارنة",
-    "resetsUtc": "التجديد 00:00 UTC"
+    "resetsUtc": "التجديد 00:00 UTC",
+    "liveLimitsTrial": "متبقي {scansRemaining} فحوصات · {sharesRemaining} بطاقات ذهبية · {comparisonsRemaining} مقارنات",
+    "trialCountdownBanner": "التجربة المجانية 24 ساعة نشطة · متبقي {timeLeft}",
+    "trialUpgradeLink": "ترقية"
   },
   "scanner": {
     "modeLabel": "وضع المعايرة",
@@ -71,7 +75,8 @@
     "angledPoseTip": "تم اكتشاف وضعية مائلة — لا يتم خصم أي نقاط من تقييمك، لكن الصورة الأمامية المستقيمة تمنح أوضح تفصيل للقياسات الهندسية.",
     "poseWarning": "تم اكتشاف ميلان في الرأس ({yaw}° / {roll}°). الصورة المستقيمة تعطي أدق نتيجة.",
     "proLimitReached": "لقد بلغت حد الـ 100 فحص اليومي لحسابات Pro. يتجدد الرصيد تلقائياً كل يوم.",
-    "disclaimer": "تعكس هذه النتيجة هندسة الوجه وفق إرشادات الجمال PSL فقط — وهي ليست مقياساً لقيمتك الشخصية أو شخصيتك، وتختلف الجاذبية دائماً باختلاف الذوق الشخصي."
+    "disclaimer": "تعكس هذه النتيجة هندسة الوجه وفق إرشادات الجمال PSL فقط — وهي ليست مقياساً لقيمتك الشخصية أو شخصيتك، وتختلف الجاذبية دائماً باختلاف الذوق الشخصي.",
+    "trialLimitReached": "وصلت إلى الحد اليومي 15 فحصاً في الفترة التجريبية. قم بالترقية إلى FPR+ Pro لـ 100 فحص/يوم أو انتظر 00:00 UTC."
   },
   "results": {
     "scoreLabel": "تقييم الوجه المعاير",
@@ -116,7 +121,15 @@
     "telemetryEyebrow": "نتيجة FPR المعايرة",
     "getMogCardCta": "احصل على بطاقة Mog",
     "mogCardQuotaFree": "متبقي {remaining} / {limit} بطاقات اليوم ({proLimit}/يوم مع FPR+)",
-    "mogCardQuotaPro": "متبقي {remaining} / {limit} بطاقات اليوم · FPR+"
+    "mogCardQuotaPro": "متبقي {remaining} / {limit} بطاقات اليوم · FPR+",
+    "mogCardQuotaTrial": "متبقي {remaining} / {limit} بطاقات ذهبية اليوم · تجربة 24 ساعة",
+    "compareTrialAction": "مقارنة الماضي والحاضر (متبقي {remaining} / {total} في التجربة)",
+    "trialGuideQuotaRemaining": "متبقي {remaining} / {limit} دليل إرشادي مجاني في تجربة 24 ساعة",
+    "trialGuideExhausted": "تم استخدام دليلك الإرشادي المجاني (1/1) — قم بالترقية للوصول الكامل",
+    "trialGuideTitle": "الدليل الإرشادي (تجربة 24 ساعة)",
+    "trialGuideUsedLabel": "تم فتح الدليل التجريبي (1 / 1 مستخدم)",
+    "trialGuideStrengths": "نقاط القوة البارزة (Halos)",
+    "trialGuideImprovements": "أولويات التحسين (Failos)"
   },
   "tierList": {
     "title": "جدول المستويات المرئي (مقياس 0–10 ومؤشر 0–100%)",
@@ -184,7 +197,8 @@
     "cardsRemaining": "متبقي {remaining} / {total} اليوم",
     "cardsRemainingShort": "متبقي {remaining} / {total} اليوم",
     "onDemandHint": "أنشئ بطاقة Mog الموثقة الخاصة بك عند الطلب (يستهلك رصيد بطاقة يومي واحد).",
-    "goProCardUpsell": "انتقل إلى FPR+ لفتح بطاقة Mog الذهبية →"
+    "goProCardUpsell": "انتقل إلى FPR+ لفتح بطاقة Mog الذهبية →",
+    "trialShareLimitReached": "وصلت إلى حد 3 بطاقات Mog ذهبية في تجربتك لـ 24 ساعة. قم بالترقية إلى FPR+ Pro لـ 10/يوم."
   },
   "auth": {
     "modalTitle": "احفظ نتيجتك وافتح الخطة",
@@ -255,7 +269,9 @@
         "title": "Pro مدى الحياة",
         "duration": "وصول دائم"
       },
-      "featurePercentile": "الترتيب المئوي الدقيق"
+      "featurePercentile": "الترتيب المئوي الدقيق",
+      "currentPlanBadge": "الباقة النشطة",
+      "includedInHigherTier": "مشمول في باقتك"
     },
     "oneTimeNote": "دفعة واحدة فقط · بدون اشتراك أو تجديد تلقائي",
     "noRefundNote": "جميع المشتريات نهائية وغير قابلة للاسترداد بمجرد فتح الوصول الرقمي.",
@@ -316,7 +332,10 @@
       "presentSnapshotTitle": "ملخص الصورة الحالية",
       "halosLabel": "نقاط القوة",
       "failosLabel": "نقاط الضعف"
-    }
+    },
+    "trialBannerTag": "تجربة 24 ساعة FPR+",
+    "trialReportsQuotaBadge": "متبقي {remaining} / {total} مقارنات تجريبية",
+    "trialReportsLimitReached": "تم استخدام جميع المقارنات (2) في تجربة 24 ساعة. قم بالترقية إلى FPR+ Pro لـ 5/يوم."
   },
   "seoGuide": {
     "title": "حول أداة Free PSL Rating ومقياس PSL",
@@ -479,5 +498,11 @@
     "resultLoss": "{name} يتفوق عليك في هذه الجولة ({challengerScore} مقابل {yourScore})",
     "scoreComparison": "{yourScore} / 10 مقابل {challengerScore} / 10",
     "shareBackCta": "أرسل تحديك المضاد"
+  },
+  "trialModal": {
+    "headline": "لقد استخدمت جميع الفحوصات المجانية الـ 5",
+    "subtext": "سجّل الدخول عبر Google لفتح تجربة FPR+ مجانية لمدة 24 ساعة — بطاقة Mog الذهبية، الترتيب المئوي والمزيد.",
+    "cta": "ابدأ التجربة المجانية 24 ساعة عبر Google",
+    "close": "إغلاق"
   }
 }

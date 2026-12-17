@@ -12,6 +12,8 @@ create table if not exists public.profiles (
   pro_plan text,
   pro_expires_at timestamptz,
   pro_unlocked_at timestamptz,
+  trial_started_at timestamptz,
+  trial_expires_at timestamptz,
   razorpay_order_id text,
   razorpay_payment_id text,
   created_at timestamptz not null default now(),
@@ -160,6 +162,8 @@ alter publication supabase_realtime add table public.coaching_reports;
 -- Safe idempotent column additions for existing databases
 alter table public.profiles add column if not exists pro_plan text;
 alter table public.profiles add column if not exists pro_expires_at timestamptz;
+alter table public.profiles add column if not exists trial_started_at timestamptz;
+alter table public.profiles add column if not exists trial_expires_at timestamptz;
 alter table public.payments add column if not exists plan_id text not null default 'pro_lifetime';
 alter table public.coaching_reports add column if not exists doubts jsonb not null default '[]'::jsonb;
 

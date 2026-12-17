@@ -31,7 +31,8 @@
     "switchToDark": "Переключить на тёмную тему",
     "planShort1m": "1 мес",
     "planShort1y": "1 год",
-    "planShortLifetime": "Навсегда"
+    "planShortLifetime": "Навсегда",
+    "upgrade": "Улучшить"
   },
   "hero": {
     "eyebrow": "478 3D-точек · Гибридный PSL ИИ",
@@ -48,7 +49,10 @@
     "tagHybridPsl": "PSL-анализ 478 точек",
     "liveLimitsFree": "Осталось {scansRemaining} сканов · {sharesRemaining} карт",
     "liveLimitsPro": "Осталось {scansRemaining} сканов · {sharesRemaining} карт · {comparisonsRemaining} сравн.",
-    "resetsUtc": "Сброс 00:00 UTC"
+    "resetsUtc": "Сброс 00:00 UTC",
+    "liveLimitsTrial": "Осталось {scansRemaining} сканов · {sharesRemaining} золотых карт · {comparisonsRemaining} сравн.",
+    "trialCountdownBanner": "Пробный период 24ч · осталось {timeLeft}",
+    "trialUpgradeLink": "Улучшить"
   },
   "scanner": {
     "modeLabel": "Режим калибровки",
@@ -71,7 +75,8 @@
     "angledPoseTip": "Обнаружен наклон или поворот головы — ваша оценка не снижается, хотя прямое фронтальное фото дает самый точный разбор геометрии.",
     "poseWarning": "Замечен наклон головы ({yaw}° рыскание / {roll}° крен). Прямое фото дает максимальную точность.",
     "proLimitReached": "Достигнут дневной лимит в 100 Pro-сканов. Лимит обновляется ежедневно.",
-    "disclaimer": "Этот балл отражает только геометрию лица по эстетическим стандартам PSL — он не измеряет вашу личную ценность или характер, а привлекательность всегда индивидуальна."
+    "disclaimer": "Этот балл отражает только геометрию лица по эстетическим стандартам PSL — он не измеряет вашу личную ценность или характер, а привлекательность всегда индивидуальна.",
+    "trialLimitReached": "Достигнут лимит в 15 пробных сканов сегодня. Перейдите на FPR+ Pro (100/день) или дождитесь 00:00 UTC."
   },
   "results": {
     "scoreLabel": "Калиброванная оценка лица",
@@ -116,7 +121,15 @@
     "telemetryEyebrow": "КАЛИБРОВАННЫЙ БАЛЛ FPR",
     "getMogCardCta": "Получить Mog-карту",
     "mogCardQuotaFree": "Осталось {remaining} / {limit} карт сегодня ({proLimit}/день в FPR+)",
-    "mogCardQuotaPro": "Осталось {remaining} / {limit} карт сегодня · FPR+"
+    "mogCardQuotaPro": "Осталось {remaining} / {limit} карт сегодня · FPR+",
+    "mogCardQuotaTrial": "{remaining} / {limit} золотых карт сегодня · Пробный 24ч",
+    "compareTrialAction": "Сравнить Прошлое и Настоящее ({remaining} / {total} пробн.)",
+    "trialGuideQuotaRemaining": "В пробном 24ч осталось {remaining} / {limit} бесплатный гид",
+    "trialGuideExhausted": "Ваш 1 бесплатный гид в пробном периоде использован — улучшите тариф",
+    "trialGuideTitle": "Персональный гид (Пробный 24ч)",
+    "trialGuideUsedLabel": "Пробный гид открыт (использовано 1 / 1)",
+    "trialGuideStrengths": "Сильные черты (Halos)",
+    "trialGuideImprovements": "Приоритетные правки (Failos)"
   },
   "tierList": {
     "title": "Визуальная шкала уровней (0–10 и 0–100%)",
@@ -184,7 +197,8 @@
     "cardsRemaining": "Осталось {remaining} / {total} сегодня",
     "cardsRemainingShort": "Осталось {remaining} / {total} сегодня",
     "onDemandHint": "Создайте верифицированную Mog-карту по запросу (списывает 1 дневной кредит карты).",
-    "goProCardUpsell": "Перейдите на FPR+, чтобы открыть Золотую Mog-карту →"
+    "goProCardUpsell": "Перейдите на FPR+, чтобы открыть Золотую Mog-карту →",
+    "trialShareLimitReached": "Лимит в 3 золотые Mog-карты в пробном периоде 24ч исчерпан. Перейдите на FPR+ Pro (10/день)."
   },
   "auth": {
     "modalTitle": "Сохраните результат и откройте план",
@@ -255,7 +269,9 @@
         "title": "Pro Навсегда",
         "duration": "Пожизненный доступ"
       },
-      "featurePercentile": "Точный процентиль по кривой"
+      "featurePercentile": "Точный процентиль по кривой",
+      "currentPlanBadge": "Активный план",
+      "includedInHigherTier": "Включено в ваш план"
     },
     "oneTimeNote": "Разовый платёж · Без подписок и автопродления",
     "noRefundNote": "Все покупки являются окончательными и не подлежат возврату после активации цифрового доступа.",
@@ -316,7 +332,10 @@
       "presentSnapshotTitle": "Текущий снимок",
       "halosLabel": "Сильные стороны (Halos)",
       "failosLabel": "Слабые стороны (Failos)"
-    }
+    },
+    "trialBannerTag": "ПРОБНЫЙ 24Ч FPR+",
+    "trialReportsQuotaBadge": "Осталось {remaining} / {total} пробн. сравнений",
+    "trialReportsLimitReached": "Все 2 сравнения в 24ч пробном периоде использованы. Перейдите на FPR+ Pro (5/день)."
   },
   "seoGuide": {
     "title": "Об инструменте Free PSL Rating и шкале PSL",
@@ -479,5 +498,11 @@
     "resultLoss": "{name} побеждает в этом раунде ({challengerScore} против {yourScore})",
     "scoreComparison": "{yourScore} / 10 против {challengerScore} / 10",
     "shareBackCta": "Отправить Ответный Вызов"
+  },
+  "trialModal": {
+    "headline": "Вы использовали все 5 бесплатных сканов",
+    "subtext": "Войдите через Google, чтобы открыть бесплатный 24-часовой доступ FPR+ — Золотая Mog-карта, процентиль и многое другое.",
+    "cta": "Начать 24ч пробный период с Google",
+    "close": "Закрыть"
   }
 }

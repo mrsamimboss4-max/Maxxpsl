@@ -22,6 +22,8 @@ interface SiteHeaderProps {
   userName?: string | null;
   userAvatarUrl?: string | null;
   isPro?: boolean;
+  isLifetimePro?: boolean;
+  isTrialActive?: boolean;
   proPlan?: string | null;
   onOpenAuth?: () => void;
   onSignOut?: () => void;
@@ -34,6 +36,8 @@ export function SiteHeader({
   userName,
   userAvatarUrl,
   isPro,
+  isLifetimePro,
+  isTrialActive,
   proPlan,
   onOpenAuth,
   onSignOut,
@@ -51,6 +55,9 @@ export function SiteHeader({
     fullName: string | null;
     avatarUrl: string | null;
     isPro: boolean;
+    isLifetimePro: boolean;
+    isTrialActive: boolean;
+    trialExpiresAt: string | null;
     proPlan: string | null;
   } | null>(null);
 
@@ -77,6 +84,9 @@ export function SiteHeader({
               avatarUrl?: string | null;
             } | null;
             isPro?: boolean;
+            isLifetimePro?: boolean;
+            isTrialActive?: boolean;
+            trialExpiresAt?: string | null;
             proPlan?: string | null;
           } | null
         ) => {
@@ -86,6 +96,9 @@ export function SiteHeader({
             fullName: data.user?.fullName ?? null,
             avatarUrl: data.user?.avatarUrl ?? null,
             isPro: Boolean(data.isPro),
+            isLifetimePro: Boolean(data.isLifetimePro),
+            isTrialActive: Boolean(data.isTrialActive),
+            trialExpiresAt: data.trialExpiresAt ?? null,
             proPlan: data.proPlan ?? null,
           });
         }
@@ -95,6 +108,24 @@ export function SiteHeader({
       active = false;
     };
   }, [userEmail]);
+
+  useEffect(() => {
+    const exp = hydratedAccount?.trialExpiresAt;
+    if (!hydratedAccount?.isTrialActive || !exp) return;
+    const msLeft = new Date(exp).getTime() - Date.now();
+    if (!Number.isFinite(msLeft) || msLeft <= 0) {
+      setHydratedAccount((prev) =>
+        prev ? { ...prev, isTrialActive: false } : prev
+      );
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setHydratedAccount((prev) =>
+        prev ? { ...prev, isTrialActive: false } : prev
+      );
+    }, Math.min(msLeft + 150, 2_147_000_000));
+    return () => window.clearTimeout(timer);
+  }, [hydratedAccount?.isTrialActive, hydratedAccount?.trialExpiresAt]);
 
   const effectiveEmail =
     userEmail !== undefined ? userEmail : (hydratedAccount?.email ?? null);
@@ -108,6 +139,15 @@ export function SiteHeader({
     isPro !== undefined ? isPro : Boolean(hydratedAccount?.isPro);
   const effectivePlan =
     proPlan !== undefined ? proPlan : (hydratedAccount?.proPlan ?? null);
+  const effectiveLifetimePro =
+    isLifetimePro !== undefined
+      ? isLifetimePro
+      : Boolean(hydratedAccount?.isLifetimePro) ||
+        (effectivePro && effectivePlan === "pro_lifetime");
+  const effectiveTrialActive =
+    isTrialActive !== undefined
+      ? isTrialActive
+      : Boolean(hydratedAccount?.isTrialActive);
 
   const planShortLabel =
     effectivePlan === "pro_1m"
@@ -195,6 +235,9 @@ export function SiteHeader({
       fullName: null,
       avatarUrl: null,
       isPro: false,
+      isLifetimePro: false,
+      isTrialActive: false,
+      trialExpiresAt: null,
       proPlan: null,
     });
   };
@@ -267,48 +310,49 @@ export function SiteHeader({
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {/* Single Clean FPR+ / PRO Badge */}
-          {(() => {
-            const pillClass = effectivePro
-              ? "inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#F6D365]/80 bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#AA7C11] px-2.5 font-mono text-[11px] font-bold tracking-wide text-[#0A0B0E] shadow-[0_0_16px_-4px_rgba(212,175,55,0.55)] transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3"
-              : "inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#D4AF37]/55 bg-[#D4AF37]/10 px-2.5 font-mono text-[11px] font-bold tracking-wide text-[#8B670B] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3 dark:border-[#D4AF37]/50 dark:text-[#D4AF37]";
-            const content = (
-              <>
-                <Crown aria-hidden="true" className="h-3 w-3 shrink-0" />
-                <span translate="no">{effectivePro ? "PRO" : "FPR+"}</span>
-                {effectivePro && planShortLabel ? (
-                  <span className="hidden opacity-85 md:inline">
-                    · {planShortLabel}
-                  </span>
-                ) : null}
-              </>
-            );
-            if (pathname === "/") {
-              return (
-                <button
-                  type="button"
-                  onClick={() =>
-                    document
-                      .getElementById("pro-plans")
-                      ?.scrollIntoView({ behavior: "smooth" })
-                  }
-                  aria-label={effectivePro ? "PRO" : "FPR+"}
-                  className={pillClass}
-                >
-                  {content}
-                </button>
-              );
-            }
-            return (
-              <a
-                href={`/${locale}#pro-plans`}
-                aria-label={effectivePro ? "PRO" : "FPR+"}
-                className={pillClass}
-              >
-                {content}
-              </a>
-            );
-          })()}
+          {/* Plan / Upsell Pill: hidden for Lifetime Pro, "Upgrade" for Trial / non-Lifetime Paid, "FPR+" for Free / Guest */}
+          {effectiveLifetimePro
+            ? null
+            : (() => {
+                const isUpgradeState = effectivePro || effectiveTrialActive;
+                const pillClass = isUpgradeState
+                  ? "inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#F6D365]/80 bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#AA7C11] px-2.5 font-mono text-[11px] font-bold tracking-wide text-[#0A0B0E] shadow-[0_0_16px_-4px_rgba(212,175,55,0.55)] transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3"
+                  : "inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#D4AF37]/55 bg-[#D4AF37]/10 px-2.5 font-mono text-[11px] font-bold tracking-wide text-[#8B670B] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3 dark:border-[#D4AF37]/50 dark:text-[#D4AF37]";
+                const label = isUpgradeState ? t("upgrade") : "FPR+";
+                const content = (
+                  <>
+                    <Crown aria-hidden="true" className="h-3 w-3 shrink-0" />
+                    <span translate={isUpgradeState ? undefined : "no"}>
+                      {label}
+                    </span>
+                  </>
+                );
+                if (pathname === "/") {
+                  return (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        document
+                          .getElementById("pro-plans")
+                          ?.scrollIntoView({ behavior: "smooth" })
+                      }
+                      aria-label={label}
+                      className={pillClass}
+                    >
+                      {content}
+                    </button>
+                  );
+                }
+                return (
+                  <a
+                    href={`/${locale}#pro-plans`}
+                    aria-label={label}
+                    className={pillClass}
+                  >
+                    {content}
+                  </a>
+                );
+              })()}
 
           {/* Theme Switcher */}
           <button

@@ -31,7 +31,8 @@
     "switchToDark": "Beralih ke mode gelap",
     "planShort1m": "1Bln",
     "planShort1y": "1Thn",
-    "planShortLifetime": "Selamanya"
+    "planShortLifetime": "Selamanya",
+    "upgrade": "Upgrade"
   },
   "hero": {
     "eyebrow": "478 Titik 3D · AI Hibrida Terkalibrasi PSL",
@@ -48,7 +49,10 @@
     "tagHybridPsl": "Telemetri PSL 478 Titik",
     "liveLimitsFree": "{scansRemaining} Pindaian · {sharesRemaining} Kartu tersisa",
     "liveLimitsPro": "{scansRemaining} Pindaian · {sharesRemaining} Kartu · {comparisonsRemaining} Banding",
-    "resetsUtc": "Reset 00:00 UTC"
+    "resetsUtc": "Reset 00:00 UTC",
+    "liveLimitsTrial": "Sisa {scansRemaining} Pindai · {sharesRemaining} Kartu Emas · {comparisonsRemaining} Banding",
+    "trialCountdownBanner": "Uji coba 24 jam aktif · tersisa {timeLeft}",
+    "trialUpgradeLink": "Upgrade"
   },
   "scanner": {
     "modeLabel": "Mode Kalibrasi",
@@ -71,7 +75,8 @@
     "angledPoseTip": "Pose miring terdeteksi — skor Anda tidak dikurangi, meskipun foto lurus menghadap depan memberikan rincian geometris yang paling jelas.",
     "poseWarning": "Kemiringan kepala terdeteksi ({yaw}° yaw / {roll}° roll). Foto tegak lurus memberi akurasi tertinggi.",
     "proLimitReached": "Anda telah mencapai batas 100 scan Pro hari ini. Kuota harian akan direset otomatis.",
-    "disclaimer": "Skor ini hanya mencerminkan geometri wajah menurut pedoman estetika PSL—bukan ukuran nilai pribadi atau kepribadian Anda, dan daya tarik selalu bergantung pada selera masing-masing."
+    "disclaimer": "Skor ini hanya mencerminkan geometri wajah menurut pedoman estetika PSL—bukan ukuran nilai pribadi atau kepribadian Anda, dan daya tarik selalu bergantung pada selera masing-masing.",
+    "trialLimitReached": "Batas 15 pindai uji coba hari ini tercapai. Upgrade ke FPR+ Pro untuk 100/hari atau tunggu 00:00 UTC."
   },
   "results": {
     "scoreLabel": "Skor Wajah Terkalibrasi",
@@ -116,7 +121,15 @@
     "telemetryEyebrow": "SKOR TERKALIBRASI FPR",
     "getMogCardCta": "Ambil Kartu Mog Kamu",
     "mogCardQuotaFree": "Tersisa {remaining} / {limit} kartu hari ini ({proLimit}/hari di FPR+)",
-    "mogCardQuotaPro": "Tersisa {remaining} / {limit} kartu hari ini · FPR+"
+    "mogCardQuotaPro": "Tersisa {remaining} / {limit} kartu hari ini · FPR+",
+    "mogCardQuotaTrial": "{remaining} / {limit} kartu emas tersisa hari ini · Uji coba 24j",
+    "compareTrialAction": "Bandingkan Dulu vs. Kini ({remaining} / {total} uji coba)",
+    "trialGuideQuotaRemaining": "Sisa {remaining} / {limit} Panduan Personal gratis di uji coba 24j",
+    "trialGuideExhausted": "1 Panduan Personal uji coba sudah terpakai — Upgrade untuk akses penuh",
+    "trialGuideTitle": "Panduan Personal (Uji Coba 24j)",
+    "trialGuideUsedLabel": "Panduan uji coba terbuka (1 / 1 terpakai)",
+    "trialGuideStrengths": "Keunggulan Utama (Halos)",
+    "trialGuideImprovements": "Prioritas Perbaikan (Failos)"
   },
   "tierList": {
     "title": "Daftar Tier Visual (Skala 0–10 & Indeks 0–100%)",
@@ -184,7 +197,8 @@
     "cardsRemaining": "Tersisa {remaining} / {total} hari ini",
     "cardsRemainingShort": "Tersisa {remaining} / {total} hari ini",
     "onDemandHint": "Buat Kartu Mog terverifikasi sesuai permintaan (menggunakan 1 kredit kartu harian).",
-    "goProCardUpsell": "Upgrade FPR+ untuk buka Kartu Mog Emas →"
+    "goProCardUpsell": "Upgrade FPR+ untuk buka Kartu Mog Emas →",
+    "trialShareLimitReached": "Batas 3 Kartu Mog Emas pada uji coba 24 jam tercapai. Upgrade ke FPR+ Pro untuk 10/hari."
   },
   "auth": {
     "modalTitle": "Simpan & Buka Rencana Looksmaxxing Anda",
@@ -255,7 +269,9 @@
         "title": "Pro Seumur Hidup",
         "duration": "Akses permanen"
       },
-      "featurePercentile": "Peringkat Persentil Kurva Akurat"
+      "featurePercentile": "Peringkat Persentil Kurva Akurat",
+      "currentPlanBadge": "Paket Aktif",
+      "includedInHigherTier": "Termasuk dalam paket Anda"
     },
     "oneTimeNote": "Pembayaran sekali bayar · Tanpa langganan atau perpanjangan otomatis",
     "noRefundNote": "Semua pembelian bersifat final dan tidak dapat dikembalikan setelah akses digital terbuka.",
@@ -316,7 +332,10 @@
       "presentSnapshotTitle": "Ringkasan Sekarang",
       "halosLabel": "Kelebihan (Halos)",
       "failosLabel": "Kekurangan (Failos)"
-    }
+    },
+    "trialBannerTag": "UJI COBA 24J FPR+",
+    "trialReportsQuotaBadge": "Sisa {remaining} / {total} perbandingan uji coba",
+    "trialReportsLimitReached": "Semua 2 perbandingan uji coba 24 jam telah terpakai. Upgrade ke FPR+ Pro untuk 5/hari."
   },
   "seoGuide": {
     "title": "Tentang Alat Free PSL Rating & Skala PSL",
@@ -479,5 +498,11 @@
     "resultLoss": "{name} mengungguli Anda di ronde ini ({challengerScore} vs {yourScore})",
     "scoreComparison": "{yourScore} / 10 vs {challengerScore} / 10",
     "shareBackCta": "Kirim Tantangan Balik"
+  },
+  "trialModal": {
+    "headline": "Anda telah memakai semua 5 pindai gratis",
+    "subtext": "Masuk dengan Google untuk membuka uji coba gratis FPR+ 24 jam — Kartu Mog Emas, Peringkat Persentil & lainnya.",
+    "cta": "Mulai Uji Coba Gratis 24j via Google",
+    "close": "Tutup"
   }
 }

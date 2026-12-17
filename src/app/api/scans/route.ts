@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { MAX_DAILY_PRO_REPORTS } from "@/lib/guide-ai";
+import { TRIAL_COMPARISON_LIMIT } from "@/lib/plans";
 import { getProfileProState } from "@/lib/profile-pro";
 import { tenScaleToPsl } from "@/lib/psl-engine";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -91,6 +92,14 @@ export async function GET() {
     return created.slice(0, 10) === utcDayPrefix;
   }).length;
 
+  const trialComparisonsUsed =
+    !proState.isPro && proState.isTrialActive && proState.trialStartedAt
+      ? normalizedReports.filter((r) => {
+          const created = typeof r.created_at === "string" ? r.created_at : "";
+          return created >= proState.trialStartedAt!;
+        }).length
+      : 0;
+
   return NextResponse.json({
     configured: true,
     user: {
@@ -100,12 +109,22 @@ export async function GET() {
       avatarUrl: resolvedAvatarUrl,
     },
     isPro: proState.isPro,
+    isLifetimePro: proState.isLifetimePro,
     proPlan: proState.proPlan,
     proExpiresAt: proState.proExpiresAt,
+    isTrialActive: proState.isTrialActive,
+    trialExpiresAt: proState.trialExpiresAt,
     scans: scans ?? [],
     reports: normalizedReports,
-    reportsUsedToday,
-    reportDailyLimit: MAX_DAILY_PRO_REPORTS,
+    reportsUsedToday:
+      !proState.isPro && proState.isTrialActive
+        ? trialComparisonsUsed
+        : reportsUsedToday,
+    reportDailyLimit: proState.isPro
+      ? MAX_DAILY_PRO_REPORTS
+      : proState.isTrialActive
+        ? TRIAL_COMPARISON_LIMIT
+        : 0,
   });
 }
 

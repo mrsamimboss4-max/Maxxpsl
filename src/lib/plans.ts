@@ -6,6 +6,12 @@ export const PRO_DAILY_SCAN_LIMIT = 100;
 export const PRO_DAILY_SHARE_LIMIT = 10;
 export const PRO_DAILY_COMPARISON_LIMIT = 5;
 
+export const TRIAL_DURATION_HOURS = 24;
+export const TRIAL_DAILY_SCAN_LIMIT = 15;
+export const TRIAL_DAILY_SHARE_LIMIT = 3;
+export const TRIAL_COMPARISON_LIMIT = 2;
+export const TRIAL_GUIDE_LIMIT = 1;
+
 /**
  * Production quota enforcement flag.
  * `false` enforces live limits: Free (5 scans, 2 Mog cards/day) and
@@ -103,6 +109,39 @@ export function isProProfileActive(
   const expiresMs = new Date(profile.pro_expires_at).getTime();
   if (!Number.isFinite(expiresMs)) return true;
   return expiresMs > Date.now();
+}
+
+export function isLifetimeProProfile(
+  profile:
+    | {
+        is_pro?: boolean | null;
+        pro_plan?: string | null;
+        pro_expires_at?: string | null;
+      }
+    | null
+    | undefined
+): boolean {
+  if (!isProProfileActive(profile)) return false;
+  if (profile?.pro_plan === "pro_lifetime") return true;
+  return !profile?.pro_plan && !profile?.pro_expires_at;
+}
+
+export function isTrialProfileActive(
+  profile:
+    | {
+        is_pro?: boolean | null;
+        pro_plan?: string | null;
+        pro_expires_at?: string | null;
+        trial_expires_at?: string | null;
+      }
+    | null
+    | undefined
+): boolean {
+  if (isProProfileActive(profile)) return false;
+  if (!profile?.trial_expires_at) return false;
+  const expiresMs = new Date(profile.trial_expires_at).getTime();
+  if (!Number.isFinite(expiresMs)) return false;
+  return Date.now() < expiresMs;
 }
 
 export function isIndiaTimeZone(timeZone?: string | null): boolean {

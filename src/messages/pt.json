@@ -31,7 +31,8 @@
     "switchToDark": "Mudar para o modo escuro",
     "planShort1m": "1M",
     "planShort1y": "1A",
-    "planShortLifetime": "Vitalício"
+    "planShortLifetime": "Vitalício",
+    "upgrade": "Upgrade"
   },
   "hero": {
     "eyebrow": "478 Pontos 3D · IA Híbrida Calibrada em PSL",
@@ -48,7 +49,10 @@
     "tagHybridPsl": "Telemetria PSL 478 Pontos",
     "liveLimitsFree": "{scansRemaining} Análises · {sharesRemaining} Cartões",
     "liveLimitsPro": "{scansRemaining} Análises · {sharesRemaining} Cartões · {comparisonsRemaining} Comp.",
-    "resetsUtc": "Reinicia 00:00 UTC"
+    "resetsUtc": "Reinicia 00:00 UTC",
+    "liveLimitsTrial": "{scansRemaining} Scans · {sharesRemaining} Cards Ouro · {comparisonsRemaining} Comparações",
+    "trialCountdownBanner": "Teste 24h ativo · {timeLeft} restantes",
+    "trialUpgradeLink": "Upgrade"
   },
   "scanner": {
     "modeLabel": "Modo de Calibração",
@@ -71,7 +75,8 @@
     "angledPoseTip": "Pose inclinada detectada — sua nota não é penalizada, embora uma foto reta de frente ofereça a análise geométrica mais clara.",
     "poseWarning": "Inclinação detectada ({yaw}° yaw / {roll}° roll). Foto reta oferece maior precisão.",
     "proLimitReached": "Você atingiu o limite diário de 100 escaneamentos Pro. Sua cota é redefinida diariamente.",
-    "disclaimer": "Esta pontuação reflete apenas a geometria facial sob as diretrizes estéticas PSL — não mede seu valor pessoal ou personalidade, e a atratividade sempre varia conforme a preferência pessoal."
+    "disclaimer": "Esta pontuação reflete apenas a geometria facial sob as diretrizes estéticas PSL — não mede seu valor pessoal ou personalidade, e a atratividade sempre varia conforme a preferência pessoal.",
+    "trialLimitReached": "Você atingiu o limite de 15 scans do teste hoje. Faça upgrade para o FPR+ Pro para 100/dia ou aguarde 00:00 UTC."
   },
   "results": {
     "scoreLabel": "Nota Facial Calibrada",
@@ -116,7 +121,15 @@
     "telemetryEyebrow": "PONTUAÇÃO CALIBRADA FPR",
     "getMogCardCta": "Pegar meu Cartão Mog",
     "mogCardQuotaFree": "Restam {remaining} / {limit} cartões hoje ({proLimit}/dia no FPR+)",
-    "mogCardQuotaPro": "Restam {remaining} / {limit} cartões hoje · FPR+"
+    "mogCardQuotaPro": "Restam {remaining} / {limit} cartões hoje · FPR+",
+    "mogCardQuotaTrial": "{remaining} / {limit} cards dourados hoje · Teste 24h",
+    "compareTrialAction": "Comparar Passado vs. Presente ({remaining} / {total} teste)",
+    "trialGuideQuotaRemaining": "{remaining} / {limit} Guia Pessoal grátis no teste de 24h",
+    "trialGuideExhausted": "Seu 1 Guia Pessoal do teste foi usado — Faça upgrade para liberar tudo",
+    "trialGuideTitle": "Guia Pessoal (Teste 24h)",
+    "trialGuideUsedLabel": "Guia do teste desbloqueado (1 / 1 usado)",
+    "trialGuideStrengths": "Pontos Fortes (Halos)",
+    "trialGuideImprovements": "Ajustes Prioritários (Failos)"
   },
   "tierList": {
     "title": "Tabela Visual (Escala 0–10 e Índice 0–100%)",
@@ -184,7 +197,8 @@
     "cardsRemaining": "{remaining} / {total} restantes hoje",
     "cardsRemainingShort": "{remaining} / {total} restantes hoje",
     "onDemandHint": "Gere seu cartão Mog verificado sob demanda (usa 1 crédito diário de cartão).",
-    "goProCardUpsell": "Assine FPR+ para liberar o Cartão Mog Dourado →"
+    "goProCardUpsell": "Assine FPR+ para liberar o Cartão Mog Dourado →",
+    "trialShareLimitReached": "Você atingiu o limite de 3 Mog Cards Dourados no teste de 24h. Faça upgrade para o FPR+ Pro para 10/dia."
   },
   "auth": {
     "modalTitle": "Salve e Desbloqueie seu Plano",
@@ -255,7 +269,9 @@
         "title": "Pro Vitalício",
         "duration": "Acesso permanente"
       },
-      "featurePercentile": "Percentil Exato na Curva"
+      "featurePercentile": "Percentil Exato na Curva",
+      "currentPlanBadge": "Plano Ativo",
+      "includedInHigherTier": "Incluído no seu plano"
     },
     "oneTimeNote": "Pagamento único · Sem assinatura ou renovação automática",
     "noRefundNote": "Todas as compras são finais e não reembolsáveis após a liberação do acesso digital.",
@@ -316,7 +332,10 @@
       "presentSnapshotTitle": "Resumo do Presente",
       "halosLabel": "Pontos Fortes (Halos)",
       "failosLabel": "Pontos Fracos (Failos)"
-    }
+    },
+    "trialBannerTag": "TESTE 24H FPR+",
+    "trialReportsQuotaBadge": "{remaining} / {total} comparações de teste",
+    "trialReportsLimitReached": "Você usou as 2 comparações do teste de 24h. Faça upgrade para o FPR+ Pro para 5/dia."
   },
   "seoGuide": {
     "title": "Sobre a Ferramenta Free PSL Rating e a Escala PSL",
@@ -479,5 +498,11 @@
     "resultLoss": "{name} superou você nesta rodada ({challengerScore} vs {yourScore})",
     "scoreComparison": "{yourScore} / 10 vs {challengerScore} / 10",
     "shareBackCta": "Enviar Seu Desafio de Volta"
+  },
+  "trialModal": {
+    "headline": "Você usou todos os 5 scans gratuitos",
+    "subtext": "Entre com o Google para desbloquear um teste grátis de 24h do FPR+ — Mog Card Dourado, Ranking Percentil e mais.",
+    "cta": "Iniciar teste grátis de 24h com Google",
+    "close": "Fechar"
   }
 }

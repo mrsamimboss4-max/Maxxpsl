@@ -15,6 +15,7 @@ import {
   Camera,
   Check,
   ChevronDown,
+  Clock,
   Crown,
   Info,
   Loader2,
@@ -25,6 +26,7 @@ import {
   Sparkles,
   Trophy,
   Upload,
+  X,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { AuthModal } from "@/components/AuthModal";
@@ -51,6 +53,10 @@ import {
   PRO_DAILY_SCAN_LIMIT,
   PRO_DAILY_SHARE_LIMIT,
   TEMP_BYPASS_ALL_LIMITS,
+  TRIAL_COMPARISON_LIMIT,
+  TRIAL_DAILY_SCAN_LIMIT,
+  TRIAL_DAILY_SHARE_LIMIT,
+  TRIAL_GUIDE_LIMIT,
   isProProfileActive,
   type BillingCurrency,
   type ProPlanId,
@@ -98,6 +104,7 @@ export function PslScannerClient({
   const tRes = useTranslations("results");
   const tChallenge = useTranslations("challenge");
   const tShare = useTranslations("shareCard");
+  const tTrialModal = useTranslations("trialModal");
   const locale = useLocale();
 
   const [scaleMode, setScaleMode] = useState<ScaleMode>("masculine");
@@ -130,6 +137,9 @@ export function PslScannerClient({
   const landmarkerRef = useRef<unknown>(null);
 
   const [authOpen, setAuthOpen] = useState(false);
+  const [guestLimitModalOpen, setGuestLimitModalOpen] = useState(false);
+  const [guestTrialLoading, setGuestTrialLoading] = useState(false);
+  const [guestTrialError, setGuestTrialError] = useState<string | null>(null);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<"save" | "unlock" | null>(
     null
@@ -139,6 +149,15 @@ export function PslScannerClient({
   const [userName, setUserName] = useState<string | null>(null);
   const [userAvatarUrl, setUserAvatarUrl] = useState<string | null>(null);
   const [isPro, setIsPro] = useState(false);
+  const [isLifetimePro, setIsLifetimePro] = useState(false);
+  const [isTrialActive, setIsTrialActive] = useState(false);
+  const [trialExpiresAt, setTrialExpiresAt] = useState<string | null>(null);
+  const [trialTimeLeftText, setTrialTimeLeftText] = useState<string>("");
+  const [guidesUsed, setGuidesUsed] = useState<number>(0);
+  const [guideUnlocking, setGuideUnlocking] = useState(false);
+  const [revealedGuideScanId, setRevealedGuideScanId] = useState<string | null>(
+    null
+  );
   const [proPlan, setProPlan] = useState<string | null>(null);
   const [proExpiresAt, setProExpiresAt] = useState<string | null>(null);
   const justUnlockedAtRef = useRef<number>(0);
@@ -214,6 +233,9 @@ export function PslScannerClient({
           avatarUrl?: string | null;
         } | null;
         isPro: boolean;
+        isLifetimePro?: boolean;
+        isTrialActive?: boolean;
+        trialExpiresAt?: string | null;
         proPlan?: string | null;
         proExpiresAt?: string | null;
         scans: Array<Record<string, unknown>>;
@@ -225,12 +247,20 @@ export function PslScannerClient({
         justUnlockedAtRef.current > 0 &&
         Date.now() - justUnlockedAtRef.current < 8000;
       const effectiveIsPro = Boolean(data.isPro) || withinRecentUnlock;
+      const effectivePlan = data.proPlan ?? null;
+      const effectiveLifetime =
+        Boolean(data.isLifetimePro) ||
+        (effectiveIsPro && effectivePlan === "pro_lifetime");
+      const effectiveTrial = !effectiveIsPro && Boolean(data.isTrialActive);
 
       setUserId(data.user?.id ?? null);
       setUserEmail(data.user?.email ?? null);
       setUserName(data.user?.fullName ?? null);
       setUserAvatarUrl(data.user?.avatarUrl ?? null);
       setIsPro(effectiveIsPro);
+      setIsLifetimePro(effectiveLifetime);
+      setIsTrialActive(effectiveTrial);
+      setTrialExpiresAt(effectiveIsPro ? null : (data.trialExpiresAt ?? null));
       if (data.proPlan !== undefined && (data.proPlan || !withinRecentUnlock)) {
         setProPlan(data.proPlan ?? null);
       }
@@ -324,10 +354,27 @@ export function PslScannerClient({
         date: string;
         scope?: string;
         isPro?: boolean;
+        isLifetimePro?: boolean;
+        isTrialActive?: boolean;
+        trialExpiresAt?: string | null;
         scansUsed: number;
         sharesUsed: number;
+        guidesUsed?: number;
       } | null;
       if (!d) return;
+      const withinRecentUnlock =
+        justUnlockedAtRef.current > 0 &&
+        Date.now() - justUnlockedAtRef.current < 8000;
+      const effectivePro = Boolean(d.isPro) || withinRecentUnlock;
+      setIsPro(effectivePro);
+      if (typeof d.isLifetimePro === "boolean" && !withinRecentUnlock) {
+        setIsLifetimePro(d.isLifetimePro);
+      }
+      setIsTrialActive(!effectivePro && Boolean(d.isTrialActive));
+      setTrialExpiresAt(effectivePro ? null : (d.trialExpiresAt ?? null));
+      if (typeof d.guidesUsed === "number") {
+        setGuidesUsed(d.guidesUsed);
+      }
       const nextUsage: DailyUsageState = {
         date: d.date,
         scansUsed: d.scansUsed,
@@ -339,6 +386,62 @@ export function PslScannerClient({
       // Keep current client usage state on transient network error
     }
   }, []);
+
+  // Exact per-user 24h trial countdown + automatic revert to Free on expiry
+  useEffect(() => {
+    if (isPro || !trialExpiresAt) {
+      setIsTrialActive(false);
+      setTrialTimeLeftText("");
+      return;
+    }
+    const expiryMs = new Date(trialExpiresAt).getTime();
+    if (!Number.isFinite(expiryMs)) {
+      setIsTrialActive(false);
+      setTrialTimeLeftText("");
+      return;
+    }
+
+    const updateClock = () => {
+      const diff = expiryMs - Date.now();
+      if (diff <= 0) {
+        setIsTrialActive(false);
+        setTrialTimeLeftText("");
+        syncLimitsFromServer();
+        refreshAccountState();
+        return false;
+      }
+      const totalSec = Math.floor(diff / 1000);
+      const hours = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      setIsTrialActive(true);
+      setTrialTimeLeftText(
+        hours > 0
+          ? `${hours}h ${String(mins).padStart(2, "0")}m`
+          : `${mins}m ${String(secs).padStart(2, "0")}s`
+      );
+      return true;
+    };
+
+    if (!updateClock()) return;
+
+    const diffNow = expiryMs - Date.now();
+    const intervalMs = diffNow <= 120_000 ? 1000 : 15_000;
+    const intervalId = window.setInterval(() => {
+      if (!updateClock()) {
+        window.clearInterval(intervalId);
+      }
+    }, intervalMs);
+
+    const exactTimeoutId = window.setTimeout(() => {
+      updateClock();
+    }, Math.min(diffNow + 150, 2_147_000_000));
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.clearTimeout(exactTimeoutId);
+    };
+  }, [isPro, trialExpiresAt, syncLimitsFromServer, refreshAccountState]);
 
   // Sync quota from localStorage + server cookie/IP + account state on mount
   useEffect(() => {
@@ -479,6 +582,12 @@ export function PslScannerClient({
     setUserName(null);
     setUserAvatarUrl(null);
     setIsPro(false);
+    setIsLifetimePro(false);
+    setIsTrialActive(false);
+    setTrialExpiresAt(null);
+    setTrialTimeLeftText("");
+    setGuidesUsed(0);
+    setRevealedGuideScanId(null);
     setProPlan(null);
     setProExpiresAt(null);
     setSavedScans([]);
@@ -529,12 +638,34 @@ export function PslScannerClient({
     if (!verifiedFace || scoring || scanning) return;
     setScanError(null);
 
-    if (!TEMP_BYPASS_ALL_LIMITS && isPro && usage.scansUsed >= PRO_DAILY_SCAN_LIMIT) {
-      setScanError(tScan("proLimitReached"));
+    const activeScanLimit = isPro
+      ? PRO_DAILY_SCAN_LIMIT
+      : isTrialActive
+        ? TRIAL_DAILY_SCAN_LIMIT
+        : FREE_DAILY_SCAN_LIMIT;
+
+    if (!TEMP_BYPASS_ALL_LIMITS && usage.scansUsed >= activeScanLimit) {
+      if (!isPro && !isTrialActive && !userEmail) {
+        setGuestTrialError(null);
+        setGuestLimitModalOpen(true);
+        return;
+      }
+      setScanError(
+        isPro
+          ? tScan("proLimitReached")
+          : isTrialActive
+            ? tScan("trialLimitReached")
+            : tScan("limitReached")
+      );
       return;
     }
 
-    if (!canPerformFreeScan(usage, isPro)) {
+    if (!isTrialActive && !canPerformFreeScan(usage, isPro)) {
+      if (!isPro && !userEmail) {
+        setGuestTrialError(null);
+        setGuestLimitModalOpen(true);
+        return;
+      }
       setScanError(tScan("limitReached"));
       return;
     }
@@ -569,6 +700,22 @@ export function PslScannerClient({
         });
         if (apiRes.status === 429) {
           quotaExceeded = true;
+          const errBody = (await apiRes.json().catch(() => null)) as {
+            scansUsed?: number;
+            sharesUsed?: number;
+          } | null;
+          if (typeof errBody?.scansUsed === "number") {
+            const synced: DailyUsageState = {
+              date: usage.date,
+              scansUsed: errBody.scansUsed,
+              sharesUsed:
+                typeof errBody.sharesUsed === "number"
+                  ? errBody.sharesUsed
+                  : usage.sharesUsed,
+            };
+            setUsage(synced);
+            saveLocalDailyUsage(synced, userId ? `user:${userId}` : "guest");
+          }
         } else if (apiRes.ok) {
           const vision = (await apiRes.json()) as {
             pslScore?: number;
@@ -625,10 +772,21 @@ export function PslScannerClient({
       }
 
       if (quotaExceeded) {
-        throw new Error(isPro ? tScan("proLimitReached") : tScan("limitReached"));
+        if (!isPro && !isTrialActive && !userEmail) {
+          setGuestTrialError(null);
+          setGuestLimitModalOpen(true);
+          return;
+        }
+        throw new Error(
+          isPro
+            ? tScan("proLimitReached")
+            : isTrialActive
+              ? tScan("trialLimitReached")
+              : tScan("limitReached")
+        );
       }
 
-      if (isPro || !TEMP_BYPASS_FREE_SCAN_LIMIT) {
+      if (isPro || isTrialActive || !TEMP_BYPASS_FREE_SCAN_LIMIT) {
         const nextUsage: DailyUsageState = {
           date: usage.date,
           scansUsed:
@@ -853,7 +1011,11 @@ export function PslScannerClient({
       return true;
     }
 
-    const shareLimit = isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT;
+    const shareLimit = isPro
+      ? PRO_DAILY_SHARE_LIMIT
+      : isTrialActive
+        ? TRIAL_DAILY_SHARE_LIMIT
+        : FREE_DAILY_SHARE_LIMIT;
     if (usage.sharesUsed >= shareLimit) return false;
 
     const res = await fetch("/api/limits", {
@@ -918,16 +1080,78 @@ export function PslScannerClient({
       setAuthOpen(true);
       return;
     }
-    if (!isPro) {
+    if (!isLifetimePro) {
       setUpgradeModalOpen(true);
       return;
     }
-    document.getElementById("coaching")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("pro-plans")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleRevealTrialGuide = async () => {
+    if (!scanResult || guideUnlocking) return;
+    const scanKey =
+      scanResult.localId || scanResult.id || `${scanResult.pslScore}:${scanResult.createdAt}`;
+    if (revealedGuideScanId === scanKey) return;
+
+    if (!TEMP_BYPASS_ALL_LIMITS && guidesUsed >= TRIAL_GUIDE_LIMIT) {
+      setUpgradeModalOpen(true);
+      return;
+    }
+
+    setGuideUnlocking(true);
+    try {
+      const res = await fetch("/api/limits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "guide" }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        allowed?: boolean;
+        guidesUsed?: number;
+      } | null;
+      if (typeof data?.guidesUsed === "number") {
+        setGuidesUsed(data.guidesUsed);
+      }
+      if (!res.ok || data?.allowed === false) {
+        setUpgradeModalOpen(true);
+        return;
+      }
+      setRevealedGuideScanId(scanKey);
+    } catch {
+      setUpgradeModalOpen(true);
+    } finally {
+      setGuideUnlocking(false);
+    }
+  };
+
+  const handleStartGuestTrial = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setGuestLimitModalOpen(false);
+      setAuthOpen(true);
+      return;
+    }
+    setGuestTrialLoading(true);
+    setGuestTrialError(null);
+    persistPendingGuestToStorage(scanResult, null);
+    const redirectTo = `${window.location.origin}/api/auth/callback?next=/${locale}`;
+    const { error: oauthErr } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo },
+    });
+    if (oauthErr) {
+      setGuestTrialError(oauthErr.message);
+      setGuestTrialLoading(false);
+    }
   };
 
   const handleShareChallengeBack = async () => {
     if (!scanResult || counterSharing) return;
-    const shareLimit = isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT;
+    const shareLimit = isPro
+      ? PRO_DAILY_SHARE_LIMIT
+      : isTrialActive
+        ? TRIAL_DAILY_SHARE_LIMIT
+        : FREE_DAILY_SHARE_LIMIT;
     if (!TEMP_BYPASS_ALL_LIMITS && usage.sharesUsed >= shareLimit) {
       document
         .getElementById("mog-card-section")
@@ -978,6 +1202,13 @@ export function PslScannerClient({
 
   const scansRemaining = Math.max(0, FREE_DAILY_SCAN_LIMIT - usage.scansUsed);
   const sharesRemaining = Math.max(0, FREE_DAILY_SHARE_LIMIT - usage.sharesUsed);
+  const trialScansRemaining = Math.max(0, TRIAL_DAILY_SCAN_LIMIT - usage.scansUsed);
+  const trialSharesRemaining = Math.max(0, TRIAL_DAILY_SHARE_LIMIT - usage.sharesUsed);
+  const trialComparisonsRemaining = Math.max(
+    0,
+    TRIAL_COMPARISON_LIMIT - reportsUsedToday
+  );
+  const trialGuidesRemaining = Math.max(0, TRIAL_GUIDE_LIMIT - guidesUsed);
   const proScansRemaining = Math.max(0, PRO_DAILY_SCAN_LIMIT - usage.scansUsed);
   const proSharesRemaining = Math.max(0, PRO_DAILY_SHARE_LIMIT - usage.sharesUsed);
   const proComparisonsRemaining = Math.max(
@@ -992,6 +1223,8 @@ export function PslScannerClient({
         userName={userName}
         userAvatarUrl={userAvatarUrl}
         isPro={isPro}
+        isLifetimePro={isLifetimePro}
+        isTrialActive={isTrialActive}
         proPlan={proPlan}
         onOpenAuth={() => {
           setPendingAction(null);
@@ -1069,18 +1302,31 @@ export function PslScannerClient({
               </div>
             </div>
 
-            {/* Live Daily Limit Counter Pill directly above Scanner */}
+            {/* Live Trial Countdown & Daily Limit Counter Pill directly above Scanner */}
             <div className="mt-7 flex flex-col items-center">
-              {!isPro ? (
-                <div className="inline-flex items-center justify-center rounded-full border border-zinc-200 bg-white px-4 py-1.5 font-mono text-[11px] whitespace-nowrap text-zinc-700 tabular-nums shadow-2xs sm:text-xs dark:border-white/10 dark:bg-[#111113] dark:text-zinc-300 dark:shadow-none">
-                  <span>
-                    {tHero("liveLimitsFree", {
-                      scansRemaining,
-                      sharesRemaining,
+              {isTrialActive && !isPro && trialTimeLeftText ? (
+                <div className="mb-2.5 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/12 px-3.5 py-1.5 text-xs font-medium text-[#8B670B] dark:border-[#D4AF37]/45 dark:bg-[#D4AF37]/10 dark:text-[#F6D365]">
+                  <Clock aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                  <span className="font-mono tabular-nums">
+                    {tHero("trialCountdownBanner", {
+                      timeLeft: trialTimeLeftText,
                     })}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document
+                        .getElementById("pro-plans")
+                        ?.scrollIntoView({ behavior: "smooth" })
+                    }
+                    className="rounded-full bg-[#D4AF37] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0A0B0E] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                  >
+                    {tHero("trialUpgradeLink")}
+                  </button>
                 </div>
-              ) : (
+              ) : null}
+
+              {isPro ? (
                 <div className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-1.5 font-mono text-[11px] whitespace-nowrap text-[#8B670B] tabular-nums sm:text-xs dark:text-[#F6D365]">
                   <Crown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                   <span>
@@ -1088,6 +1334,26 @@ export function PslScannerClient({
                       scansRemaining: proScansRemaining,
                       sharesRemaining: proSharesRemaining,
                       comparisonsRemaining: proComparisonsRemaining,
+                    })}
+                  </span>
+                </div>
+              ) : isTrialActive ? (
+                <div className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-1.5 font-mono text-[11px] whitespace-nowrap text-[#8B670B] tabular-nums sm:text-xs dark:text-[#F6D365]">
+                  <Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {tHero("liveLimitsTrial", {
+                      scansRemaining: trialScansRemaining,
+                      sharesRemaining: trialSharesRemaining,
+                      comparisonsRemaining: trialComparisonsRemaining,
+                    })}
+                  </span>
+                </div>
+              ) : (
+                <div className="inline-flex items-center justify-center rounded-full border border-zinc-200 bg-white px-4 py-1.5 font-mono text-[11px] whitespace-nowrap text-zinc-700 tabular-nums shadow-2xs sm:text-xs dark:border-white/10 dark:bg-[#111113] dark:text-zinc-300 dark:shadow-none">
+                  <span>
+                    {tHero("liveLimitsFree", {
+                      scansRemaining,
+                      sharesRemaining,
                     })}
                   </span>
                 </div>
@@ -1453,11 +1719,16 @@ export function PslScannerClient({
                                 remaining: proSharesRemaining,
                                 limit: PRO_DAILY_SHARE_LIMIT,
                               })
-                            : tRes("mogCardQuotaFree", {
-                                remaining: sharesRemaining,
-                                limit: FREE_DAILY_SHARE_LIMIT,
-                                proLimit: PRO_DAILY_SHARE_LIMIT,
-                              })}
+                            : isTrialActive
+                              ? tRes("mogCardQuotaTrial", {
+                                  remaining: trialSharesRemaining,
+                                  limit: TRIAL_DAILY_SHARE_LIMIT,
+                                })
+                              : tRes("mogCardQuotaFree", {
+                                  remaining: sharesRemaining,
+                                  limit: FREE_DAILY_SHARE_LIMIT,
+                                  proLimit: PRO_DAILY_SHARE_LIMIT,
+                                })}
                         </p>
                       </div>
                     </div>
@@ -1654,21 +1925,21 @@ export function PslScannerClient({
                       })}
                     </div>
 
-                    {/* Percentile Teaser (Locked when Free, Unlocked when Pro) */}
+                    {/* Percentile Teaser (Locked when Free, Unlocked when Pro or active 24h Trial) */}
                     <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 dark:border-zinc-800 dark:bg-[#09090b]">
                       <div>
                         <p className="font-mono text-[11px] text-[#8B670B] uppercase dark:text-[#f5c451]">
                           {tRes("percentileTeaserTitle")}
                         </p>
                         <p className="mt-0.5 text-sm font-medium text-zinc-900 tabular-nums dark:text-zinc-100">
-                          {isPro
+                          {isPro || isTrialActive
                             ? tRes("percentileUnlocked", {
-                              percentile: scanResult.percentile.toFixed(1),
-                            })
+                                percentile: scanResult.percentile.toFixed(1),
+                              })
                             : tRes("percentileLocked")}
                         </p>
                       </div>
-                      {isPro ? (
+                      {isPro || isTrialActive ? (
                         <Crown
                           aria-hidden="true"
                           className="h-5 w-5 shrink-0 text-[#9E7812] dark:text-[#f5c451]"
@@ -1681,27 +1952,134 @@ export function PslScannerClient({
                       )}
                     </div>
 
-                    {/* Primary CTA: Compare Past vs. Present (Pro) or Unlock Pro */}
-                    <div className="flex flex-wrap gap-3 pt-1">
-                      {isPro ? (
-                        <Link
-                          href="/guide"
-                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
-                        >
-                          <Sparkles aria-hidden="true" className="h-4 w-4" />
-                          <span>{tRes("proUnlockedAction")}</span>
-                        </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={handleClickUnlock}
-                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
-                        >
-                          <Sparkles aria-hidden="true" className="h-4 w-4" />
-                          <span>{tRes("unlockGuided")}</span>
-                        </button>
-                      )}
-                    </div>
+                    {/* Primary CTA: Compare Past vs. Present (Pro/Trial) or Unlock to be Guided */}
+                    {(() => {
+                      const activeScanKey =
+                        scanResult.localId ||
+                        scanResult.id ||
+                        `${scanResult.pslScore}:${scanResult.createdAt}`;
+                      const isTrialGuideRevealed =
+                        isTrialActive &&
+                        !isPro &&
+                        revealedGuideScanId === activeScanKey;
+
+                      return (
+                        <div className="space-y-3 pt-1">
+                          <div className="flex flex-wrap items-center gap-3">
+                            {isPro ? (
+                              <Link
+                                href="/guide"
+                                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                              >
+                                <Sparkles aria-hidden="true" className="h-4 w-4" />
+                                <span>{tRes("proUnlockedAction")}</span>
+                              </Link>
+                            ) : isTrialActive ? (
+                              <>
+                                {!isTrialGuideRevealed ? (
+                                  <button
+                                    type="button"
+                                    disabled={guideUnlocking}
+                                    onClick={handleRevealTrialGuide}
+                                    className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                                  >
+                                    {guideUnlocking ? (
+                                      <Loader2
+                                        aria-hidden="true"
+                                        className="h-4 w-4 animate-spin"
+                                      />
+                                    ) : (
+                                      <Sparkles aria-hidden="true" className="h-4 w-4" />
+                                    )}
+                                    <span>{tRes("unlockGuided")}</span>
+                                  </button>
+                                ) : null}
+
+                                <Link
+                                  href="/guide"
+                                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-5 text-sm font-semibold text-[#8B670B] transition-colors hover:bg-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-[#F6D365]"
+                                >
+                                  <span>
+                                    {tRes("compareTrialAction", {
+                                      remaining: trialComparisonsRemaining,
+                                      total: TRIAL_COMPARISON_LIMIT,
+                                    })}
+                                  </span>
+                                </Link>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={handleClickUnlock}
+                                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+                              >
+                                <Sparkles aria-hidden="true" className="h-4 w-4" />
+                                <span>{tRes("unlockGuided")}</span>
+                              </button>
+                            )}
+                          </div>
+
+                          {isTrialActive && !isPro && !isTrialGuideRevealed ? (
+                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                              {trialGuidesRemaining > 0
+                                ? tRes("trialGuideQuotaRemaining", {
+                                    remaining: trialGuidesRemaining,
+                                    limit: TRIAL_GUIDE_LIMIT,
+                                  })
+                                : tRes("trialGuideExhausted")}
+                            </p>
+                          ) : null}
+
+                          {isTrialGuideRevealed ? (
+                            <div className="space-y-3 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/[0.06] p-4 dark:bg-[#D4AF37]/[0.05]">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wider text-[#8B670B] uppercase dark:text-[#F6D365]">
+                                  <Crown aria-hidden="true" className="h-3.5 w-3.5" />
+                                  {tRes("trialGuideTitle")}
+                                </span>
+                                <span className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
+                                  {tRes("trialGuideUsedLabel")}
+                                </span>
+                              </div>
+
+                              {scanResult.anatomicalSummary ? (
+                                <p className="text-xs leading-relaxed text-zinc-800 dark:text-zinc-200">
+                                  {scanResult.anatomicalSummary}
+                                </p>
+                              ) : null}
+
+                              <div className="grid gap-3 sm:grid-cols-2">
+                                {scanResult.halos && scanResult.halos.length > 0 ? (
+                                  <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] p-3">
+                                    <p className="font-mono text-[10px] font-semibold text-emerald-700 uppercase dark:text-emerald-300">
+                                      {tRes("trialGuideStrengths")}
+                                    </p>
+                                    <ul className="mt-1.5 space-y-1 text-xs text-zinc-700 dark:text-zinc-300">
+                                      {scanResult.halos.map((h, idx) => (
+                                        <li key={idx}>• {h}</li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                ) : null}
+
+                                {scanResult.failos && scanResult.failos.length > 0 ? (
+                                  <div className="rounded-lg border border-amber-500/25 bg-amber-500/[0.06] p-3">
+                                    <p className="font-mono text-[10px] font-semibold text-amber-700 uppercase dark:text-amber-300">
+                                      {tRes("trialGuideImprovements")}
+                                    </p>
+                                    <ul className="mt-1.5 space-y-1 text-xs text-zinc-700 dark:text-zinc-300">
+                                      {scanResult.failos.map((f, idx) => (
+                                        <li key={idx}>• {f}</li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                ) : null}
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
               </div>
@@ -1712,6 +2090,8 @@ export function PslScannerClient({
               <MogShareCard
                 scan={scanResult}
                 isPro={isPro}
+                isLifetimePro={isLifetimePro}
+                isTrialActive={isTrialActive}
                 sharesUsed={usage.sharesUsed}
                 userEmail={userEmail}
                 userName={userName}
@@ -1741,6 +2121,9 @@ export function PslScannerClient({
           currentScanDbId={scanDbId}
           userEmail={userEmail}
           isPro={isPro}
+          isLifetimePro={isLifetimePro}
+          isTrialActive={isTrialActive}
+          trialExpiresAt={trialExpiresAt}
           proPlan={proPlan}
           proExpiresAt={proExpiresAt}
           serverCurrency={serverCurrency}
@@ -1760,6 +2143,9 @@ export function PslScannerClient({
           }) => {
             justUnlockedAtRef.current = Date.now();
             setIsPro(true);
+            setIsLifetimePro(info?.planId === "pro_lifetime");
+            setIsTrialActive(false);
+            setTrialExpiresAt(null);
             if (info?.planId) setProPlan(info.planId);
             if (typeof info?.proExpiresAt !== "undefined") {
               setProExpiresAt(info.proExpiresAt ?? null);
@@ -1781,6 +2167,67 @@ export function PslScannerClient({
       </main>
 
       <SiteFooter />
+
+      {/* Guest 5/5 Limit-Reached Trial Popup */}
+      {guestLimitModalOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="guest-limit-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setGuestLimitModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm overscroll-contain"
+        >
+          <div className="relative w-full max-w-md rounded-2xl border border-[#D4AF37]/35 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-[#111113]">
+            <button
+              type="button"
+              onClick={() => setGuestLimitModalOpen(false)}
+              aria-label={tTrialModal("close")}
+              className="absolute top-4 right-4 rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            >
+              <X aria-hidden="true" className="h-4 w-4" />
+            </button>
+
+            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[11px] font-bold text-[#8B670B] uppercase dark:text-[#F6D365]">
+              <Crown aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>24H FPR+ TRIAL</span>
+            </div>
+
+            <h2
+              id="guest-limit-modal-title"
+              className="text-xl font-semibold tracking-tight text-zinc-950 text-balance dark:text-zinc-50"
+            >
+              {tTrialModal("headline")}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              {tTrialModal("subtext")}
+            </p>
+
+            <div className="mt-6 space-y-3">
+              <button
+                type="button"
+                disabled={guestTrialLoading}
+                onClick={handleStartGuestTrial}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-5 text-sm font-semibold text-[#0A0B0E] shadow-xs transition-opacity hover:opacity-95 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+              >
+                {guestTrialLoading ? (
+                  <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles aria-hidden="true" className="h-4 w-4" />
+                )}
+                <span>{tTrialModal("cta")}</span>
+              </button>
+
+              {guestTrialError ? (
+                <p className="text-xs text-red-500 dark:text-red-400" aria-live="polite">
+                  {guestTrialError}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <AuthModal
         open={authOpen}

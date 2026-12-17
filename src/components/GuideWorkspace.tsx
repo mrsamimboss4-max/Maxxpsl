@@ -37,6 +37,7 @@ import { readActiveGuideScanSession } from "@/lib/guide-session";
 import {
   PRO_DAILY_COMPARISON_LIMIT,
   TEMP_BYPASS_ALL_LIMITS,
+  TRIAL_COMPARISON_LIMIT,
 } from "@/lib/plans";
 import { classifyTierFromTen, getTierLabel } from "@/lib/psl-engine";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -233,6 +234,9 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
   const [userName, setUserName] = useState<string | null>(null);
   const [userAvatarUrl, setUserAvatarUrl] = useState<string | null>(null);
   const [isPro, setIsPro] = useState(false);
+  const [isLifetimePro, setIsLifetimePro] = useState(false);
+  const [isTrialActive, setIsTrialActive] = useState(false);
+  const [trialExpiresAt, setTrialExpiresAt] = useState<string | null>(null);
   const [proPlan, setProPlan] = useState<string | null>(null);
   const [proExpiresAt, setProExpiresAt] = useState<string | null>(null);
 
@@ -284,6 +288,9 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
           avatarUrl?: string | null;
         } | null;
         isPro: boolean;
+        isLifetimePro?: boolean;
+        isTrialActive?: boolean;
+        trialExpiresAt?: string | null;
         proPlan?: string | null;
         proExpiresAt?: string | null;
         reports: Array<Record<string, unknown>>;
@@ -295,6 +302,12 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
       setUserName(data.user?.fullName ?? null);
       setUserAvatarUrl(data.user?.avatarUrl ?? null);
       setIsPro(Boolean(data.isPro));
+      setIsLifetimePro(
+        Boolean(data.isLifetimePro) ||
+          (Boolean(data.isPro) && data.proPlan === "pro_lifetime")
+      );
+      setIsTrialActive(Boolean(data.isTrialActive));
+      setTrialExpiresAt(data.trialExpiresAt ?? null);
       setProPlan(data.proPlan ?? null);
       setProExpiresAt(data.proExpiresAt ?? null);
       setReports(data.reports || []);
@@ -357,13 +370,37 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
     setUserName(null);
     setUserAvatarUrl(null);
     setIsPro(false);
+    setIsLifetimePro(false);
+    setIsTrialActive(false);
+    setTrialExpiresAt(null);
     setProPlan(null);
     setProExpiresAt(null);
     setReports([]);
     setActiveReport(null);
   };
 
+  useEffect(() => {
+    if (isPro || !isTrialActive || !trialExpiresAt) return;
+    const msLeft = new Date(trialExpiresAt).getTime() - Date.now();
+    if (!Number.isFinite(msLeft) || msLeft <= 0) {
+      setIsTrialActive(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setIsTrialActive(false);
+      refreshAccountState();
+    }, Math.min(msLeft + 150, 2_147_000_000));
+    return () => window.clearTimeout(timer);
+  }, [isPro, isTrialActive, trialExpiresAt, refreshAccountState]);
+
+  const activeComparisonLimit = isPro
+    ? MAX_DAILY_PRO_COMPARISONS
+    : TRIAL_COMPARISON_LIMIT;
+
   const comparisonsUsedToday = useMemo(() => {
+    if (!isPro && isTrialActive) {
+      return Math.max(reportsUsedTodayServer, reportsUsedTodayOverride ?? 0);
+    }
     const utcDayPrefix = new Date().toISOString().slice(0, 10);
     const localCount = reports.filter((r) => {
       const created = typeof r.created_at === "string" ? r.created_at : "";
@@ -374,11 +411,17 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
       localCount,
       reportsUsedTodayOverride ?? 0
     );
-  }, [reports, reportsUsedTodayServer, reportsUsedTodayOverride]);
+  }, [
+    isPro,
+    isTrialActive,
+    reports,
+    reportsUsedTodayServer,
+    reportsUsedTodayOverride,
+  ]);
 
   const comparisonsRemainingToday = Math.max(
     0,
-    MAX_DAILY_PRO_COMPARISONS - comparisonsUsedToday
+    activeComparisonLimit - comparisonsUsedToday
   );
 
   const activePlanTitle =
@@ -532,6 +575,8 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
         userName={userName}
         userAvatarUrl={userAvatarUrl}
         isPro={isPro}
+        isLifetimePro={isLifetimePro}
+        isTrialActive={isTrialActive}
         proPlan={proPlan}
         onOpenAuth={() => setAuthOpen(true)}
         onSignOut={handleSignOut}
@@ -581,7 +626,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
-        ) : !isPro ? (
+        ) : !isPro && !isTrialActive ? (
           <div className="rounded-2xl border border-[#D4AF37]/40 bg-white p-8 text-center shadow-sm dark:bg-[#0A0B0E]">
             <Lock
               aria-hidden="true"
@@ -610,16 +655,20 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-3 py-1 font-mono text-[11px] font-bold text-[#0A0B0E] uppercase shadow-2xs">
                       <Crown aria-hidden="true" className="h-3.5 w-3.5" />
-                      <span translate="no">FPR+ PRO</span>
+                      <span translate="no">
+                        {isPro ? "FPR+ PRO" : t("trialBannerTag")}
+                      </span>
                     </span>
-                    <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#8B670B] dark:text-[#F6D365]">
-                      {activePlanTitle}
-                      {proExpiresAt
-                        ? ` · ${new Intl.DateTimeFormat(locale, {
-                            dateStyle: "medium",
-                          }).format(new Date(proExpiresAt))}`
-                        : ""}
-                    </span>
+                    {isPro ? (
+                      <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#8B670B] dark:text-[#F6D365]">
+                        {activePlanTitle}
+                        {proExpiresAt
+                          ? ` · ${new Intl.DateTimeFormat(locale, {
+                              dateStyle: "medium",
+                            }).format(new Date(proExpiresAt))}`
+                          : ""}
+                      </span>
+                    ) : null}
                   </div>
                   <h1 className="mt-3 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
                     {t("quizTitle")}
@@ -631,10 +680,15 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
 
                 <div className="flex flex-col items-start gap-2.5 sm:items-end">
                   <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#8B670B] dark:text-[#D4AF37]">
-                    {t("reportsQuotaBadge", {
-                      remaining: comparisonsRemainingToday,
-                      total: MAX_DAILY_PRO_COMPARISONS,
-                    })}
+                    {isPro
+                      ? t("reportsQuotaBadge", {
+                          remaining: comparisonsRemainingToday,
+                          total: activeComparisonLimit,
+                        })
+                      : t("trialReportsQuotaBadge", {
+                          remaining: comparisonsRemainingToday,
+                          total: activeComparisonLimit,
+                        })}
                   </span>
 
                   {/* Calibration Mode Toggle */}
@@ -723,7 +777,9 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
 
                 {!TEMP_BYPASS_ALL_LIMITS && comparisonsRemainingToday <= 0 ? (
                   <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
-                    {t("reportsLimitReached")}
+                    {isPro
+                      ? t("reportsLimitReached")
+                      : t("trialReportsLimitReached")}
                   </div>
                 ) : null}
 

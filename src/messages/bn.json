@@ -31,7 +31,8 @@
     "switchToDark": "ডার্ক মোডে পরিবর্তন করুন",
     "planShort1m": "১ মাস",
     "planShort1y": "১ বছর",
-    "planShortLifetime": "লাইফটাইম"
+    "planShortLifetime": "লাইফটাইম",
+    "upgrade": "আপগ্রেড"
   },
   "hero": {
     "eyebrow": "৪৭৮টি 3D ল্যান্ডমার্ক · PSL-ক্যালিব্রেটেড হাইব্রিড AI",
@@ -48,7 +49,10 @@
     "tagHybridPsl": "৪৭৮-পয়েন্ট PSL টেলিমেট্রি",
     "liveLimitsFree": "{scansRemaining} স্ক্যান · {sharesRemaining} কার্ড বাকি",
     "liveLimitsPro": "{scansRemaining} স্ক্যান · {sharesRemaining} কার্ড · {comparisonsRemaining} তুলনা বাকি",
-    "resetsUtc": "রিসেট 00:00 UTC"
+    "resetsUtc": "রিসেট 00:00 UTC",
+    "liveLimitsTrial": "{scansRemaining} স্ক্যান · {sharesRemaining} গোল্ড কার্ড · {comparisonsRemaining} তুলনা বাকি",
+    "trialCountdownBanner": "২৪ ঘণ্টার ট্রায়াল চালু · {timeLeft} বাকি",
+    "trialUpgradeLink": "আপগ্রেড"
   },
   "scanner": {
     "modeLabel": "ক্যালিব্রেশন মোড",
@@ -71,7 +75,8 @@
     "angledPoseTip": "কাত বা বাঁকা ভঙ্গি শনাক্ত হয়েছে — আপনার স্কোর কাটা হয়নি, তবে সোজা সামনের ছবিতে জ্যামিতিক বিশ্লেষণ সবচেয়ে স্পষ্ট হয়।",
     "poseWarning": "মাথা সামান্য বাঁকা ({yaw}° yaw / {roll}° roll)। সোজা ছবিতে সবচেয়ে সঠিক স্কোর পাওয়া যায়।",
     "proLimitReached": "আজকের ১০০টি Pro স্ক্যানের সীমা পূর্ণ হয়েছে। আপনার দৈনিক সীমা প্রতিদিন রিসেট হবে।",
-    "disclaimer": "এই স্কোর কেবল PSL নান্দনিক নির্দেশিকা অনুযায়ী মুখের জ্যামিতি প্রতিফলিত করে—এটি আপনার ব্যক্তিগত মূল্য বা ব্যক্তিত্বের মাপকাঠি নয়, এবং আকর্ষণীয়তা সর্বদা ব্যক্তিগত পছন্দের ওপর নির্ভর করে।"
+    "disclaimer": "এই স্কোর কেবল PSL নান্দনিক নির্দেশিকা অনুযায়ী মুখের জ্যামিতি প্রতিফলিত করে—এটি আপনার ব্যক্তিগত মূল্য বা ব্যক্তিত্বের মাপকাঠি নয়, এবং আকর্ষণীয়তা সর্বদা ব্যক্তিগত পছন্দের ওপর নির্ভর করে।",
+    "trialLimitReached": "আজকের ১৫টি ট্রায়াল স্ক্যানের সীমা শেষ হয়েছে। প্রতিদিন ১০০ স্ক্যানের জন্য FPR+ Pro-তে আপগ্রেড করুন বা 00:00 UTC পর্যন্ত অপেক্ষা করুন।"
   },
   "results": {
     "scoreLabel": "ক্যালিব্রেটেড ফেস রেটিং",
@@ -116,7 +121,15 @@
     "telemetryEyebrow": "FPR ক্যালিব্রেটেড স্কোর",
     "getMogCardCta": "আপনার Mog কার্ড নিন",
     "mogCardQuotaFree": "আজ {remaining} / {limit}টি কার্ড বাকি (FPR+-এ {proLimit}/দিন)",
-    "mogCardQuotaPro": "আজ {remaining} / {limit}টি কার্ড বাকি · FPR+"
+    "mogCardQuotaPro": "আজ {remaining} / {limit}টি কার্ড বাকি · FPR+",
+    "mogCardQuotaTrial": "আজ {remaining} / {limit} গোল্ডেন কার্ড বাকি · ২৪ ঘণ্টা ট্রায়াল",
+    "compareTrialAction": "অতীত বনাম বর্তমান ({remaining} / {total} ট্রায়াল বাকি)",
+    "trialGuideQuotaRemaining": "২৪ ঘণ্টার ট্রায়ালে {remaining} / {limit}টি ফ্রি কোচিং গাইড বাকি",
+    "trialGuideExhausted": "ট্রায়ালের ১টি ফ্রি কোচিং গাইড ব্যবহার করা হয়েছে — আনলিমিটেড অ্যাক্সেসের জন্য আপগ্রেড করুন",
+    "trialGuideTitle": "কোচিং গাইড (২৪ ঘণ্টার ট্রায়াল)",
+    "trialGuideUsedLabel": "ট্রায়াল কোচিং গাইড আনলক হয়েছে (১ / ১ ব্যবহৃত)",
+    "trialGuideStrengths": "উল্লেখযোগ্য বৈশিষ্ট্য (Halos)",
+    "trialGuideImprovements": "গুরুত্বপূর্ণ উন্নতি (Failos)"
   },
   "tierList": {
     "title": "ভিজ্যুয়াল টিয়ার লিস্ট (০–১০ স্কেল ও ০–১০০% ইনডেক্স)",
@@ -184,7 +197,8 @@
     "cardsRemaining": "আজ {remaining} / {total} বাকি",
     "cardsRemainingShort": "আজ {remaining} / {total} বাকি",
     "onDemandHint": "প্রয়োজন অনুযায়ী আপনার ভেরিফায়েড Mog কার্ড তৈরি করুন (১টি দৈনিক কার্ড ক্রেডিট খরচ হবে)।",
-    "goProCardUpsell": "গোল্ডেন Mog কার্ড আনলক করতে FPR+ নিন →"
+    "goProCardUpsell": "গোল্ডেন Mog কার্ড আনলক করতে FPR+ নিন →",
+    "trialShareLimitReached": "আপনার ২৪ ঘণ্টার ট্রায়ালে ৩টি গোল্ডেন মগ কার্ডের সীমা পূর্ণ হয়েছে। প্রতিদিন ১০টির জন্য FPR+ Pro-তে আপগ্রেড করুন।"
   },
   "auth": {
     "modalTitle": "ফলাফল সেভ করুন ও গাইড আনলক করুন",
@@ -255,7 +269,9 @@
         "title": "লাইফটাইম Pro",
         "duration": "স্থায়ী অ্যাক্সেস"
       },
-      "featurePercentile": "সঠিক বেল-কার্ভ পারসেন্টাইল র‍্যাঙ্ক"
+      "featurePercentile": "সঠিক বেল-কার্ভ পারসেন্টাইল র‍্যাঙ্ক",
+      "currentPlanBadge": "সক্রিয় প্ল্যান",
+      "includedInHigherTier": "আপনার প্ল্যানে অন্তর্ভুক্ত"
     },
     "oneTimeNote": "এককালীন পেমেন্ট · কোনো সাবস্ক্রিপশন বা অটো-রিনিউয়াল নেই",
     "noRefundNote": "ডিজিটাল অ্যাক্সেস আনলক হওয়ার পর সকল ক্রয় চূড়ান্ত ও অফেরতযোগ্য।",
@@ -316,7 +332,10 @@
       "presentSnapshotTitle": "বর্তমান ছবির সারসংক্ষেপ",
       "halosLabel": "ভালো দিক (Halos)",
       "failosLabel": "দুর্বল দিক (Failos)"
-    }
+    },
+    "trialBannerTag": "২৪ ঘণ্টা FPR+ ট্রায়াল",
+    "trialReportsQuotaBadge": "{remaining} / {total} ট্রায়াল তুলনা বাকি",
+    "trialReportsLimitReached": "২৪ ঘণ্টার ট্রায়ালের ২টি তুলনাই ব্যবহার করা হয়েছে। প্রতিদিন ৫টির জন্য FPR+ Pro-তে আপগ্রেড করুন।"
   },
   "seoGuide": {
     "title": "Free PSL Rating টুল এবং PSL স্কেল সম্পর্কে",
@@ -479,5 +498,11 @@
     "resultLoss": "এই রাউন্ডে {name} এগিয়ে আছেন ({challengerScore} বনাম {yourScore})",
     "scoreComparison": "{yourScore} / 10 বনাম {challengerScore} / 10",
     "shareBackCta": "আপনার পাল্টা চ্যালেঞ্জ পাঠান"
+  },
+  "trialModal": {
+    "headline": "আপনি ৫টি ফ্রি স্ক্যানই ব্যবহার করেছেন",
+    "subtext": "ফ্রি ২৪-ঘণ্টার FPR+ ট্রায়াল আনলক করতে Google দিয়ে সাইন ইন করুন — গোল্ডেন মগ কার্ড, পার্সেন্টাইল র‍্যাঙ্ক ও আরও অনেক কিছু।",
+    "cta": "Google দিয়ে ২৪ ঘণ্টার ফ্রি ট্রায়াল শুরু করুন",
+    "close": "বন্ধ করুন"
   }
 }

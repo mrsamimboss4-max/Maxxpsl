@@ -31,7 +31,8 @@
     "switchToDark": "Cambiar a modo oscuro",
     "planShort1m": "1M",
     "planShort1y": "1A",
-    "planShortLifetime": "Vitalicio"
+    "planShortLifetime": "Vitalicio",
+    "upgrade": "Mejorar"
   },
   "hero": {
     "eyebrow": "478 Puntos 3D · IA Híbrida Calibrada PSL",
@@ -48,7 +49,10 @@
     "tagHybridPsl": "Telemetría PSL de 478 Puntos",
     "liveLimitsFree": "{scansRemaining} Escaneos · {sharesRemaining} Tarjetas",
     "liveLimitsPro": "{scansRemaining} Escaneos · {sharesRemaining} Tarjetas · {comparisonsRemaining} Comparas",
-    "resetsUtc": "Reinicio 00:00 UTC"
+    "resetsUtc": "Reinicio 00:00 UTC",
+    "liveLimitsTrial": "{scansRemaining} Escaneos · {sharesRemaining} Tarjetas Oro · {comparisonsRemaining} Comparaciones",
+    "trialCountdownBanner": "Prueba de 24h activa · queda {timeLeft}",
+    "trialUpgradeLink": "Mejorar"
   },
   "scanner": {
     "modeLabel": "Modo de Calibración",
@@ -71,7 +75,8 @@
     "angledPoseTip": "Se detectó una pose inclinada — tu puntuación no se penaliza, aunque una foto frontal recta ofrece el desglose geométrico más claro.",
     "poseWarning": "Inclinación detectada ({yaw}° yaw / {roll}° roll). Una foto recta mejora la precisión.",
     "proLimitReached": "Alcanzaste el límite de 100 escaneos Pro de hoy. Tu cuota se restablece diariamente.",
-    "disclaimer": "Esta puntuación refleja únicamente la geometría facial bajo las directrices estéticas PSL; no mide tu valía personal ni tu personalidad, y el atractivo siempre varía según las preferencias personales."
+    "disclaimer": "Esta puntuación refleja únicamente la geometría facial bajo las directrices estéticas PSL; no mide tu valía personal ni tu personalidad, y el atractivo siempre varía según las preferencias personales.",
+    "trialLimitReached": "Alcanzaste el límite de 15 escaneos de prueba hoy. Mejora a FPR+ Pro para 100/día o espera a las 00:00 UTC."
   },
   "results": {
     "scoreLabel": "Puntuación Facial Calibrada",
@@ -116,7 +121,15 @@
     "telemetryEyebrow": "PUNTUACIÓN CALIBRADA FPR",
     "getMogCardCta": "Obtén tu Tarjeta Mog",
     "mogCardQuotaFree": "Quedan {remaining} / {limit} tarjetas hoy ({proLimit}/día en FPR+)",
-    "mogCardQuotaPro": "Quedan {remaining} / {limit} tarjetas hoy · FPR+"
+    "mogCardQuotaPro": "Quedan {remaining} / {limit} tarjetas hoy · FPR+",
+    "mogCardQuotaTrial": "{remaining} / {limit} tarjetas doradas hoy · Prueba 24h",
+    "compareTrialAction": "Comparar Pasado vs. Presente ({remaining} / {total} prueba)",
+    "trialGuideQuotaRemaining": "{remaining} / {limit} Guía Personal gratis en tu prueba de 24h",
+    "trialGuideExhausted": "Ya usaste tu 1 Guía Personal de prueba — Mejora para acceso completo",
+    "trialGuideTitle": "Guía Personal (Prueba 24h)",
+    "trialGuideUsedLabel": "Guía de prueba desbloqueada (1 / 1 usada)",
+    "trialGuideStrengths": "Rasgos Destacados (Halos)",
+    "trialGuideImprovements": "Ajustes Prioritarios (Failos)"
   },
   "tierList": {
     "title": "Tabla Visual de Niveles (Escala 0–10 e Índice 0–100%)",
@@ -184,7 +197,8 @@
     "cardsRemaining": "Quedan {remaining} / {total} hoy",
     "cardsRemainingShort": "Quedan {remaining} / {total} hoy",
     "onDemandHint": "Genera tu tarjeta Mog verificada bajo demanda (usa 1 crédito diario de tarjeta).",
-    "goProCardUpsell": "Pásate a FPR+ para desbloquear la Tarjeta Mog Dorada →"
+    "goProCardUpsell": "Pásate a FPR+ para desbloquear la Tarjeta Mog Dorada →",
+    "trialShareLimitReached": "Alcanzaste el límite de 3 Tarjetas Mog Doradas en tu prueba de 24h. Mejora a FPR+ Pro para 10/día."
   },
   "auth": {
     "modalTitle": "Guarda y Desbloquea tu Plan",
@@ -255,7 +269,9 @@
         "title": "Pro de Por Vida",
         "duration": "Acceso permanente"
       },
-      "featurePercentile": "Percentil Exacto en Campana"
+      "featurePercentile": "Percentil Exacto en Campana",
+      "currentPlanBadge": "Plan Activo",
+      "includedInHigherTier": "Incluido en tu plan"
     },
     "oneTimeNote": "Pago único · Sin suscripción ni renovación automática",
     "noRefundNote": "Todas las compras son finales y no reembolsables una vez desbloqueado el acceso digital.",
@@ -316,7 +332,10 @@
       "presentSnapshotTitle": "Resumen del Presente",
       "halosLabel": "Puntos Fuertes (Halos)",
       "failosLabel": "Puntos Débiles (Failos)"
-    }
+    },
+    "trialBannerTag": "PRUEBA 24H FPR+",
+    "trialReportsQuotaBadge": "{remaining} / {total} comparaciones de prueba",
+    "trialReportsLimitReached": "Has usado las 2 comparaciones de tu prueba de 24h. Mejora a FPR+ Pro para 5/día."
   },
   "seoGuide": {
     "title": "Sobre la Herramienta Free PSL Rating y la Escala PSL",
@@ -479,5 +498,11 @@
     "resultLoss": "{name} te supera esta ronda ({challengerScore} vs {yourScore})",
     "scoreComparison": "{yourScore} / 10 vs {challengerScore} / 10",
     "shareBackCta": "Enviar Tu Contra-Reto"
+  },
+  "trialModal": {
+    "headline": "Has usado tus 5 escaneos gratis",
+    "subtext": "Inicia sesión con Google para desbloquear una prueba gratuita de 24 horas de FPR+: Tarjeta Mog Dorada, percentil exacto y más.",
+    "cta": "Iniciar prueba gratis de 24h con Google",
+    "close": "Cerrar"
   }
 }
