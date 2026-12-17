@@ -55,6 +55,7 @@ export async function POST(request: Request) {
         sharesUsed: snapshot.sharesUsed,
         cookiePayload: {
           date: snapshot.date,
+          subjectKey: snapshot.subjectKey,
           tier: snapshot.tier,
           scans: snapshot.scansUsed,
           shares: snapshot.sharesUsed,
@@ -83,6 +84,7 @@ export async function POST(request: Request) {
     const res = NextResponse.json({
       ...payload,
       cached: isCached,
+      scope: snapshot.userId ? `user:${snapshot.userId}` : "guest",
       scansUsed: consumed.scansUsed,
       sharesUsed: consumed.sharesUsed,
       scanLimit: snapshot.scanLimit,

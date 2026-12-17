@@ -23,6 +23,7 @@ const QUOTA_SECRET =
 
 interface QuotaCookiePayload {
   date: string;
+  subjectKey: string;
   tier: "free" | "pro";
   scans: number;
   shares: number;
@@ -51,7 +52,7 @@ export function encodeQuotaCookie(payload: QuotaCookiePayload): string {
 
 export function decodeQuotaCookie(
   cookieVal: string | undefined,
-  expectedTier: "free" | "pro",
+  expectedSubjectKey: string,
   today: string
 ): { scans: number; shares: number } {
   if (!cookieVal) return { scans: 0, shares: 0 };
@@ -64,7 +65,7 @@ export function decodeQuotaCookie(
       Buffer.from(raw, "base64url").toString("utf8")
     ) as Partial<QuotaCookiePayload>;
     if (parsed.date !== today) return { scans: 0, shares: 0 };
-    if (parsed.tier && parsed.tier !== expectedTier) {
+    if (parsed.subjectKey !== expectedSubjectKey) {
       return { scans: 0, shares: 0 };
     }
     return {
@@ -103,6 +104,7 @@ export interface QuotaSnapshot {
   isPro: boolean;
   proPlan: string | null;
   proExpiresAt: string | null;
+  userId: string | null;
   subjectKey: string;
   scansUsed: number;
   sharesUsed: number;
@@ -139,7 +141,6 @@ async function readDbQuotaRow(
 export async function readServerQuotaSnapshot(): Promise<QuotaSnapshot> {
   const today = getUtcTodayKey();
   const cookieStore = await cookies();
-  const ip = await getRequestClientIp();
 
   let userId: string | null = null;
   let isPro = false;
@@ -161,14 +162,14 @@ export async function readServerQuotaSnapshot(): Promise<QuotaSnapshot> {
   }
 
   const tier: "free" | "pro" = isPro ? "pro" : "free";
-  // Signed-in users key on user:${userId}:${tier}; guests key on hashed client IP
+  // Authenticated accounts strictly use user:${userId}; guests strictly use ip:${ipHash}
   const subjectKey = userId
-    ? `user:${userId}:${tier}`
-    : `ip:${hashClientIp(ip)}:free`;
+    ? `user:${userId}`
+    : `ip:${hashClientIp(await getRequestClientIp())}`;
 
   const cookieState = decodeQuotaCookie(
     cookieStore.get(QUOTA_COOKIE_NAME)?.value,
-    tier,
+    subjectKey,
     today
   );
   const memEntry = subjectDailyCounters.get(subjectKey);
@@ -182,6 +183,7 @@ export async function readServerQuotaSnapshot(): Promise<QuotaSnapshot> {
     isPro,
     proPlan,
     proExpiresAt,
+    userId,
     subjectKey,
     scansUsed: Math.max(dbState.scans, cookieState.scans, memState.scans),
     sharesUsed: Math.max(dbState.shares, cookieState.shares, memState.shares),
@@ -211,6 +213,7 @@ export async function consumeFromSnapshot(
       sharesUsed: effectiveShares,
       cookiePayload: {
         date: snapshot.date,
+        subjectKey: snapshot.subjectKey,
         tier: snapshot.tier,
         scans: effectiveScans,
         shares: effectiveShares,
@@ -225,6 +228,7 @@ export async function consumeFromSnapshot(
       sharesUsed: effectiveShares,
       cookiePayload: {
         date: snapshot.date,
+        subjectKey: snapshot.subjectKey,
         tier: snapshot.tier,
         scans: effectiveScans,
         shares: effectiveShares,
@@ -267,6 +271,7 @@ export async function consumeFromSnapshot(
     sharesUsed: nextShares,
     cookiePayload: {
       date: snapshot.date,
+      subjectKey: snapshot.subjectKey,
       tier: snapshot.tier,
       scans: nextScans,
       shares: nextShares,

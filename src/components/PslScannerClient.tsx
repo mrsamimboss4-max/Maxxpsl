@@ -316,41 +316,36 @@ export function PslScannerClient({
     }
   }, [persistScanToAccount]);
 
+  const syncLimitsFromServer = useCallback(async () => {
+    try {
+      const r = await fetch("/api/limits", { cache: "no-store" });
+      if (!r.ok) return;
+      const d = (await r.json()) as {
+        date: string;
+        scope?: string;
+        isPro?: boolean;
+        scansUsed: number;
+        sharesUsed: number;
+      } | null;
+      if (!d) return;
+      const nextUsage: DailyUsageState = {
+        date: d.date,
+        scansUsed: d.scansUsed,
+        sharesUsed: d.sharesUsed,
+      };
+      setUsage(nextUsage);
+      saveLocalDailyUsage(nextUsage, d.scope || "guest");
+    } catch {
+      // Keep current client usage state on transient network error
+    }
+  }, []);
+
   // Sync quota from localStorage + server cookie/IP + account state on mount
   useEffect(() => {
-    setUsage(readLocalDailyUsage());
+    setUsage(readLocalDailyUsage("guest"));
     refreshAccountState();
-    fetch("/api/limits")
-      .then((r) => (r.ok ? r.json() : null))
-      .then(
-        (
-          d: {
-            date: string;
-            isPro?: boolean;
-            scansUsed: number;
-            sharesUsed: number;
-          } | null
-        ) => {
-          if (!d) return;
-          setUsage((prev) => {
-            const merged = d.isPro
-              ? {
-                date: d.date,
-                scansUsed: d.scansUsed,
-                sharesUsed: d.sharesUsed,
-              }
-              : {
-                date: d.date,
-                scansUsed: Math.max(prev.scansUsed, d.scansUsed),
-                sharesUsed: Math.max(prev.sharesUsed, d.sharesUsed),
-              };
-            saveLocalDailyUsage(merged);
-            return merged;
-          });
-        }
-      )
-      .catch(() => { });
-  }, [refreshAccountState]);
+    syncLimitsFromServer();
+  }, [refreshAccountState, syncLimitsFromServer]);
 
   // Supabase Postgres Realtime subscription for live Pro unlock & scan history
   useEffect(() => {
@@ -458,6 +453,7 @@ export function PslScannerClient({
       await persistScanToAccount(scanResult);
     }
     const fresh = await refreshAccountState();
+    await syncLimitsFromServer();
     const resolvedIsPro = fresh?.isPro ?? isPro;
     if (pendingAction === "unlock") {
       if (!resolvedIsPro) {
@@ -467,7 +463,7 @@ export function PslScannerClient({
       }
     }
     setPendingAction(null);
-  }, [refreshAccountState, scanResult, savedFlag, persistScanToAccount, pendingAction, isPro]);
+  }, [refreshAccountState, syncLimitsFromServer, scanResult, savedFlag, persistScanToAccount, pendingAction, isPro]);
 
   const handleSignOut = async () => {
     const supabase = getSupabaseBrowserClient();
@@ -489,6 +485,7 @@ export function PslScannerClient({
     setReports([]);
     setReportsUsedToday(0);
     setSavedFlag(false);
+    await syncLimitsFromServer();
   };
 
   const verifyFaceSource = async (
@@ -640,7 +637,7 @@ export function PslScannerClient({
             serverSharesUsed !== null ? serverSharesUsed : usage.sharesUsed,
         };
         setUsage(nextUsage);
-        saveLocalDailyUsage(nextUsage);
+        saveLocalDailyUsage(nextUsage, userId ? `user:${userId}` : "guest");
       }
 
       setScanResult(result);
@@ -885,7 +882,7 @@ export function PslScannerClient({
           : usage.sharesUsed + 1,
     };
     setUsage(nextUsage);
-    saveLocalDailyUsage(nextUsage);
+    saveLocalDailyUsage(nextUsage, userId ? `user:${userId}` : "guest");
     return true;
   };
 
@@ -1767,15 +1764,9 @@ export function PslScannerClient({
             if (typeof info?.proExpiresAt !== "undefined") {
               setProExpiresAt(info.proExpiresAt ?? null);
             }
-            const freshProUsage: DailyUsageState = {
-              date: usage.date,
-              scansUsed: 0,
-              sharesUsed: 0,
-            };
-            setUsage(freshProUsage);
-            saveLocalDailyUsage(freshProUsage);
             setUpgradeModalOpen(false);
             refreshAccountState();
+            syncLimitsFromServer();
             setTimeout(() => {
               document
                 .getElementById("pro-plans")

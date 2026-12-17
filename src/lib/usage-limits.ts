@@ -23,19 +23,24 @@ export function getUtcTodayKey(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-export function readLocalDailyUsage(): DailyUsageState {
+function getStorageKey(scope = "guest"): string {
+  return scope && scope !== "guest" ? `${STORAGE_KEY}:${scope}` : STORAGE_KEY;
+}
+
+export function readLocalDailyUsage(scope = "guest"): DailyUsageState {
   const today = getUtcTodayKey();
   if (typeof window === "undefined") {
     return { date: today, scansUsed: 0, sharesUsed: 0 };
   }
 
+  const key = getStorageKey(scope);
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return { date: today, scansUsed: 0, sharesUsed: 0 };
     const parsed = JSON.parse(raw) as Partial<DailyUsageState>;
     if (parsed.date !== today) {
       const reset = { date: today, scansUsed: 0, sharesUsed: 0 };
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(reset));
+      window.localStorage.setItem(key, JSON.stringify(reset));
       return reset;
     }
     return {
@@ -48,10 +53,13 @@ export function readLocalDailyUsage(): DailyUsageState {
   }
 }
 
-export function saveLocalDailyUsage(state: DailyUsageState): void {
+export function saveLocalDailyUsage(
+  state: DailyUsageState,
+  scope = "guest"
+): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(getStorageKey(scope), JSON.stringify(state));
   } catch {
     // Ignore storage quota errors
   }

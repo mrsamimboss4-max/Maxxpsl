@@ -10,18 +10,23 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const snapshot = await readServerQuotaSnapshot();
+  const scope = snapshot.userId ? `user:${snapshot.userId}` : "guest";
 
-  return NextResponse.json({
-    date: snapshot.date,
-    resetAtUtc: "00:00 UTC",
-    isPro: snapshot.isPro,
-    proPlan: snapshot.proPlan,
-    proExpiresAt: snapshot.proExpiresAt,
-    scansUsed: snapshot.scansUsed,
-    sharesUsed: snapshot.sharesUsed,
-    scanLimit: snapshot.scanLimit,
-    shareLimit: snapshot.shareLimit,
-  });
+  return NextResponse.json(
+    {
+      date: snapshot.date,
+      resetAtUtc: "00:00 UTC",
+      scope,
+      isPro: snapshot.isPro,
+      proPlan: snapshot.proPlan,
+      proExpiresAt: snapshot.proExpiresAt,
+      scansUsed: snapshot.scansUsed,
+      sharesUsed: snapshot.sharesUsed,
+      scanLimit: snapshot.scanLimit,
+      shareLimit: snapshot.shareLimit,
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }
 
 export async function POST(request: Request) {
@@ -31,9 +36,11 @@ export async function POST(request: Request) {
   const action = body.action === "share" ? "share" : "scan";
 
   const snapshot = await readServerQuotaSnapshot();
+  const scope = snapshot.userId ? `user:${snapshot.userId}` : "guest";
   if (TEMP_BYPASS_ALL_LIMITS) {
     return NextResponse.json({
       allowed: true,
+      scope,
       isPro: snapshot.isPro,
       scansUsed: snapshot.scansUsed,
       sharesUsed: snapshot.sharesUsed,
@@ -48,6 +55,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         allowed: false,
+        scope,
         isPro: snapshot.isPro,
         scansUsed: result.scansUsed,
         sharesUsed: result.sharesUsed,
@@ -60,6 +68,7 @@ export async function POST(request: Request) {
 
   const response = NextResponse.json({
     allowed: true,
+    scope,
     isPro: snapshot.isPro,
     scansUsed: result.scansUsed,
     sharesUsed: result.sharesUsed,
