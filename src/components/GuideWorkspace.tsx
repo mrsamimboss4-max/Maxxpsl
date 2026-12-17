@@ -639,7 +639,7 @@ export function GuideWorkspace({ initialScanId = null }: GuideWorkspaceProps) {
               {t("guidePage.proRequiredDesc")}
             </p>
             <Link
-              href="/#pro-plans"
+              href="/#pro-plan-cards"
               className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-6 text-sm font-semibold text-[#0A0B0E]"
             >
               <Crown aria-hidden="true" className="h-4 w-4" />

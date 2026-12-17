@@ -328,9 +328,10 @@ export function PslScannerClient({
                   setUpgradeModalOpen(true);
                 } else {
                   setTimeout(() => {
-                    document
-                      .getElementById("pro-plans")
-                      ?.scrollIntoView({ behavior: "smooth" });
+                    (
+                      document.getElementById("pro-plan-cards") ??
+                      document.getElementById("coaching")
+                    )?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }, 250);
                 }
               }
@@ -562,7 +563,10 @@ export function PslScannerClient({
       if (!resolvedIsPro) {
         setUpgradeModalOpen(true);
       } else {
-        document.getElementById("pro-plans")?.scrollIntoView({ behavior: "smooth" });
+        (
+          document.getElementById("pro-plan-cards") ??
+          document.getElementById("coaching")
+        )?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
     setPendingAction(null);
@@ -1084,7 +1088,10 @@ export function PslScannerClient({
       setUpgradeModalOpen(true);
       return;
     }
-    document.getElementById("pro-plans")?.scrollIntoView({ behavior: "smooth" });
+    (
+      document.getElementById("pro-plan-cards") ??
+      document.getElementById("coaching")
+    )?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const handleRevealTrialGuide = async () => {
@@ -1315,9 +1322,10 @@ export function PslScannerClient({
                   <button
                     type="button"
                     onClick={() =>
-                      document
-                        .getElementById("pro-plans")
-                        ?.scrollIntoView({ behavior: "smooth" })
+                      (
+                        document.getElementById("pro-plan-cards") ??
+                        document.getElementById("pro-plans")
+                      )?.scrollIntoView({ behavior: "smooth", block: "start" })
                     }
                     className="rounded-full bg-[#D4AF37] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0A0B0E] transition-colors hover:bg-[#E5C158] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
                   >
@@ -2154,9 +2162,10 @@ export function PslScannerClient({
             refreshAccountState();
             syncLimitsFromServer();
             setTimeout(() => {
-              document
-                .getElementById("pro-plans")
-                ?.scrollIntoView({ behavior: "smooth" });
+              (
+                document.getElementById("pro-plan-cards") ??
+                document.getElementById("coaching")
+              )?.scrollIntoView({ behavior: "smooth", block: "start" });
             }, 150);
           }}
           onSelectSavedScan={handleSelectSavedScan}

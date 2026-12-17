@@ -215,9 +215,10 @@ function UpgradeOfferContent({
 
       {/* 3-Plan Selector */}
       <div
+        id={!isModal ? "pro-plan-cards" : undefined}
         role="radiogroup"
         aria-label={t("plansLabel")}
-        className="grid gap-3.5 md:grid-cols-3"
+        className="scroll-mt-20 grid gap-2.5 md:grid-cols-3 md:gap-3.5"
       >
         {PRO_PLAN_ORDER.map((planId) => {
           const meta = planMeta[planId];
@@ -244,7 +245,7 @@ function UpgradeOfferContent({
               onClick={() => {
                 if (!isDisabled) onSelectPlan(planId);
               }}
-              className={`relative flex flex-col justify-between rounded-xl border p-5 text-start transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none ${
+              className={`relative flex flex-col justify-between rounded-xl border p-3 text-start transition-all focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none md:p-5 ${
                 isDisabled
                   ? "cursor-not-allowed border-emerald-500/35 bg-emerald-500/[0.06] opacity-75 dark:border-emerald-500/30 dark:bg-emerald-500/[0.05]"
                   : isSelected
@@ -253,26 +254,36 @@ function UpgradeOfferContent({
               }`}
             >
               {isCurrentPlan ? (
-                <span className="absolute -top-2.5 right-4 rounded-full bg-emerald-500 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#0A0B0E] uppercase">
+                <span className="absolute -top-2.5 right-3 rounded-full bg-emerald-500 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#0A0B0E] uppercase md:right-4 md:px-2.5">
                   {t("plans.currentPlanBadge")}
                 </span>
               ) : isLowerThanActive ? (
-                <span className="absolute -top-2.5 right-4 rounded-full border border-zinc-400/50 bg-zinc-800 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-zinc-200 uppercase">
+                <span className="absolute -top-2.5 right-3 rounded-full border border-zinc-400/50 bg-zinc-800 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-zinc-200 uppercase md:right-4 md:px-2.5">
                   {t("plans.includedInHigherTier")}
                 </span>
               ) : meta.badge ? (
-                <span className="absolute -top-2.5 right-4 rounded-full bg-[#D4AF37] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#0A0B0E] uppercase">
+                <span className="absolute -top-2.5 right-3 rounded-full bg-[#D4AF37] px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#0A0B0E] uppercase md:right-4 md:px-2.5">
                   {meta.badge}
                 </span>
               ) : null}
 
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                {/* Mobile: single compact header row (left: title + duration, right: price + radio). Desktop: classic vertical stack */}
+                <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 md:grid-cols-[1fr_auto] md:items-start">
+                  <span className="col-start-1 row-start-1 min-w-0 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     {meta.title}
                   </span>
+
+                  <p className="col-start-1 row-start-2 font-mono text-[11px] leading-tight font-medium text-[#8B670B] md:col-span-2 md:row-start-3 md:mt-1 dark:text-[#D4AF37]">
+                    {meta.duration}
+                  </p>
+
+                  <span className="col-start-2 row-span-2 row-start-1 self-center font-mono text-lg font-bold tracking-tight text-zinc-950 tabular-nums md:col-start-1 md:col-span-2 md:row-span-1 md:row-start-2 md:mt-3 md:text-2xl dark:text-zinc-50">
+                    {money.displayPrice}
+                  </span>
+
                   <span
-                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                    className={`col-start-3 row-span-2 row-start-1 flex h-4 w-4 shrink-0 items-center justify-center self-center rounded-full border md:col-start-2 md:row-span-1 md:row-start-1 ${
                       isSelected
                         ? "border-[#D4AF37] bg-[#D4AF37] text-[#0A0B0E]"
                         : "border-zinc-400 bg-transparent dark:border-white/25"
@@ -284,22 +295,12 @@ function UpgradeOfferContent({
                   </span>
                 </div>
 
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="font-mono text-2xl font-bold tracking-tight text-zinc-950 tabular-nums dark:text-zinc-50">
-                    {money.displayPrice}
-                  </span>
-                </div>
-
-                <p className="mt-1 font-mono text-[11px] font-medium text-[#8B670B] dark:text-[#D4AF37]">
-                  {meta.duration}
-                </p>
-
-                <ul className="mt-4 space-y-2 border-t border-zinc-200 pt-3.5 text-xs text-zinc-700 dark:border-white/10 dark:text-zinc-300">
+                <ul className="my-1.5 grid grid-cols-2 gap-x-2.5 gap-y-1 border-t border-zinc-200 pt-1.5 text-[11px] leading-tight text-zinc-700 md:my-0 md:mt-4 md:grid-cols-1 md:gap-2 md:pt-3.5 md:text-xs md:leading-normal dark:border-white/10 dark:text-zinc-300">
                   {features.map((feat, fIdx) => (
-                    <li key={fIdx} className="flex items-start gap-2">
+                    <li key={fIdx} className="flex items-start gap-1.5 md:gap-2">
                       <Check
                         aria-hidden="true"
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
+                        className="mt-0.5 h-3 w-3 shrink-0 text-[#9E7812] md:h-3.5 md:w-3.5 dark:text-[#D4AF37]"
                       />
                       <span>{feat}</span>
                     </li>

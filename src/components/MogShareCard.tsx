@@ -418,9 +418,11 @@ export function MogShareCard({
                 <button
                   type="button"
                   onClick={() => {
-                    const el = document.getElementById("pro-plans");
+                    const el =
+                      document.getElementById("pro-plan-cards") ??
+                      document.getElementById("pro-plans");
                     if (el) {
-                      el.scrollIntoView({ behavior: "smooth" });
+                      el.scrollIntoView({ behavior: "smooth", block: "start" });
                     } else {
                       onNeedUpgrade();
                     }

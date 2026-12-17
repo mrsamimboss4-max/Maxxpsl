@@ -332,9 +332,10 @@ export function SiteHeader({
                     <button
                       type="button"
                       onClick={() =>
-                        document
-                          .getElementById("pro-plans")
-                          ?.scrollIntoView({ behavior: "smooth" })
+                        (
+                          document.getElementById("pro-plan-cards") ??
+                          document.getElementById("pro-plans")
+                        )?.scrollIntoView({ behavior: "smooth", block: "start" })
                       }
                       aria-label={label}
                       className={pillClass}
@@ -345,7 +346,7 @@ export function SiteHeader({
                 }
                 return (
                   <a
-                    href={`/${locale}#pro-plans`}
+                    href={`/${locale}#pro-plan-cards`}
                     aria-label={label}
                     className={pillClass}
                   >
