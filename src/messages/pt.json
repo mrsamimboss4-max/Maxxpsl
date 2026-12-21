@@ -41,14 +41,14 @@
     "challengeBanner": "Modo desafio: Supere {score} / 10 — Acha que supera?",
     "privacyBadge": "Análise efêmera por IA — fotos nunca são armazenadas",
     "dailyLimits": "{scansRemaining} / {scanLimit} scans hoje · {sharesRemaining} / {shareLimit} cards hoje",
-    "proLimits": "100 análises/dia · 10 Cartões Mog Pro/dia · 5 Comparações/dia",
+    "proLimits": "150 Scans/Dia · Mog Cards Dourados Pro Ilimitados · 15 Comparações/Dia",
     "authorityNote": "Pontuação absoluta FPR gerada por nosso motor de IA híbrido, calibrado estritamente pelas diretrizes da comunidade PSL.",
     "tagline": "Desenvolvido com nosso motor de IA híbrida · Calibrado estritamente nas diretrizes PSL",
     "tagZeroLogin": "Sem Cadastro",
     "tagNoStorage": "Fotos Nunca Salvas",
     "tagHybridPsl": "Telemetria PSL 478 Pontos",
-    "liveLimitsFree": "{scansRemaining} Análises · {sharesRemaining} Cartões",
-    "liveLimitsPro": "{scansRemaining} Análises · {sharesRemaining} Cartões · {comparisonsRemaining} Comp.",
+    "liveLimitsFree": "{scansRemaining} Scans · Mog Cards Ilimitados",
+    "liveLimitsPro": "{scansRemaining} Scans · Cards Ouro Ilimitados · {comparisonsRemaining} Comparações",
     "resetsUtc": "Reinicia 00:00 UTC",
     "liveLimitsTrial": "{scansRemaining} Scans · {sharesRemaining} Cards Ouro · {comparisonsRemaining} Comparações",
     "trialCountdownBanner": "Teste 24h ativo · {timeLeft} restantes",
@@ -70,13 +70,13 @@
     "scoringAi": "Avaliando com IA Híbrida…",
     "analyzing": "Mapeando 478 pontos 3D…",
     "modelLoading": "Detectando o rosto...",
-    "limitReached": "Você atingiu os 5 escaneamentos gratuitos de hoje. Desbloqueie o Pro para 100/dia ou aguarde 00:00 UTC.",
+    "limitReached": "Você atingiu o limite de 5 scans grátis hoje. Desbloqueie o Pro para 150/dia ou aguarde 00:00 UTC.",
     "noFaceError": "Nenhum rosto nítido detectado — envie uma foto frontal.",
     "angledPoseTip": "Pose inclinada detectada — sua nota não é penalizada, embora uma foto reta de frente ofereça a análise geométrica mais clara.",
     "poseWarning": "Inclinação detectada ({yaw}° yaw / {roll}° roll). Foto reta oferece maior precisão.",
-    "proLimitReached": "Você atingiu o limite diário de 100 escaneamentos Pro. Sua cota é redefinida diariamente.",
+    "proLimitReached": "Você atingiu o limite de 150 scans Pro de hoje. A cota reinicia automaticamente às 00:00 UTC.",
     "disclaimer": "Esta pontuação reflete apenas a geometria facial sob as diretrizes estéticas PSL — não mede seu valor pessoal ou personalidade, e a atratividade sempre varia conforme a preferência pessoal.",
-    "trialLimitReached": "Você atingiu o limite de 15 scans do teste hoje. Faça upgrade para o FPR+ Pro para 100/dia ou aguarde 00:00 UTC."
+    "trialLimitReached": "Você atingiu o limite de 15 scans do teste hoje. Faça upgrade para o FPR+ Pro para 150/dia ou aguarde 00:00 UTC."
   },
   "results": {
     "scoreLabel": "Nota Facial Calibrada",
@@ -120,8 +120,8 @@
     },
     "telemetryEyebrow": "PONTUAÇÃO CALIBRADA FPR",
     "getMogCardCta": "Pegar meu Cartão Mog",
-    "mogCardQuotaFree": "Restam {remaining} / {limit} cartões hoje ({proLimit}/dia no FPR+)",
-    "mogCardQuotaPro": "Restam {remaining} / {limit} cartões hoje · FPR+",
+    "mogCardQuotaFree": "Cards Padrão Ilimitados (Dourados no FPR+)",
+    "mogCardQuotaPro": "Mog Cards Dourados Pro Ilimitados · FPR+",
     "mogCardQuotaTrial": "{remaining} / {limit} cards dourados hoje · Teste 24h",
     "compareTrialAction": "Comparar Passado vs. Presente ({remaining} / {total} teste)",
     "trialGuideQuotaRemaining": "{remaining} / {limit} Guia Pessoal grátis no teste de 24h",
@@ -198,7 +198,11 @@
     "cardsRemainingShort": "{remaining} / {total} restantes hoje",
     "onDemandHint": "Gere seu cartão Mog verificado sob demanda (usa 1 crédito diário de cartão).",
     "goProCardUpsell": "Assine FPR+ para liberar o Cartão Mog Dourado →",
-    "trialShareLimitReached": "Você atingiu o limite de 3 Mog Cards Dourados no teste de 24h. Faça upgrade para o FPR+ Pro para 10/dia."
+    "trialShareLimitReached": "Você atingiu o limite de 3 Mog Cards Dourados no teste de 24h. Faça upgrade para o FPR+ Pro para cards dourados ilimitados.",
+    "unlimitedStandardBadge": "Mog Cards Padrão Ilimitados (geração automática)",
+    "unlimitedGoldenBadge": "Mog Cards Dourados Pro Ilimitados · FPR+",
+    "trialGoldCardsRemaining": "{remaining} / {total} Mog Cards Dourados Pro hoje · Teste 24h",
+    "activateTrialGoldBtn": "Desbloquear Card Pro Dourado"
   },
   "auth": {
     "modalTitle": "Salve e Desbloqueie seu Plano",
@@ -218,7 +222,7 @@
   },
   "coaching": {
     "unlockTitle": "Atualizar para FPR+ PRO",
-    "unlockDesc": "Desbloqueie +95 análises diárias, +8 Cartões Mog Ouro Pro/dia, +5 comparações IA Passado vs. Presente/dia e seu percentil exato.",
+    "unlockDesc": "Desbloqueie 150 scans diários, Mog Cards Padrão e Dourados Pro Ilimitados, 15 comparações IA Passado vs. Presente/dia e seu ranking percentil exato.",
     "payCta": "Desbloquear Acesso Pro — {price}",
     "processing": "Abrindo checkout seguro…",
     "quizTitle": "Compare Seu Passado — Motor de Glow-Up e Evolução",
@@ -232,7 +236,7 @@
     "verifyingPayment": "Verificando pagamento e ativando Pro…",
     "checkoutDescription": "Passe de acesso PRO Free PSL Ratings",
     "proEngineTag": "MOTOR PRO PASSADO VS. PRESENTE",
-    "proBenefitsTag": "100 Análises/dia · 10 Cartões Mog Pro/dia · 5 Comparações/dia",
+    "proBenefitsTag": "150 Scans/Dia · Mog Cards Dourados Ilimitados · 15 Comparações/Dia",
     "errors": {
       "checkoutScript": "Não foi possível carregar o script de pagamento seguro.",
       "createOrder": "Não foi possível criar o pedido de pagamento.",
@@ -243,20 +247,20 @@
     "closeModal": "Fechar janela de upgrade",
     "plansLabel": "Escolher plano Pro",
     "valueRows": {
-      "percentileTitle": "Percentil Exato na Curva",
-      "percentileDesc": "Veja sua posição global exata logo abaixo da sua nota calibrada de 0–10.",
-      "zonesTitle": "+95 Análises Diárias (100/dia)",
-      "zonesDesc": "Suba de 5 para 100 análises básicas/dia para testar ângulos e cortes.",
-      "guideTitle": "+5 Comparações IA Passado vs. Presente/Dia",
+      "percentileTitle": "Ranking Percentil e Guia Pessoal",
+      "percentileDesc": "Desbloqueie sua posição percentil global exata e seu guia anatômico personalizado.",
+      "zonesTitle": "150 Scans Diários",
+      "zonesDesc": "Expanda de 5 para 150 scans básicos/dia para testar luz, ângulos e visual.",
+      "guideTitle": "15 Comparações IA Passado vs. Presente/Dia",
       "guideDesc": "Compare fotos do Passado vs. Presente lado a lado com % exato de evolução.",
-      "scansTitle": "+8 Cartões Mog Ouro Pro/Dia (10/dia)",
-      "scansDesc": "Gere até 10 Cartões Mog Ouro verificados/dia com seu selo Top %."
+      "scansTitle": "Mog Cards Padrão e Dourados Pro Ilimitados",
+      "scansDesc": "Mog Cards Padrão Ilimitados gerados automaticamente mais Mog Cards Dourados Pro Ilimitados com selo Top %."
     },
     "plans": {
       "bestValue": "Melhor Valor",
-      "featureScans": "+95 Análises Diárias ({limit}/dia)",
-      "featureGuide": "+{limit} Comparações IA Passado vs. Presente/Dia",
-      "featureCards": "+8 Cartões Mog Ouro Pro ({limit}/dia)",
+      "featureScans": "{limit} Scans Diários",
+      "featureGuide": "{limit} Comparações IA Passado vs. Presente/Dia",
+      "featureCards": "Mog Cards Padrão e Dourados Pro Ilimitados",
       "pro_1m": {
         "title": "Pro 1 Mês",
         "duration": "30 dias de acesso"
@@ -269,7 +273,7 @@
         "title": "Pro Vitalício",
         "duration": "Acesso permanente"
       },
-      "featurePercentile": "Percentil Exato na Curva",
+      "featurePercentile": "Ranking Percentil e Guia Pessoal",
       "currentPlanBadge": "Plano Ativo",
       "includedInHigherTier": "Incluído no seu plano"
     },
@@ -283,7 +287,7 @@
     },
     "generatePlanLocked": "Envie as fotos do Passado e Presente para comparar",
     "reportsQuotaBadge": "{remaining} / {total} comparações restantes hoje",
-    "reportsLimitReached": "Limite diário de 5 comparações atingido hoje. Reinicia amanhã às 00:00 UTC.",
+    "reportsLimitReached": "Limite diário de 15 comparações atingido hoje. Reinicia amanhã às 00:00 UTC.",
     "banner": {
       "title": "Compare Seu Passado — Motor de Glow-Up e Evolução",
       "subtitle": "Envie uma foto do passado e uma atual. Nossa IA calibrada no padrão PSL compara as duas lado a lado, calcula seu % exato de evolução e aponta o que melhorou ou regrediu.",
@@ -296,7 +300,7 @@
       "signInDesc": "Entre com Google ou Email OTP para comparar suas fotos do passado e do presente.",
       "signInCta": "Entrar",
       "proRequiredHeading": "FPR+ PRO necessário para comparar Passado vs. Presente",
-      "proRequiredDesc": "Desbloqueie um passe Pro na página inicial para acessar gráficos lado a lado, tabelas detalhadas e 5 comparações/dia.",
+      "proRequiredDesc": "Desbloqueie um passe Pro na página inicial para acessar gráficos de evolução e 15 comparações/dia.",
       "proRequiredCta": "Ver Planos Pro"
     },
     "table": {
@@ -335,7 +339,7 @@
     },
     "trialBannerTag": "TESTE 24H FPR+",
     "trialReportsQuotaBadge": "{remaining} / {total} comparações de teste",
-    "trialReportsLimitReached": "Você usou as 2 comparações do teste de 24h. Faça upgrade para o FPR+ Pro para 5/dia."
+    "trialReportsLimitReached": "Você usou as 2 comparações do teste de 24h. Faça upgrade para o FPR+ Pro para 15/dia."
   },
   "seoGuide": {
     "title": "Sobre a Ferramenta Free PSL Rating e a Escala PSL",
@@ -503,6 +507,7 @@
     "headline": "Você usou todos os 5 scans gratuitos",
     "subtext": "Entre com o Google para desbloquear um teste grátis de 24h do FPR+ — Mog Card Dourado, Ranking Percentil e mais.",
     "cta": "Iniciar teste grátis de 24h com Google",
-    "close": "Fechar"
+    "close": "Fechar",
+    "dismiss": "Ver minha pontuação"
   }
 }

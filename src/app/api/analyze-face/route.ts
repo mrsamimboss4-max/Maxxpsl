@@ -35,8 +35,8 @@ export async function POST(request: Request) {
   const limitErrMessage = snapshot.isPro
     ? `Daily limit of ${snapshot.scanLimit} scans reached for Pro accounts. Resets at 00:00 UTC.`
     : snapshot.isTrialActive
-      ? `Daily limit of ${snapshot.scanLimit} trial scans reached. Upgrade to FPR+ Pro for 100 scans/day or wait until 00:00 UTC.`
-      : `Free daily limit of ${snapshot.scanLimit} scans reached. Unlock Pro for 100 scans/day or wait until 00:00 UTC.`;
+      ? `Daily limit of ${snapshot.scanLimit} trial scans reached. Upgrade to FPR+ Pro for 150 scans/day or wait until 00:00 UTC.`
+      : `Free daily limit of ${snapshot.scanLimit} scans reached. Unlock Pro for 150 scans/day or wait until 00:00 UTC.`;
 
   if (!TEMP_BYPASS_ALL_LIMITS && snapshot.scansUsed >= snapshot.scanLimit) {
     return NextResponse.json(

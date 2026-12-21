@@ -2,9 +2,9 @@ export type ProPlanId = "pro_1m" | "pro_1y" | "pro_lifetime";
 
 export type BillingCurrency = "USD" | "INR";
 
-export const PRO_DAILY_SCAN_LIMIT = 100;
-export const PRO_DAILY_SHARE_LIMIT = 10;
-export const PRO_DAILY_COMPARISON_LIMIT = 5;
+export const PRO_DAILY_SCAN_LIMIT = 150;
+export const PRO_DAILY_SHARE_LIMIT = null; // Unlimited Golden Pro Mog Cards for Paid Pro users
+export const PRO_DAILY_COMPARISON_LIMIT = 15;
 
 export const TRIAL_DURATION_HOURS = 24;
 export const TRIAL_DAILY_SCAN_LIMIT = 15;

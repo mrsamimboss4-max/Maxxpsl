@@ -41,14 +41,14 @@
     "challengeBanner": "Mode tantangan: Kalahkan {score} / 10 — Merasa bisa unggul?",
     "privacyBadge": "Analisis AI sementara — foto tidak pernah disimpan",
     "dailyLimits": "Sisa hari ini: {scansRemaining} / {scanLimit} scan gratis · {sharesRemaining} / {shareLimit} kartu bagikan",
-    "proLimits": "100 pindaian/hari · 10 Kartu Mog Pro/hari · 5 Perbandingan/hari",
+    "proLimits": "150 Pindai/Hari · Kartu Mog Emas Pro Tanpa Batas · 15 Perbandingan/Hari",
     "authorityNote": "Skor absolut FPR ditenagai mesin AI hibrida kami, dikalibrasi secara ketat berdasarkan pedoman komunitas PSL.",
     "tagline": "Didukung Mesin AI Hibrida kami · Dikalibrasi Ketat sesuai Panduan Komunitas PSL",
     "tagZeroLogin": "Tanpa Daftar",
     "tagNoStorage": "Foto Tidak Pernah Disimpan",
     "tagHybridPsl": "Telemetri PSL 478 Titik",
-    "liveLimitsFree": "{scansRemaining} Pindaian · {sharesRemaining} Kartu tersisa",
-    "liveLimitsPro": "{scansRemaining} Pindaian · {sharesRemaining} Kartu · {comparisonsRemaining} Banding",
+    "liveLimitsFree": "Sisa {scansRemaining} Pindai · Kartu Mog Tanpa Batas",
+    "liveLimitsPro": "Sisa {scansRemaining} Pindai · Kartu Emas Tanpa Batas · {comparisonsRemaining} Banding",
     "resetsUtc": "Reset 00:00 UTC",
     "liveLimitsTrial": "Sisa {scansRemaining} Pindai · {sharesRemaining} Kartu Emas · {comparisonsRemaining} Banding",
     "trialCountdownBanner": "Uji coba 24 jam aktif · tersisa {timeLeft}",
@@ -70,13 +70,13 @@
     "scoringAi": "Menilai dengan AI Hibrida…",
     "analyzing": "Memetakan 478 titik 3D…",
     "modelLoading": "Mendeteksi wajah...",
-    "limitReached": "Batas 5 pindaian gratis hari ini tercapai. Buka Pro untuk 100 pindaian/hari atau tunggu reset 00:00 UTC.",
+    "limitReached": "Batas 5 pindai gratis hari ini tercapai. Buka Pro untuk 150 pindai/hari atau tunggu 00:00 UTC.",
     "noFaceError": "Wajah tidak terdeteksi jelas — unggah foto menghadap depan.",
     "angledPoseTip": "Pose miring terdeteksi — skor Anda tidak dikurangi, meskipun foto lurus menghadap depan memberikan rincian geometris yang paling jelas.",
     "poseWarning": "Kemiringan kepala terdeteksi ({yaw}° yaw / {roll}° roll). Foto tegak lurus memberi akurasi tertinggi.",
-    "proLimitReached": "Anda telah mencapai batas 100 scan Pro hari ini. Kuota harian akan direset otomatis.",
+    "proLimitReached": "Batas 150 pindai Pro hari ini tercapai. Kuota direset otomatis pada 00:00 UTC.",
     "disclaimer": "Skor ini hanya mencerminkan geometri wajah menurut pedoman estetika PSL—bukan ukuran nilai pribadi atau kepribadian Anda, dan daya tarik selalu bergantung pada selera masing-masing.",
-    "trialLimitReached": "Batas 15 pindai uji coba hari ini tercapai. Upgrade ke FPR+ Pro untuk 100/hari atau tunggu 00:00 UTC."
+    "trialLimitReached": "Batas 15 pindai uji coba hari ini tercapai. Upgrade ke FPR+ Pro untuk 150/hari atau tunggu 00:00 UTC."
   },
   "results": {
     "scoreLabel": "Skor Wajah Terkalibrasi",
@@ -120,8 +120,8 @@
     },
     "telemetryEyebrow": "SKOR TERKALIBRASI FPR",
     "getMogCardCta": "Ambil Kartu Mog Kamu",
-    "mogCardQuotaFree": "Tersisa {remaining} / {limit} kartu hari ini ({proLimit}/hari di FPR+)",
-    "mogCardQuotaPro": "Tersisa {remaining} / {limit} kartu hari ini · FPR+",
+    "mogCardQuotaFree": "Kartu Standar Tanpa Batas (Kartu Emas di FPR+)",
+    "mogCardQuotaPro": "Kartu Mog Emas Pro Tanpa Batas · FPR+",
     "mogCardQuotaTrial": "{remaining} / {limit} kartu emas tersisa hari ini · Uji coba 24j",
     "compareTrialAction": "Bandingkan Dulu vs. Kini ({remaining} / {total} uji coba)",
     "trialGuideQuotaRemaining": "Sisa {remaining} / {limit} Panduan Personal gratis di uji coba 24j",
@@ -198,7 +198,11 @@
     "cardsRemainingShort": "Tersisa {remaining} / {total} hari ini",
     "onDemandHint": "Buat Kartu Mog terverifikasi sesuai permintaan (menggunakan 1 kredit kartu harian).",
     "goProCardUpsell": "Upgrade FPR+ untuk buka Kartu Mog Emas →",
-    "trialShareLimitReached": "Batas 3 Kartu Mog Emas pada uji coba 24 jam tercapai. Upgrade ke FPR+ Pro untuk 10/hari."
+    "trialShareLimitReached": "Batas 3 Kartu Mog Emas pada uji coba 24 jam tercapai. Upgrade ke FPR+ Pro untuk kartu emas tanpa batas.",
+    "unlimitedStandardBadge": "Kartu Mog Standar Tanpa Batas (otomatis)",
+    "unlimitedGoldenBadge": "Kartu Mog Emas Pro Tanpa Batas · FPR+",
+    "trialGoldCardsRemaining": "{remaining} / {total} Kartu Mog Emas Pro hari ini · Uji coba 24j",
+    "activateTrialGoldBtn": "Buka Kartu Pro Emas"
   },
   "auth": {
     "modalTitle": "Simpan & Buka Rencana Looksmaxxing Anda",
@@ -218,7 +222,7 @@
   },
   "coaching": {
     "unlockTitle": "Upgrade ke FPR+ PRO",
-    "unlockDesc": "Buka +95 pindaian harian, +8 Kartu Mog Emas Pro/hari, +5 perbandingan AI Masa Lalu vs. Sekarang/hari, dan peringkat persentil akurat.",
+    "unlockDesc": "Buka 150 pindai harian, Kartu Mog Standar & Emas Pro Tanpa Batas, 15 perbandingan AI Dulu vs. Kini/hari, dan peringkat persentil tepat Anda.",
     "payCta": "Buka Akses Pro — {price}",
     "processing": "Membuka pembayaran aman…",
     "quizTitle": "Bandingkan Masa Lalumu — Mesin Glow-Up & Progresi",
@@ -232,7 +236,7 @@
     "verifyingPayment": "Memverifikasi pembayaran & mengaktifkan Pro…",
     "checkoutDescription": "Paket Akses PRO Free PSL Ratings",
     "proEngineTag": "MESIN PRO MASA LALU VS. SEKARANG",
-    "proBenefitsTag": "100 Pindaian/hari · 10 Kartu Mog Pro/hari · 5 Perbandingan/hari",
+    "proBenefitsTag": "150 Pindai/Hari · Kartu Mog Emas Tanpa Batas · 15 Perbandingan/Hari",
     "errors": {
       "checkoutScript": "Gagal memuat skrip pembayaran aman.",
       "createOrder": "Tidak dapat membuat pesanan pembayaran.",
@@ -243,20 +247,20 @@
     "closeModal": "Tutup dialog peningkatan",
     "plansLabel": "Pilih paket akses Pro",
     "valueRows": {
-      "percentileTitle": "Peringkat Persentil Kurva Akurat",
-      "percentileDesc": "Buka posisi persentil global tepat di bawah skor terkalibrasi 0–10 Anda.",
-      "zonesTitle": "+95 Pindaian Harian (100/hari)",
-      "zonesDesc": "Tingkatkan dari 5 ke 100 pindaian dasar/hari untuk cek pencahayaan & sudut wajah.",
-      "guideTitle": "+5 Perbandingan AI Masa Lalu vs. Sekarang/Hari",
-      "guideDesc": "Bandingkan foto Masa Lalu vs. Sekarang berdampingan untuk % progresi & perbaikan.",
-      "scansTitle": "+8 Kartu Mog Emas Pro/Hari (10/hari)",
-      "scansDesc": "Buat hingga 10 Kartu Mog Emas terverifikasi/hari dengan stempel Top %."
+      "percentileTitle": "Peringkat Persentil & Panduan Personal",
+      "percentileDesc": "Buka posisi persentil global tepat Anda dan panduan anatomi personal.",
+      "zonesTitle": "150 Pindai Harian",
+      "zonesDesc": "Tingkatkan dari 5 ke 150 Pindai Dasar/hari untuk menguji pencahayaan dan sudut.",
+      "guideTitle": "15 Perbandingan AI Dulu vs. Kini/Hari",
+      "guideDesc": "Bandingkan foto Dulu vs. Kini berdampingan untuk % progres yang akurat.",
+      "scansTitle": "Kartu Mog Standar & Emas Pro Tanpa Batas",
+      "scansDesc": "Kartu Mog Standar otomatis tanpa batas plus Kartu Mog Emas Pro tanpa batas dengan stempel Top %."
     },
     "plans": {
       "bestValue": "Paling Hemat",
-      "featureScans": "+95 Pindaian Harian ({limit}/hari)",
-      "featureGuide": "+{limit} Perbandingan AI Masa Lalu vs. Sekarang/Hari",
-      "featureCards": "+8 Kartu Mog Emas Pro ({limit}/hari)",
+      "featureScans": "{limit} Pindai Harian",
+      "featureGuide": "{limit} Perbandingan AI Dulu vs. Kini/Hari",
+      "featureCards": "Kartu Mog Standar & Emas Pro Tanpa Batas",
       "pro_1m": {
         "title": "Pro 1 Bulan",
         "duration": "Akses 30 hari"
@@ -269,7 +273,7 @@
         "title": "Pro Seumur Hidup",
         "duration": "Akses permanen"
       },
-      "featurePercentile": "Peringkat Persentil Kurva Akurat",
+      "featurePercentile": "Peringkat Persentil & Panduan Personal",
       "currentPlanBadge": "Paket Aktif",
       "includedInHigherTier": "Termasuk dalam paket Anda"
     },
@@ -283,7 +287,7 @@
     },
     "generatePlanLocked": "Unggah Foto Masa Lalu & Sekarang untuk Membandingkan",
     "reportsQuotaBadge": "Tersisa {remaining} / {total} perbandingan hari ini",
-    "reportsLimitReached": "Batas harian 5 perbandingan tercapai. Reset besok pukul 00:00 UTC.",
+    "reportsLimitReached": "Batas harian 15 perbandingan hari ini tercapai. Reset besok pukul 00:00 UTC.",
     "banner": {
       "title": "Bandingkan Masa Lalumu — Mesin Glow-Up & Progresi",
       "subtitle": "Unggah satu foto Masa Lalu dan satu foto Sekarang. AI terkalibrasi PSL kami membandingkan keduanya secara berdampingan, menghitung % progresi akurat, dan menunjukkan peningkatan atau kemunduran.",
@@ -296,7 +300,7 @@
       "signInDesc": "Masuk dengan Google atau Email OTP untuk membandingkan foto masa lalu dan sekarang.",
       "signInCta": "Masuk",
       "proRequiredHeading": "FPR+ PRO Diperlukan untuk Perbandingan Masa Lalu vs. Sekarang",
-      "proRequiredDesc": "Buka paket Pro di halaman utama untuk mengakses grafik progresi, tabel detail, dan 5 perbandingan/hari.",
+      "proRequiredDesc": "Buka paket Pro di beranda untuk mengakses grafik progres wajah dan 15 perbandingan/hari.",
       "proRequiredCta": "Lihat Paket Pro"
     },
     "table": {
@@ -335,7 +339,7 @@
     },
     "trialBannerTag": "UJI COBA 24J FPR+",
     "trialReportsQuotaBadge": "Sisa {remaining} / {total} perbandingan uji coba",
-    "trialReportsLimitReached": "Semua 2 perbandingan uji coba 24 jam telah terpakai. Upgrade ke FPR+ Pro untuk 5/hari."
+    "trialReportsLimitReached": "Semua 2 perbandingan uji coba 24 jam telah terpakai. Upgrade ke FPR+ Pro untuk 15/hari."
   },
   "seoGuide": {
     "title": "Tentang Alat Free PSL Rating & Skala PSL",
@@ -503,6 +507,7 @@
     "headline": "Anda telah memakai semua 5 pindai gratis",
     "subtext": "Masuk dengan Google untuk membuka uji coba gratis FPR+ 24 jam — Kartu Mog Emas, Peringkat Persentil & lainnya.",
     "cta": "Mulai Uji Coba Gratis 24j via Google",
-    "close": "Tutup"
+    "close": "Tutup",
+    "dismiss": "Lihat skor saya"
   }
 }

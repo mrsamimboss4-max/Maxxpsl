@@ -41,14 +41,14 @@
     "challengeBanner": "Challenge mode: Beat {score} / 10 — Think you mog them?",
     "privacyBadge": "Ephemeral AI analysis — photos are never stored",
     "dailyLimits": "{scansRemaining} / {scanLimit} free scans left today · {sharesRemaining} / {shareLimit} free shares left",
-    "proLimits": "100 Scans/Day · 10 Verified Pro Mog Cards/Day · 5 Comparisons/Day",
+    "proLimits": "150 Scans/Day · Unlimited Golden Pro Mog Cards · 15 Comparisons/Day",
     "authorityNote": "FPR absolute score powered by our hybrid AI engine, calibrated strictly on PSL community guidelines.",
     "tagline": "Powered by our Hybrid AI Engine · Calibrated Strictly on PSL Community Guidelines",
     "tagZeroLogin": "Zero Signup Required",
     "tagNoStorage": "Photos Never Stored",
     "tagHybridPsl": "478-Point PSL Telemetry",
-    "liveLimitsFree": "{scansRemaining} Scans · {sharesRemaining} Mog Cards left",
-    "liveLimitsPro": "{scansRemaining} Scans · {sharesRemaining} Cards · {comparisonsRemaining} Compares left",
+    "liveLimitsFree": "{scansRemaining} Scans left · Unlimited Mog Cards",
+    "liveLimitsPro": "{scansRemaining} Scans · Unlimited Gold Cards · {comparisonsRemaining} Compares left",
     "resetsUtc": "Resets 00:00 UTC",
     "liveLimitsTrial": "{scansRemaining} Scans · {sharesRemaining} Gold Cards · {comparisonsRemaining} Compares left",
     "trialCountdownBanner": "24h Trial active · {timeLeft} left",
@@ -70,13 +70,13 @@
     "scoringAi": "Evaluating with Hybrid AI…",
     "analyzing": "Mapping 478 3D landmarks…",
     "modelLoading": "Detecting the face...",
-    "limitReached": "You reached today's 5 free scans limit. Unlock Pro for 100 scans/day or wait until 00:00 UTC.",
+    "limitReached": "You reached today's 5 free scans limit. Unlock Pro for 150 scans/day or wait until 00:00 UTC.",
     "noFaceError": "No clear face detected — upload a front-facing photo.",
     "angledPoseTip": "Angled pose detected — your score isn't penalized, though a straight front-facing photo gives the clearest geometric breakdown.",
     "poseWarning": "Head tilt or angle detected ({yaw}° yaw / {roll}° roll). A straight-on photo gives the highest precision.",
-    "proLimitReached": "You reached today's 100 Pro scans limit. Your daily scan allowance resets automatically.",
+    "proLimitReached": "You reached today's 150 Pro scans limit. Your daily scan allowance resets automatically.",
     "disclaimer": "This score reflects facial geometry under PSL aesthetic guidelines only—it is not a measure of your personal worth or personality, and attractiveness always varies by personal preference.",
-    "trialLimitReached": "You reached today's 15 trial scans limit. Upgrade to FPR+ Pro for 100 scans/day or wait until 00:00 UTC."
+    "trialLimitReached": "You reached today's 15 trial scans limit. Upgrade to FPR+ Pro for 150 scans/day or wait until 00:00 UTC."
   },
   "results": {
     "scoreLabel": "Calibrated Facial Rating",
@@ -120,8 +120,8 @@
     },
     "telemetryEyebrow": "FPR CALIBRATED SCORE",
     "getMogCardCta": "Get ur Mogg Card",
-    "mogCardQuotaFree": "{remaining} / {limit} cards left today ({proLimit}/day on FPR+)",
-    "mogCardQuotaPro": "{remaining} / {limit} cards left today · FPR+",
+    "mogCardQuotaFree": "Unlimited Standard Cards (Golden Cards on FPR+)",
+    "mogCardQuotaPro": "Unlimited Golden Pro Mog Cards · FPR+",
     "mogCardQuotaTrial": "{remaining} / {limit} Golden cards left today · 24h Trial",
     "compareTrialAction": "Compare Past vs. Present ({remaining} / {total} trial left)",
     "trialGuideQuotaRemaining": "{remaining} / {limit} free Coaching Guide left in 24h trial",
@@ -198,7 +198,11 @@
     "cardsRemainingShort": "{remaining} / {total} left today",
     "onDemandHint": "Generate your luxury verified Mog Scorecard on demand (uses 1 daily card credit).",
     "goProCardUpsell": "Go FPR+ to unlock Golden Mog Card →",
-    "trialShareLimitReached": "You reached the 3 Golden Mog Cards limit on your 24h trial. Upgrade to FPR+ Pro for 10/day."
+    "trialShareLimitReached": "You reached the 3 Golden Mog Cards limit on your 24h trial. Upgrade to FPR+ Pro for unlimited Golden Mog Cards.",
+    "unlimitedStandardBadge": "Unlimited Standard Mog Cards (auto-generated)",
+    "unlimitedGoldenBadge": "Unlimited Golden Pro Mog Cards · FPR+",
+    "trialGoldCardsRemaining": "{remaining} / {total} Golden Pro Mog Cards left today · 24h Trial",
+    "activateTrialGoldBtn": "Unlock Golden Pro Card"
   },
   "auth": {
     "modalTitle": "Save & Unlock Your Looksmaxxing Journey",
@@ -218,7 +222,7 @@
   },
   "coaching": {
     "unlockTitle": "Upgrade to FPR+ PRO",
-    "unlockDesc": "Unlock +95 daily scans, +8 Pro Gold Mog Cards/day, +5 Past-vs-Present AI comparisons/day, and your exact bell-curve percentile rank.",
+    "unlockDesc": "Unlock 150 daily scans, Unlimited Standard & Golden Pro Mog Cards, 15 Past-vs-Present AI comparisons/day, and your exact bell-curve percentile rank.",
     "payCta": "Unlock Pro Access — {price}",
     "processing": "Opening Secure Checkout…",
     "quizTitle": "Compare Your Past — Glow-Up & Progression Engine",
@@ -232,7 +236,7 @@
     "verifyingPayment": "Verifying payment & activating Pro…",
     "checkoutDescription": "Free PSL Ratings PRO Access Pass",
     "proEngineTag": "PAST VS. PRESENT PRO ENGINE",
-    "proBenefitsTag": "100 Scans/Day · 10 Verified Pro Mog Cards/Day · 5 Past-vs-Present Comparisons/Day",
+    "proBenefitsTag": "150 Scans/Day · Unlimited Golden Pro Mog Cards · 15 Past-vs-Present Comparisons/Day",
     "errors": {
       "checkoutScript": "Could not load the payment checkout script.",
       "createOrder": "Unable to create payment order.",
@@ -243,20 +247,20 @@
     "closeModal": "Close upgrade dialog",
     "plansLabel": "Select Pro access plan",
     "valueRows": {
-      "percentileTitle": "Exact Bell-Curve Percentile Rank",
-      "percentileDesc": "Unlock your exact global percentile standing right below your calibrated 0–10 rating.",
-      "zonesTitle": "+95 Daily Scans (100/day)",
-      "zonesDesc": "Expand from 5 to 100 Basic Scans/day to benchmark lighting, grooming, and angles.",
-      "guideTitle": "+5 Past-vs-Present AI Comparisons/Day",
+      "percentileTitle": "Percentile Rank & Coaching Guide",
+      "percentileDesc": "Unlock your exact global percentile standing and full personalized anatomical guide.",
+      "zonesTitle": "150 Daily Scans",
+      "zonesDesc": "Expand from 5 to 150 Basic Scans/day to benchmark lighting, grooming, and angles.",
+      "guideTitle": "15 Past-vs-Present AI Comparisons/Day",
       "guideDesc": "Compare Past Self vs. Present Self photos side-by-side for exact progression % and fixes.",
-      "scansTitle": "+8 Pro Gold Mog Cards/Day (10/day)",
-      "scansDesc": "Generate up to 10 Verified Pro Gold Mog Cards/day stamped with your Top % percentile."
+      "scansTitle": "Unlimited Standard & Golden Pro Mog Cards",
+      "scansDesc": "Auto-generated Unlimited Standard Mog Cards plus Unlimited Golden Pro Mog Cards with Top % stamp."
     },
     "plans": {
       "bestValue": "Best Value",
-      "featureScans": "+95 Daily Scans ({limit}/day)",
-      "featureGuide": "+{limit} Past-vs-Present AI Comparisons/Day",
-      "featureCards": "+8 Pro Gold Mog Cards/Day ({limit}/day)",
+      "featureScans": "{limit} Daily Scans",
+      "featureGuide": "{limit} Past-vs-Present AI Comparisons/Day",
+      "featureCards": "Unlimited Standard & Golden Pro Mog Cards",
       "pro_1m": {
         "title": "1-Month Pro",
         "duration": "30 days access"
@@ -269,7 +273,7 @@
         "title": "Lifetime Pro",
         "duration": "Permanent access"
       },
-      "featurePercentile": "Exact Bell-Curve Percentile Rank",
+      "featurePercentile": "Percentile Rank & Coaching Guide",
       "currentPlanBadge": "Active Plan",
       "includedInHigherTier": "Included in your plan"
     },
@@ -283,7 +287,7 @@
     },
     "generatePlanLocked": "Upload Both Past & Present Photos to Compare",
     "reportsQuotaBadge": "{remaining} / {total} comparisons remaining today",
-    "reportsLimitReached": "Daily limit of 5 Past-vs-Present comparisons reached for today. Resets tomorrow at 00:00 UTC.",
+    "reportsLimitReached": "Daily limit of 15 Past-vs-Present comparisons reached for today. Resets tomorrow at 00:00 UTC.",
     "banner": {
       "title": "Compare Your Past — Glow-Up & Progression Engine",
       "subtitle": "Upload a Past photo and Present photo. Our PSL-calibrated AI compares both side-by-side, calculates your exact progression %, and pinpoints where you improved or regressed.",
@@ -296,7 +300,7 @@
       "signInDesc": "Sign in with Google or Email OTP to compare your Past vs. Present photos and unlock your progression reports.",
       "signInCta": "Sign In",
       "proRequiredHeading": "FPR+ PRO Required for Past vs. Present Comparisons",
-      "proRequiredDesc": "Unlock a Pro pass on the home page to access side-by-side facial progression charts, detailed comparison tables, and 5 comparisons/day.",
+      "proRequiredDesc": "Unlock a Pro pass on the home page to access side-by-side facial progression charts, detailed comparison tables, and 15 comparisons/day.",
       "proRequiredCta": "View Pro Plans"
     },
     "table": {
@@ -335,14 +339,14 @@
     },
     "trialBannerTag": "24H FPR+ TRIAL",
     "trialReportsQuotaBadge": "{remaining} / {total} trial comparisons left",
-    "trialReportsLimitReached": "You've used all 2 Past-vs-Present comparisons in your 24h trial. Upgrade to FPR+ Pro for 5/day."
+    "trialReportsLimitReached": "You've used all 2 Past-vs-Present comparisons in your 24h trial. Upgrade to FPR+ Pro for 15/day."
   },
   "seoGuide": {
     "title": "About the Free PSL Rating Tool & PSL Scale",
     "paragraphs": [
       "Free PSL Ratings (freepslrating.com) is built to give you an honest, reproducible facial aesthetics assessment without login walls, inflated vanity scores, or photo storage. Traditional rating forums and gimmicky mobile apps routinely hand out 7/10 or 8/10 scores to average faces, making it impossible to track real progress from facial leanness, skincare, posture, or grooming changes. Our engine calibrates every result onto a strict 0–10 rating and 0–100% index modeled on a realistic bell curve, where everyday average faces land in the Mid-Tier Normie (MTN, 4.4–5.5 / 10 · 44%–55%) range, 8.5+ / 10 represents rare Chad outliers, and 9.6–10.0 / 10 marks the ultra-dense theoretical ceiling.",
       "Our Hybrid AI architecture separates local geometry from calibrated visual evaluation. Browser-side 478-point 3D landmarking pairs with ephemeral Vision AI rubric evaluation (photos are never stored). Each scan measures four foundational pillars: Harmony (bilateral symmetry, facial thirds proportionality, and midface compactness), Dimorphism (facial width-to-height ratio, eye canthal tilt, and chin-to-philtrum balance), Angularity (bigonial-to-bizygomatic taper, frontal jaw angle, and mandibular shadow contrast), and Miscellaneous (skin texture clarity, under-eye freshness, and hair framing).",
-      "Understanding where you stand on the Visual Tier List—from Very Low Range (< 3.1 / 10) and LTN (3.1–4.3 / 10) through MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite (6.9–8.4 / 10), Chad (8.5–9.5 / 10), and the theoretical True Adam ceiling (9.6–10.0 / 10)—matters only insofar as it points to actionable leverage. Structural bone ratios set your baseline ceiling, yet soft-tissue factors like water retention, under-eye vascular darkness, acne inflammation, eyebrow framing, and hairstyle proportion routinely swing perceived aesthetics significantly on camera. Free users receive 5 basic scans and 2 viral Mog Me cards per day with zero sign-up required.",
+      "Understanding where you stand on the Visual Tier List—from Very Low Range (< 3.1 / 10) and LTN (3.1–4.3 / 10) through MTN (4.4–5.5 / 10), HTN (5.6–6.8 / 10), Chadlite (6.9–8.4 / 10), Chad (8.5–9.5 / 10), and the theoretical True Adam ceiling (9.6–10.0 / 10)—matters only insofar as it points to actionable leverage. Structural bone ratios set your baseline ceiling, yet soft-tissue factors like water retention, under-eye vascular darkness, acne inflammation, eyebrow framing, and hairstyle proportion routinely swing perceived aesthetics significantly on camera. Free users receive 5 basic scans per day and unlimited auto-generated Standard Mog Me cards with zero sign-up required.",
       "When you are ready to move from a raw number to a concrete progression roadmap, Pro Access unlocks with a single one-time payment (no subscription or auto-renewal). Pro unlocks Compare Your Past — our Glow-Up & Progression Engine that compares your Past Self and Present Self photos side-by-side on calibrated PSL guidelines, calculates your exact progression percentage, graphs all 4 pillars, and pinpoints exact fixes for reaching the next tier."
     ]
   },
@@ -359,7 +363,7 @@
       },
       {
         "q": "What do I get when I unlock FPR+ PRO?",
-        "a": "After signing in with Google or Email OTP and selecting a one-time 1-Month, 1-Year, or Lifetime pass, you unlock +95 Daily Scans (100/day), +8 Pro Gold Mog Cards/Day (10/day), +5 Past-vs-Present AI Comparisons/Day, and your Exact Bell-Curve Percentile Rank."
+        "a": "After signing in with Google and selecting a one-time 1-Month, 1-Year, or Lifetime pass, you unlock 150 Daily Scans, Unlimited Standard & Golden Pro Mog Cards, 15 Past-vs-Present AI Comparisons/Day, and your Percentile Rank & Coaching Guide."
       },
       {
         "q": "Can I control whether my face appears on the Mog Me share card?",
@@ -429,7 +433,7 @@
       "body": [
         "1. Informational Purpose Only: PSL scores, progression percentages, and visual feedback are provided for aesthetic and grooming education only. They do not constitute medical, dermatological, or psychological advice.",
         "2. Eligibility: You must be at least 18 years old (or the age of majority in your jurisdiction) to create an account or purchase Pro Access, and you may only scan photos of yourself or photos for which you have explicit permission.",
-        "3. Fair Use & Daily Quotas: Free accounts/guests receive 5 scans and 2 Mog Cards per day. Paid Pro accounts receive 100 scans/day, 10 Verified Pro Gold Mog Cards/day, and 5 Past-vs-Present comparisons/day during the active pass period (resets daily at 00:00 UTC).",
+        "3. Fair Use & Daily Quotas: Free accounts/guests receive 5 scans per day and unlimited auto-generated Standard Mog Cards. Paid Pro accounts receive 150 scans/day, Unlimited Golden Pro Mog Cards, and 15 Past-vs-Present comparisons/day during the active pass period (resets daily at 00:00 UTC).",
         "4. Digital Purchases & Strict No-Refund Policy: Pro Access passes (1-Month, 1-Year, and Lifetime) are one-time, non-recurring purchases that unlock instant digital AI compute immediately upon confirmation. As detailed in our Refund Policy, all purchases are final and non-refundable.",
         "This score reflects facial geometry under PSL aesthetic guidelines only—it is not a measure of your personal worth or personality, and attractiveness always varies by personal preference."
       ]
@@ -481,7 +485,7 @@
       "heading": "Refund Policy",
       "lead": "All purchases on Free PSL Ratings (freepslrating.com) are final and non-refundable once digital access is unlocked.",
       "body": [
-        "1. Instant Digital Delivery: Every Pro Access pass (1-Month Pro, 1-Year Pro, and Lifetime Pro) grants immediate access to 100 scans/day, 10 Verified Pro Gold Mog Cards/day with percentile stamp, 5 Past-vs-Present AI comparisons/day, and exact bell-curve percentile ranking immediately after payment verification.",
+        "1. Instant Digital Delivery: Every Pro Access pass (1-Month Pro, 1-Year Pro, and Lifetime Pro) grants immediate access to 150 scans/day, Unlimited Golden Pro Mog Cards with percentile stamp, 15 Past-vs-Present AI comparisons/day, and exact bell-curve percentile ranking & Coaching Guide immediately after payment verification.",
         "2. Strict No-Refund Rule: Because digital Pro capabilities and AI compute are delivered instantly and cannot be returned once unlocked, all sales are strictly final. We do not issue partial or full refunds, credits, or prorated cancellations after a transaction is verified.",
         "3. One-Time Payments Only: Free PSL Ratings does not use hidden subscriptions or automatic renewals. You are charged strictly once for the pass duration you explicitly select (30 days, 365 days, or Lifetime).",
         "4. Duplicate Charges & Technical Issues: If you experienced an accidental duplicate gateway charge for the exact same order or a verified technical failure prevented Pro activation after capture, contact blackrose.devs@gmail.com within 7 days with your account email and payment transaction reference so our team can restore access or investigate duplicate billing."
@@ -503,6 +507,7 @@
     "headline": "You've used all 5 free scans",
     "subtext": "Sign in with Google to unlock a free 24-hour FPR+ trial — Golden Mog Card, Percentile Rank & more.",
     "cta": "Start 24h Free Trial with Google",
-    "close": "Close"
+    "close": "Close",
+    "dismiss": "View my score"
   }
 }

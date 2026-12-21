@@ -4,17 +4,13 @@ import type { NextResponse } from "next/server";
 import {
   PRO_DAILY_COMPARISON_LIMIT,
   PRO_DAILY_SCAN_LIMIT,
-  PRO_DAILY_SHARE_LIMIT,
   TRIAL_COMPARISON_LIMIT,
   TRIAL_DAILY_SCAN_LIMIT,
   TRIAL_DAILY_SHARE_LIMIT,
   TRIAL_GUIDE_LIMIT,
 } from "@/lib/plans";
 import { getProfileProState } from "@/lib/profile-pro";
-import {
-  FREE_DAILY_SCAN_LIMIT,
-  FREE_DAILY_SHARE_LIMIT,
-} from "@/lib/psl-engine";
+import { FREE_DAILY_SCAN_LIMIT } from "@/lib/psl-engine";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getUtcTodayKey } from "@/lib/usage-limits";
@@ -119,7 +115,7 @@ export interface QuotaSnapshot {
   sharesUsed: number;
   guidesUsed: number;
   scanLimit: number;
-  shareLimit: number;
+  shareLimit: number | null; // null = unlimited (Standard cards for all; Golden cards for Paid Pro)
   comparisonLimit: number;
   guideLimit: number;
 }
@@ -214,11 +210,10 @@ export async function readServerQuotaSnapshot(): Promise<QuotaSnapshot> {
     : isTrialActive
       ? TRIAL_DAILY_SCAN_LIMIT
       : FREE_DAILY_SCAN_LIMIT;
-  const shareLimit = isPro
-    ? PRO_DAILY_SHARE_LIMIT
-    : isTrialActive
-      ? TRIAL_DAILY_SHARE_LIMIT
-      : FREE_DAILY_SHARE_LIMIT;
+  // Standard Mog Cards (Free/Guest) and Golden Pro Mog Cards (Paid Pro) are unlimited (null);
+  // 24h Trial Golden Mog Cards remain capped at 3/day.
+  const shareLimit: number | null =
+    !isPro && isTrialActive ? TRIAL_DAILY_SHARE_LIMIT : null;
   const comparisonLimit = isPro
     ? PRO_DAILY_COMPARISON_LIMIT
     : isTrialActive
@@ -347,7 +342,11 @@ export async function consumeFromSnapshot(
     };
   }
 
-  if (action === "share" && effectiveShares >= snapshot.shareLimit) {
+  if (
+    action === "share" &&
+    snapshot.shareLimit !== null &&
+    effectiveShares >= snapshot.shareLimit
+  ) {
     return {
       allowed: false,
       scansUsed: effectiveScans,

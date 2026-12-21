@@ -22,7 +22,6 @@ import {
   getPlanAmountForCurrency,
   PRO_DAILY_COMPARISON_LIMIT,
   PRO_DAILY_SCAN_LIMIT,
-  PRO_DAILY_SHARE_LIMIT,
   PRO_PLAN_ORDER,
   PRO_PLANS,
   TRIAL_COMPARISON_LIMIT,
@@ -230,7 +229,7 @@ function UpgradeOfferContent({
           const money = getPlanAmountForCurrency(planId, currency);
           const features = [
             t("plans.featureScans", { limit: PRO_DAILY_SCAN_LIMIT }),
-            t("plans.featureCards", { limit: PRO_DAILY_SHARE_LIMIT }),
+            t("plans.featureCards"),
             t("plans.featureGuide", { limit: PRO_DAILY_COMPARISON_LIMIT }),
             t("plans.featurePercentile"),
           ];

@@ -41,14 +41,14 @@
     "challengeBanner": "وضع التحدي: تغلب على نتيجة {score} / 10 — هل يمكنك التفوق؟",
     "privacyBadge": "تحليل AI لحظي — الصور لا تُخزَّن أبداً",
     "dailyLimits": "المتبقي اليوم: {scansRemaining}/{scanLimit} فحوصات · {sharesRemaining}/{shareLimit} بطاقات مشاركة",
-    "proLimits": "100 مسح/يوم · 10 بطاقات Mog Pro موثقة/يوم · 5 مقارنات/يوم",
+    "proLimits": "150 فحصاً/يوم · بطاقات Mog الذهبية Pro غير محدودة · 15 مقارنة/يوم",
     "authorityNote": "نتيجة FPR المطلقة مدعومة بمحرك الذكاء الاصطناعي الهجين لدينا، ومعايرة بدقة وفق إرشادات مجتمع PSL.",
     "tagline": "مدعوم بمحرك الذكاء الاصطناعي الهجين · معاير بدقة وفق معايير مجتمع PSL",
     "tagZeroLogin": "بدون تسجيل حساب",
     "tagNoStorage": "لا يتم حفظ الصور أبداً",
     "tagHybridPsl": "تحليل PSL بـ 478 نقطة",
-    "liveLimitsFree": "متبقي {scansRemaining} مسح · {sharesRemaining} بطاقات",
-    "liveLimitsPro": "متبقي {scansRemaining} مسح · {sharesRemaining} بطاقات · {comparisonsRemaining} مقارنة",
+    "liveLimitsFree": "متبقي {scansRemaining} فحوصات · بطاقات Mog غير محدودة",
+    "liveLimitsPro": "متبقي {scansRemaining} فحوصات · بطاقات ذهبية غير محدودة · {comparisonsRemaining} مقارنات",
     "resetsUtc": "التجديد 00:00 UTC",
     "liveLimitsTrial": "متبقي {scansRemaining} فحوصات · {sharesRemaining} بطاقات ذهبية · {comparisonsRemaining} مقارنات",
     "trialCountdownBanner": "التجربة المجانية 24 ساعة نشطة · متبقي {timeLeft}",
@@ -70,13 +70,13 @@
     "scoringAi": "جارٍ التقييم عبر الذكاء الهجين…",
     "analyzing": "جارٍ رسم 478 نقطة ثلاثية الأبعاد…",
     "modelLoading": "جارٍ اكتشاف الوجه...",
-    "limitReached": "وصلت إلى حد الـ 5 فحوصات المجانية اليوم. قم بالترقية إلى Pro للحصول على 100 فحص/يوم أو انتظر التصفير عند 00:00 UTC.",
+    "limitReached": "وصلت إلى حد 5 فحوصات مجانية اليوم. افتح Pro لـ 150 فحصاً/يوم أو انتظر 00:00 UTC.",
     "noFaceError": "لم يتم اكتشاف وجه واضح — يرجى رفع صورة أمامية.",
     "angledPoseTip": "تم اكتشاف وضعية مائلة — لا يتم خصم أي نقاط من تقييمك، لكن الصورة الأمامية المستقيمة تمنح أوضح تفصيل للقياسات الهندسية.",
     "poseWarning": "تم اكتشاف ميلان في الرأس ({yaw}° / {roll}°). الصورة المستقيمة تعطي أدق نتيجة.",
-    "proLimitReached": "لقد بلغت حد الـ 100 فحص اليومي لحسابات Pro. يتجدد الرصيد تلقائياً كل يوم.",
+    "proLimitReached": "وصلت إلى حد 150 فحص Pro اليوم. تتجدد الحصة تلقائياً في 00:00 UTC.",
     "disclaimer": "تعكس هذه النتيجة هندسة الوجه وفق إرشادات الجمال PSL فقط — وهي ليست مقياساً لقيمتك الشخصية أو شخصيتك، وتختلف الجاذبية دائماً باختلاف الذوق الشخصي.",
-    "trialLimitReached": "وصلت إلى الحد اليومي 15 فحصاً في الفترة التجريبية. قم بالترقية إلى FPR+ Pro لـ 100 فحص/يوم أو انتظر 00:00 UTC."
+    "trialLimitReached": "وصلت إلى الحد اليومي 15 فحصاً في الفترة التجريبية. قم بالترقية إلى FPR+ Pro لـ 150 فحصاً/يوم أو انتظر 00:00 UTC."
   },
   "results": {
     "scoreLabel": "تقييم الوجه المعاير",
@@ -120,8 +120,8 @@
     },
     "telemetryEyebrow": "نتيجة FPR المعايرة",
     "getMogCardCta": "احصل على بطاقة Mog",
-    "mogCardQuotaFree": "متبقي {remaining} / {limit} بطاقات اليوم ({proLimit}/يوم مع FPR+)",
-    "mogCardQuotaPro": "متبقي {remaining} / {limit} بطاقات اليوم · FPR+",
+    "mogCardQuotaFree": "بطاقات قياسية غير محدودة (ذهبية على FPR+)",
+    "mogCardQuotaPro": "بطاقات Mog ذهبية Pro غير محدودة · FPR+",
     "mogCardQuotaTrial": "متبقي {remaining} / {limit} بطاقات ذهبية اليوم · تجربة 24 ساعة",
     "compareTrialAction": "مقارنة الماضي والحاضر (متبقي {remaining} / {total} في التجربة)",
     "trialGuideQuotaRemaining": "متبقي {remaining} / {limit} دليل إرشادي مجاني في تجربة 24 ساعة",
@@ -198,7 +198,11 @@
     "cardsRemainingShort": "متبقي {remaining} / {total} اليوم",
     "onDemandHint": "أنشئ بطاقة Mog الموثقة الخاصة بك عند الطلب (يستهلك رصيد بطاقة يومي واحد).",
     "goProCardUpsell": "انتقل إلى FPR+ لفتح بطاقة Mog الذهبية →",
-    "trialShareLimitReached": "وصلت إلى حد 3 بطاقات Mog ذهبية في تجربتك لـ 24 ساعة. قم بالترقية إلى FPR+ Pro لـ 10/يوم."
+    "trialShareLimitReached": "وصلت إلى حد 3 بطاقات Mog ذهبية في تجربتك لـ 24 ساعة. قم بالترقية إلى FPR+ Pro لبطاقات ذهبية غير محدودة.",
+    "unlimitedStandardBadge": "بطاقات Mog قياسية غير محدودة (إنشاء تلقائي)",
+    "unlimitedGoldenBadge": "بطاقات Mog ذهبية Pro غير محدودة · FPR+",
+    "trialGoldCardsRemaining": "متبقي {remaining} / {total} بطاقات Mog ذهبية Pro اليوم · تجربة 24 ساعة",
+    "activateTrialGoldBtn": "تفعيل بطاقة Pro الذهبية"
   },
   "auth": {
     "modalTitle": "احفظ نتيجتك وافتح الخطة",
@@ -218,7 +222,7 @@
   },
   "coaching": {
     "unlockTitle": "الترقية إلى FPR+ PRO",
-    "unlockDesc": "افتح +95 عملية مسح يومياً، +8 بطاقات Mog ذهبية/يوم، +5 مقارنات بالذكاء الاصطناعي بين الماضي والحاضر/يوم، وترتيبك المئوي الدقيق.",
+    "unlockDesc": "افتح 150 فحصاً يومياً، بطاقات Mog القياسية والذهبية Pro غير محدودة، 15 مقارنة بالذكاء الاصطناعي بين الماضي والحاضر يومياً، وترتيبك المئوي الدقيق.",
     "payCta": "افتح وصول Pro — {price}",
     "processing": "جارٍ فتح بوابة الدفع الآمنة…",
     "quizTitle": "قارن ماضيك بحاضرك — محرك التطور والتحسن",
@@ -232,7 +236,7 @@
     "verifyingPayment": "جارٍ التحقق من الدفع وتفعيل Pro…",
     "checkoutDescription": "تذكرة وصول FPR+ PRO",
     "proEngineTag": "محرك مقارنة الماضي بالحاضر",
-    "proBenefitsTag": "100 مسح/يوم · 10 بطاقات Mog Pro/يوم · 5 مقارنات/يوم",
+    "proBenefitsTag": "150 فحصاً/يوم · بطاقات ذهبية غير محدودة · 15 مقارنة/يوم",
     "errors": {
       "checkoutScript": "تعذّر تحميل أداة الدفع الآمنة.",
       "createOrder": "تعذّر إنشاء طلب الدفع.",
@@ -243,20 +247,20 @@
     "closeModal": "إغلاق نافذة الترقية",
     "plansLabel": "اختر باقة Pro",
     "valueRows": {
-      "percentileTitle": "الترتيب المئوي الدقيق",
-      "percentileDesc": "اعرف نسبتك الدقيقة مقارنة بالمنحنى الطبيعي أسفل نتيجتك مباشرة.",
-      "zonesTitle": "+95 عملية مسح يومياً (100/يوم)",
-      "zonesDesc": "ارفع الحد اليومي من 5 إلى 100 مسح أساسي لتجربة الزوايا والإضاءة.",
-      "guideTitle": "+5 مقارنات الماضي بالحاضر يومياً",
-      "guideDesc": "قارن صورك القديمة والحالية جنباً إلى جنب لمعرفة نسبة التطور الدقيقة.",
-      "scansTitle": "+8 بطاقات Mog ذهبية يومياً (10/يوم)",
-      "scansDesc": "أنشئ حتى 10 بطاقات Mog ذهبية موثقة يومياً تحمل ختم نسبتك المئوية."
+      "percentileTitle": "الترتيب المئوي والدليل الإرشادي",
+      "percentileDesc": "اكشف ترتيبك المئوي العالمي الدقيق ودليلك الإرشادي المخصص.",
+      "zonesTitle": "150 فحصاً يومياً",
+      "zonesDesc": "توسع من 5 إلى 150 فحصاً يومياً لمقارنة الإضاءة والزوايا والعناية.",
+      "guideTitle": "15 مقارنة AI للماضي والحاضر يومياً",
+      "guideDesc": "قارن صورك السابقة والحالية جنباً إلى جنب لمعرفة نسبة التطور الدقيقة.",
+      "scansTitle": "بطاقات Mog القياسية والذهبية Pro غير محدودة",
+      "scansDesc": "بطاقات قياسية غير محدودة تُنشأ تلقائياً مع بطاقات Mog ذهبية Pro غير محدودة بختم Top %."
     },
     "plans": {
       "bestValue": "أفضل قيمة",
-      "featureScans": "+95 مسح يومياً ({limit}/يوم)",
-      "featureGuide": "+{limit} مقارنات الماضي بالحاضر/يوم",
-      "featureCards": "+8 بطاقات Mog ذهبية ({limit}/يوم)",
+      "featureScans": "{limit} فحص يومي",
+      "featureGuide": "{limit} مقارنة الماضي والحاضر يومياً",
+      "featureCards": "بطاقات Mog القياسية والذهبية Pro غير محدودة",
       "pro_1m": {
         "title": "Pro شهر واحد",
         "duration": "صلاحية 30 يوماً"
@@ -269,7 +273,7 @@
         "title": "Pro مدى الحياة",
         "duration": "وصول دائم"
       },
-      "featurePercentile": "الترتيب المئوي الدقيق",
+      "featurePercentile": "الترتيب المئوي والدليل الإرشادي",
       "currentPlanBadge": "الباقة النشطة",
       "includedInHigherTier": "مشمول في باقتك"
     },
@@ -283,7 +287,7 @@
     },
     "generatePlanLocked": "ارفع صورتي الماضي والحاضر للبدء بالمقارنة",
     "reportsQuotaBadge": "متبقي {remaining} / {total} مقارنات اليوم",
-    "reportsLimitReached": "تم بلوغ الحد اليومي (5 مقارنات). يتم التجديد غداً الساعة 00:00 UTC.",
+    "reportsLimitReached": "تم بلوغ الحد اليومي 15 مقارنة لهذا اليوم. يتجدد غداً في 00:00 UTC.",
     "banner": {
       "title": "قارن ماضيك بحاضرك — محرك التطور والتحسن",
       "subtitle": "ارفع صورة قديمة وصورة حالية. يقوم الذكاء الاصطناعي المعاير وفق معايير PSL بمقارنتهما جنباً إلى جنب، وحساب نسبة تطورك بدقة وتحديد مواطن التحسن أو التراجع.",
@@ -296,7 +300,7 @@
       "signInDesc": "سجّل الدخول عبر Google أو البريد لمقارنة صورك وحفظ تقارير التطور.",
       "signInCta": "تسجيل الدخول",
       "proRequiredHeading": "ميزة مقارنة الماضي بالحاضر تتطلب FPR+ PRO",
-      "proRequiredDesc": "افتح باقة Pro من الصفحة الرئيسية للوصول إلى مخططات التطور، الجداول التفصيلية، و 5 مقارنات يومياً.",
+      "proRequiredDesc": "افتح باقة Pro من الصفحة الرئيسية للوصول إلى مخططات التطور و15 مقارنة يومياً.",
       "proRequiredCta": "عرض باقات Pro"
     },
     "table": {
@@ -335,7 +339,7 @@
     },
     "trialBannerTag": "تجربة 24 ساعة FPR+",
     "trialReportsQuotaBadge": "متبقي {remaining} / {total} مقارنات تجريبية",
-    "trialReportsLimitReached": "تم استخدام جميع المقارنات (2) في تجربة 24 ساعة. قم بالترقية إلى FPR+ Pro لـ 5/يوم."
+    "trialReportsLimitReached": "تم استخدام جميع المقارنات (2) في تجربة 24 ساعة. قم بالترقية إلى FPR+ Pro لـ 15/يوم."
   },
   "seoGuide": {
     "title": "حول أداة Free PSL Rating ومقياس PSL",
@@ -503,6 +507,7 @@
     "headline": "لقد استخدمت جميع الفحوصات المجانية الـ 5",
     "subtext": "سجّل الدخول عبر Google لفتح تجربة FPR+ مجانية لمدة 24 ساعة — بطاقة Mog الذهبية، الترتيب المئوي والمزيد.",
     "cta": "ابدأ التجربة المجانية 24 ساعة عبر Google",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "dismiss": "عرض نتيجتي"
   }
 }

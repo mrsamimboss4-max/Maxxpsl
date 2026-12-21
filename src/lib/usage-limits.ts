@@ -1,12 +1,8 @@
 import {
   PRO_DAILY_SCAN_LIMIT,
-  PRO_DAILY_SHARE_LIMIT,
   TEMP_BYPASS_ALL_LIMITS,
 } from "@/lib/plans";
-import {
-  FREE_DAILY_SCAN_LIMIT,
-  FREE_DAILY_SHARE_LIMIT,
-} from "@/lib/psl-engine";
+import { FREE_DAILY_SCAN_LIMIT } from "@/lib/psl-engine";
 import type { DailyUsageState } from "@/types/psl";
 
 const STORAGE_KEY = "freepsl_daily_usage_v1";
@@ -71,8 +67,10 @@ export function canPerformFreeScan(usage: DailyUsageState, isPro: boolean): bool
   return usage.scansUsed < limit;
 }
 
-export function canPerformFreeShare(usage: DailyUsageState, isPro: boolean): boolean {
-  if (TEMP_BYPASS_ALL_LIMITS) return true;
-  const limit = isPro ? PRO_DAILY_SHARE_LIMIT : FREE_DAILY_SHARE_LIMIT;
-  return usage.sharesUsed < limit;
+export function canPerformFreeShare(
+  _usage: DailyUsageState,
+  _isPro: boolean
+): boolean {
+  // Standard Mog Cards (Free/Guest) and Golden Pro Mog Cards (Paid Pro) are unlimited
+  return true;
 }

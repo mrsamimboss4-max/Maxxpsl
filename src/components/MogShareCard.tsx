@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Check,
+  Crown,
   Download,
   Eye,
   EyeOff,
@@ -21,11 +22,10 @@ import {
   shareOrCopyChallengeUrl,
 } from "@/lib/share-challenge";
 import {
-  PRO_DAILY_SHARE_LIMIT,
   TEMP_BYPASS_ALL_LIMITS,
   TRIAL_DAILY_SHARE_LIMIT,
 } from "@/lib/plans";
-import { FREE_DAILY_SHARE_LIMIT, pslToTenScale } from "@/lib/psl-engine";
+import { pslToTenScale } from "@/lib/psl-engine";
 import type { PslScanResult } from "@/types/psl";
 
 interface MogShareCardProps {
@@ -59,7 +59,8 @@ export function MogShareCard({
   const locale = useLocale();
 
   const [showPhoto, setShowPhoto] = useState(true);
-  const [cardGenerated, setCardGenerated] = useState(false);
+  const [trialGoldScanKey, setTrialGoldScanKey] = useState<string | null>(null);
+  const [activatingGold, setActivatingGold] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [limitError, setLimitError] = useState(false);
@@ -105,21 +106,20 @@ export function MogShareCard({
     [scan.scaleMode, t, tResults]
   );
 
-  // Reset generated card when a new scan completes (strictly on-demand, zero auto-render)
+  const isTrialGoldActive =
+    !isPro && isTrialActive && trialGoldScanKey === scanIdentity;
+  const hasGoldenCard = isPro || isTrialGoldActive;
+  const trialSharesRemaining = Math.max(0, TRIAL_DAILY_SHARE_LIMIT - sharesUsed);
+
+  // Reset per-scan state when a new scan completes
   useEffect(() => {
-    renderSeqRef.current += 1;
-    setCardGenerated(false);
-    setPreviewUrl(null);
     setLimitError(false);
     setShareError(null);
     setCopied(false);
   }, [scanIdentity]);
 
-  const hasGoldenCard = isPro || isTrialActive;
-
-  // Re-render live preview only after user explicitly generated the card
+  // Auto-generate Mog Card immediately whenever scan finishes or options change (zero credit gate for Standard or Paid Pro)
   useEffect(() => {
-    if (!cardGenerated) return;
     const seq = ++renderSeqRef.current;
     setRendering(true);
 
@@ -140,58 +140,39 @@ export function MogShareCard({
           setRendering(false);
         }
       });
-  }, [cardGenerated, scan, scan.photoDataUrl, showPhoto, hasGoldenCard, account, scorecardLabels]);
+  }, [scan, scan.photoDataUrl, showPhoto, hasGoldenCard, account, scorecardLabels]);
 
-  const activeShareLimit = isPro
-    ? PRO_DAILY_SHARE_LIMIT
-    : isTrialActive
-      ? TRIAL_DAILY_SHARE_LIMIT
-      : FREE_DAILY_SHARE_LIMIT;
-  const sharesRemaining = Math.max(0, activeShareLimit - sharesUsed);
-
-  const handleGenerateCard = async () => {
+  const handleActivateTrialGold = async () => {
+    if (isPro || !isTrialActive || isTrialGoldActive || activatingGold) return;
     setLimitError(false);
     setShareError(null);
-    if (!TEMP_BYPASS_ALL_LIMITS && sharesUsed >= activeShareLimit) {
+
+    if (!TEMP_BYPASS_ALL_LIMITS && sharesUsed >= TRIAL_DAILY_SHARE_LIMIT) {
       setLimitError(true);
-      if (!isPro) onNeedUpgrade();
+      onNeedUpgrade();
       return;
     }
 
-    setRendering(true);
+    setActivatingGold(true);
     try {
       const ok = await onShareRecorded();
       if (!ok) {
         setLimitError(true);
-        if (!isPro) onNeedUpgrade();
+        onNeedUpgrade();
         return;
       }
-
-      const seq = ++renderSeqRef.current;
-      const url = await renderScorecardPng({
-        scan,
-        showPhoto,
-        isPro: hasGoldenCard,
-        account,
-        labels: scorecardLabels,
-      });
-
-      if (renderSeqRef.current === seq) {
-        setPreviewUrl(url);
-        setCardGenerated(true);
-      }
+      setTrialGoldScanKey(scanIdentity);
     } catch {
       setShareError(t("shareCreateError"));
     } finally {
-      setRendering(false);
+      setActivatingGold(false);
     }
   };
 
   const handleDownload = async () => {
-    if (!cardGenerated) return;
     setDownloading(true);
     try {
-      // Always generate fresh PNG reflecting the exact current showPhoto & account state
+      // Always generate fresh PNG reflecting the exact current showPhoto, account, & card style state
       const url = await renderScorecardPng({
         scan,
         showPhoto,
@@ -211,12 +192,10 @@ export function MogShareCard({
   };
 
   const handleShareChallenge = async () => {
-    if (!cardGenerated) return;
     setShareError(null);
     setSharingChallenge(true);
     try {
-
-      const scanKey = `${scan.localId || scan.id}:${scan.pslScore}:${isPro ? 1 : 0}:${account?.displayName || ""}`;
+      const scanKey = `${scan.localId || scan.id}:${scan.pslScore}:${hasGoldenCard ? 1 : 0}:${account?.displayName || ""}`;
       const cachedChallenge = cachedChallengeRef.current;
 
       const [createdOrCached, cardDataUrl] = await Promise.all([
@@ -296,158 +275,143 @@ export function MogShareCard({
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{t("subtitle")}</p>
         </div>
 
-        {cardGenerated ? (
-          <button
-            type="button"
-            onClick={() => setShowPhoto((prev) => !prev)}
-            aria-pressed={!showPhoto}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-4 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:text-white"
-          >
-            {showPhoto ? (
-              <>
-                <EyeOff aria-hidden="true" className="h-4 w-4 text-[#9E7812] dark:text-[#f5c451]" />
-                <span>{t("hidePhoto")}</span>
-              </>
-            ) : (
-              <>
-                <Eye aria-hidden="true" className="h-4 w-4 text-[#9E7812] dark:text-[#f5c451]" />
-                <span>{t("showPhoto")}</span>
-              </>
-            )}
-          </button>
-        ) : (
-          <span className="inline-flex shrink-0 items-center rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 font-mono text-xs font-medium text-[#8B670B] tabular-nums dark:text-[#F6D365]">
-            {t("cardsRemaining", {
-              remaining: sharesRemaining,
-              total: activeShareLimit,
-            })}
-          </span>
-        )}
+        <button
+          type="button"
+          onClick={() => setShowPhoto((prev) => !prev)}
+          aria-pressed={!showPhoto}
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 px-4 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-zinc-700 dark:bg-[#18181b] dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:text-white"
+        >
+          {showPhoto ? (
+            <>
+              <EyeOff aria-hidden="true" className="h-4 w-4 text-[#9E7812] dark:text-[#f5c451]" />
+              <span>{t("hidePhoto")}</span>
+            </>
+          ) : (
+            <>
+              <Eye aria-hidden="true" className="h-4 w-4 text-[#9E7812] dark:text-[#f5c451]" />
+              <span>{t("showPhoto")}</span>
+            </>
+          )}
+        </button>
       </div>
 
-      {!cardGenerated ? (
-        <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-xl border border-dashed border-zinc-300 bg-zinc-50/70 p-4 sm:flex-row sm:items-center sm:p-5 dark:border-white/15 dark:bg-[#09090b]">
-          <p className="text-xs leading-relaxed text-zinc-600 sm:text-sm dark:text-zinc-400">
-            {t("onDemandHint")}
-          </p>
-
-          <button
-            type="button"
-            disabled={rendering}
-            onClick={handleGenerateCard}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
-          >
-            {rendering ? (
-              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles aria-hidden="true" className="h-4 w-4" />
-            )}
-            <span>{t("generateMogCard")}</span>
-          </button>
+      <div className="mt-5 grid items-center gap-6 lg:grid-cols-[260px_1fr]">
+        <div className="relative mx-auto w-full max-w-[260px] overflow-hidden rounded-xl border border-zinc-200 bg-[#09090b] dark:border-zinc-800">
+          {previewUrl ? (
+            <img
+              src={previewUrl}
+              alt="Downloadable PSL Scorecard Preview"
+              width={260}
+              height={325}
+              className="h-auto w-full object-cover"
+            />
+          ) : (
+            <div className="flex aspect-[4/5] items-center justify-center text-xs text-zinc-500">
+              <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-[#D4AF37]" />
+            </div>
+          )}
+          {rendering && previewUrl ? (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
+              <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-[#D4AF37]" />
+            </div>
+          ) : null}
         </div>
-      ) : (
-        <div className="mt-5 grid items-center gap-6 lg:grid-cols-[260px_1fr]">
-          <div className="relative mx-auto w-full max-w-[260px] overflow-hidden rounded-xl border border-zinc-200 bg-[#09090b] dark:border-zinc-800">
-            {previewUrl ? (
-              <img
-                src={previewUrl}
-                alt="Downloadable PSL Scorecard Preview"
-                width={260}
-                height={325}
-                className="h-auto w-full object-cover"
-              />
-            ) : (
-              <div className="flex aspect-[4/5] items-center justify-center text-xs text-zinc-500">
-                {rendering ? "Rendering…" : "Preview"}
-              </div>
-            )}
-            {rendering && previewUrl ? (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
-                <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-[#D4AF37]" />
-              </div>
+
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={downloading}
+              onClick={handleDownload}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+            >
+              {downloading ? (
+                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download aria-hidden="true" className="h-4 w-4" />
+              )}
+              <span>{t("downloadPng")}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={sharingChallenge}
+              onClick={handleShareChallenge}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-5 text-sm font-semibold text-[#8B670B] transition-colors hover:bg-[#D4AF37]/20 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-[#D4AF37]/45 dark:text-[#F6D365] dark:hover:bg-[#D4AF37]/20"
+            >
+              {sharingChallenge ? (
+                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              ) : copied ? (
+                <Check
+                  aria-hidden="true"
+                  className="h-4 w-4 text-emerald-500 dark:text-emerald-400"
+                />
+              ) : (
+                <Share2 aria-hidden="true" className="h-4 w-4" />
+              )}
+              <span>
+                {copied ? t("copied") : t("shareChallengeBtn")}
+              </span>
+            </button>
+
+            {!isPro && isTrialActive && !isTrialGoldActive ? (
+              <button
+                type="button"
+                disabled={activatingGold}
+                onClick={handleActivateTrialGold}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#B88B22] px-5 text-sm font-semibold text-[#0A0B0E] shadow-xs transition-opacity hover:opacity-95 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
+              >
+                {activatingGold ? (
+                  <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Crown aria-hidden="true" className="h-4 w-4" />
+                )}
+                <span>{t("activateTrialGoldBtn")}</span>
+              </button>
             ) : null}
           </div>
 
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                disabled={downloading}
-                onClick={handleDownload}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-[#E5C158] disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none"
-              >
-                {downloading ? (
-                  <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Download aria-hidden="true" className="h-4 w-4" />
-                )}
-                <span>{t("downloadPng")}</span>
-              </button>
+          <div className="space-y-1.5">
+            <p className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+              {isPro
+                ? t("unlimitedGoldenBadge")
+                : isTrialActive
+                  ? t("trialGoldCardsRemaining", {
+                      remaining: trialSharesRemaining,
+                      total: TRIAL_DAILY_SHARE_LIMIT,
+                    })
+                  : t("unlimitedStandardBadge")}
+            </p>
 
+            {!isLifetimePro ? (
               <button
                 type="button"
-                disabled={sharingChallenge}
-                onClick={handleShareChallenge}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-5 text-sm font-semibold text-[#8B670B] transition-colors hover:bg-[#D4AF37]/20 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-[#D4AF37]/45 dark:text-[#F6D365] dark:hover:bg-[#D4AF37]/20"
+                onClick={() => {
+                  const el =
+                    document.getElementById("pro-plan-cards") ??
+                    document.getElementById("pro-plans");
+                  if (el) {
+                    el.scrollIntoView({ behavior: "smooth", block: "start" });
+                  } else {
+                    onNeedUpgrade();
+                  }
+                }}
+                className="inline-flex items-center gap-1 text-start text-xs font-medium text-[#9E7812] underline decoration-[#D4AF37]/45 underline-offset-4 transition-colors hover:text-[#B88B22] hover:decoration-[#D4AF37] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-[#F6D365] dark:hover:text-[#FDE68A]"
               >
-                {sharingChallenge ? (
-                  <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                ) : copied ? (
-                  <Check
-                    aria-hidden="true"
-                    className="h-4 w-4 text-emerald-500 dark:text-emerald-400"
-                  />
-                ) : (
-                  <Share2 aria-hidden="true" className="h-4 w-4" />
-                )}
                 <span>
-                  {copied ? t("copied") : t("shareChallengeBtn")}
+                  {isPro || isTrialActive
+                    ? tNav("upgrade")
+                    : t("goProCardUpsell")}
                 </span>
               </button>
-            </div>
-
-            <div className="space-y-1.5">
-              <p className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-                {t("cardsRemaining", {
-                  remaining: sharesRemaining,
-                  total: activeShareLimit,
-                })}
-              </p>
-
-              {!isLifetimePro ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const el =
-                      document.getElementById("pro-plan-cards") ??
-                      document.getElementById("pro-plans");
-                    if (el) {
-                      el.scrollIntoView({ behavior: "smooth", block: "start" });
-                    } else {
-                      onNeedUpgrade();
-                    }
-                  }}
-                  className="inline-flex items-center gap-1 text-start text-xs font-medium text-[#9E7812] underline decoration-[#D4AF37]/45 underline-offset-4 transition-colors hover:text-[#B88B22] hover:decoration-[#D4AF37] focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-[#F6D365] dark:hover:text-[#FDE68A]"
-                >
-                  <span>
-                    {isPro || isTrialActive
-                      ? tNav("upgrade")
-                      : t("goProCardUpsell")}
-                  </span>
-                </button>
-              ) : null}
-            </div>
+            ) : null}
           </div>
         </div>
-      )}
+      </div>
 
       {limitError ? (
         <p className="mt-3 text-xs text-amber-600 dark:text-amber-400" aria-live="polite">
-          {isPro
-            ? t("proShareLimitReached")
-            : isTrialActive
-              ? t("trialShareLimitReached")
-              : t("shareLimitReached")}
+          {t("trialShareLimitReached")}
         </p>
       ) : shareError ? (
         <p className="mt-3 text-xs text-red-600 dark:text-red-400" aria-live="polite">

@@ -41,14 +41,14 @@
     "challengeBanner": "Mode défi : Battez {score} / 10 — Pensez-vous faire mieux ?",
     "privacyBadge": "Analyse IA éphémère — vos photos ne sont jamais stockées",
     "dailyLimits": "{scansRemaining} / {scanLimit} scans gratuits restants · {sharesRemaining} / {shareLimit} partages restants",
-    "proLimits": "100 scans/jour · 10 Cartes Mog Pro/jour · 5 Comparaisons/jour",
+    "proLimits": "150 Scans/Jour · Cartes Mog Dorées Pro Illimitées · 15 Comparaisons/Jour",
     "authorityNote": "Score absolu FPR propulsé par notre moteur d'IA hybride, calibré strictement selon les critères de la communauté PSL.",
     "tagline": "Propulsé par notre moteur d'IA hybride · Calibré strictement selon les critères PSL",
     "tagZeroLogin": "Sans Inscription",
     "tagNoStorage": "Photos Jamais Stockées",
     "tagHybridPsl": "Télémétrie PSL 478 Points",
-    "liveLimitsFree": "{scansRemaining} Scans · {sharesRemaining} Cartes",
-    "liveLimitsPro": "{scansRemaining} Scans · {sharesRemaining} Cartes · {comparisonsRemaining} Comp.",
+    "liveLimitsFree": "{scansRemaining} Scans · Cartes Mog Illimitées",
+    "liveLimitsPro": "{scansRemaining} Scans · Cartes Or Illimitées · {comparisonsRemaining} Comparaisons",
     "resetsUtc": "Réinitialisation 00:00 UTC",
     "liveLimitsTrial": "{scansRemaining} Scans · {sharesRemaining} Cartes Or · {comparisonsRemaining} Comparaisons",
     "trialCountdownBanner": "Essai 24h actif · {timeLeft} restant",
@@ -70,13 +70,13 @@
     "scoringAi": "Évaluation par IA Hybride…",
     "analyzing": "Cartographie des 478 repères 3D…",
     "modelLoading": "Détection du visage...",
-    "limitReached": "Vous avez atteint les 5 scans gratuits du jour. Passez à Pro pour 100 scans/jour ou attendez 00h00 UTC.",
+    "limitReached": "Limite de 5 scans gratuits atteinte aujourd'hui. Passez à Pro pour 150 scans/jour ou attendez 00:00 UTC.",
     "noFaceError": "Aucun visage net détecté — importez une photo de face.",
     "angledPoseTip": "Pose inclinée détectée — votre score n'est pas pénalisé, même si une photo bien de face offre l'analyse géométrique la plus précise.",
     "poseWarning": "Inclinaison détectée ({yaw}° lacet / {roll}° roulis). Un visage bien droit garantit la meilleure précision.",
-    "proLimitReached": "Vous avez atteint la limite de 100 scans Pro aujourd'hui. Le quota se réinitialise chaque jour.",
+    "proLimitReached": "Limite de 150 scans Pro atteinte aujourd'hui. Réinitialisation automatique à 00:00 UTC.",
     "disclaimer": "Ce score reflète uniquement la géométrie faciale selon les critères esthétiques PSL — il ne mesure ni votre valeur personnelle ni votre personnalité, et l'attractivité varie toujours selon les préférences de chacun.",
-    "trialLimitReached": "Limite de 15 scans d'essai atteinte aujourd'hui. Passez à FPR+ Pro pour 100/jour ou attendez 00:00 UTC."
+    "trialLimitReached": "Limite de 15 scans d'essai atteinte aujourd'hui. Passez à FPR+ Pro pour 150/jour ou attendez 00:00 UTC."
   },
   "results": {
     "scoreLabel": "Note Faciale Calibrée",
@@ -120,8 +120,8 @@
     },
     "telemetryEyebrow": "SCORE CALIBRÉ FPR",
     "getMogCardCta": "Obtenir ma Carte Mog",
-    "mogCardQuotaFree": "{remaining} / {limit} cartes restantes aujourd'hui ({proLimit}/jour sur FPR+)",
-    "mogCardQuotaPro": "{remaining} / {limit} cartes restantes aujourd'hui · FPR+",
+    "mogCardQuotaFree": "Cartes Standard Illimitées (Dorées sur FPR+)",
+    "mogCardQuotaPro": "Cartes Mog Dorées Pro Illimitées · FPR+",
     "mogCardQuotaTrial": "{remaining} / {limit} cartes dorées aujourd'hui · Essai 24h",
     "compareTrialAction": "Comparer Passé vs. Présent ({remaining} / {total} essai)",
     "trialGuideQuotaRemaining": "{remaining} / {limit} Guide Personnel gratuit dans l'essai 24h",
@@ -198,7 +198,11 @@
     "cardsRemainingShort": "{remaining} / {total} restantes aujourd'hui",
     "onDemandHint": "Générez votre carte Mog vérifiée à la demande (utilise 1 crédit carte quotidien).",
     "goProCardUpsell": "Passez à FPR+ pour la Carte Mog Dorée →",
-    "trialShareLimitReached": "Limite de 3 Cartes Mog Dorées atteinte pour votre essai 24h. Passez à FPR+ Pro pour 10/jour."
+    "trialShareLimitReached": "Limite de 3 Cartes Mog Dorées atteinte pour votre essai 24h. Passez à FPR+ Pro pour des cartes dorées illimitées.",
+    "unlimitedStandardBadge": "Cartes Mog Standard Illimitées (auto-générées)",
+    "unlimitedGoldenBadge": "Cartes Mog Dorées Pro Illimitées · FPR+",
+    "trialGoldCardsRemaining": "{remaining} / {total} Cartes Mog Dorées Pro aujourd'hui · Essai 24h",
+    "activateTrialGoldBtn": "Débloquer la Carte Pro Dorée"
   },
   "auth": {
     "modalTitle": "Enregistrez et Débloquez Votre Programme",
@@ -218,7 +222,7 @@
   },
   "coaching": {
     "unlockTitle": "Passer à FPR+ PRO",
-    "unlockDesc": "Débloquez +95 scans/jour, +8 Cartes Mog Or Pro/jour, +5 comparaisons IA Passé vs. Présent/jour et votre rang centile exact.",
+    "unlockDesc": "Débloquez 150 scans/jour, Cartes Mog Standard et Dorées Pro Illimitées, 15 comparaisons IA Passé vs. Présent/jour et votre rang percentile exact.",
     "payCta": "Débloquer l'Accès Pro — {price}",
     "processing": "Ouverture du paiement sécurisé…",
     "quizTitle": "Comparez Votre Passé — Moteur Glow-Up & Progression",
@@ -232,7 +236,7 @@
     "verifyingPayment": "Vérification du paiement et activation Pro…",
     "checkoutDescription": "Pass d'accès PRO Free PSL Ratings",
     "proEngineTag": "MOTEUR PRO PASSÉ VS. PRÉSENT",
-    "proBenefitsTag": "100 Scans/jour · 10 Cartes Mog Pro/jour · 5 Comparaisons/jour",
+    "proBenefitsTag": "150 Scans/Jour · Cartes Mog Dorées Illimitées · 15 Comparaisons/Jour",
     "errors": {
       "checkoutScript": "Impossible de charger le module de paiement sécurisé.",
       "createOrder": "Impossible de créer la commande de paiement.",
@@ -243,20 +247,20 @@
     "closeModal": "Fermer la fenêtre de mise à niveau",
     "plansLabel": "Choisir une formule Pro",
     "valueRows": {
-      "percentileTitle": "Rang Centile Exact",
-      "percentileDesc": "Débloquez votre classement mondial exact sous votre note calibrée 0–10.",
-      "zonesTitle": "+95 Scans Quotidiens (100/jour)",
-      "zonesDesc": "Passez de 5 à 100 scans basiques/jour pour suivre coiffure et lumière.",
-      "guideTitle": "+5 Comparaisons IA Passé vs. Présent/Jour",
-      "guideDesc": "Comparez vos photos Passé vs. Présent côte à côte pour votre % de progression.",
-      "scansTitle": "+8 Cartes Mog Or Pro/Jour (10/jour)",
-      "scansDesc": "Générez jusqu'à 10 Cartes Mog Or vérifiées/jour avec sceau Top %."
+      "percentileTitle": "Rang Percentile et Guide Personnel",
+      "percentileDesc": "Débloquez votre classement percentile mondial exact et votre guide personnalisé.",
+      "zonesTitle": "150 Scans Quotidiens",
+      "zonesDesc": "Passez de 5 à 150 scans/jour pour comparer lumière, coiffure et angles.",
+      "guideTitle": "15 Comparaisons IA Passé vs. Présent/Jour",
+      "guideDesc": "Comparez vos photos Passé vs. Présent côte à côte avec votre % exact de progression.",
+      "scansTitle": "Cartes Mog Standard et Dorées Pro Illimitées",
+      "scansDesc": "Cartes Standard Illimitées auto-générées plus Cartes Mog Dorées Pro Illimitées avec sceau Top %."
     },
     "plans": {
       "bestValue": "Meilleure Offre",
-      "featureScans": "+95 Scans Quotidiens ({limit}/jour)",
-      "featureGuide": "+{limit} Comparaisons IA Passé vs. Présent/Jour",
-      "featureCards": "+8 Cartes Mog Or Pro ({limit}/jour)",
+      "featureScans": "{limit} Scans Quotidiens",
+      "featureGuide": "{limit} Comparaisons IA Passé vs. Présent/Jour",
+      "featureCards": "Cartes Mog Standard et Dorées Pro Illimitées",
       "pro_1m": {
         "title": "Pro 1 Mois",
         "duration": "Accès 30 jours"
@@ -269,7 +273,7 @@
         "title": "Pro À Vie",
         "duration": "Accès permanent"
       },
-      "featurePercentile": "Rang Centile Exact",
+      "featurePercentile": "Rang Percentile et Guide Personnel",
       "currentPlanBadge": "Offre Active",
       "includedInHigherTier": "Inclus dans votre offre"
     },
@@ -283,7 +287,7 @@
     },
     "generatePlanLocked": "Importez les photos Passé et Présent pour comparer",
     "reportsQuotaBadge": "{remaining} / {total} comparaisons restantes aujourd'hui",
-    "reportsLimitReached": "Limite quotidienne de 5 comparaisons atteinte. Réinitialisation demain à 00:00 UTC.",
+    "reportsLimitReached": "Limite quotidienne de 15 comparaisons atteinte aujourd'hui. Réinitialisation demain à 00:00 UTC.",
     "banner": {
       "title": "Comparez Votre Passé — Moteur Glow-Up & Progression",
       "subtitle": "Importez une photo du passé et une photo actuelle. Notre IA calibrée PSL les compare côte à côte, calcule votre % d'évolution et identifie chaque progrès ou recul.",
@@ -296,7 +300,7 @@
       "signInDesc": "Connectez-vous avec Google ou Email OTP pour comparer vos photos Passé vs. Présent.",
       "signInCta": "Se connecter",
       "proRequiredHeading": "FPR+ PRO requis pour la comparaison Passé vs. Présent",
-      "proRequiredDesc": "Débloquez un pass Pro sur l'accueil pour accéder aux graphiques côte à côte, tableaux détaillés et 5 comparaisons/jour.",
+      "proRequiredDesc": "Débloquez un pass Pro sur l'accueil pour accéder aux courbes d'évolution et à 15 comparaisons/jour.",
       "proRequiredCta": "Voir les offres Pro"
     },
     "table": {
@@ -335,7 +339,7 @@
     },
     "trialBannerTag": "ESSAI 24H FPR+",
     "trialReportsQuotaBadge": "{remaining} / {total} comparaisons d'essai",
-    "trialReportsLimitReached": "Vous avez utilisé les 2 comparaisons de votre essai 24h. Passez à FPR+ Pro pour 5/jour."
+    "trialReportsLimitReached": "Vous avez utilisé les 2 comparaisons de votre essai 24h. Passez à FPR+ Pro pour 15/jour."
   },
   "seoGuide": {
     "title": "À propos de l'outil Free PSL Rating et de l'échelle PSL",
@@ -503,6 +507,7 @@
     "headline": "Vous avez utilisé vos 5 scans gratuits",
     "subtext": "Connectez-vous avec Google pour débloquer un essai gratuit FPR+ de 24 heures — Carte Mog Dorée, rang percentile et plus.",
     "cta": "Démarrer l'essai gratuit 24h avec Google",
-    "close": "Fermer"
+    "close": "Fermer",
+    "dismiss": "Voir mon score"
   }
 }

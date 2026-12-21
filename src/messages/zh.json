@@ -41,14 +41,14 @@
     "challengeBanner": "挑战模式：超越 {score} / 10 — 觉得你能赢过对方吗？",
     "privacyBadge": "临时 AI 分析 — 照片绝不存储",
     "dailyLimits": "今日剩余免费扫描：{scansRemaining} / {scanLimit} · 剩余分享次数：{sharesRemaining} / {shareLimit}",
-    "proLimits": "每日 100 次扫描 · 每日 10 张 Pro 认证 Mog 卡 · 每日 5 次对比",
+    "proLimits": "每日 150 次扫描 · 无限黄金 Pro 战绩卡 · 每日 15 次对比",
     "authorityNote": "FPR 绝对评分由混合 AI 引擎驱动，严格依据 PSL 社区美学标准校准。",
     "tagline": "由混合 AI 引擎驱动 · 严格按 PSL 社区标准校准",
     "tagZeroLogin": "无需注册",
     "tagNoStorage": "绝不存储照片",
     "tagHybridPsl": "478 点 PSL 精度检测",
-    "liveLimitsFree": "剩余 {scansRemaining} 次扫描 · {sharesRemaining} 张卡片",
-    "liveLimitsPro": "剩余 {scansRemaining} 扫描 · {sharesRemaining} 卡片 · {comparisonsRemaining} 对比",
+    "liveLimitsFree": "剩余 {scansRemaining} 次扫描 · 无限标准战绩卡",
+    "liveLimitsPro": "剩余 {scansRemaining} 次扫描 · 无限金卡 · {comparisonsRemaining} 次对比",
     "resetsUtc": "每日 00:00 UTC 重置",
     "liveLimitsTrial": "剩余 {scansRemaining} 次扫描 · {sharesRemaining} 张金卡 · {comparisonsRemaining} 次对比",
     "trialCountdownBanner": "24小时试用进行中 · 剩余 {timeLeft}",
@@ -70,13 +70,13 @@
     "scoringAi": "正在通过混合 AI 评估…",
     "analyzing": "正在测绘 478 个 3D 关键点…",
     "modelLoading": "正在检测人脸...",
-    "limitReached": "今日 5 次免费扫描已用完。解锁 Pro 享每日 100 次扫描，或等待 00:00 UTC 重置。",
+    "limitReached": "您已达到今日 5 次免费扫描上限。升级 Pro 可享每日 150 次扫描，或等待 00:00 UTC 重置。",
     "noFaceError": "未检测到清晰人脸 — 请上传正面清晰照片。",
     "angledPoseTip": "检测到侧脸或倾斜角度 — 您的评分不会因此扣分，但正面直视照片能提供最清晰的几何比例分析。",
     "poseWarning": "检测到头部偏转（偏航 {yaw}° / 倾斜 {roll}°），正对镜头可获得最高精度。",
-    "proLimitReached": "今日 100 次 Pro 扫描上限已用完，额度将于每日自动重置。",
+    "proLimitReached": "您已达到今日 150 次 Pro 扫描上限。每日额度将在 00:00 UTC 自动重置。",
     "disclaimer": "此评分仅反映 PSL 美学准则下的面部几何特征——它并不衡量您的个人价值或人格魅力，吸引力也始终因个人审美偏好而异。",
-    "trialLimitReached": "您已达到今日 15 次试用扫描上限。升级 FPR+ Pro 可享每日 100 次扫描，或等待 00:00 UTC 重置。"
+    "trialLimitReached": "您已达到今日 15 次试用扫描上限。升级 FPR+ Pro 可享每日 150 次扫描，或等待 00:00 UTC 重置。"
   },
   "results": {
     "scoreLabel": "校准面部评分",
@@ -120,8 +120,8 @@
     },
     "telemetryEyebrow": "FPR 校准评分",
     "getMogCardCta": "获取你的 Mog 卡片",
-    "mogCardQuotaFree": "今日剩余 {remaining} / {limit} 张卡片（FPR+ 每日 {proLimit} 张）",
-    "mogCardQuotaPro": "今日剩余 {remaining} / {limit} 张卡片 · FPR+",
+    "mogCardQuotaFree": "无限标准战绩卡（FPR+ 解锁黄金战绩卡）",
+    "mogCardQuotaPro": "无限黄金 Pro 战绩卡 · FPR+",
     "mogCardQuotaTrial": "今日剩余 {remaining} / {limit} 张黄金战绩卡 · 24h 试用",
     "compareTrialAction": "对比过去与现在（试用剩余 {remaining} / {total}）",
     "trialGuideQuotaRemaining": "24小时试用内剩余 {remaining} / {limit} 次免费指导报告",
@@ -198,7 +198,11 @@
     "cardsRemainingShort": "今日剩余 {remaining} / {total}",
     "onDemandHint": "按需生成专属豪华认证 Mog 评分卡（每次消耗 1 张每日卡片额度）。",
     "goProCardUpsell": "升级 FPR+ 解锁黄金 Mog 卡 →",
-    "trialShareLimitReached": "您已用完 24 小时试用的 3 张黄金战绩卡上限。升级 FPR+ Pro 可享每日 10 张。"
+    "trialShareLimitReached": "您已用完 24 小时试用的 3 张黄金战绩卡上限。升级 FPR+ Pro 可享无限黄金战绩卡。",
+    "unlimitedStandardBadge": "无限标准战绩卡（自动生成）",
+    "unlimitedGoldenBadge": "无限黄金 Pro 战绩卡 · FPR+",
+    "trialGoldCardsRemaining": "今日剩余 {remaining} / {total} 张黄金 Pro 战绩卡 · 24h 试用",
+    "activateTrialGoldBtn": "解锁黄金 Pro 战绩卡"
   },
   "auth": {
     "modalTitle": "保存结果并解锁你的提升计划",
@@ -218,7 +222,7 @@
   },
   "coaching": {
     "unlockTitle": "升级至 FPR+ PRO",
-    "unlockDesc": "解锁每日 +95 次扫描、每日 +8 张 Pro 金卡、每日 +5 次过去对比与精确百分位排名。",
+    "unlockDesc": "解锁每日 150 次扫描、无限标准与黄金 Pro 战绩卡、每日 15 次过去与现在 AI 对比，以及您的精确钟形曲线百分位排名。",
     "payCta": "解锁 Pro 权限 — {price}",
     "processing": "正在打开安全结账…",
     "quizTitle": "对比过去 — 颜值蜕变与进阶分析引擎",
@@ -232,7 +236,7 @@
     "verifyingPayment": "正在验证付款并激活 Pro…",
     "checkoutDescription": "Free PSL Ratings PRO 永久/限时通行证",
     "proEngineTag": "过去与现在对比引擎",
-    "proBenefitsTag": "每日 100 次扫描 · 每日 10 张 Pro 认证 Mog 卡 · 每日 5 次过去对比",
+    "proBenefitsTag": "每日 150 次扫描 · 无限黄金 Pro 战绩卡 · 每日 15 次对比",
     "errors": {
       "checkoutScript": "无法加载安全结账组件。",
       "createOrder": "无法创建支付订单。",
@@ -243,20 +247,20 @@
     "closeModal": "关闭升级弹窗",
     "plansLabel": "选择 Pro 通行方案",
     "valueRows": {
-      "percentileTitle": "精确正态分布百分位排名",
-      "percentileDesc": "在 0–10 评分下方解锁您的精确全球超越百分比。",
-      "zonesTitle": "+95 次每日扫描（共 100 次/天）",
-      "zonesDesc": "每日上限由 5 次提升至 100 次，随时对比发型、光线与造型变化。",
-      "guideTitle": "+5 次过去与现在 AI 对比/天",
-      "guideDesc": "并排对比过去与现在照片，量化蜕变百分比与下一等级针对性修复方案。",
-      "scansTitle": "+8 张 Pro 金色 Mog 卡/天（共 10 张/天）",
-      "scansDesc": "每天生成最多 10 张带有顶部百分位印章的 Pro 金色认证卡片。"
+      "percentileTitle": "百分位排名与提升指导",
+      "percentileDesc": "解锁全球精确百分位排名及完整个人面部提升指导。",
+      "zonesTitle": "每日 150 次扫描",
+      "zonesDesc": "从每日 5 次扩展至 150 次基础扫描，轻松测试光线、发型与角度。",
+      "guideTitle": "每日 15 次过去与现在 AI 对比",
+      "guideDesc": "并排对比过去与现在照片，获取精确提升百分比与针对性建议。",
+      "scansTitle": "无限标准与黄金 Pro 战绩卡",
+      "scansDesc": "自动生成无限标准战绩卡，并享无限带有 Top % 标识的黄金 Pro 战绩卡。"
     },
     "plans": {
       "bestValue": "超值推荐",
-      "featureScans": "+95 次每日扫描（{limit} 次/天）",
-      "featureGuide": "+{limit} 次过去与现在 AI 对比/天",
-      "featureCards": "+8 张 Pro 金色 Mog 卡（{limit} 张/天）",
+      "featureScans": "每日 {limit} 次扫描",
+      "featureGuide": "每日 {limit} 次过去与现在 AI 对比",
+      "featureCards": "无限标准与黄金 Pro 战绩卡",
       "pro_1m": {
         "title": "1 个月 Pro",
         "duration": "30 天使用权"
@@ -269,7 +273,7 @@
         "title": "终身版 Pro",
         "duration": "永久使用权"
       },
-      "featurePercentile": "精确正态分布百分位排名",
+      "featurePercentile": "百分位排名与提升指导",
       "currentPlanBadge": "当前方案",
       "includedInHigherTier": "已包含在当前方案中"
     },
@@ -283,7 +287,7 @@
     },
     "generatePlanLocked": "上传过去与现在两张照片以解锁对比",
     "reportsQuotaBadge": "今日剩余 {remaining} / {total} 次对比",
-    "reportsLimitReached": "今日已达 5 次过去与现在对比上限，将于明日 00:00 UTC 重置。",
+    "reportsLimitReached": "今日已达 15 次过去与现在对比上限。将于明日 00:00 UTC 重置。",
     "banner": {
       "title": "对比过去 — 颜值蜕变与进阶分析引擎",
       "subtitle": "上传一张过去照片和一张现在照片。经PSL严格校准的AI将并排对比两者，计算您的准确进步百分比，并指出提升或退步的具体细节。",
@@ -296,7 +300,7 @@
       "signInDesc": "使用 Google 或邮箱验证码登录，并排对比过去与现在照片并解锁进阶报告。",
       "signInCta": "登录",
       "proRequiredHeading": "需要 FPR+ PRO 才能使用过去与现在对比",
-      "proRequiredDesc": "在首页解锁 Pro 通行证即可使用并排进步图表、详细对比表格与每日 5 次对比分析。",
+      "proRequiredDesc": "在主页解锁 Pro 方案即可使用面部蜕变对比图表、详细评估表及每日 15 次对比。",
       "proRequiredCta": "查看 Pro 方案"
     },
     "table": {
@@ -335,7 +339,7 @@
     },
     "trialBannerTag": "24H FPR+ 试用",
     "trialReportsQuotaBadge": "试用剩余 {remaining} / {total} 次对比",
-    "trialReportsLimitReached": "您已用完 24 小时试用内的 2 次过去与现在对比。升级 FPR+ Pro 可享每日 5 次。"
+    "trialReportsLimitReached": "您已用完 24 小时试用内的 2 次过去与现在对比。升级 FPR+ Pro 可享每日 15 次。"
   },
   "seoGuide": {
     "title": "关于 Free PSL Rating 工具与 PSL 评分标准",
@@ -503,6 +507,7 @@
     "headline": "您已用完全部 5 次免费扫描",
     "subtext": "使用 Google 登录即可解锁免费 24 小时 FPR+ 试用 — 黄金战绩卡、全球百分位排名及更多功能。",
     "cta": "使用 Google 开启 24 小时免费试用",
-    "close": "关闭"
+    "close": "关闭",
+    "dismiss": "查看我的评分"
   }
 }

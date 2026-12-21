@@ -51,7 +51,6 @@ import {
 import {
   PRO_DAILY_COMPARISON_LIMIT,
   PRO_DAILY_SCAN_LIMIT,
-  PRO_DAILY_SHARE_LIMIT,
   TEMP_BYPASS_ALL_LIMITS,
   TRIAL_COMPARISON_LIMIT,
   TRIAL_DAILY_SCAN_LIMIT,
@@ -63,7 +62,6 @@ import {
 } from "@/lib/plans";
 import {
   FREE_DAILY_SCAN_LIMIT,
-  FREE_DAILY_SHARE_LIMIT,
   calibratePslScores,
   getScoreBarGradient,
   getTierLabel,
@@ -790,11 +788,13 @@ export function PslScannerClient({
         );
       }
 
+      let resolvedScansUsed = usage.scansUsed;
       if (isPro || isTrialActive || !TEMP_BYPASS_FREE_SCAN_LIMIT) {
+        resolvedScansUsed =
+          serverScansUsed !== null ? serverScansUsed : usage.scansUsed + 1;
         const nextUsage: DailyUsageState = {
           date: usage.date,
-          scansUsed:
-            serverScansUsed !== null ? serverScansUsed : usage.scansUsed + 1,
+          scansUsed: resolvedScansUsed,
           sharesUsed:
             serverSharesUsed !== null ? serverSharesUsed : usage.sharesUsed,
         };
@@ -809,6 +809,20 @@ export function PslScannerClient({
           block: "start",
         });
       });
+
+      // Proactively open the 24h Trial popup right after a guest finishes their 5th scan
+      if (
+        !TEMP_BYPASS_ALL_LIMITS &&
+        !isPro &&
+        !isTrialActive &&
+        !userEmail &&
+        resolvedScansUsed >= FREE_DAILY_SCAN_LIMIT
+      ) {
+        window.setTimeout(() => {
+          setGuestTrialError(null);
+          setGuestLimitModalOpen(true);
+        }, 450);
+      }
     } catch (err) {
       setScanError(
         err instanceof Error ? err.message : tScan("noFaceError")
@@ -1015,12 +1029,11 @@ export function PslScannerClient({
       return true;
     }
 
-    const shareLimit = isPro
-      ? PRO_DAILY_SHARE_LIMIT
-      : isTrialActive
-        ? TRIAL_DAILY_SHARE_LIMIT
-        : FREE_DAILY_SHARE_LIMIT;
-    if (usage.sharesUsed >= shareLimit) return false;
+    // Standard Mog Cards (Free/Guest) and Golden Pro Mog Cards (Paid Pro) are unlimited;
+    // only active 24h Trial Golden Mog Cards are capped at TRIAL_DAILY_SHARE_LIMIT (3/day).
+    if (!isPro && isTrialActive && usage.sharesUsed >= TRIAL_DAILY_SHARE_LIMIT) {
+      return false;
+    }
 
     const res = await fetch("/api/limits", {
       method: "POST",
@@ -1028,7 +1041,7 @@ export function PslScannerClient({
       body: JSON.stringify({ action: "share" }),
     }).catch(() => null);
 
-    if (res && res.status === 429) return false;
+    if (res && res.status === 429 && !isPro && isTrialActive) return false;
 
     const data =
       res && res.ok
@@ -1154,22 +1167,9 @@ export function PslScannerClient({
 
   const handleShareChallengeBack = async () => {
     if (!scanResult || counterSharing) return;
-    const shareLimit = isPro
-      ? PRO_DAILY_SHARE_LIMIT
-      : isTrialActive
-        ? TRIAL_DAILY_SHARE_LIMIT
-        : FREE_DAILY_SHARE_LIMIT;
-    if (!TEMP_BYPASS_ALL_LIMITS && usage.sharesUsed >= shareLimit) {
-      document
-        .getElementById("mog-card-section")
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
 
     setCounterSharing(true);
     try {
-      const ok = await handleShareRecorded();
-      if (!ok) return;
       const displayName =
         userName?.trim() || (userEmail ? userEmail.split("@")[0] : "Challenger");
       const created = await createChallengeLink({
@@ -1208,7 +1208,6 @@ export function PslScannerClient({
   );
 
   const scansRemaining = Math.max(0, FREE_DAILY_SCAN_LIMIT - usage.scansUsed);
-  const sharesRemaining = Math.max(0, FREE_DAILY_SHARE_LIMIT - usage.sharesUsed);
   const trialScansRemaining = Math.max(0, TRIAL_DAILY_SCAN_LIMIT - usage.scansUsed);
   const trialSharesRemaining = Math.max(0, TRIAL_DAILY_SHARE_LIMIT - usage.sharesUsed);
   const trialComparisonsRemaining = Math.max(
@@ -1217,7 +1216,6 @@ export function PslScannerClient({
   );
   const trialGuidesRemaining = Math.max(0, TRIAL_GUIDE_LIMIT - guidesUsed);
   const proScansRemaining = Math.max(0, PRO_DAILY_SCAN_LIMIT - usage.scansUsed);
-  const proSharesRemaining = Math.max(0, PRO_DAILY_SHARE_LIMIT - usage.sharesUsed);
   const proComparisonsRemaining = Math.max(
     0,
     PRO_DAILY_COMPARISON_LIMIT - reportsUsedToday
@@ -1340,7 +1338,6 @@ export function PslScannerClient({
                   <span>
                     {tHero("liveLimitsPro", {
                       scansRemaining: proScansRemaining,
-                      sharesRemaining: proSharesRemaining,
                       comparisonsRemaining: proComparisonsRemaining,
                     })}
                   </span>
@@ -1361,7 +1358,6 @@ export function PslScannerClient({
                   <span>
                     {tHero("liveLimitsFree", {
                       scansRemaining,
-                      sharesRemaining,
                     })}
                   </span>
                 </div>
@@ -1723,20 +1719,13 @@ export function PslScannerClient({
                         </button>
                         <p className="text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
                           {isPro
-                            ? tRes("mogCardQuotaPro", {
-                                remaining: proSharesRemaining,
-                                limit: PRO_DAILY_SHARE_LIMIT,
-                              })
+                            ? tRes("mogCardQuotaPro")
                             : isTrialActive
                               ? tRes("mogCardQuotaTrial", {
                                   remaining: trialSharesRemaining,
                                   limit: TRIAL_DAILY_SHARE_LIMIT,
                                 })
-                              : tRes("mogCardQuotaFree", {
-                                  remaining: sharesRemaining,
-                                  limit: FREE_DAILY_SHARE_LIMIT,
-                                  proLimit: PRO_DAILY_SHARE_LIMIT,
-                                })}
+                              : tRes("mogCardQuotaFree")}
                         </p>
                       </div>
                     </div>
@@ -2226,6 +2215,14 @@ export function PslScannerClient({
                   <Sparkles aria-hidden="true" className="h-4 w-4" />
                 )}
                 <span>{tTrialModal("cta")}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setGuestLimitModalOpen(false)}
+                className="flex h-10 w-full items-center justify-center rounded-full border border-zinc-200 bg-zinc-50 px-5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              >
+                {tTrialModal("dismiss")}
               </button>
 
               {guestTrialError ? (
