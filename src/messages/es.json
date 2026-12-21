@@ -119,7 +119,7 @@
       "miscellaneous": "Detalles finales que abarcan la zona ocular, claridad de piel, contraste facial y marco del cabello."
     },
     "telemetryEyebrow": "PUNTUACIÓN CALIBRADA FPR",
-    "getMogCardCta": "Obtén tu Tarjeta Mog",
+    "getMogCardCta": "Reta a tus amigos",
     "mogCardQuotaFree": "Tarjetas Estándar Ilimitadas (Doradas en FPR+)",
     "mogCardQuotaPro": "Tarjetas Mog Doradas Pro Ilimitadas · FPR+",
     "mogCardQuotaTrial": "{remaining} / {limit} tarjetas doradas hoy · Prueba 24h",
@@ -260,7 +260,7 @@
       "bestValue": "Mejor Valor",
       "featureScans": "{limit} Escaneos Diarios",
       "featureGuide": "{limit} Comparaciones IA Pasado vs. Presente/Día",
-      "featureCards": "Tarjetas Mog Estándar y Doradas Pro Ilimitadas",
+      "featureCards": "Tarjetas Mog Doradas Pro",
       "pro_1m": {
         "title": "Pro 1 Mes",
         "duration": "30 días de acceso"

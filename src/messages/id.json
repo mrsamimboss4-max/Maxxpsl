@@ -119,7 +119,7 @@
       "miscellaneous": "Sentuhan akhir estetika meliputi area mata, kejernihan kulit, kontras wajah, dan bingkai rambut."
     },
     "telemetryEyebrow": "SKOR TERKALIBRASI FPR",
-    "getMogCardCta": "Ambil Kartu Mog Kamu",
+    "getMogCardCta": "Tantang Teman",
     "mogCardQuotaFree": "Kartu Standar Tanpa Batas (Kartu Emas di FPR+)",
     "mogCardQuotaPro": "Kartu Mog Emas Pro Tanpa Batas · FPR+",
     "mogCardQuotaTrial": "{remaining} / {limit} kartu emas tersisa hari ini · Uji coba 24j",
@@ -260,7 +260,7 @@
       "bestValue": "Paling Hemat",
       "featureScans": "{limit} Pindai Harian",
       "featureGuide": "{limit} Perbandingan AI Dulu vs. Kini/Hari",
-      "featureCards": "Kartu Mog Standar & Emas Pro Tanpa Batas",
+      "featureCards": "Kartu Mog Emas Pro",
       "pro_1m": {
         "title": "Pro 1 Bulan",
         "duration": "Akses 30 hari"

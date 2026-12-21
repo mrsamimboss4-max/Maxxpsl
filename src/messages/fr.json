@@ -119,7 +119,7 @@
       "miscellaneous": "Finitions esthétiques incluant le regard, la netteté de peau, le contraste facial et l'encadrement capillaire."
     },
     "telemetryEyebrow": "SCORE CALIBRÉ FPR",
-    "getMogCardCta": "Obtenir ma Carte Mog",
+    "getMogCardCta": "Défier mes amis",
     "mogCardQuotaFree": "Cartes Standard Illimitées (Dorées sur FPR+)",
     "mogCardQuotaPro": "Cartes Mog Dorées Pro Illimitées · FPR+",
     "mogCardQuotaTrial": "{remaining} / {limit} cartes dorées aujourd'hui · Essai 24h",
@@ -260,7 +260,7 @@
       "bestValue": "Meilleure Offre",
       "featureScans": "{limit} Scans Quotidiens",
       "featureGuide": "{limit} Comparaisons IA Passé vs. Présent/Jour",
-      "featureCards": "Cartes Mog Standard et Dorées Pro Illimitées",
+      "featureCards": "Cartes Mog Dorées Pro",
       "pro_1m": {
         "title": "Pro 1 Mois",
         "duration": "Accès 30 jours"

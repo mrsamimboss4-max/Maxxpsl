@@ -119,7 +119,7 @@
       "miscellaneous": "Финальные детали эстетики: зона глаз, чистота кожи, лицевой контраст и обрамление волосами."
     },
     "telemetryEyebrow": "КАЛИБРОВАННЫЙ БАЛЛ FPR",
-    "getMogCardCta": "Получить Mog-карту",
+    "getMogCardCta": "Бросить вызов друзьям",
     "mogCardQuotaFree": "Безлимит стандартных карт (Золотые на FPR+)",
     "mogCardQuotaPro": "Безлимит золотых Pro Mog-карт · FPR+",
     "mogCardQuotaTrial": "{remaining} / {limit} золотых карт сегодня · Пробный 24ч",
@@ -260,7 +260,7 @@
       "bestValue": "Лучший выбор",
       "featureScans": "{limit} сканов в день",
       "featureGuide": "{limit} сравнений Прошлое vs. Настоящее/день",
-      "featureCards": "Безлимит стандартных и золотых Pro Mog-карт",
+      "featureCards": "Золотые Pro Mog-карты",
       "pro_1m": {
         "title": "Pro 1 Месяц",
         "duration": "Доступ на 30 дней"

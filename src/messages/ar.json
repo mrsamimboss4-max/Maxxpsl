@@ -119,7 +119,7 @@
       "miscellaneous": "اللمسات الجمالية النهائية التي تشمل منطقة العين وصفاء البشرة والتباين وتنسيق الشعر."
     },
     "telemetryEyebrow": "نتيجة FPR المعايرة",
-    "getMogCardCta": "احصل على بطاقة Mog",
+    "getMogCardCta": "تحدَّ الأصدقاء",
     "mogCardQuotaFree": "بطاقات قياسية غير محدودة (ذهبية على FPR+)",
     "mogCardQuotaPro": "بطاقات Mog ذهبية Pro غير محدودة · FPR+",
     "mogCardQuotaTrial": "متبقي {remaining} / {limit} بطاقات ذهبية اليوم · تجربة 24 ساعة",
@@ -260,7 +260,7 @@
       "bestValue": "أفضل قيمة",
       "featureScans": "{limit} فحص يومي",
       "featureGuide": "{limit} مقارنة الماضي والحاضر يومياً",
-      "featureCards": "بطاقات Mog القياسية والذهبية Pro غير محدودة",
+      "featureCards": "بطاقات Mog الذهبية Pro",
       "pro_1m": {
         "title": "Pro شهر واحد",
         "duration": "صلاحية 30 يوماً"

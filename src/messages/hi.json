@@ -119,7 +119,7 @@
       "miscellaneous": "आंखों के क्षेत्र, त्वचा की स्पष्टता, फेशियल कॉन्ट्रास्ट और हेयर फ्रेमिंग की फिनिशिंग।"
     },
     "telemetryEyebrow": "FPR कैलिब्रेटेड स्कोर",
-    "getMogCardCta": "अपना Mogg कार्ड पाएं",
+    "getMogCardCta": "दोस्तों को चैलेंज करें",
     "mogCardQuotaFree": "अनलिमिटेड स्टैंडर्ड कार्ड (FPR+ पर गोल्डन कार्ड)",
     "mogCardQuotaPro": "अनलिमिटेड गोल्डन Pro मॉग कार्ड · FPR+",
     "mogCardQuotaTrial": "आज {remaining} / {limit} गोल्डन कार्ड बाकी · 24h ट्रायल",
@@ -260,7 +260,7 @@
       "bestValue": "सर्वश्रेष्ठ वैल्यू",
       "featureScans": "{limit} दैनिक स्कैन",
       "featureGuide": "{limit} Past-vs-Present AI तुलना/दिन",
-      "featureCards": "अनलिमिटेड स्टैंडर्ड और गोल्डन Pro मॉग कार्ड",
+      "featureCards": "गोल्डन Pro मॉग कार्ड",
       "pro_1m": {
         "title": "1-महीना Pro",
         "duration": "30 दिनों का एक्सेस"

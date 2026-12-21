@@ -119,7 +119,7 @@
       "miscellaneous": "涵盖眼部形态、肤质透亮度、面部对比度与发型修饰的细节加分。"
     },
     "telemetryEyebrow": "FPR 校准评分",
-    "getMogCardCta": "获取你的 Mog 卡片",
+    "getMogCardCta": "向好友发起挑战",
     "mogCardQuotaFree": "无限标准战绩卡（FPR+ 解锁黄金战绩卡）",
     "mogCardQuotaPro": "无限黄金 Pro 战绩卡 · FPR+",
     "mogCardQuotaTrial": "今日剩余 {remaining} / {limit} 张黄金战绩卡 · 24h 试用",
@@ -260,7 +260,7 @@
       "bestValue": "超值推荐",
       "featureScans": "每日 {limit} 次扫描",
       "featureGuide": "每日 {limit} 次过去与现在 AI 对比",
-      "featureCards": "无限标准与黄金 Pro 战绩卡",
+      "featureCards": "黄金 Pro 战绩卡",
       "pro_1m": {
         "title": "1 个月 Pro",
         "duration": "30 天使用权"

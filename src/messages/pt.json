@@ -119,7 +119,7 @@
       "miscellaneous": "Acabamento estético que abrange área dos olhos, clareza da pele, contraste facial e moldura do cabelo."
     },
     "telemetryEyebrow": "PONTUAÇÃO CALIBRADA FPR",
-    "getMogCardCta": "Pegar meu Cartão Mog",
+    "getMogCardCta": "Desafiar Amigos",
     "mogCardQuotaFree": "Cards Padrão Ilimitados (Dourados no FPR+)",
     "mogCardQuotaPro": "Mog Cards Dourados Pro Ilimitados · FPR+",
     "mogCardQuotaTrial": "{remaining} / {limit} cards dourados hoje · Teste 24h",
@@ -260,7 +260,7 @@
       "bestValue": "Melhor Valor",
       "featureScans": "{limit} Scans Diários",
       "featureGuide": "{limit} Comparações IA Passado vs. Presente/Dia",
-      "featureCards": "Mog Cards Padrão e Dourados Pro Ilimitados",
+      "featureCards": "Mog Cards Dourados Pro",
       "pro_1m": {
         "title": "Pro 1 Mês",
         "duration": "30 dias de acesso"

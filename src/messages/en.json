@@ -119,7 +119,7 @@
       "miscellaneous": "Finishing aesthetics covering eye area, skin clarity, facial contrast, and hair framing."
     },
     "telemetryEyebrow": "FPR CALIBRATED SCORE",
-    "getMogCardCta": "Get ur Mogg Card",
+    "getMogCardCta": "Challenge Friends",
     "mogCardQuotaFree": "Unlimited Standard Cards (Golden Cards on FPR+)",
     "mogCardQuotaPro": "Unlimited Golden Pro Mog Cards · FPR+",
     "mogCardQuotaTrial": "{remaining} / {limit} Golden cards left today · 24h Trial",
@@ -260,7 +260,7 @@
       "bestValue": "Best Value",
       "featureScans": "{limit} Daily Scans",
       "featureGuide": "{limit} Past-vs-Present AI Comparisons/Day",
-      "featureCards": "Unlimited Standard & Golden Pro Mog Cards",
+      "featureCards": "Golden Pro Mog Cards",
       "pro_1m": {
         "title": "1-Month Pro",
         "duration": "30 days access"

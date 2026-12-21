@@ -119,7 +119,7 @@
       "miscellaneous": "চোখের এলাকা, ত্বকের স্বচ্ছতা, ফেসিয়াল কনট্রাস্ট ও চুলের ফ্রেমিংয়ের সূক্ষ্ম সৌন্দর্য।"
     },
     "telemetryEyebrow": "FPR ক্যালিব্রেটেড স্কোর",
-    "getMogCardCta": "আপনার Mog কার্ড নিন",
+    "getMogCardCta": "বন্ধুদের চ্যালেঞ্জ করুন",
     "mogCardQuotaFree": "আনলিমিটেড স্ট্যান্ডার্ড কার্ড (FPR+-এ গোল্ডেন কার্ড)",
     "mogCardQuotaPro": "আনলিমিটেড গোল্ডেন Pro মগ কার্ড · FPR+",
     "mogCardQuotaTrial": "আজ {remaining} / {limit} গোল্ডেন কার্ড বাকি · ২৪ ঘণ্টা ট্রায়াল",
@@ -260,7 +260,7 @@
       "bestValue": "সেরা অফার",
       "featureScans": "{limit} দৈনিক স্ক্যান",
       "featureGuide": "{limit}টি অতীত বনাম বর্তমান AI তুলনা/দিন",
-      "featureCards": "আনলিমিটেড স্ট্যান্ডার্ড ও গোল্ডেন Pro মগ কার্ড",
+      "featureCards": "গোল্ডেন Pro মগ কার্ড",
       "pro_1m": {
         "title": "১-মাস Pro",
         "duration": "৩০ দিনের অ্যাক্সেস"
