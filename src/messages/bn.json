@@ -47,7 +47,7 @@
     "tagZeroLogin": "সাইনআপের প্রয়োজন নেই",
     "tagNoStorage": "ছবি সংরক্ষণ করা হয় না",
     "tagHybridPsl": "৪৭৮-পয়েন্ট PSL টেলিমেট্রি",
-    "liveLimitsFree": "{scansRemaining} স্ক্যান বাকি · আনলিমিটেড মগ কার্ড",
+    "liveLimitsFree": "{scansRemaining} স্ক্যান বাকি",
     "liveLimitsPro": "{scansRemaining} স্ক্যান · আনলিমিটেড গোল্ড কার্ড · {comparisonsRemaining} তুলনা বাকি",
     "resetsUtc": "রিসেট 00:00 UTC",
     "liveLimitsTrial": "{scansRemaining} স্ক্যান · {sharesRemaining} গোল্ড কার্ড · {comparisonsRemaining} তুলনা বাকি",

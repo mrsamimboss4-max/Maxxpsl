@@ -47,7 +47,7 @@
     "tagZeroLogin": "无需注册",
     "tagNoStorage": "绝不存储照片",
     "tagHybridPsl": "478 点 PSL 精度检测",
-    "liveLimitsFree": "剩余 {scansRemaining} 次扫描 · 无限标准战绩卡",
+    "liveLimitsFree": "剩余 {scansRemaining} 次扫描",
     "liveLimitsPro": "剩余 {scansRemaining} 次扫描 · 无限金卡 · {comparisonsRemaining} 次对比",
     "resetsUtc": "每日 00:00 UTC 重置",
     "liveLimitsTrial": "剩余 {scansRemaining} 次扫描 · {sharesRemaining} 张金卡 · {comparisonsRemaining} 次对比",

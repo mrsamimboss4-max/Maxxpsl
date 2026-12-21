@@ -47,7 +47,7 @@
     "tagZeroLogin": "साइनअप की ज़रूरत नहीं",
     "tagNoStorage": "फोटो कभी सेव नहीं होती",
     "tagHybridPsl": "478-पॉइंट PSL टेलीमेट्री",
-    "liveLimitsFree": "{scansRemaining} स्कैन बाकी · अनलिमिटेड मॉग कार्ड",
+    "liveLimitsFree": "{scansRemaining} स्कैन बाकी",
     "liveLimitsPro": "{scansRemaining} स्कैन · अनलिमिटेड गोल्ड कार्ड · {comparisonsRemaining} तुलना बाकी",
     "resetsUtc": "00:00 UTC पर रीसेट",
     "liveLimitsTrial": "{scansRemaining} स्कैन · {sharesRemaining} गोल्ड कार्ड · {comparisonsRemaining} तुलना बाकी",

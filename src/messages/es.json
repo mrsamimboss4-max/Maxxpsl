@@ -47,7 +47,7 @@
     "tagZeroLogin": "Sin Registro",
     "tagNoStorage": "Fotos Nunca Guardadas",
     "tagHybridPsl": "Telemetría PSL de 478 Puntos",
-    "liveLimitsFree": "{scansRemaining} Escaneos · Tarjetas Mog Ilimitadas",
+    "liveLimitsFree": "{scansRemaining} Escaneos disponibles",
     "liveLimitsPro": "{scansRemaining} Escaneos · Tarjetas Oro Ilimitadas · {comparisonsRemaining} Comparaciones",
     "resetsUtc": "Reinicio 00:00 UTC",
     "liveLimitsTrial": "{scansRemaining} Escaneos · {sharesRemaining} Tarjetas Oro · {comparisonsRemaining} Comparaciones",

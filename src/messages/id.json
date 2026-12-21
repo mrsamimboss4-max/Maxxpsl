@@ -47,7 +47,7 @@
     "tagZeroLogin": "Tanpa Daftar",
     "tagNoStorage": "Foto Tidak Pernah Disimpan",
     "tagHybridPsl": "Telemetri PSL 478 Titik",
-    "liveLimitsFree": "Sisa {scansRemaining} Pindai · Kartu Mog Tanpa Batas",
+    "liveLimitsFree": "Sisa {scansRemaining} Pindai",
     "liveLimitsPro": "Sisa {scansRemaining} Pindai · Kartu Emas Tanpa Batas · {comparisonsRemaining} Banding",
     "resetsUtc": "Reset 00:00 UTC",
     "liveLimitsTrial": "Sisa {scansRemaining} Pindai · {sharesRemaining} Kartu Emas · {comparisonsRemaining} Banding",

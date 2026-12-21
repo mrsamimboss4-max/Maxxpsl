@@ -47,7 +47,7 @@
     "tagZeroLogin": "Sem Cadastro",
     "tagNoStorage": "Fotos Nunca Salvas",
     "tagHybridPsl": "Telemetria PSL 478 Pontos",
-    "liveLimitsFree": "{scansRemaining} Scans · Mog Cards Ilimitados",
+    "liveLimitsFree": "{scansRemaining} Scans restantes",
     "liveLimitsPro": "{scansRemaining} Scans · Cards Ouro Ilimitados · {comparisonsRemaining} Comparações",
     "resetsUtc": "Reinicia 00:00 UTC",
     "liveLimitsTrial": "{scansRemaining} Scans · {sharesRemaining} Cards Ouro · {comparisonsRemaining} Comparações",

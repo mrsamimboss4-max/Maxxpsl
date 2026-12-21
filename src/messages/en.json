@@ -47,7 +47,7 @@
     "tagZeroLogin": "Zero Signup Required",
     "tagNoStorage": "Photos Never Stored",
     "tagHybridPsl": "478-Point PSL Telemetry",
-    "liveLimitsFree": "{scansRemaining} Scans left · Unlimited Mog Cards",
+    "liveLimitsFree": "{scansRemaining} Scans left",
     "liveLimitsPro": "{scansRemaining} Scans · Unlimited Gold Cards · {comparisonsRemaining} Compares left",
     "resetsUtc": "Resets 00:00 UTC",
     "liveLimitsTrial": "{scansRemaining} Scans · {sharesRemaining} Gold Cards · {comparisonsRemaining} Compares left",

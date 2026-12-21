@@ -47,7 +47,7 @@
     "tagZeroLogin": "Без регистрации",
     "tagNoStorage": "Фото не сохраняются",
     "tagHybridPsl": "PSL-анализ 478 точек",
-    "liveLimitsFree": "Осталось {scansRemaining} сканов · Безлимит Mog-карт",
+    "liveLimitsFree": "Осталось {scansRemaining} сканов",
     "liveLimitsPro": "Осталось {scansRemaining} сканов · Безлимит золотых карт · {comparisonsRemaining} сравн.",
     "resetsUtc": "Сброс 00:00 UTC",
     "liveLimitsTrial": "Осталось {scansRemaining} сканов · {sharesRemaining} золотых карт · {comparisonsRemaining} сравн.",

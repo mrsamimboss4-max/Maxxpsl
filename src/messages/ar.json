@@ -47,7 +47,7 @@
     "tagZeroLogin": "بدون تسجيل حساب",
     "tagNoStorage": "لا يتم حفظ الصور أبداً",
     "tagHybridPsl": "تحليل PSL بـ 478 نقطة",
-    "liveLimitsFree": "متبقي {scansRemaining} فحوصات · بطاقات Mog غير محدودة",
+    "liveLimitsFree": "متبقي {scansRemaining} فحوصات",
     "liveLimitsPro": "متبقي {scansRemaining} فحوصات · بطاقات ذهبية غير محدودة · {comparisonsRemaining} مقارنات",
     "resetsUtc": "التجديد 00:00 UTC",
     "liveLimitsTrial": "متبقي {scansRemaining} فحوصات · {sharesRemaining} بطاقات ذهبية · {comparisonsRemaining} مقارنات",
