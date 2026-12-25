@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Check,
@@ -57,6 +58,11 @@ export function SiteHeader({
 
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [moreMenuPos, setMoreMenuPos] = useState<{
+    top: number;
+    left?: number;
+    right?: number;
+  } | null>(null);
   const [localAuthOpen, setLocalAuthOpen] = useState(false);
   const [isDark, setIsDark] = useState(true);
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -75,6 +81,7 @@ export function SiteHeader({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
   const moreTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const moreMenuPanelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -203,16 +210,41 @@ export function SiteHeader({
     };
   }, [langMenuOpen]);
 
+  const updateMoreMenuPosition = useCallback(() => {
+    const trigger = moreTriggerRef.current;
+    if (!trigger || typeof window === "undefined") return;
+    const rect = trigger.getBoundingClientRect();
+    const isRtl = document.documentElement.dir === "rtl";
+    const top = Math.max(8, Math.min(rect.bottom + 8, window.innerHeight - 80));
+    if (isRtl) {
+      setMoreMenuPos({
+        top,
+        left: Math.max(8, rect.left),
+      });
+    } else {
+      setMoreMenuPos({
+        top,
+        right: Math.max(8, window.innerWidth - rect.right),
+      });
+    }
+  }, []);
+
   useEffect(() => {
     if (!moreMenuOpen) return;
 
-    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+    updateMoreMenuPosition();
+
+    const handlePointerDown = (event: PointerEvent | MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null;
       if (
-        moreMenuRef.current &&
-        !moreMenuRef.current.contains(event.target as Node)
+        !target ||
+        moreTriggerRef.current?.contains(target) ||
+        moreMenuRef.current?.contains(target) ||
+        moreMenuPanelRef.current?.contains(target)
       ) {
-        setMoreMenuOpen(false);
+        return;
       }
+      setMoreMenuOpen(false);
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -222,15 +254,17 @@ export function SiteHeader({
       }
     };
 
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("touchstart", handlePointerDown);
+    window.addEventListener("resize", updateMoreMenuPosition, { passive: true });
+    window.addEventListener("scroll", updateMoreMenuPosition, { passive: true });
+    document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("touchstart", handlePointerDown);
+      window.removeEventListener("resize", updateMoreMenuPosition);
+      window.removeEventListener("scroll", updateMoreMenuPosition);
+      document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [moreMenuOpen]);
+  }, [moreMenuOpen, updateMoreMenuPosition]);
 
   const handleToggleTheme = () => {
     const nextDark = !isDark;
@@ -300,11 +334,11 @@ export function SiteHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-white/85 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-[#09090b]/85">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1 px-2.5 sm:gap-2.5 sm:px-6">
+      <header className="sticky top-0 z-50 border-b border-zinc-200/90 bg-white/85 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-[#09090b]/85">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1 px-2 sm:gap-2.5 sm:px-6">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:gap-2.5"
+          className="flex shrink-0 items-center gap-1.5 rounded-md focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:gap-2.5"
         >
           <span className="inline-flex shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#0B0C10] p-1 shadow-xs">
             <Image
@@ -313,12 +347,12 @@ export function SiteHeader({
               width={28}
               height={28}
               priority
-              className="h-6.5 w-6.5 rounded-lg object-contain sm:h-7 sm:w-7"
+              className="h-6 w-6 rounded-lg object-contain sm:h-7 sm:w-7"
             />
           </span>
           <span
             translate="no"
-            className="font-mono text-sm font-bold tracking-tight whitespace-nowrap text-zinc-950 sm:hidden dark:text-zinc-50"
+            className="font-mono text-xs font-bold tracking-tight whitespace-nowrap text-zinc-950 sm:hidden dark:text-zinc-50"
           >
             FPR
           </span>
@@ -367,8 +401,8 @@ export function SiteHeader({
             : (() => {
                 const isUpgradeState = effectivePro || effectiveTrialActive;
                 const pillClass = isUpgradeState
-                  ? "inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#F6D365]/80 bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#AA7C11] px-2.5 font-mono text-[11px] font-bold tracking-wide text-[#0A0B0E] shadow-[0_0_16px_-4px_rgba(212,175,55,0.55)] transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3"
-                  : "inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#D4AF37]/55 bg-[#D4AF37]/10 px-2.5 font-mono text-[11px] font-bold tracking-wide text-[#8B670B] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3 dark:border-[#D4AF37]/50 dark:text-[#D4AF37]";
+                  ? "inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#F6D365]/80 bg-gradient-to-r from-[#F6D365] via-[#D4AF37] to-[#AA7C11] px-2 font-mono text-[10px] font-bold tracking-wide text-[#0A0B0E] shadow-[0_0_16px_-4px_rgba(212,175,55,0.55)] transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3 sm:text-[11px]"
+                  : "inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[#D4AF37]/55 bg-[#D4AF37]/10 px-2 font-mono text-[10px] font-bold tracking-wide text-[#8B670B] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3 sm:text-[11px] dark:border-[#D4AF37]/50 dark:text-[#D4AF37]";
                 const label = isUpgradeState ? t("upgrade") : "FPR+";
                 const content = (
                   <>
@@ -433,7 +467,7 @@ export function SiteHeader({
                 setMoreMenuOpen(false);
                 setLangMenuOpen((open) => !open);
               }}
-              className="inline-flex h-8 items-center gap-1 rounded-md border border-zinc-200 bg-zinc-100 px-2 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:gap-2 sm:px-3 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-white"
+              className="inline-flex h-8 items-center gap-1 rounded-md border border-zinc-200 bg-zinc-100 px-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:gap-2 sm:px-3 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-white"
             >
               <Globe
                 aria-hidden="true"
@@ -533,177 +567,196 @@ export function SiteHeader({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-100 px-2.5 text-xs font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-white"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-100 px-2 text-[11px] font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-200 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:px-3 sm:text-xs dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-white"
             >
-              <User aria-hidden="true" className="h-3.5 w-3.5" />
+              <User aria-hidden="true" className="hidden h-3.5 w-3.5 sm:inline" />
               <span>{t("signIn")}</span>
             </button>
           ) : null}
 
           {/* Compact 3-Dots Dropdown Menu */}
-          <div ref={moreMenuRef} className="relative shrink-0">
+          <div ref={moreMenuRef} className="relative z-50 shrink-0">
             <button
               ref={moreTriggerRef}
               type="button"
               aria-label={t("moreMenuLabel")}
               aria-haspopup="menu"
               aria-expanded={moreMenuOpen}
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 setLangMenuOpen(false);
-                setMoreMenuOpen((open) => !open);
+                if (!moreMenuOpen) {
+                  updateMoreMenuPosition();
+                  setMoreMenuOpen(true);
+                } else {
+                  setMoreMenuOpen(false);
+                }
               }}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-zinc-100 text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-200 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:w-9 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:hover:text-white"
+              className="relative z-50 pointer-events-auto inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-zinc-200 bg-zinc-100 text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-200 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none sm:h-9 sm:w-9 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:hover:text-white"
             >
-              <MoreVertical aria-hidden="true" className="h-4 w-4" />
+              <MoreVertical
+                aria-hidden="true"
+                className="pointer-events-none h-4 w-4"
+              />
             </button>
-
-            {moreMenuOpen ? (
-              <div
-                role="menu"
-                aria-label={t("moreMenuLabel")}
-                className="absolute end-0 z-50 mt-2 w-56 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-2xl ring-1 ring-black/10 dark:border-zinc-800 dark:bg-[#111113] dark:ring-black/60"
-              >
-                {hasCompareAccess ? (
-                  <Link
-                    href="/guide"
-                    role="menuitem"
-                    onClick={() => setMoreMenuOpen(false)}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-100 dark:hover:bg-zinc-800/80 dark:hover:text-white"
-                  >
-                    <GitCompare
-                      aria-hidden="true"
-                      className="h-4 w-4 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
-                    />
-                    <span className="truncate">{t("comparePastPresent")}</span>
-                  </Link>
-                ) : pathname === "/" ? (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMoreMenuOpen(false);
-                      scrollToProPlans();
-                    }}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-100 dark:hover:bg-zinc-800/80 dark:hover:text-white"
-                  >
-                    <GitCompare
-                      aria-hidden="true"
-                      className="h-4 w-4 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
-                    />
-                    <span className="truncate">{t("comparePastPresent")}</span>
-                  </button>
-                ) : (
-                  <a
-                    href={`/${locale}#pro-plan-cards`}
-                    role="menuitem"
-                    onClick={() => setMoreMenuOpen(false)}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-100 dark:hover:bg-zinc-800/80 dark:hover:text-white"
-                  >
-                    <GitCompare
-                      aria-hidden="true"
-                      className="h-4 w-4 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
-                    />
-                    <span className="truncate">{t("comparePastPresent")}</span>
-                  </a>
-                )}
-
-                <Link
-                  href="/privacy"
-                  role="menuitem"
-                  onClick={() => setMoreMenuOpen(false)}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
-                >
-                  <Shield
-                    aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400"
-                  />
-                  <span>{t("privacy")}</span>
-                </Link>
-
-                <Link
-                  href="/terms"
-                  role="menuitem"
-                  onClick={() => setMoreMenuOpen(false)}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
-                >
-                  <FileText
-                    aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400"
-                  />
-                  <span>{t("terms")}</span>
-                </Link>
-
-                <Link
-                  href="/about"
-                  role="menuitem"
-                  onClick={() => setMoreMenuOpen(false)}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
-                >
-                  <Info
-                    aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400"
-                  />
-                  <span>{t("about")}</span>
-                </Link>
-
-                <Link
-                  href="/contact"
-                  role="menuitem"
-                  onClick={() => setMoreMenuOpen(false)}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
-                >
-                  <Mail
-                    aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400"
-                  />
-                  <span>{t("contact")}</span>
-                </Link>
-
-                <div
-                  role="separator"
-                  className="my-1 h-px bg-zinc-200 dark:bg-zinc-800"
-                />
-
-                {effectiveEmail ? (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMoreMenuOpen(false);
-                      void handleEffectiveSignOut();
-                    }}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-red-600 transition-colors hover:bg-red-500/10 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-red-400 dark:hover:bg-red-500/15"
-                  >
-                    <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
-                    <span>{t("signOut")}</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMoreMenuOpen(false);
-                      if (onOpenAuth) {
-                        onOpenAuth();
-                      } else {
-                        setLocalAuthOpen(true);
-                      }
-                    }}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
-                  >
-                    <LogIn
-                      aria-hidden="true"
-                      className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400"
-                    />
-                    <span>{t("signIn")}</span>
-                  </button>
-                )}
-              </div>
-            ) : null}
           </div>
         </div>
       </div>
     </header>
+      {moreMenuOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              ref={moreMenuPanelRef}
+              role="menu"
+              aria-label={t("moreMenuLabel")}
+              style={{
+                position: "fixed",
+                top: `${moreMenuPos?.top ?? 64}px`,
+                ...(moreMenuPos?.left !== undefined
+                  ? { left: `${moreMenuPos.left}px` }
+                  : { right: `${moreMenuPos?.right ?? 12}px` }),
+              }}
+              className="z-[9999] w-56 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-2xl ring-1 ring-black/10 dark:border-zinc-800 dark:bg-[#111113] dark:ring-black/60"
+            >
+              {hasCompareAccess ? (
+                <Link
+                  href="/guide"
+                  role="menuitem"
+                  onClick={() => setMoreMenuOpen(false)}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-100 dark:hover:bg-zinc-800/80 dark:hover:text-white"
+                >
+                  <GitCompare
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
+                  />
+                  <span className="truncate">{t("comparePastPresent")}</span>
+                </Link>
+              ) : pathname === "/" ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                    scrollToProPlans();
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-100 dark:hover:bg-zinc-800/80 dark:hover:text-white"
+                >
+                  <GitCompare
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
+                  />
+                  <span className="truncate">{t("comparePastPresent")}</span>
+                </button>
+              ) : (
+                <a
+                  href={`/${locale}#pro-plan-cards`}
+                  role="menuitem"
+                  onClick={() => setMoreMenuOpen(false)}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-800 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-100 dark:hover:bg-zinc-800/80 dark:hover:text-white"
+                >
+                  <GitCompare
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-[#9E7812] dark:text-[#D4AF37]"
+                  />
+                  <span className="truncate">{t("comparePastPresent")}</span>
+                </a>
+              )}
+
+              <Link
+                href="/privacy"
+                role="menuitem"
+                onClick={() => setMoreMenuOpen(false)}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
+              >
+                <Shield
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400"
+                />
+                <span>{t("privacy")}</span>
+              </Link>
+
+              <Link
+                href="/terms"
+                role="menuitem"
+                onClick={() => setMoreMenuOpen(false)}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
+              >
+                <FileText
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400"
+                />
+                <span>{t("terms")}</span>
+              </Link>
+
+              <Link
+                href="/about"
+                role="menuitem"
+                onClick={() => setMoreMenuOpen(false)}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
+              >
+                <Info
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400"
+                />
+                <span>{t("about")}</span>
+              </Link>
+
+              <Link
+                href="/contact"
+                role="menuitem"
+                onClick={() => setMoreMenuOpen(false)}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
+              >
+                <Mail
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400"
+                />
+                <span>{t("contact")}</span>
+              </Link>
+
+              <div
+                role="separator"
+                className="my-1 h-px bg-zinc-200 dark:bg-zinc-800"
+              />
+
+              {effectiveEmail ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                    void handleEffectiveSignOut();
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-red-600 transition-colors hover:bg-red-500/10 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-red-400 dark:hover:bg-red-500/15"
+                >
+                  <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  <span>{t("signOut")}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                    if (onOpenAuth) {
+                      onOpenAuth();
+                    } else {
+                      setLocalAuthOpen(true);
+                    }
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:outline-none dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:text-white"
+                >
+                  <LogIn
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-400"
+                  />
+                  <span>{t("signIn")}</span>
+                </button>
+              )}
+            </div>,
+            document.body
+          )
+        : null}
       {!onOpenAuth ? (
         <AuthModal
           open={localAuthOpen}
