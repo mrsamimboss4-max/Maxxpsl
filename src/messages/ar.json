@@ -32,7 +32,13 @@
     "planShort1m": "شهر",
     "planShort1y": "سنة",
     "planShortLifetime": "مدى الحياة",
-    "upgrade": "ترقية"
+    "upgrade": "ترقية",
+    "moreMenuLabel": "المزيد من الخيارات",
+    "comparePastPresent": "مقارنة الماضي بالحاضر",
+    "privacy": "الخصوصية",
+    "terms": "الشروط",
+    "about": "حول",
+    "contact": "تواصل معنا"
   },
   "hero": {
     "eyebrow": "478 نقطة ثلاثية الأبعاد · ذكاء هجين بمعايير PSL",

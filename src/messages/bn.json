@@ -32,7 +32,13 @@
     "planShort1m": "১ মাস",
     "planShort1y": "১ বছর",
     "planShortLifetime": "লাইফটাইম",
-    "upgrade": "আপগ্রেড"
+    "upgrade": "আপগ্রেড",
+    "moreMenuLabel": "আরও বিকল্প",
+    "comparePastPresent": "অতীত বনাম বর্তমান তুলনা",
+    "privacy": "গোপনীয়তা",
+    "terms": "শর্তাবলী",
+    "about": "সম্পর্কে",
+    "contact": "যোগাযোগ"
   },
   "hero": {
     "eyebrow": "৪৭৮টি 3D ল্যান্ডমার্ক · PSL-ক্যালিব্রেটেড হাইব্রিড AI",

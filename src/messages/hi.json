@@ -32,7 +32,13 @@
     "planShort1m": "1 महीना",
     "planShort1y": "1 वर्ष",
     "planShortLifetime": "लाइफटाइम",
-    "upgrade": "अपग्रेड"
+    "upgrade": "अपग्रेड",
+    "moreMenuLabel": "अधिक विकल्प",
+    "comparePastPresent": "Past vs Present तुलना",
+    "privacy": "गोपनीयता",
+    "terms": "नियम और शर्तें",
+    "about": "हमारे बारे में",
+    "contact": "संपर्क करें"
   },
   "hero": {
     "eyebrow": "478 3D लैंडमार्क · PSL-कैलिब्रेटेड हाइब्रिड AI",

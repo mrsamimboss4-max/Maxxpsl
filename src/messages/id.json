@@ -32,7 +32,13 @@
     "planShort1m": "1Bln",
     "planShort1y": "1Thn",
     "planShortLifetime": "Selamanya",
-    "upgrade": "Upgrade"
+    "upgrade": "Upgrade",
+    "moreMenuLabel": "Opsi lainnya",
+    "comparePastPresent": "Bandingkan Dulu vs Sekarang",
+    "privacy": "Privasi",
+    "terms": "Ketentuan",
+    "about": "Tentang",
+    "contact": "Kontak"
   },
   "hero": {
     "eyebrow": "478 Titik 3D · AI Hibrida Terkalibrasi PSL",

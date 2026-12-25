@@ -32,7 +32,13 @@
     "planShort1m": "1M",
     "planShort1y": "1Y",
     "planShortLifetime": "Lifetime",
-    "upgrade": "Upgrade"
+    "upgrade": "Upgrade",
+    "moreMenuLabel": "More options",
+    "comparePastPresent": "Compare Past vs Present",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "about": "About",
+    "contact": "Contact"
   },
   "hero": {
     "eyebrow": "478 3D Landmarks · PSL-Calibrated Hybrid AI",

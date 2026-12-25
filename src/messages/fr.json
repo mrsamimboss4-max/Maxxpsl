@@ -32,7 +32,13 @@
     "planShort1m": "1M",
     "planShort1y": "1A",
     "planShortLifetime": "À vie",
-    "upgrade": "Améliorer"
+    "upgrade": "Améliorer",
+    "moreMenuLabel": "Plus d’options",
+    "comparePastPresent": "Comparer Passé vs Présent",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "about": "À propos",
+    "contact": "Contact"
   },
   "hero": {
     "eyebrow": "478 Points 3D · IA Hybride Calibrée PSL",

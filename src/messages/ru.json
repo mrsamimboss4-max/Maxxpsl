@@ -32,7 +32,13 @@
     "planShort1m": "1 мес",
     "planShort1y": "1 год",
     "planShortLifetime": "Навсегда",
-    "upgrade": "Улучшить"
+    "upgrade": "Улучшить",
+    "moreMenuLabel": "Ещё параметры",
+    "comparePastPresent": "Сравнить прошлое и настоящее",
+    "privacy": "Конфиденциальность",
+    "terms": "Условия",
+    "about": "О нас",
+    "contact": "Контакты"
   },
   "hero": {
     "eyebrow": "478 3D-точек · Гибридный PSL ИИ",
